@@ -4618,4 +4618,87 @@ const rr=render;render=function(){rr.apply(this,arguments);setTimeout(inject,70)
 })();
 </script>
 
+<script>
+(function(){
+/* ===== r27: Free data hub. Free public APIs (no key), computed signals, paper robot, open-source bot search. Strip on every page + full page. ===== */
+const R=window.__r15,{head,pill}=R;const V=window.VIEWS||VIEWS;const EXT=window.EXT||{};
+const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const num=(n,d=2)=>Number(n||0).toLocaleString('en-US',{minimumFractionDigits:d,maximumFractionDigits:d});
+const CR=[['BTCUSDT','BTC','bitcoin'],['ETHUSDT','ETH','ethereum'],['BNBUSDT','BNB','binancecoin'],['SOLUSDT','SOL','solana'],['XRPUSDT','XRP','ripple']];
+const FX=['EUR','GBP','JPY','ZAR','CHF'];
+const D={px:{},fx:null,sig:{},src:{binance:null,coingecko:null,frankfurter:null,github:null},t:0,busy:false,repos:null,rq:'trading bot',rerr:''};
+const jget=(u,ms)=>{const c=new AbortController(),t=setTimeout(()=>c.abort(),ms||8000);return fetch(u,{signal:c.signal}).then(r=>{clearTimeout(t);if(!r.ok)throw new Error('HTTP '+r.status);return r.json()}).catch(e=>{clearTimeout(t);throw e})};
+const sma=(a,n)=>a.length<n?null:a.slice(-n).reduce((x,y)=>x+y,0)/n;
+function rsi(c,n=14){if(c.length<n+1)return null;let g=0,l=0;for(let i=c.length-n;i<c.length;i++){const d=c[i]-c[i-1];d>0?g+=d:l-=d}if(!l)return 100;const rs=(g/n)/(l/n);return 100-100/(1+rs)}
+function signal(closes){const a=sma(closes,20),b=sma(closes,50),r=rsi(closes);if(a==null||b==null||r==null)return{s:'WAIT',why:'Not enough price history yet',r:r};
+ let sc=0,why=[];if(a>b){sc++;why.push('20 avg above 50 avg')}else{sc--;why.push('20 avg below 50 avg')}
+ if(r<35){sc++;why.push('RSI '+r.toFixed(0)+' oversold')}else if(r>65){sc--;why.push('RSI '+r.toFixed(0)+' overbought')}else why.push('RSI '+r.toFixed(0)+' neutral');
+ return{s:sc>0?'BUY':sc<0?'SELL':'HOLD',why:why.join(', '),r:r,a:a,b:b}}
+async function loadCrypto(){
+ let ok=false;
+ try{const syms=encodeURIComponent(JSON.stringify(CR.map(x=>x[0])));const t=await jget('https://api.binance.com/api/v3/ticker/24hr?symbols='+syms);
+  t.forEach(x=>{const k=CR.find(c=>c[0]===x.symbol);D.px[k[1]]={p:+x.lastPrice,ch:+x.priceChangePercent}});D.src.binance=true;ok=true}catch(e){D.src.binance=false}
+ if(!ok){try{const ids=CR.map(x=>x[2]).join(',');const t=await jget('https://api.coingecko.com/api/v3/simple/price?ids='+ids+'&vs_currencies=usd&include_24hr_change=true');
+  CR.forEach(c=>{const x=t[c[2]];if(x)D.px[c[1]]={p:x.usd,ch:x.usd_24h_change}});D.src.coingecko=true;ok=true}catch(e){D.src.coingecko=false}}
+ else D.src.coingecko=null;
+ for(const c of CR){try{let cl;
+   try{const k=await jget('https://api.binance.com/api/v3/klines?symbol='+c[0]+'&interval=1h&limit=100');cl=k.map(x=>+x[4])}
+   catch(e){const k=await jget('https://api.coingecko.com/api/v3/coins/'+c[2]+'/ohlc?vs_currency=usd&days=14');cl=k.map(x=>+x[4]);D.src.coingecko=true}
+   D.sig[c[1]]=signal(cl)}catch(e){D.sig[c[1]]=D.sig[c[1]]||{s:'WAIT',why:'Price history unavailable'}}}
+}
+async function loadFx(){
+ try{const t=await jget('https://api.frankfurter.app/latest?from=USD&to='+FX.join(','));D.fx=t;D.src.frankfurter=true}catch(e){D.src.frankfurter=false}
+ try{const e=new Date(),s=new Date(e-120*864e5),f=d=>d.toISOString().slice(0,10);const t=await jget('https://api.frankfurter.app/'+f(s)+'..'+f(e)+'?from=EUR&to=USD');
+  const cl=Object.keys(t.rates).sort().map(d=>t.rates[d].USD);D.sig['EUR/USD']=signal(cl)}catch(e){D.sig['EUR/USD']=D.sig['EUR/USD']||{s:'WAIT',why:'Price history unavailable'}}
+}
+async function refresh(force){
+ if(D.busy||(!force&&Date.now()-D.t<60000))return;D.busy=true;
+ try{await Promise.all([loadCrypto(),loadFx()]);D.t=Date.now();robotStep()}catch(e){}
+ D.busy=false;paint();strip()}
+/* paper robot: virtual $1,000, follows the BUY/SELL signals on the 5 coins. Stored only in this browser. */
+const RK='si_paper_robot';
+const rload=()=>{try{const j=JSON.parse(localStorage.getItem(RK)||'null');if(j&&j.v===1)return j}catch(e){}return{v:1,cash:1000,pos:{},log:[],start:1000}};
+const rsave=r=>{try{localStorage.setItem(RK,JSON.stringify(r))}catch(e){}};
+function robotStep(){const r=rload();let ch=false;
+ CR.forEach(c=>{const k=c[1],px=D.px[k],sg=D.sig[k];if(!px||!sg)return;const held=r.pos[k]||0;
+  if(sg.s==='BUY'&&!held&&r.cash>=100){const spend=Math.min(r.cash,r.start/5);r.pos[k]=spend/px.p;r.cash-=spend;r.log.unshift(new Date().toISOString().slice(0,16).replace('T',' ')+' paper BUY '+k+' @ '+num(px.p,px.p<10?4:2));ch=true}
+  else if(sg.s==='SELL'&&held){r.cash+=held*px.p;delete r.pos[k];r.log.unshift(new Date().toISOString().slice(0,16).replace('T',' ')+' paper SELL '+k+' @ '+num(px.p,px.p<10?4:2));ch=true}});
+ r.log=r.log.slice(0,20);if(ch)rsave(r);return r}
+const rval=r=>r.cash+Object.keys(r.pos).reduce((a,k)=>a+r.pos[k]*((D.px[k]||{}).p||0),0);
+const dot=v=>v===true?'<span class="plug on"><i></i>online</span>':v===false?'<span class="plug idle"><i></i>unreachable</span>':'<span class="plug off"><i></i>standby</span>';
+const sgp=s=>'<span class="pill '+(s==='BUY'?'good':s==='SELL'?'bad':'warn')+'">'+s+'</span>';
+function strip(){const m=document.querySelector('main');if(!m||S.page)return;if(S.tab==='freehub')return;let el=document.getElementById('fh-strip');
+ const parts=CR.slice(0,3).map(c=>{const p=D.px[c[1]],s=D.sig[c[1]];return p?'<span class="mono">'+c[1]+' '+num(p.p,p.p<10?4:2)+'</span> <span class="'+(p.ch>=0?'up':'dn')+' small">'+(p.ch>=0?'+':'')+num(p.ch,2)+'%</span> '+(s?sgp(s.s):''):''}).filter(Boolean);
+ const n=Object.values(D.src).filter(v=>v===true).length;
+ const h='<div class="panel row sb" id="fh-strip" style="margin-top:14px;gap:8px"><div class="small"><b>Free data hub</b> · '+n+' live source'+(n===1?'':'s')+' · '+(parts.length?parts.join(' &nbsp;|&nbsp; '):'loading prices…')+'</div><button class="btn sm" data-act="fhopen">Open hub</button></div>';
+ if(el)el.outerHTML=h;else m.insertAdjacentHTML('beforeend',h)}
+function paint(){const el=document.getElementById('fh');if(!el)return;
+ const srcs=[['Binance public market data','Crypto prices and candles','binance','api.binance.com'],['CoinGecko','Backup crypto prices','coingecko','api.coingecko.com'],['Frankfurter (ECB)','Forex rates','frankfurter','api.frankfurter.app'],['GitHub search','Open-source bots and strategies','github','api.github.com']];
+ const t1='<div class="panel"><h3>Connectors</h3><div class="tw"><table><tr><th>Source</th><th>Used for</th><th>Status</th><th>Key needed</th></tr>'+srcs.map(s=>'<tr><td>'+s[0]+'<div class="small muted">'+s[3]+'</div></td><td>'+s[1]+'</td><td>'+dot(D.src[s[2]])+'</td><td>No</td></tr>').join('')+
+  '<tr><td>Broker execution (MT5, Binance trading)</td><td>Placing real orders</td><td><span class="plug off"><i></i>add key</span></td><td>Yes: set as a server variable in Cloudflare</td></tr><tr><td>Paid market data and news</td><td>Tick data, news feed</td><td><span class="plug off"><i></i>add key</span></td><td>Yes</td></tr></table></div></div>';
+ const px='<div class="panel"><div class="row sb"><h3>Live prices</h3><button class="btn sm" data-act="fhrefresh">'+(D.busy?'Loading…':'Refresh')+'</button></div><div class="tw"><table><tr><th>Asset</th><th>Price (USD)</th><th>24h</th><th>Signal</th><th>Why</th></tr>'+
+  CR.map(c=>{const p=D.px[c[1]],s=D.sig[c[1]];return '<tr><td>'+c[1]+'</td><td class="mono">'+(p?num(p.p,p.p<10?4:2):'…')+'</td><td class="'+(p&&p.ch>=0?'up':'dn')+'">'+(p?(p.ch>=0?'+':'')+num(p.ch,2)+'%':'')+'</td><td>'+(s?sgp(s.s):'')+'</td><td class="small muted">'+esc(s?s.why:'')+'</td></tr>'}).join('')+
+  (()=>{const s=D.sig['EUR/USD'];return '<tr><td>EUR/USD</td><td class="mono">'+(D.fx?num(1/D.fx.rates.EUR,4):'…')+'</td><td></td><td>'+(s?sgp(s.s):'')+'</td><td class="small muted">'+esc(s?s.why:'')+'</td></tr>'})()+'</table></div>'+
+  (D.fx?'<div class="small muted" style="margin-top:8px">USD → '+FX.map(k=>k+' '+num(D.fx.rates[k],k==='JPY'?2:4)).join(' · ')+' (ECB daily rates, '+esc(D.fx.date)+')</div>':'')+
+  '<div class="note" style="margin-top:10px">Signals are simple 20/50 averages plus RSI, computed in your browser. They are for learning, not advice, and nothing here is a profit guarantee.</div></div>';
+ const r=rload(),v=rval(r),pl=v-r.start;
+ const rb='<div class="panel"><div class="row sb"><h3>Paper robot (virtual money)</h3><button class="btn sm bad" data-act="fhreset">Reset</button></div><div class="grid" style="margin-top:8px"><div class="stat"><div class="k">Virtual value</div><div class="v">$'+num(v)+'</div></div><div class="stat"><div class="k">Result</div><div class="v '+(pl>=0?'up':'dn')+'">'+(pl>=0?'+':'')+num(pl)+'</div></div><div class="stat"><div class="k">Open positions</div><div class="v">'+Object.keys(r.pos).length+'</div></div></div>'+
+  '<div class="small muted" style="margin-top:8px">Follows the BUY and SELL signals above on a virtual $1,000. It never touches real money. Stored in this browser only.</div><div class="mono small" style="margin-top:8px;min-height:40px">'+(r.log.length?r.log.slice(0,6).map(esc).join('<br>'):'No trades yet. A trade appears when a signal turns BUY or SELL.')+'</div></div>';
+ const rp='<div class="panel"><h3>Find free open-source robots and signal tools</h3><div class="row" style="margin-top:8px"><input id="fh-q" value="'+esc(D.rq)+'" style="flex:1"><button class="btn pri" data-act="fhsearch">Search GitHub</button></div>'+
+  '<div class="row" style="margin-top:6px">'+['trading bot','freqtrade strategy','forex signals','backtesting python','technical indicators'].map(q=>'<button class="btn sm" data-act="fhq" data-q="'+esc(q)+'">'+esc(q)+'</button>').join('')+'</div>'+
+  '<div id="fh-r" style="margin-top:10px">'+(D.rerr?'<div class="note">'+esc(D.rerr)+'</div>':D.repos?D.repos.map(x=>'<div class="step"><div><a href="'+esc(x.html_url)+'" target="_blank" rel="noopener noreferrer"><b>'+esc(x.full_name)+'</b></a><div class="small muted">'+esc((x.description||'').slice(0,140))+'</div></div><div class="small mono">★ '+num(x.stargazers_count,0)+'<br>'+esc(x.license&&x.license.spdx_id||'no licence')+'</div></div>').join(''):'<div class="small muted">Search results appear here. Check each project\'s licence before using it.</div>')+'</div></div>';
+ el.innerHTML='<div class="sec">'+px+rb+rp+t1+'</div>'}
+V.freehub=()=>{setTimeout(()=>{paint();refresh(false)},30);return head('Free data hub','Free public prices, signals, a paper robot and a search for open-source tools. No keys needed.','<div id="fh">Loading…</div>')};
+Object.assign(EXT,{
+ fhopen(){S.tab='freehub';render()},
+ fhrefresh(){refresh(true);paint()},
+ fhreset(){try{localStorage.removeItem(RK)}catch(e){}paint();toast('Paper robot reset')},
+ fhq(v,el){D.rq=el.dataset.q;EXT.fhsearch()},
+ async fhsearch(){const i=document.getElementById('fh-q');if(i&&i.value.trim())D.rq=i.value.trim();D.rerr='';D.repos=null;
+  try{const j=await jget('https://api.github.com/search/repositories?q='+encodeURIComponent(D.rq)+'&sort=stars&order=desc&per_page=8',10000);D.repos=j.items||[];D.src.github=true;if(!D.repos.length)D.rerr='No results. Try other words.'}
+  catch(e){D.src.github=false;D.rerr='GitHub search is busy or rate-limited (free search allows about 10 a minute). Try again shortly.'}paint()}});
+['client','admin'].forEach(role=>{const N=NAV[role]||[];if(N[0]&&!N[0][1].some(x=>x[0]==='freehub'))N[0][1].push(['freehub','Free data hub'])});
+const rr=render;render=function(){rr.apply(this,arguments);setTimeout(()=>{strip();refresh(false)},90)};
+})();
+</script>
 </body></html>
