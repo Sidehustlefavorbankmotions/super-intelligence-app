@@ -4689,7 +4689,7 @@ function paint(){const el=document.getElementById('fh');if(!el)return;
   '<div class="row" style="margin-top:6px">'+['trading bot','freqtrade strategy','forex signals','backtesting python','technical indicators'].map(q=>'<button class="btn sm" data-act="fhq" data-q="'+esc(q)+'">'+esc(q)+'</button>').join('')+'</div>'+
   '<div id="fh-r" style="margin-top:10px">'+(D.rerr?'<div class="note">'+esc(D.rerr)+'</div>':D.repos?D.repos.map(x=>'<div class="step"><div><a href="'+esc(x.html_url)+'" target="_blank" rel="noopener noreferrer"><b>'+esc(x.full_name)+'</b></a><div class="small muted">'+esc((x.description||'').slice(0,140))+'</div></div><div class="small mono">★ '+num(x.stargazers_count,0)+'<br>'+esc(x.license&&x.license.spdx_id||'no licence')+'</div></div>').join(''):'<div class="small muted">Search results appear here. Check each project\'s licence before using it.</div>')+'</div></div>';
  const cat='<div class="panel"><h3>Recommended free projects</h3><div class="tw"><table><tr><th>Project</th><th>Type</th><th>What it does</th><th>Licence</th></tr>'+CAT.map(x=>'<tr><td><a href="https://github.com/'+esc(x[0].split(' ')[0])+'" target="_blank" rel="noopener noreferrer">'+esc(x[0])+'</a></td><td>'+esc(x[1])+'</td><td class="small muted">'+esc(x[2])+'</td><td class="small">'+esc(x[3])+'</td></tr>').join('')+'</table></div><div class="note" style="margin-top:10px">Robot and backtest tools run on your own server, not inside this website. GPL and AGPL licences have conditions if you redistribute them, so get legal advice before bundling any of them.</div></div>';
- el.innerHTML='<div class="sec">'+px+rb+rp+cat+t1+'</div>'}
+ if(!document.getElementById('fh-main'))el.innerHTML='<div id="fh-top"></div><div id="fh-main"></div>';document.getElementById('fh-main').innerHTML='<div class="sec">'+px+rb+rp+cat+t1+'</div>'}
 V.freehub=()=>{setTimeout(()=>{paint();refresh(false)},30);return head('Free data hub','Free public prices, signals, a paper robot and a search for open-source tools. No keys needed.','<div id="fh">Loading…</div>')};
 Object.assign(EXT,{
  fhopen(){S.tab='freehub';render()},
@@ -4701,6 +4701,49 @@ Object.assign(EXT,{
   catch(e){D.src.github=false;D.rerr='GitHub search is busy or rate-limited (free search allows about 10 a minute). Try again shortly.'}paint()}});
 ['client','admin'].forEach(role=>{const N=NAV[role]||[];if(N[0]&&!N[0][1].some(x=>x[0]==='freehub'))N[0][1].push(['freehub','Free data hub'])});
 const rr=render;render=function(){rr.apply(this,arguments);setTimeout(()=>{strip();refresh(false)},90)};
+})();
+</script>
+<script>
+(function(){
+/* ===== r28: candlestick charts (free TradingView lightweight-charts) + real visitor counters (free abacus counter API), counters start at zero ===== */
+const V=window.VIEWS||VIEWS,EXT=window.EXT||{};
+const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const jget=(u,ms)=>{const c=new AbortController(),t=setTimeout(()=>c.abort(),ms||8000);return fetch(u,{signal:c.signal}).then(r=>{clearTimeout(t);if(!r.ok)throw new Error('HTTP '+r.status);return r.json()}).catch(e=>{clearTimeout(t);throw e})};
+const SYM=[['BTCUSDT','BTC','bitcoin'],['ETHUSDT','ETH','ethereum'],['BNBUSDT','BNB','binancecoin'],['SOLUSDT','SOL','solana'],['XRPUSDT','XRP','ripple']];
+const C={sym:'BTCUSDT',iv:'1h',lib:null,chart:null,ser:null,msg:''};
+function loadLib(){if(window.LightweightCharts)return Promise.resolve(true);if(C.lib)return C.lib;
+ const add=u=>new Promise((ok,no)=>{const s=document.createElement('script');s.src=u;s.onload=ok;s.onerror=no;document.head.appendChild(s)});
+ C.lib=add('https://unpkg.com/lightweight-charts@4.1.3/dist/lightweight-charts.standalone.production.js').catch(()=>add('https://cdn.jsdelivr.net/npm/lightweight-charts@4.1.3/dist/lightweight-charts.standalone.production.js')).then(()=>!!window.LightweightCharts,()=>false);return C.lib}
+async function candles(){const s=SYM.find(x=>x[0]===C.sym);
+ try{const k=await jget('https://api.binance.com/api/v3/klines?symbol='+C.sym+'&interval='+C.iv+'&limit=200');return k.map(x=>({time:Math.floor(x[0]/1000),open:+x[1],high:+x[2],low:+x[3],close:+x[4]}))}
+ catch(e){const k=await jget('https://api.coingecko.com/api/v3/coins/'+s[2]+'/ohlc?vs_currency=usd&days='+(C.iv==='1d'?90:14));return k.map(x=>({time:Math.floor(x[0]/1000),open:x[1],high:x[2],low:x[3],close:x[4]}))}}
+const dark=()=>document.documentElement.getAttribute('data-theme')==='dark'||(!document.documentElement.getAttribute('data-theme')&&matchMedia('(prefers-color-scheme:dark)').matches);
+async function draw(){const el=document.getElementById('c28');if(!el)return;C.msg='';const ok=await loadLib();const m=document.getElementById('c28m');
+ if(!ok){if(m)m.textContent='Chart library could not load (blocked network?). Prices still work in the table.';return}
+ let data;try{data=await candles()}catch(e){if(m)m.textContent='Candles unavailable right now (price feed blocked or busy). Try again shortly.';return}
+ if(C.chart){try{C.chart.remove()}catch(e){}C.chart=null}
+ const d=dark();C.chart=LightweightCharts.createChart(el,{width:el.clientWidth,height:300,layout:{background:{color:d?'#122227':'#ffffff'},textColor:d?'#8FA6AC':'#5B6E74'},grid:{vertLines:{color:d?'#1A2F35':'#E4EBEA'},horzLines:{color:d?'#1A2F35':'#E4EBEA'}},timeScale:{timeVisible:true},rightPriceScale:{borderVisible:false}});
+ C.ser=C.chart.addCandlestickSeries({upColor:'#1F7A4D',downColor:'#B3342B',borderVisible:false,wickUpColor:'#1F7A4D',wickDownColor:'#B3342B'});C.ser.setData(data);C.chart.timeScale().fitContent();if(m)m.textContent=C.sym.replace('USDT','/USD')+' · '+C.iv+' candles · free Binance data';}
+const panel=()=>'<div class="panel" id="c28w" style="margin-top:14px"><div class="row sb"><h3>Live chart</h3><div class="row">'+SYM.map(s=>'<button class="btn sm'+(C.sym===s[0]?' pri':'')+'" data-act="c28sym" data-v="'+s[0]+'">'+s[1]+'</button>').join('')+'<button class="btn sm'+(C.iv==='1h'?' pri':'')+'" data-act="c28iv" data-v="1h">1h</button><button class="btn sm'+(C.iv==='1d'?' pri':'')+'" data-act="c28iv" data-v="1d">1d</button></div></div><div id="c28" style="width:100%;height:300px;margin-top:10px"></div><div class="small muted" id="c28m" style="margin-top:6px">Loading chart…</div></div>';
+function mount(){const t=S.tab;if(S.page||(t!=='freehub'&&t!=='signals'&&t!=='trader'))return;if(document.getElementById('c28w'))return;
+ const host=t==='freehub'?document.getElementById('fh-top'):document.querySelector('main');if(!host)return;
+ if(t==='freehub')host.insertAdjacentHTML('afterbegin',panel());else{const f=host.firstElementChild;f?f.insertAdjacentHTML('afterend',panel()):host.insertAdjacentHTML('afterbegin',panel())}draw()}
+Object.assign(EXT,{c28sym(v){C.sym=v;rebuild()},c28iv(v){C.iv=v;rebuild()}});
+function rebuild(){const w=document.getElementById('c28w');if(w){if(C.chart){try{C.chart.remove()}catch(e){}C.chart=null}w.remove()}mount()}
+/* ---- real visitor counters: start at zero from the first live visit. Shared counter service, so treat numbers as indicative. ---- */
+const NS='si-kbfoundation',K={visits:'v1-visits',people:'v1-visitors'};const AB='https://abacus.jasoncameron.dev/';
+const ST={visits:null,people:null,err:false};
+const hit=(k,inc)=>jget(AB+(inc?'hit/':'get/')+NS+'/'+k,8000).then(j=>j.value).catch(e=>{if(!inc&&/404/.test(e.message))return 0;throw e});
+async function stats(){const live=/^https?:$/.test(location.protocol)&&!/^(localhost|127\.)/.test(location.hostname);let first=true;try{first=!localStorage.getItem('si_seen_v1')}catch(e){}
+ try{
+  if(live&&!window.__si_hit){window.__si_hit=1;ST.visits=await hit(K.visits,true);if(first){ST.people=await hit(K.people,true);try{localStorage.setItem('si_seen_v1','1')}catch(e){}}else ST.people=await hit(K.people,false)}
+  else{ST.visits=await hit(K.visits,false);ST.people=await hit(K.people,false)}ST.err=false}catch(e){ST.err=true}
+ paintStats()}
+function paintStats(){const el=document.getElementById('c28s');if(!el)return;const f=v=>v==null?'—':Number(v).toLocaleString('en-US');
+ el.innerHTML='<div class="row sb"><h3>Real site stats</h3><span class="pill '+(ST.err?'warn':'good')+'">'+(ST.err?'counter unreachable':'counting')+'</span></div><div class="grid" style="margin-top:8px"><div class="stat"><div class="k">Page visits</div><div class="v">'+f(ST.visits)+'</div></div><div class="stat"><div class="k">Visitors (unique browsers)</div><div class="v">'+f(ST.people)+'</div></div></div><div class="small muted" style="margin-top:8px">These counters started at zero on 1 Dec 2026. They count real visits to the public site only. Unique visitors are estimated per browser. Real accounts, sign-ups and revenue stats need the server (Cloudflare) deployment.</div>'}
+const old=V.freehub;V.freehub=function(){const h=old.apply(this,arguments);setTimeout(()=>{const fh=document.getElementById('fh-top');if(fh&&!document.getElementById('c28s')){fh.insertAdjacentHTML('afterbegin','<div class="panel" id="c28s" style="margin-bottom:12px"></div>');paintStats();stats()}},60);return h};
+const rr=render;render=function(){rr.apply(this,arguments);setTimeout(mount,140)};
+setTimeout(stats,1500);
 })();
 </script>
 </body></html>
