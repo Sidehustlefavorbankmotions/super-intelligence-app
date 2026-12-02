@@ -12,14 +12,14 @@ jobs:
       CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
     steps:
       - uses: actions/checkout@v4
+      - name: Validate Worker JavaScript
+        working-directory: cf
+        run: node --check worker-with-site.js
       - name: Check required secrets
         run: |
           for n in CLOUDFLARE_API_TOKEN CLOUDFLARE_ACCOUNT_ID; do
             if [ -z "${!n}" ]; then echo "::error::Missing GitHub secret $n (Settings > Secrets and variables > Actions)"; exit 1; fi
           done
-      - name: Validate Worker JavaScript
-        working-directory: cf
-        run: node --check worker-with-site.js
       - name: Deploy worker
         working-directory: cf
         run: npx --yes wrangler@3 deploy
