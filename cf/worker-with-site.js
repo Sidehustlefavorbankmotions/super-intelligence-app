@@ -463,7 +463,8 @@ const b64u = (buf) => { let s = ''; new Uint8Array(buf).forEach(b => s += String
 const unb64u = (s) => { s = s.replace(/-/g, '+').replace(/_/g, '/'); while (s.length % 4) s += '='; const r = atob(s), a = new Uint8Array(r.length); for (let i = 0; i < r.length; i++) a[i] = r.charCodeAt(i); return a; };
 const hex = (buf) => [...new Uint8Array(buf)].map(b => b.toString(16).padStart(2, '0')).join('');
 const unhex = (h) => new Uint8Array(h.match(/../g).map(x => parseInt(x, 16)));
-const secret = (env) => env.SESSION_SECRET || 'dev-only-insecure-secret';
+let __sec = '';
+const secret = (env) => env.SESSION_SECRET || __sec || 'dev-only-insecure-secret';
 async function hmac(env, msg) {
   const k = await crypto.subtle.importKey('raw', enc.encode(secret(env)), { name: 'HMAC', hash: 'SHA-256' }, false, ['sign']);
   return b64u(await crypto.subtle.sign('HMAC', k, enc.encode(msg)));
@@ -1167,9 +1168,13 @@ async function afCommission(c, o) {
 }
 
 const SEC = { 'X-Content-Type-Options': 'nosniff', 'Referrer-Policy': 'strict-origin-when-cross-origin', 'X-Frame-Options': 'DENY' };
+/* create the D1 tables on first use, so a brand-new database works with no manual setup */
+let __schemaDone = false;
+async function ensureSchema(env) { if (__schemaDone || !env.DB) return; try { await env.DB.batch(["CREATE TABLE IF NOT EXISTS pos (id INTEGER PRIMARY KEY AUTOINCREMENT, robot TEXT NOT NULL, sym TEXT NOT NULL, d INTEGER NOT NULL, e REAL NOT NULL, sd REAL NOT NULL, sl REAL NOT NULL, tp REAL NOT NULL, t INTEGER NOT NULL, why TEXT, bars INTEGER DEFAULT 0)","CREATE TABLE IF NOT EXISTS trades (id INTEGER PRIMARY KEY AUTOINCREMENT, robot TEXT NOT NULL, sym TEXT NOT NULL, d INTEGER NOT NULL, e REAL, x REAL, r REAL NOT NULL, why TEXT, t0 INTEGER, t1 INTEGER NOT NULL)","CREATE INDEX IF NOT EXISTS tr_robot ON trades(robot, t1)","CREATE TABLE IF NOT EXISTS kv (k TEXT PRIMARY KEY, v TEXT)","CREATE TABLE IF NOT EXISTS users(id TEXT PRIMARY KEY, email TEXT UNIQUE, name TEXT, provider TEXT, pass_hash TEXT, ref TEXT, role TEXT DEFAULT 'client', created_at INTEGER)","CREATE TABLE IF NOT EXISTS memory(uid TEXT, mk TEXT, val TEXT, updated_at INTEGER, PRIMARY KEY(uid, mk))","CREATE TABLE IF NOT EXISTS tok_balances(uid TEXT PRIMARY KEY, tokens REAL DEFAULT 0, staked REAL DEFAULT 0, pending_reflection REAL DEFAULT 0, updated_at INTEGER)","CREATE TABLE IF NOT EXISTS tok_orders(id TEXT PRIMARY KEY, uid TEXT, usd REAL, tokens REAL, chain TEXT, tx_hash TEXT, status TEXT DEFAULT 'pending', created_at INTEGER, decided_at INTEGER)","CREATE TABLE IF NOT EXISTS tok_transfers(id TEXT PRIMARY KEY, from_uid TEXT, to_uid TEXT, amount REAL, tax REAL, created_at INTEGER)","CREATE TABLE IF NOT EXISTS p2p_escrow(id TEXT PRIMARY KEY, seller TEXT, buyer TEXT, asset TEXT, amount REAL, price_usd REAL, status TEXT DEFAULT 'open', created_at INTEGER, updated_at INTEGER)"].map(q => env.DB.prepare(q))); __schemaDone = true; } catch (e) { console.error('schema', e && e.message); }
+  if (!env.SESSION_SECRET && !__sec && env.DB) { try { let r = await env.DB.prepare('SELECT v FROM kv WHERE k=?').bind('sess-secret').first(); if (!r) { const b = crypto.getRandomValues(new Uint8Array(32)); const v = Array.from(b, x => x.toString(16).padStart(2, '0')).join(''); await env.DB.prepare('INSERT OR IGNORE INTO kv(k,v) VALUES(?,?)').bind('sess-secret', v).run(); r = await env.DB.prepare('SELECT v FROM kv WHERE k=?').bind('sess-secret').first(); } __sec = r && r.v || ''; } catch (e) { console.error('secret', e && e.message); } } }
 export default {
-  async scheduled(ev, env, ctx) { ctx.waitUntil(agTick(env).catch(e => console.error('agents', e && e.message))); ctx.waitUntil(__eng.tick(env, (u, o) => fetch(u, o)).catch(e => console.error('engine', e && e.message))); },
-  async fetch(req, env) {
+  async scheduled(ev, env, ctx) { await ensureSchema(env); ctx.waitUntil(agTick(env).catch(e => console.error('agents', e && e.message))); ctx.waitUntil(__eng.tick(env, (u, o) => fetch(u, o)).catch(e => console.error('engine', e && e.message))); },
+  async fetch(req, env) { await ensureSchema(env);
     const url = new URL(req.url);
     try {
       if (url.pathname.startsWith('/api/')) {

@@ -1,0 +1,2 @@
+ADMIN_EMAILS=your-email@example.com
+# Optional: SESSION_SECRET (auto-generated if empty), GOOGLE_CLIENT_ID, FB_APP_ID, FB_APP_SECRET, ANTHROPIC_API_KEY, RESEND_API_KEY, RESEND_FROM
