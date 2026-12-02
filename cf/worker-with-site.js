@@ -996,7 +996,7 @@ function tkTax(s, usd, kind) { // returns tax in USD and routes the split; refle
   const refl = t * TK.SPLIT.refl, held = tkTotalHeld(s), tk = refl / Math.max(tkPrice(s.sold), 1e-9);
   if (held > 0) s.rPT += tk / held; else s.pools.refl += refl; return t;
 }
-function tkPub(s) { return { price: tkPrice(s.sold), sold: s.sold, presale: TK.PRE, raised: s.raised, end: TK.END, holders: Object.values(s.users).filter(u => u.tok + u.stk > 0).length, tax: TK.TAX, split: TK.SPLIT, pools: s.pools, rPT: s.rPT, addr: s.addr || {} }; }
+function tkPub(s) { const users = Object.values(s.users); const totalStaked = users.reduce((n, u) => n + (Number(u.stk) || 0), 0); const totalHeld = users.reduce((n, u) => n + (Number(u.tok) || 0) + (Number(u.stk) || 0) + (Number(u.locked) || 0), 0); return { price: tkPrice(s.sold), sold: s.sold, presale: TK.PRE, raised: s.raised, end: TK.END, holders: users.filter(u => u.tok + u.stk > 0).length, totalStaked, totalHeld, stakingSource: 'server-ledger', tax: TK.TAX, split: TK.SPLIT, pools: s.pools, rPT: s.rPT, addr: s.addr || {} }; }
 function tkMe(s, id, now) {
   const u = tkU(s, id); tkSettle(s, u, now);
   return { me: id, tok: u.tok, stk: u.stk, locked: u.locked, pending: u.accr, bought: u.bought, price: tkPrice(s.sold), value: (u.tok + u.stk + u.locked) * tkPrice(s.sold),
@@ -1028,8 +1028,10 @@ function tkApproveNow(s, o, now) { // credits SIT for an order; same maths as th
 async function tokIpn(env, store, raw, sig, f) {
   let p; try { p = JSON.parse(raw); } catch (e) { return [400, { error: 'Bad request' }]; }
   const key = npKey(env); if (!key) return [503, { error: 'Automatic payments are not switched on' }];
-  let sigOk = false; const sec = npSecret(env);
-  if (sec && sig) { try { sigOk = tkSame(await tkHmac512(sec, JSON.stringify(tkSort(p))), String(sig).toLowerCase()); } catch (e) { } }
+  const sec = npSecret(env); if (!sec) return [503, { error: 'NOWPayments IPN secret is not configured' }];
+  let sigOk = false;
+  if (sig) { try { sigOk = tkSame(await tkHmac512(sec, JSON.stringify(tkSort(p))), String(sig).toLowerCase()); } catch (e) { } }
+  if (!sigOk) return [401, { error: 'Invalid payment notification signature' }];
   const pid = String(p.payment_id || '').replace(/\D/g, '').slice(0, 20); if (!pid) return [200, { ok: true, ignored: 'no payment id' }];
   let pay; try { const r = await f('https://api.nowpayments.io/v1/payment/' + pid, { headers: { 'x-api-key': key } }); if (!r.ok) return [502, { error: 'Could not confirm the payment yet' }]; pay = await r.json(); } catch (e) { return [502, { error: 'Could not confirm the payment yet' }]; }
   const s = await tkLoad(env, store), o = s.orders.find(x => x.id === String(pay.order_id));
