@@ -90,6 +90,7 @@ async function run(a, c) {
   const { method, body, sess, admin, store } = c;
   const post = method === 'POST';
   if (a === 'tok') return tokRun(c);
+  if (a === 'points_pub') { const wallets = (await store.list('wl-')) || []; const totalStaked = wallets.reduce((n, x) => n + Math.max(0, Number(x.staked) || 0), 0); return [200, { totalStaked: Math.round(totalStaked * 100) / 100, holders: wallets.filter(x => (Number(x.staked) || 0) > 0).length, source: 'server-wallet-ledger', yieldRate: 0, yieldStatus: 'No points staking yield is configured' }]; }
   if (AG_ACTS[a]) { agH({ getWal, saveWal, ledger, getLp, dayStr }); return agRun(a, c); }
   if (LEARN_ACTS[a]) { if (!sess) return [401, { error: 'Please sign in' }]; return learnRun(a, c); }
   if (a === 'stats') {
@@ -302,17 +303,17 @@ async function qa(c) {
 
 /* ---------- academy, exams, points wallet and peer-to-peer points ---------- */
 const getCR = () => __courses;
-const LEARN_ACTS = { learn: 1, quiz: 1, survey: 1, daily: 1, wallet: 1, wsend: 1, wearn: 1, wadmin: 1 };
+const LEARN_ACTS = { learn: 1, quiz: 1, survey: 1, daily: 1, wallet: 1, stake: 1, unstake: 1, wsend: 1, wearn: 1, wadmin: 1 };
 const dayStr = () => new Date().toISOString().slice(0, 10);
 async function getWal(c, email, name) {
   const ek = await c.ekey(email); let w = await c.store.get('wl-' + ek + '.json');
-  if (!w) { w = { ek, email: String(email).toLowerCase(), name: str(name, 60), bal: 0, led: [], code: 'SI-' + ek.slice(0, 8).toUpperCase(), created: Date.now(), sent: { day: '', n: 0 }, earn: { day: '', n: 0 } }; await c.store.put('wl-' + ek + '.json', w); await c.store.put('wc-' + w.code + '.json', { ek }); }
-  else if (name && !w.name) w.name = str(name, 60);
+  if (!w) { w = { ek, email: String(email).toLowerCase(), name: str(name, 60), bal: 0, staked: 0, led: [], code: 'SI-' + ek.slice(0, 8).toUpperCase(), created: Date.now(), sent: { day: '', n: 0 }, earn: { day: '', n: 0 } }; await c.store.put('wl-' + ek + '.json', w); await c.store.put('wc-' + w.code + '.json', { ek }); }
+  else { if (name && !w.name) w.name = str(name, 60); if (!Number.isFinite(Number(w.staked))) w.staked = 0; }
   return w;
 }
 const saveWal = (c, w) => c.store.put('wl-' + w.ek + '.json', w);
 function ledger(w, t, p, extra) { w.bal += p; w.led.unshift(Object.assign({ t: str(t, 90), p, ts: Date.now(), bal: w.bal }, extra || {})); if (w.led.length > 100) w.led.length = 100; }
-const pubWal = w => ({ bal: w.bal, code: w.code, led: w.led.slice(0, 60), sentToday: w.sent.day === dayStr() ? w.sent.n : 0, sendLimit: 2000, name: w.name });
+const pubWal = w => ({ bal: w.bal, staked: Number(w.staked) || 0, available: Math.max(0, Number(w.bal) || 0), code: w.code, led: w.led.slice(0, 60), sentToday: w.sent.day === dayStr() ? w.sent.n : 0, sendLimit: 2000, name: w.name });
 async function getLp(c, ek) { return (await c.store.get('lp-' + ek + '.json')) || { mods: {}, fin: {}, sv: {}, daily: { day: '', score: 0 }, certs: {} }; }
 function stripQ(q) { return { q: q.q, o: q.o }; }
 function dailyQs(CR) { const pool = []; CR.COURSES.forEach(co => co.final.forEach(q => pool.push(q))); const n = Math.floor(Date.now() / 864e5); return [0, 1, 2].map(k => pool[(n * 3 + k * 11) % pool.length]); }
@@ -321,6 +322,16 @@ async function learnRun(a, c) {
   const { body, sess, store } = c, post = c.method === 'POST', CR = getCR();
   const w = await getWal(c, sess.email, sess.name), ek = w.ek;
   if (a === 'wallet') { await saveWal(c, w); return [200, { wallet: pubWal(w) }]; }
+  if (a === 'stake' || a === 'unstake') {
+    if (!post) return [405, { error: 'Method not allowed' }];
+    if (c.limited('pointstake', 20, 3600e3)) return [429, { error: 'Too many staking actions. Please wait.' }];
+    const amount = Math.round((Number(body.amount) || 0) * 100) / 100;
+    if (!Number.isFinite(amount) || amount <= 0 || amount > 100000000) return [400, { error: 'Enter a valid points amount.' }];
+    w.staked = Math.max(0, Number(w.staked) || 0);
+    if (a === 'stake') { if (amount > w.bal) return [400, { error: 'Not enough available points.' }]; w.staked += amount; ledger(w, 'Staked points', -amount, { kind: 'stake' }); }
+    else { if (amount > w.staked) return [400, { error: 'You cannot unstake more points than you have staked.' }]; w.staked -= amount; ledger(w, 'Unstaked points', amount, { kind: 'unstake' }); }
+    await saveWal(c, w); return [200, { wallet: pubWal(w), action: a, amount }];
+  }
   if (a === 'learn') {
     const lp = await getLp(c, ek), dq = dailyQs(CR);
     return [200, { courses: CR.COURSES.map(co => ({ id: co.id, level: co.level, name: co.name, summary: co.summary, modules: co.modules.map(m => ({ id: m.id, title: m.title, lesson: m.lesson, q: m.q.map(stripQ) })), final: co.final.map(stripQ) })),
@@ -557,6 +568,7 @@ const ROUTES = {
     const ex = await getContact(env, email); if (ex && ex.pw) return J({ error: 'An account with this email already exists. Log in instead.' }, 409);
     const patch = { name, pw: await hashPw(env, pw), member: true, termsAt: new Date().toISOString() }; if (b.marketing) { patch.marketing = true; patch.unsub = false; }
     await upsert(env, email, patch, 'signup'); try { await afSignup(env, b.ref, email); } catch (e) { }
+    try { await grantSignupRewards(env, email, name); } catch (e) { }
     try { await mailSend(env, fetch, email, 'Welcome to Super Intelligence', 'Hi ' + name + ',\n\nYour Super Intelligence account has been created successfully. You can now sign in, explore the Academy, track your points wallet and access the community features available to your membership.\n\nService emails are used for account and transaction updates. Marketing messages are sent only if you opted in during registration.\n\nSuper Intelligence'); } catch (e) { }
     return authReply(env, email, name);
   },
@@ -579,6 +591,7 @@ const ROUTES = {
     const email = String(t.email).toLowerCase(), name = clean(t.name || email.split('@')[0], 80), ex = await getContact(env, email);
     const patch = { member: true, facebook: true, lastLogin: new Date().toISOString() }; if (!ex || !ex.name) patch.name = name; if (b.marketing) { patch.marketing = true; patch.unsub = false; }
     const c = await upsert(env, email, patch, 'facebook'); try { if (!ex) await afSignup(env, b.ref, email); } catch (e) { }
+    if (!ex || !ex.signupBonusGranted) { try { await grantSignupRewards(env, email, c.name); } catch (e) { } }
     if (!ex) { try { await mailSend(env, fetch, email, 'Welcome to Super Intelligence', 'Hi ' + c.name + ',\n\nYour Super Intelligence account has been created successfully. Explore the Academy, your points wallet and the community features available to your membership.\n\nSuper Intelligence'); } catch (e) { } }
     return authReply(env, email, c.name);
   },
@@ -592,6 +605,7 @@ const ROUTES = {
     const email = String(t.email).toLowerCase(), name = clean(t.name || email.split('@')[0], 80), ex = await getContact(env, email);
     const patch = { member: true, google: true, lastLogin: new Date().toISOString() }; if (!ex || !ex.name) patch.name = name; if (b.marketing) { patch.marketing = true; patch.unsub = false; }
     const c = await upsert(env, email, patch, 'google'); try { if (!ex) await afSignup(env, b.ref, email); } catch (e) { }
+    if (!ex || !ex.signupBonusGranted) { try { await grantSignupRewards(env, email, c.name); } catch (e) { } }
     if (!ex) { try { await mailSend(env, fetch, email, 'Welcome to Super Intelligence', 'Hi ' + c.name + ',\n\nYour Super Intelligence account has been created successfully. Explore the Academy, your points wallet and the community features available to your membership.\n\nSuper Intelligence'); } catch (e) { } }
     return authReply(env, email, c.name);
   },
@@ -1004,6 +1018,18 @@ function tkMe(s, id, now) {
   const u = tkU(s, id); tkSettle(s, u, now);
   return { me: id, tok: u.tok, stk: u.stk, locked: u.locked, pending: u.accr, bought: u.bought, price: tkPrice(s.sold), value: (u.tok + u.stk + u.locked) * tkPrice(s.sold),
     orders: s.orders.filter(o => o.uid === id).slice(-30), p2p: s.p2p.filter(o => o.seller === id || o.buyer === id || o.s === 'open').slice(-40) };
+}
+
+async function grantSignupRewards(env, email, name) {
+  const e = String(email || '').trim().toLowerCase(); if (!emailOk(e)) return false;
+  const contact = await getContact(env, e); if (!contact || contact.signupBonusGranted) return false;
+  const store = kvStore(env), ctx = { store, ekey: value => sha256hex(String(value).trim().toLowerCase()) };
+  const w = await getWal(ctx, e, name);
+  if (!w.signupBonusGranted) { ledger(w, 'New member signup reward', 999.99, { kind: 'signup_bonus' }); w.signupBonusGranted = true; await saveWal(ctx, w); }
+  const state = await tkLoad(env, store), u = tkU(state, e); tkSettle(state, u, Date.now());
+  if (!u.signupBonusGranted) { u.tok += 111.111; u.signupBonusGranted = true; state.log.unshift({ at: Date.now(), type: 'signup_bonus', email: e, amount: 111.111 }); await tkSave(env, store, state); }
+  await upsert(env, e, { signupBonusGranted: true, signupBonusAt: new Date().toISOString() });
+  return true;
 }
 
 /* ===== NOWPayments automatic payments + Brevo/Resend notification mail ===== */
