@@ -4714,7 +4714,7 @@ const C={sym:'BTCUSDT',iv:'1h',lib:null,chart:null,ser:null,msg:''};
 function loadLib(){if(window.LightweightCharts)return Promise.resolve(true);if(C.lib)return C.lib;
  const add=u=>new Promise((ok,no)=>{const s=document.createElement('script');s.src=u;s.onload=ok;s.onerror=no;document.head.appendChild(s)});
  C.lib=add('https://unpkg.com/lightweight-charts@4.1.3/dist/lightweight-charts.standalone.production.js').catch(()=>add('https://cdn.jsdelivr.net/npm/lightweight-charts@4.1.3/dist/lightweight-charts.standalone.production.js')).then(()=>!!window.LightweightCharts,()=>false);return C.lib}
-async function candles(){const s=SYM.find(x=>x[0]===C.sym);
+async function candles(){if(C.sym.indexOf('SYN:')===0&&window.SYN)return window.SYN.candles(C.sym,C.iv);const s=SYM.find(x=>x[0]===C.sym);
  try{const k=await jget('https://api.binance.com/api/v3/klines?symbol='+C.sym+'&interval='+C.iv+'&limit=200');return k.map(x=>({time:Math.floor(x[0]/1000),open:+x[1],high:+x[2],low:+x[3],close:+x[4]}))}
  catch(e){const k=await jget('https://api.coingecko.com/api/v3/coins/'+s[2]+'/ohlc?vs_currency=usd&days='+(C.iv==='1d'?90:14));return k.map(x=>({time:Math.floor(x[0]/1000),open:x[1],high:x[2],low:x[3],close:x[4]}))}}
 const dark=()=>document.documentElement.getAttribute('data-theme')==='dark'||(!document.documentElement.getAttribute('data-theme')&&matchMedia('(prefers-color-scheme:dark)').matches);
@@ -4723,8 +4723,8 @@ async function draw(){const el=document.getElementById('c28');if(!el)return;C.ms
  let data;try{data=await candles()}catch(e){if(m)m.textContent='Candles unavailable right now (price feed blocked or busy). Try again shortly.';return}
  if(C.chart){try{C.chart.remove()}catch(e){}C.chart=null}
  const d=dark();C.chart=LightweightCharts.createChart(el,{width:el.clientWidth,height:300,layout:{background:{color:d?'#122227':'#ffffff'},textColor:d?'#8FA6AC':'#5B6E74'},grid:{vertLines:{color:d?'#1A2F35':'#E4EBEA'},horzLines:{color:d?'#1A2F35':'#E4EBEA'}},timeScale:{timeVisible:true},rightPriceScale:{borderVisible:false}});
- C.ser=C.chart.addCandlestickSeries({upColor:'#1F7A4D',downColor:'#B3342B',borderVisible:false,wickUpColor:'#1F7A4D',wickDownColor:'#B3342B'});C.ser.setData(data);C.chart.timeScale().fitContent();if(m)m.textContent=C.sym.replace('USDT','/USD')+' · '+C.iv+' candles · free Binance data';}
-const panel=()=>'<div class="panel" id="c28w" style="margin-top:14px"><div class="row sb"><h3>Live chart</h3><div class="row">'+SYM.map(s=>'<button class="btn sm'+(C.sym===s[0]?' pri':'')+'" data-act="c28sym" data-v="'+s[0]+'">'+s[1]+'</button>').join('')+'<button class="btn sm'+(C.iv==='1h'?' pri':'')+'" data-act="c28iv" data-v="1h">1h</button><button class="btn sm'+(C.iv==='1d'?' pri':'')+'" data-act="c28iv" data-v="1d">1d</button></div></div><div id="c28" style="width:100%;height:300px;margin-top:10px"></div><div class="small muted" id="c28m" style="margin-top:6px">Loading chart…</div></div>';
+ C.ser=C.chart.addCandlestickSeries({upColor:'#1F7A4D',downColor:'#B3342B',borderVisible:false,wickUpColor:'#1F7A4D',wickDownColor:'#B3342B'});C.ser.setData(data);C.chart.timeScale().fitContent();if(m)m.textContent=C.sym.indexOf('SYN:')===0?C.sym.slice(4)+' · '+C.iv+' candles · SIMULATED practice market (internal engine)':C.sym.replace('USDT','/USD')+' · '+C.iv+' candles · free Binance data';}
+const ALL=()=>SYM.concat((window.SYN?window.SYN.list:[]).map(x=>[x[0],x[1],'']));const panel=()=>'<div class="panel" id="c28w" style="margin-top:14px"><div class="row sb"><h3>Live chart</h3><div class="row">'+ALL().map(s=>'<button class="btn sm'+(C.sym===s[0]?' pri':'')+'" data-act="c28sym" data-v="'+s[0]+'">'+s[1]+'</button>').join('')+'<button class="btn sm'+(C.iv==='1h'?' pri':'')+'" data-act="c28iv" data-v="1h">1h</button><button class="btn sm'+(C.iv==='1d'?' pri':'')+'" data-act="c28iv" data-v="1d">1d</button></div></div><div id="c28" style="width:100%;height:300px;margin-top:10px"></div><div class="small muted" id="c28m" style="margin-top:6px">Loading chart…</div></div>';
 function mount(){const t=S.tab;if(S.page||(t!=='freehub'&&t!=='signals'&&t!=='trader'))return;if(document.getElementById('c28w'))return;
  const host=t==='freehub'?document.getElementById('fh-top'):document.querySelector('main');if(!host)return;
  if(t==='freehub')host.insertAdjacentHTML('afterbegin',panel());else{const f=host.firstElementChild;f?f.insertAdjacentHTML('afterend',panel()):host.insertAdjacentHTML('afterbegin',panel())}draw()}
@@ -4744,6 +4744,65 @@ function paintStats(){const el=document.getElementById('c28s');if(!el)return;con
 const old=V.freehub;V.freehub=function(){const h=old.apply(this,arguments);setTimeout(()=>{const fh=document.getElementById('fh-top');if(fh&&!document.getElementById('c28s')){fh.insertAdjacentHTML('afterbegin','<div class="panel" id="c28s" style="margin-bottom:12px"></div>');paintStats();stats()}},60);return h};
 const rr=render;render=function(){rr.apply(this,arguments);setTimeout(mount,140)};
 setTimeout(stats,1500);
+})();
+</script>
+<script>
+(function(){
+/* ===== r29: internally operated synthetic indices (deterministic simulation) + no-key market context (Fear & Greed, DefiLlama, mempool.space) ===== */
+const V=window.VIEWS||VIEWS;
+const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const nf=(n,d=2)=>Number(n||0).toLocaleString('en-US',{minimumFractionDigits:d,maximumFractionDigits:d});
+const jget=(u,ms)=>{const c=new AbortController(),t=setTimeout(()=>c.abort(),ms||8000);return fetch(u,{signal:c.signal}).then(r=>{clearTimeout(t);if(!r.ok)throw new Error('HTTP '+r.status);return r.json()}).catch(e=>{clearTimeout(t);throw e})};
+/* ---- synthetic engine: same prices for every visitor. One tick = 15 s from a fixed start; seeded generator; no outside data. ---- */
+const EP=Date.UTC(2026,10,1),TICK=15000,CK=5760;/* checkpoint every day */
+const IDX=[['VOL10','Volatility 10 Index',1000,{v:.10}],['VOL25','Volatility 25 Index',2000,{v:.25}],['VOL75','Volatility 75 Index',400,{v:.75}],['VOL100','Volatility 100 Index',800,{v:1}],['BOOM500','Boom 500 Index',5000,{boom:500}],['CRASH500','Crash 500 Index',5000,{crash:500}]];
+const TPY=365*24*240;
+function seedOf(id){let h=2166136261;for(let i=0;i<id.length;i++){h^=id.charCodeAt(i);h=Math.imul(h,16777619)}return h>>>0}
+function rnd(st){st.a=(st.a+0x6D2B79F5)>>>0;let t=st.a;t=Math.imul(t^t>>>15,t|1);t^=t+Math.imul(t^t>>>7,t|61);return((t^t>>>14)>>>0)/4294967296}
+function gauss(st){let u=rnd(st);if(u<1e-12)u=1e-12;const v=rnd(st);return Math.sqrt(-2*Math.log(u))*Math.cos(2*Math.PI*v)}
+function stepOf(def,st){/* advances one tick, returns new price */
+ const p=def[3];let r;
+ if(p.v){r=gauss(st)*p.v/Math.sqrt(TPY)-0.5*p.v*p.v/TPY}
+ else{const n=p.boom||p.crash,sig=.00015,jump=.004,drift=jump/n;const s=p.boom?1:-1;r=gauss(st)*sig-s*drift;if(rnd(st)<1/n)r+=s*jump*(0.6+0.8*rnd(st))}
+ st.p=st.p*Math.exp(r);return st.p}
+const CKS={};/* id -> array of {a,p} states at tick k*CK */
+function stateAt(def,tick){const id=def[0];let c=CKS[id];if(!c){c=CKS[id]=[{a:seedOf(id),p:def[2]}]}
+ const need=Math.floor(tick/CK);while(c.length<=need){const s=Object.assign({},c[c.length-1]);for(let i=0;i<CK;i++)stepOf(def,s);c.push({a:s.a,p:s.p})}
+ return Object.assign({},c[need])}
+const nowTick=()=>Math.floor((Date.now()-EP)/TICK);
+function priceAt(def,tick){const s=stateAt(def,tick);for(let i=Math.floor(tick/CK)*CK;i<tick;i++)stepOf(def,s);return s.p}
+function candles(sym,iv){const id=sym.replace('SYN:',''),def=IDX.find(x=>x[0]===id);if(!def)return[];
+ const per=iv==='1d'?5760:240,n=nowTick(),bars=200,startBar=Math.max(0,Math.floor(n/per)-bars+1),t0=startBar*per;
+ const s=stateAt(def,t0);for(let i=Math.floor(t0/CK)*CK;i<t0;i++)stepOf(def,s);
+ const out=[];let cur=null;
+ for(let t=t0;t<=n;t++){const pr=t===0?def[2]:stepOf(def,s);const b=Math.floor(t/per);
+  if(!cur||cur.b!==b){if(cur)out.push(cur.c);cur={b:b,c:{time:Math.floor((EP+b*per*TICK)/1000),open:pr,high:pr,low:pr,close:pr}}}
+  else{const c=cur.c;c.high=Math.max(c.high,pr);c.low=Math.min(c.low,pr);c.close=pr}}
+ if(cur)out.push(cur.c);return out}
+const sma=(a,n)=>a.length<n?null:a.slice(-n).reduce((x,y)=>x+y,0)/n;
+function rsi(c,n=14){if(c.length<n+1)return null;let g=0,l=0;for(let i=c.length-n;i<c.length;i++){const d=c[i]-c[i-1];d>0?g+=d:l-=d}if(!l)return 100;return 100-100/(1+g/l)}
+function sig(cl){const a=sma(cl,20),b=sma(cl,50),r=rsi(cl);if(a==null||b==null||r==null)return'WAIT';let sc=a>b?1:-1;if(r<35)sc++;else if(r>65)sc--;return sc>0?'BUY':sc<0?'SELL':'HOLD'}
+const sgp=s=>'<span class="pill '+(s==='BUY'?'good':s==='SELL'?'bad':'warn')+'">'+s+'</span>';
+window.SYN={list:IDX.map(x=>['SYN:'+x[0],x[0],x[1]]),candles:(s,iv)=>candles(s,iv),price:id=>priceAt(IDX.find(x=>x[0]===id),nowTick()),_engine:{stepOf,seedOf,IDX,TPY}};
+function synPanel(){const rows=IDX.map(d=>{const cs=candles(d[0],'1h'),cl=cs.map(c=>c.close),last=cl[cl.length-1],prev=cl[Math.max(0,cl.length-25)],ch=prev?(last/prev-1)*100:0;
+  return '<tr><td><b>'+d[0]+'</b><div class="small muted">'+esc(d[1])+'</div></td><td class="mono">'+nf(last,2)+'</td><td class="'+(ch>=0?'up':'dn')+'">'+(ch>=0?'+':'')+nf(ch,2)+'%</td><td>'+sgp(sig(cl))+'</td></tr>'}).join('');
+ return '<div class="row sb"><h3>Synthetic indices (practice market)</h3><span class="pill gold">simulated</span></div><div class="tw"><table><tr><th>Index</th><th>Price</th><th>24h</th><th>Signal</th></tr>'+rows+'</table></div><div class="note" style="margin-top:10px">These prices are generated by our own engine, not a real market. Every visitor sees the same numbers. The 20/50 average and RSI signals are computed from them. They are for practising only. Because the engine has no built-in edge, no strategy can be expected to win here.</div>'}
+/* ---- market context: free, no key ---- */
+const X={fng:null,chains:null,fees:null,st:{fng:null,llama:null,mempool:null}};
+async function loadCtx(){
+ try{const j=await jget('https://api.alternative.me/fng/?limit=2');X.fng=j.data;X.st.fng=true}catch(e){X.st.fng=false}
+ try{const j=await jget('https://api.llama.fi/v2/chains');X.chains=j.filter(c=>c.tvl>0).sort((a,b)=>b.tvl-a.tvl).slice(0,5);X.st.llama=true}catch(e){X.st.llama=false}
+ try{const f=await jget('https://mempool.space/api/v1/fees/recommended');X.fees=f;X.st.mempool=true}catch(e){X.st.mempool=false}
+ paintCtx()}
+const dot=v=>v===true?'<span class="plug on"><i></i>online</span>':v===false?'<span class="plug idle"><i></i>unreachable</span>':'<span class="plug off"><i></i>loading</span>';
+function paintCtx(){const el=document.getElementById('x29c');if(!el)return;
+ const f=X.fng&&X.fng[0],y=X.fng&&X.fng[1];
+ el.innerHTML='<h3>Market context (free, no key)</h3><div class="grid" style="margin-top:8px"><div class="stat"><div class="k">Crypto Fear &amp; Greed '+dot(X.st.fng)+'</div><div class="v">'+(f?esc(f.value)+' · '+esc(f.value_classification):'—')+'</div><div class="small muted">'+(y?'Yesterday '+esc(y.value):'0 = extreme fear, 100 = extreme greed')+'</div></div>'+
+  '<div class="stat"><div class="k">Bitcoin fees (mempool.space) '+dot(X.st.mempool)+'</div><div class="v">'+(X.fees?X.fees.fastestFee+' sat/vB':'—')+'</div><div class="small muted">'+(X.fees?'Economy '+X.fees.economyFee+' · Normal '+X.fees.halfHourFee:'')+'</div></div></div>'+
+  '<div style="margin-top:10px"><div class="small muted">Largest chains by value locked (DefiLlama) '+dot(X.st.llama)+'</div>'+(X.chains?'<div class="tw"><table><tr><th>Chain</th><th>TVL (USD)</th></tr>'+X.chains.map(c=>'<tr><td>'+esc(c.name)+'</td><td class="mono">$'+nf(c.tvl/1e9,2)+' bn</td></tr>').join('')+'</table></div>':'')+'</div>'}
+function paintSyn(){const el=document.getElementById('x29s');if(el)el.innerHTML=synPanel()}
+const old=V.freehub;V.freehub=function(){const h=old.apply(this,arguments);setTimeout(()=>{const top=document.getElementById('fh-top');if(top&&!document.getElementById('x29s')){top.insertAdjacentHTML('beforeend','<div class="panel" id="x29s" style="margin-top:12px"></div><div class="panel" id="x29c" style="margin-top:12px">Loading…</div>');paintSyn();paintCtx();loadCtx()}},90);return h};
+setInterval(()=>{if(document.getElementById('x29s'))paintSyn()},15000);
 })();
 </script>
 </body></html>
