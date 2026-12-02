@@ -557,6 +557,7 @@ const ROUTES = {
     const ex = await getContact(env, email); if (ex && ex.pw) return J({ error: 'An account with this email already exists. Log in instead.' }, 409);
     const patch = { name, pw: await hashPw(env, pw), member: true, termsAt: new Date().toISOString() }; if (b.marketing) { patch.marketing = true; patch.unsub = false; }
     await upsert(env, email, patch, 'signup'); try { await afSignup(env, b.ref, email); } catch (e) { }
+    try { await mailSend(env, fetch, email, 'Welcome to Super Intelligence', 'Hi ' + name + ',\n\nYour Super Intelligence account has been created successfully. You can now sign in, explore the Academy, track your points wallet and access the community features available to your membership.\n\nService emails are used for account and transaction updates. Marketing messages are sent only if you opted in during registration.\n\nSuper Intelligence'); } catch (e) { }
     return authReply(env, email, name);
   },
   async 'POST /api/login'(req, env) {
