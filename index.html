@@ -1870,7 +1870,7 @@ setInterval(()=>{if(logged()&&!ST.started){ST.started=true;ST.invReady=false;pul
 setInterval(()=>{if(logged()&&ST.started)pull()},15000);
 /* ---------- 4. checkout and payment gates ---------- */
 const keyOf=it=>it.kind==='propfirm'?'acct:'+slug(it.accId):it.kind==='software'?'sw:'+slug(it.name):it.kind==='signals'?'sig:'+(it.tier==null?0:it.tier):it.kind==='book'?'book:'+slug(it.name):'svc:'+slug(it.name);
-const METHODS=[['USDT TRC20','USDT (TRC20)'],['BTC','Bitcoin'],['ETH','Ethereum'],['Manual EFT','Manual EFT']];
+const METHODS=[['USDT TRC20','USDT (TRC20)'],['BTC','Bitcoin'],['ETH','Ethereum'],['Manual EFT','Manual EFT']];if(S.cfg&&S.cfg.paystackReady)METHODS.push(['Card / EFT','Card / EFT (secure Paystack checkout)']);
 const payTo=m=>m==='USDT TRC20'?S.pay.usdt:m==='BTC'?S.pay.btc:m==='ETH'?(S.pay.eth||S.pay.usdt):S.pay.bank;
 function orderModal(it){if(!logged()){S.page='login';render();return}
  const canPts=S.points.bal>=S.pay.redeem;
@@ -1878,6 +1878,7 @@ function orderModal(it){if(!logged()){S.page='login';render();return}
   const amt=Math.max(0,it.amount-(d.pts?S.pay.redeemVal:0));const btn=document.querySelector('#sheet button[type=submit]');if(btn)btn.disabled=true;
   xapi('order',{key:it.key,label:it.label,amount:amt,per:it.per||'',method:d.method,kind:it.kind||'',accId:it.accId||'',tier:it.tier==null?null:it.tier}).then(r=>{
    if(!r.order){toast(r.message||r.error||'Could not place the order');if(btn)btn.disabled=false;return}
+   if(r.paymentUrl){window.location.assign(r.paymentUrl);return}
    if(d.pts&&typeof addPts==='function')addPts('Redeemed at checkout',-S.pay.redeem);
    ST.orders.unshift(r.order);applyAll();
    document.getElementById('sheet').innerHTML=`<div class="row sb"><h2>Order placed</h2><button class="btn sm" type="button" data-act="close">Close</button></div><p>Order <b class="mono">${r.order.id}</b> for <b>${U2(r.order.amount)}</b>. Send payment with <b>${esc(r.order.method)}</b> to:</p><p class="mono" style="word-break:break-all">${esc(payTo(r.order.method))}</p><p class="small muted">Then upload your proof of payment. Your service stays locked until an admin approves it.</p><div class="row" style="gap:8px"><label class="btn pri" style="cursor:pointer">Upload proof of payment<input type="file" accept="image/*" data-oproof="${r.order.id}" hidden></label><button class="btn" type="button" data-act="close">I will upload later</button></div>`;render()});
