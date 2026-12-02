@@ -1,0 +1,15 @@
+name = "super-intelligence-v2"
+main = "worker-with-site.js"
+compatibility_date = "2024-11-01"
+
+[[kv_namespaces]]
+binding = "SI_KV"
+id = "ccac78095a9648cea39132d29bd7ecf3"
+
+[[d1_databases]]
+binding = "DB"
+database_name = "si-robots"
+database_id = "e6b4f3d3-4ca9-4395-942f-2d9b165dc5a6"
+
+[triggers]
+crons = ["* * * * *"]
