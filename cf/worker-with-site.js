@@ -301,7 +301,7 @@ async function qa(c) {
 }
 
 /* ---------- academy, exams, points wallet and peer-to-peer points ---------- */
-const getCR = () => (typeof __courses !== 'undefined' ? __courses : require('./courses'));
+const getCR = () => __courses;
 const LEARN_ACTS = { learn: 1, quiz: 1, survey: 1, daily: 1, wallet: 1, wsend: 1, wearn: 1, wadmin: 1 };
 const dayStr = () => new Date().toISOString().slice(0, 10);
 async function getWal(c, email, name) {
