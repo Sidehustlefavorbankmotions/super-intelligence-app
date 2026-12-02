@@ -1,0 +1,16 @@
+name: Validate Cloudflare Worker
+on:
+  pull_request:
+    branches:
+      - main
+    paths:
+      - 'cf/worker-with-site.js'
+      - '.github/workflows/validate-worker.yml'
+jobs:
+  syntax:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Validate Worker JavaScript
+        working-directory: cf
+        run: node --check worker-with-site.js
