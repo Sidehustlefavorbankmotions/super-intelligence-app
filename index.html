@@ -4675,7 +4675,7 @@ const rval=r=>r.cash+Object.keys(r.pos).reduce((a,k)=>a+r.pos[k]*((D.px[k]||{}).
 const CAT=[['ccxt/ccxt','Connector','One API for 100+ crypto exchanges (prices, orders)','MIT'],['freqtrade/freqtrade','Robot','Free crypto trading bot with backtesting and paper mode','GPL-3.0'],['freqtrade/freqtrade-strategies','Signals','Ready-made strategies for Freqtrade','GPL-3.0'],['hummingbot/hummingbot','Robot','Market-making and arbitrage bots','Apache-2.0'],['jesse-ai/jesse','Robot','Python trading framework with backtests','MIT'],['kernc/backtesting.py','Backtest','Test a strategy on past prices','AGPL-3.0'],['OpenBB (OpenBB-finance)','Data','Open data platform for markets and AI agents','see repo'],['tradingview/lightweight-charts','Charts','Free TradingView chart library for the website','Apache-2.0'],['Bitvested/ta.py','Indicators','151 indicators (RSI, MACD and more)','MIT'],['PyTrader (TheSnowGuru)','Connector','Link MetaTrader 4/5 to Python','none stated']];
 const dot=v=>v===true?'<span class="plug on"><i></i>online</span>':v===false?'<span class="plug idle"><i></i>unreachable</span>':'<span class="plug off"><i></i>standby</span>';
 const sgp=s=>'<span class="pill '+(s==='BUY'?'good':s==='SELL'?'bad':'warn')+'">'+s+'</span>';
-function strip(){const m=document.querySelector('main');if(!m||S.page)return;if(S.tab==='freehub')return;let el=document.getElementById('fh-strip');
+function strip(){const m=document.querySelector('main');if(!m||!S.role)return;if(S.tab==='freehub')return;let el=document.getElementById('fh-strip');
  const parts=CR.slice(0,3).map(c=>{const p=D.px[c[1]],s=D.sig[c[1]];return p?'<span class="mono">'+c[1]+' '+num(p.p,p.p<10?4:2)+'</span> <span class="'+(p.ch>=0?'up':'dn')+' small">'+(p.ch>=0?'+':'')+num(p.ch,2)+'%</span> '+(s?sgp(s.s):''):''}).filter(Boolean);
  const n=Object.values(D.src).filter(v=>v===true).length;
  const h='<div class="panel row sb" id="fh-strip" style="margin-top:14px;gap:8px"><div class="small"><b>Free data hub</b> · '+n+' live source'+(n===1?'':'s')+' · '+(parts.length?parts.join(' &nbsp;|&nbsp; '):'loading prices…')+'</div><button class="btn sm" data-act="fhopen">Open hub</button></div>';
@@ -4735,7 +4735,7 @@ async function draw(){const el=document.getElementById('c28');if(!el)return;C.ms
  let rs='';try{let g=0,l=0;for(let i=cls.length-14;i<cls.length;i++){const d=cls[i]-cls[i-1];d>0?g+=d:l-=d}rs=' · RSI(14) '+(l?(100-100/(1+g/l)).toFixed(0):'100')}catch(e){}
  C.chart.timeScale().fitContent();if(m)m.textContent=C.sym.indexOf('SYN:')===0?C.sym.slice(4)+' · '+C.iv+' candles · SIMULATED practice market (internal engine)'+rs+' · orange = 20 avg, blue = 50 avg':C.sym.replace('USDT','/USD')+' · '+C.iv+' candles · free Binance data'+rs+' · orange = 20 avg, blue = 50 avg';}
 const ALL=()=>SYM.concat((window.SYN?window.SYN.list:[]).map(x=>[x[0],x[1],'']));const panel=()=>'<div class="panel" id="c28w" style="margin-top:14px"><div class="row sb"><h3>Live chart</h3><div class="row">'+ALL().map(s=>'<button class="btn sm'+(C.sym===s[0]?' pri':'')+'" data-act="c28sym" data-v="'+s[0]+'">'+s[1]+'</button>').join('')+'<button class="btn sm'+(C.iv==='1h'?' pri':'')+'" data-act="c28iv" data-v="1h">1h</button><button class="btn sm'+(C.iv==='1d'?' pri':'')+'" data-act="c28iv" data-v="1d">1d</button></div></div><div id="c28" style="width:100%;height:300px;margin-top:10px"></div><div class="small muted" id="c28m" style="margin-top:6px">Loading chart…</div></div>';
-function mount(){const t=S.tab;if(S.page||(t!=='freehub'&&t!=='signals'&&t!=='trader'))return;if(document.getElementById('c28w'))return;
+function mount(){const t=S.tab;if(!S.role||(t!=='freehub'&&t!=='signals'&&t!=='trader'))return;if(document.getElementById('c28w'))return;
  const host=t==='freehub'?document.getElementById('fh-top'):document.querySelector('main');if(!host)return;
  if(t==='freehub')host.insertAdjacentHTML('afterbegin',panel());else{const f=host.firstElementChild;f?f.insertAdjacentHTML('afterend',panel()):host.insertAdjacentHTML('afterbegin',panel())}draw()}
 Object.assign(EXT,{c28sym(v){C.sym=v;rebuild()},c28iv(v){C.iv=v;rebuild()}});
@@ -4842,6 +4842,57 @@ Object.assign(EXT,{
  jncsv(){const a=load(),q=s=>'"'+String(s).replace(/"/g,'""').replace(/^([=+\-@])/,"'$1")+'"';const rows=[['date','pair','side','entry','exit','size','fees','result','note']].concat(a.map(t=>[t.d,t.p,t.side,t.entry,t.exit,t.size,t.fee,pl(t).toFixed(4),t.note]));
   const b=new Blob([rows.map(r=>r.map(q).join(',')).join('\n')],{type:'text/csv'}),u=URL.createObjectURL(b),l=document.createElement('a');l.href=u;l.download='trading-journal.csv';document.body.appendChild(l);l.click();l.remove();setTimeout(()=>URL.revokeObjectURL(u),2000)}});
 ['client','admin'].forEach(role=>{const N=NAV[role]||[];if(N[0]&&!N[0][1].some(x=>x[0]==='journal'))N[0][1].push(['journal','Trading journal'])});
+})();
+</script>
+<script>
+(function(){
+/* ===== r31: live bridge. On the real server (SI_LIVE) the older token pages show SERVER numbers (price, sold, raised, my SIT, orders, deposit addresses) and send their orders, staking and admin actions to the server ledger. Practice-only features are switched off and labelled. ===== */
+if(!window.SI_LIVE||!window.SITOK||!window.EXT)return;
+const EXT=window.EXT,T=SITOK.state();
+const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const num=(n,d=2)=>Number(n||0).toLocaleString('en-US',{minimumFractionDigits:d,maximumFractionDigits:d});
+const call=b=>fetch('/api/x?a=tok',{method:'POST',headers:{'Content-Type':'application/json'},credentials:'same-origin',body:JSON.stringify(b)}).then(async r=>{const j=await r.json().catch(()=>({}));if(!r.ok)throw new Error(j.error||'Request failed');return j});
+const BRIDGED=['launch','crypto','presale','staking','tokadmin','tokex'],PRACTICE=['bex','swap','p2p','tokbot','tokwallet'];
+const ck=c=>c.includes('TRC20')?'USDT_TRC20':c.includes('ERC20')?'USDT_ERC20':c==='BTC'?'BTC':c==='ETH'?'ETH':'SOL';
+/* one-time clean start: remove the simulated history the browser build had made up */
+try{if(!localStorage.getItem('si_tok_live_v1')){T.bars=[];T.hist=[[Date.now(),SITOK.P0]];T.feed=[];T.sells=[];T.me.lessons={};T.me.earned=0;T.bot={on:false,usd:1,every:60,next:0,n:0,pts:true};localStorage.setItem('si_tok_live_v1','1')}}catch(e){}
+let busy=false,lastErr='',lastSig='';
+const mapO=o=>({id:o.id,uid:o.uid,usd:o.usd,coin:o.chain,tok:o.tok||0,s:o.st==='approved'?'approved':(o.st==='rejected'||o.st==='failed'||o.st==='expired')?'rejected':'pending',at:o.at,tx:o.tx||'(none yet)'});
+async function sync(){if(busy)return false;busy=true;
+ try{const p=await call({k:'pub'});T.sold=p.sold;T.raised=p.raised;T.rPT=p.rPT||0;T.pools.refl=p.pools.refl;T.pools.liq=p.pools.liq;T.pools.mkt=p.pools.mkt;T.pools.bb=p.pools.agent;T.pools.tax=p.pools.refl+p.pools.liq+p.pools.mkt+p.pools.agent;if(p.addr)Object.keys(T.addr).forEach(k=>{T.addr[k]=p.addr[k]||''});
+  T.ag.forEach(a=>{a.usd=0;a.req=0});T.bot.on=false;
+  if(S.role){const m=await call({k:'me'});T.me.tok=m.tok;T.me.stk=m.stk;T.me.rew=m.pending;T.me.pp=T.rPT;
+   if(S.role==='admin'){const i=await call({k:'inbox'});T.orders=i.all.map(mapO)}else T.orders=m.orders.map(mapO)}
+  lastErr=''}catch(e){lastErr=e.message}
+ busy=false;const sig=JSON.stringify([T.sold,T.raised,T.addr,T.orders.map(o=>o.id+o.s),T.me.tok,T.me.stk,lastErr]);const ch=sig!==lastSig;lastSig=sig;return ch}
+const after=()=>sync().then(()=>{try{render()}catch(e){}});
+const need=()=>{if(!S.role){toast('Please sign in first');return false}return true};
+const off=m=>()=>toast(m||'Practice feature. It is not connected to real balances. Use the Live ledger page.');
+const st={pend:null};
+Object.assign(EXT,{
+ preorder(){if(!need())return;const usd=+(document.getElementById('pre-usd')||{}).value||0,coin=(document.getElementById('pre-coin')||{}).value||'';if(!(usd>=5)){toast('Minimum order is $5');return}
+  sync().then(()=>{const key=ck(coin),addr=T.addr[key];if(!addr){toast('Deposits for that coin are not switched on yet. Ask the admin.');return}
+  st.pend={usd,chain:key};const e=document.getElementById('pre-ord');if(e)e.innerHTML='<div class="panel" style="margin-top:8px"><b>Pay $'+num(usd)+' in '+esc(coin)+'</b><div class="small">Send the crypto value of <b>$'+num(usd)+'</b> to:<br><code style="word-break:break-all">'+esc(addr)+'</code><br>Send only on the '+esc(key.replace('_',' '))+' network.</div><label>Transaction hash<input id="pre-tx" placeholder="paste hash after sending"></label><button class="btn sm pri" data-act="pretx" data-v="x">I have paid</button></div>'})},
+ pretx(){if(!need()||!st.pend)return;const h=((document.getElementById('pre-tx')||{}).value||'').trim();if(h.length<8){toast('Paste the transaction hash');return}
+  call({k:'order',usd:st.pend.usd,chain:st.pend.chain,tx:h}).then(r=>{toast('Sent to admin for confirmation');const e=document.getElementById('pre-ord');if(e)e.innerHTML='<div class="small">Order #'+esc(r.order.id)+' submitted. Status: pending admin confirmation.</div>';const oid=r.order.id;st.pend=null;return after().then(()=>{const e2=document.getElementById('pre-ord');if(e2)e2.innerHTML='<div class="small">Order #'+esc(oid)+' submitted. Status: pending admin confirmation.</div>'})}).catch(e=>toast(e.message))},
+ stake(){if(!need())return;call({k:'stake',amt:+(document.getElementById('st-n')||{}).value||0}).then(after).catch(e=>toast(e.message))},
+ unstake(){if(!need())return;call({k:'unstake',amt:+(document.getElementById('st-n')||{}).value||0}).then(after).catch(e=>toast(e.message))},
+ stclaim(){if(!need())return;call({k:'claim'}).then(r=>{toast('Claimed '+num(r.claimed,6)+' SIT');return after()}).catch(e=>toast(e.message))},
+ adsave(){const A={};Object.keys(T.addr).forEach(k=>{A[k]=((document.getElementById('ad-'+k)||{}).value||'').trim()});call({k:'setaddr',addr:A}).then(()=>{toast('Addresses saved');return after()}).catch(e=>toast(e.message))},
+ adok(v){call({k:'approve',id:String(v)}).then(()=>{toast('Order approved');return after()}).catch(e=>toast(e.message))},
+ adno(v){call({k:'reject',id:String(v)}).then(()=>{toast('Order rejected');return after()}).catch(e=>toast(e.message))},
+ preconv:off('Converting points to SIT is not connected to real balances yet.'),exbuy:off('Buying SIT with points is not connected to real balances yet. Use the Live ledger page.'),exsell:off('Selling is not open yet.'),btstart:off(),btstop:off(),agapall:off('Agent buy-backs are not connected to real money yet.'),
+ cxsub(v){toast('Lesson recorded for practice. SIT lesson rewards are not connected to real balances yet.')}});
+/* practice pages: block anything that would change a balance */
+const WRITE=/buy|sell|swap|trade|bot|order|stake|p2p|send|claim|pool|liq|conv|escrow|release|cancel|offer|take|transfer/i;
+document.addEventListener('click',e=>{const el=e.target.closest&&e.target.closest('[data-act]');if(!el||PRACTICE.indexOf(S.tab)<0)return;const a=el.dataset.act;if(WRITE.test(a)&&!/^(tab|gate|hgo|theme|viewas|cur|close)$/.test(a)){e.stopImmediatePropagation();e.preventDefault();toast('Practice page. It is not connected to real balances. Use the Live ledger page for real orders, staking and P2P.')}},true);
+function banner(){const m=document.querySelector('main');if(!m||!S.role)return;const t=S.tab,b=BRIDGED.indexOf(t)>=0,p=PRACTICE.indexOf(t)>=0;let el=document.getElementById('lv-ban');if(!b&&!p){if(el)el.remove();return}
+ const h=b?'<b>Live server numbers.</b> Price, tokens sold, your SIT and orders on this page come from the server ledger.'+(t==='tokex'?' Buying with points is off until it is connected.':''):'<b>Practice page.</b> The numbers here are a simulation and are not your real balance. Use the <a href="#" data-act="lvgo">Live ledger</a> page for real orders, staking, P2P and sends.';
+ const html='<div class="note" id="lv-ban" style="margin:8px 0">'+h+(lastErr?' <span class="dn">(server: '+esc(lastErr)+')</span>':'')+'</div>';if(el)el.outerHTML=html;else m.insertAdjacentHTML('afterbegin',html)}
+EXT.lvgo=()=>{S.tab='sitlive';render()};
+let lastSync=0;const rr=render;render=function(){rr.apply(this,arguments);setTimeout(banner,60);if(S.role&&BRIDGED.indexOf(S.tab)>=0&&Date.now()-lastSync>3000){lastSync=Date.now();sync().then(ch=>{if(ch&&BRIDGED.indexOf(S.tab)>=0&&!(document.activeElement&&document.activeElement.matches&&document.activeElement.matches('input,select,textarea')))rr.apply(null,[])})}};
+sync().then(()=>{try{render()}catch(e){}});
+setInterval(()=>{if(S.role&&BRIDGED.indexOf(S.tab)>=0)sync().then(ch=>{if(ch&&!(document.activeElement&&document.activeElement.matches&&document.activeElement.matches('input,select,textarea')))rr.apply(null,[])})},12000);
 })();
 </script>
 </body></html>
