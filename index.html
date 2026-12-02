@@ -1,4 +1,4 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Super Intelligence Preview</title><style>
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#0B6E6A"><link rel="apple-touch-icon" href="icon-192.png"><meta name="apple-mobile-web-app-capable" content="yes"><title>Super Intelligence Preview</title><style>
 /* Layout: sticky top bar + scrollable tab rail; content in a single column that becomes a 2-col grid on wide screens. */
 :root{
   --bg:#EEF2F1; --surface:#FFFFFF; --surface2:#E4EBEA; --ink:#10232A; --muted:#5B6E74; --line:#D3DEDC;
@@ -4723,7 +4723,10 @@ async function draw(){const el=document.getElementById('c28');if(!el)return;C.ms
  let data;try{data=await candles()}catch(e){if(m)m.textContent='Candles unavailable right now (price feed blocked or busy). Try again shortly.';return}
  if(C.chart){try{C.chart.remove()}catch(e){}C.chart=null}
  const d=dark();C.chart=LightweightCharts.createChart(el,{width:el.clientWidth,height:300,layout:{background:{color:d?'#122227':'#ffffff'},textColor:d?'#8FA6AC':'#5B6E74'},grid:{vertLines:{color:d?'#1A2F35':'#E4EBEA'},horzLines:{color:d?'#1A2F35':'#E4EBEA'}},timeScale:{timeVisible:true},rightPriceScale:{borderVisible:false}});
- C.ser=C.chart.addCandlestickSeries({upColor:'#1F7A4D',downColor:'#B3342B',borderVisible:false,wickUpColor:'#1F7A4D',wickDownColor:'#B3342B'});C.ser.setData(data);C.chart.timeScale().fitContent();if(m)m.textContent=C.sym.indexOf('SYN:')===0?C.sym.slice(4)+' · '+C.iv+' candles · SIMULATED practice market (internal engine)':C.sym.replace('USDT','/USD')+' · '+C.iv+' candles · free Binance data';}
+ C.ser=C.chart.addCandlestickSeries({upColor:'#1F7A4D',downColor:'#B3342B',borderVisible:false,wickUpColor:'#1F7A4D',wickDownColor:'#B3342B'});C.ser.setData(data);const cls=data.map(x=>x.close),smaS=n=>data.map((x,i)=>i>=n-1?{time:x.time,value:cls.slice(i-n+1,i+1).reduce((p,q)=>p+q,0)/n}:null).filter(Boolean);
+ try{C.chart.addLineSeries({color:'#E0A030',lineWidth:1,priceLineVisible:false,lastValueVisible:false}).setData(smaS(20));C.chart.addLineSeries({color:'#4DA3FF',lineWidth:1,priceLineVisible:false,lastValueVisible:false}).setData(smaS(50))}catch(e){}
+ let rs='';try{let g=0,l=0;for(let i=cls.length-14;i<cls.length;i++){const d=cls[i]-cls[i-1];d>0?g+=d:l-=d}rs=' · RSI(14) '+(l?(100-100/(1+g/l)).toFixed(0):'100')}catch(e){}
+ C.chart.timeScale().fitContent();if(m)m.textContent=C.sym.indexOf('SYN:')===0?C.sym.slice(4)+' · '+C.iv+' candles · SIMULATED practice market (internal engine)'+rs+' · orange = 20 avg, blue = 50 avg':C.sym.replace('USDT','/USD')+' · '+C.iv+' candles · free Binance data'+rs+' · orange = 20 avg, blue = 50 avg';}
 const ALL=()=>SYM.concat((window.SYN?window.SYN.list:[]).map(x=>[x[0],x[1],'']));const panel=()=>'<div class="panel" id="c28w" style="margin-top:14px"><div class="row sb"><h3>Live chart</h3><div class="row">'+ALL().map(s=>'<button class="btn sm'+(C.sym===s[0]?' pri':'')+'" data-act="c28sym" data-v="'+s[0]+'">'+s[1]+'</button>').join('')+'<button class="btn sm'+(C.iv==='1h'?' pri':'')+'" data-act="c28iv" data-v="1h">1h</button><button class="btn sm'+(C.iv==='1d'?' pri':'')+'" data-act="c28iv" data-v="1d">1d</button></div></div><div id="c28" style="width:100%;height:300px;margin-top:10px"></div><div class="small muted" id="c28m" style="margin-top:6px">Loading chart…</div></div>';
 function mount(){const t=S.tab;if(S.page||(t!=='freehub'&&t!=='signals'&&t!=='trader'))return;if(document.getElementById('c28w'))return;
  const host=t==='freehub'?document.getElementById('fh-top'):document.querySelector('main');if(!host)return;
@@ -4803,6 +4806,35 @@ function paintCtx(){const el=document.getElementById('x29c');if(!el)return;
 function paintSyn(){const el=document.getElementById('x29s');if(el)el.innerHTML=synPanel()}
 const old=V.freehub;V.freehub=function(){const h=old.apply(this,arguments);setTimeout(()=>{const top=document.getElementById('fh-top');if(top&&!document.getElementById('x29s')){top.insertAdjacentHTML('beforeend','<div class="panel" id="x29s" style="margin-top:12px"></div><div class="panel" id="x29c" style="margin-top:12px">Loading…</div>');paintSyn();paintCtx();loadCtx()}},90);return h};
 setInterval(()=>{if(document.getElementById('x29s'))paintSyn()},15000);
+})();
+</script>
+<script>try{if('serviceWorker'in navigator&&/^https:$/.test(location.protocol)&&!/(^|\.)claude\.ai$|usercontent/.test(location.hostname))addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}))}catch(e){}</script><script>
+(function(){
+/* ===== r30: trading journal (paper or real trades the member types in; stored in this browser only) ===== */
+const R=window.__r15,{head,pill}=R;const V=window.VIEWS||VIEWS;const EXT=window.EXT||{};
+const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const nf=(n,d=2)=>Number(n||0).toLocaleString('en-US',{minimumFractionDigits:d,maximumFractionDigits:d});
+const K='si_journal_v1',g=id=>(document.getElementById(id)||{}).value||'';
+const load=()=>{try{const j=JSON.parse(localStorage.getItem(K)||'[]');return Array.isArray(j)?j:[]}catch(e){return[]}};
+const save=a=>{try{localStorage.setItem(K,JSON.stringify(a))}catch(e){}};
+const pl=t=>(t.side==='sell'?t.entry-t.exit:t.exit-t.entry)*t.size-(t.fee||0);
+function stats(a){const p=a.map(pl),w=p.filter(x=>x>0),l=p.filter(x=>x<0),sw=w.reduce((x,y)=>x+y,0),sl=-l.reduce((x,y)=>x+y,0);
+ return{n:a.length,win:a.length?w.length/a.length*100:0,tot:p.reduce((x,y)=>x+y,0),aw:w.length?sw/w.length:0,al:l.length?-sl/l.length:0,pf:sl?sw/sl:(sw?Infinity:0)}}
+function paint(){const el=document.getElementById('jn');if(!el)return;const a=load(),s=stats(a);
+ const f='<div class="panel"><h3>Log a trade</h3><div class="form" style="margin-top:8px"><label>Date<input id="jn-d" type="date" value="'+new Date().toISOString().slice(0,10)+'"></label><label>Pair<input id="jn-p" placeholder="BTC/USD" maxlength="20"></label><label>Side<select id="jn-s"><option value="buy">Buy</option><option value="sell">Sell</option></select></label><label>Entry<input id="jn-e" type="number" step="any"></label><label>Exit<input id="jn-x" type="number" step="any"></label><label>Size (units)<input id="jn-z" type="number" step="any" value="1"></label><label>Fees<input id="jn-f" type="number" step="any" value="0"></label><label>Note<input id="jn-n" maxlength="120"></label></div><div class="row" style="margin-top:10px"><button class="btn pri" data-act="jnadd">Save trade</button><button class="btn" data-act="jncsv">Export CSV</button><button class="btn bad" data-act="jnclr">Clear all</button></div><div class="small muted" id="jn-m" style="margin-top:6px">Result = (exit − entry) × size − fees. For a sell it is (entry − exit) × size − fees.</div></div>';
+ const st='<div class="grid"><div class="panel stat"><div class="k">Trades</div><div class="v">'+s.n+'</div></div><div class="panel stat"><div class="k">Win rate</div><div class="v">'+nf(s.win,0)+'%</div></div><div class="panel stat"><div class="k">Total result</div><div class="v '+(s.tot>=0?'up':'dn')+'">'+(s.tot>=0?'+':'')+nf(s.tot)+'</div></div><div class="panel stat"><div class="k">Avg win / avg loss</div><div class="v">'+nf(s.aw)+' / '+nf(s.al)+'</div></div><div class="panel stat"><div class="k">Profit factor</div><div class="v">'+(s.pf===Infinity?'∞':nf(s.pf))+'</div></div></div>';
+ const tb='<div class="panel"><h3>Trades</h3><div class="tw"><table><tr><th>Date</th><th>Pair</th><th>Side</th><th>Entry</th><th>Exit</th><th>Result</th><th>Note</th><th></th></tr>'+(a.length?a.slice().reverse().map((t,i)=>{const r=pl(t),ix=a.length-1-i;return '<tr><td>'+esc(t.d)+'</td><td>'+esc(t.p)+'</td><td>'+esc(t.side)+'</td><td class="mono">'+nf(t.entry,4)+'</td><td class="mono">'+nf(t.exit,4)+'</td><td class="mono '+(r>=0?'up':'dn')+'">'+(r>=0?'+':'')+nf(r)+'</td><td class="small muted">'+esc(t.note)+'</td><td><button class="btn sm bad" data-act="jndel" data-v="'+ix+'">×</button></td></tr>'}).join(''):'<tr><td colspan="8" class="muted">No trades yet. Log your first trade above.</td></tr>')+'</table></div></div>';
+ el.innerHTML='<div class="sec">'+st+f+tb+'<div class="note">Your journal is saved only in this browser. Clearing browser data erases it, so use Export CSV to keep a copy. Past results do not predict future results.</div></div>'}
+V.journal=()=>{setTimeout(paint,20);return head('Trading journal','Log your trades and see your win rate and profit and loss. Works for paper or real trades.','<div id="jn">Loading…</div>')};
+Object.assign(EXT,{
+ jnadd(){const e=parseFloat(g('jn-e')),x=parseFloat(g('jn-x')),z=parseFloat(g('jn-z')),fe=parseFloat(g('jn-f'))||0,m=document.getElementById('jn-m');
+  if(!g('jn-p').trim()||!isFinite(e)||!isFinite(x)||!(z>0)){if(m)m.textContent='Enter a pair, entry, exit and a size above zero.';return}
+  const a=load();a.push({d:g('jn-d'),p:g('jn-p').trim().toUpperCase(),side:g('jn-s'),entry:e,exit:x,size:z,fee:fe,note:g('jn-n').trim()});save(a.slice(-2000));paint();toast('Trade saved')},
+ jndel(v){const a=load();a.splice(+v,1);save(a);paint()},
+ jnclr(){if(confirm('Delete every journal entry?')){save([]);paint()}},
+ jncsv(){const a=load(),q=s=>'"'+String(s).replace(/"/g,'""').replace(/^([=+\-@])/,"'$1")+'"';const rows=[['date','pair','side','entry','exit','size','fees','result','note']].concat(a.map(t=>[t.d,t.p,t.side,t.entry,t.exit,t.size,t.fee,pl(t).toFixed(4),t.note]));
+  const b=new Blob([rows.map(r=>r.map(q).join(',')).join('\n')],{type:'text/csv'}),u=URL.createObjectURL(b),l=document.createElement('a');l.href=u;l.download='trading-journal.csv';document.body.appendChild(l);l.click();l.remove();setTimeout(()=>URL.revokeObjectURL(u),2000)}});
+['client','admin'].forEach(role=>{const N=NAV[role]||[];if(N[0]&&!N[0][1].some(x=>x[0]==='journal'))N[0][1].push(['journal','Trading journal'])});
 })();
 </script>
 </body></html>
