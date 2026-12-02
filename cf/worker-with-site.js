@@ -328,8 +328,8 @@ async function learnRun(a, c) {
     const amount = Math.round((Number(body.amount) || 0) * 100) / 100;
     if (!Number.isFinite(amount) || amount <= 0 || amount > 100000000) return [400, { error: 'Enter a valid points amount.' }];
     w.staked = Math.max(0, Number(w.staked) || 0);
-    if (a === 'stake') { if (amount > w.bal) return [400, { error: 'Not enough available points.' }]; w.bal -= amount; w.staked += amount; ledger(w, 'Staked points', -amount, { kind: 'stake' }); }
-    else { if (amount > w.staked) return [400, { error: 'You cannot unstake more points than you have staked.' }]; w.staked -= amount; w.bal += amount; ledger(w, 'Unstaked points', amount, { kind: 'unstake' }); }
+    if (a === 'stake') { if (amount > w.bal) return [400, { error: 'Not enough available points.' }]; w.staked += amount; ledger(w, 'Staked points', -amount, { kind: 'stake' }); }
+    else { if (amount > w.staked) return [400, { error: 'You cannot unstake more points than you have staked.' }]; w.staked -= amount; ledger(w, 'Unstaked points', amount, { kind: 'unstake' }); }
     await saveWal(c, w); return [200, { wallet: pubWal(w), action: a, amount }];
   }
   if (a === 'learn') {
@@ -591,7 +591,8 @@ const ROUTES = {
     const email = String(t.email).toLowerCase(), name = clean(t.name || email.split('@')[0], 80), ex = await getContact(env, email);
     const patch = { member: true, facebook: true, lastLogin: new Date().toISOString() }; if (!ex || !ex.name) patch.name = name; if (b.marketing) { patch.marketing = true; patch.unsub = false; }
     const c = await upsert(env, email, patch, 'facebook'); try { if (!ex) await afSignup(env, b.ref, email); } catch (e) { }
-    if (!ex) { try { await grantSignupRewards(env, email, c.name); } catch (e) { } try { await mailSend(env, fetch, email, 'Welcome to Super Intelligence', 'Hi ' + c.name + ',\n\nYour Super Intelligence account has been created successfully. Explore the Academy, your points wallet and the community features available to your membership.\n\nSuper Intelligence'); } catch (e) { } }
+    if (!ex || !ex.signupBonusGranted) { try { await grantSignupRewards(env, email, c.name); } catch (e) { } }
+    if (!ex) { try { await mailSend(env, fetch, email, 'Welcome to Super Intelligence', 'Hi ' + c.name + ',\n\nYour Super Intelligence account has been created successfully. Explore the Academy, your points wallet and the community features available to your membership.\n\nSuper Intelligence'); } catch (e) { } }
     return authReply(env, email, c.name);
   },
   async 'POST /api/google'(req, env) {
@@ -604,7 +605,8 @@ const ROUTES = {
     const email = String(t.email).toLowerCase(), name = clean(t.name || email.split('@')[0], 80), ex = await getContact(env, email);
     const patch = { member: true, google: true, lastLogin: new Date().toISOString() }; if (!ex || !ex.name) patch.name = name; if (b.marketing) { patch.marketing = true; patch.unsub = false; }
     const c = await upsert(env, email, patch, 'google'); try { if (!ex) await afSignup(env, b.ref, email); } catch (e) { }
-    if (!ex) { try { await grantSignupRewards(env, email, c.name); } catch (e) { } try { await mailSend(env, fetch, email, 'Welcome to Super Intelligence', 'Hi ' + c.name + ',\n\nYour Super Intelligence account has been created successfully. Explore the Academy, your points wallet and the community features available to your membership.\n\nSuper Intelligence'); } catch (e) { } }
+    if (!ex || !ex.signupBonusGranted) { try { await grantSignupRewards(env, email, c.name); } catch (e) { } }
+    if (!ex) { try { await mailSend(env, fetch, email, 'Welcome to Super Intelligence', 'Hi ' + c.name + ',\n\nYour Super Intelligence account has been created successfully. Explore the Academy, your points wallet and the community features available to your membership.\n\nSuper Intelligence'); } catch (e) { } }
     return authReply(env, email, c.name);
   },
   async 'POST /api/ownerreset'(req, env) {
