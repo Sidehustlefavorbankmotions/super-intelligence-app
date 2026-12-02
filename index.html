@@ -1870,9 +1870,10 @@ setInterval(()=>{if(logged()&&!ST.started){ST.started=true;ST.invReady=false;pul
 setInterval(()=>{if(logged()&&ST.started)pull()},15000);
 /* ---------- 4. checkout and payment gates ---------- */
 const keyOf=it=>it.kind==='propfirm'?'acct:'+slug(it.accId):it.kind==='software'?'sw:'+slug(it.name):it.kind==='signals'?'sig:'+(it.tier==null?0:it.tier):it.kind==='book'?'book:'+slug(it.name):'svc:'+slug(it.name);
-const METHODS=[['USDT TRC20','USDT (TRC20)'],['BTC','Bitcoin'],['ETH','Ethereum'],['Manual EFT','Manual EFT']];if(S.cfg&&S.cfg.paystackReady)METHODS.push(['Card / EFT','Card / EFT (secure Paystack checkout)']);
+const METHODS=[['USDT TRC20','USDT (TRC20)'],['BTC','Bitcoin'],['ETH','Ethereum'],['Manual EFT','Manual EFT']];
 const payTo=m=>m==='USDT TRC20'?S.pay.usdt:m==='BTC'?S.pay.btc:m==='ETH'?(S.pay.eth||S.pay.usdt):S.pay.bank;
 function orderModal(it){if(!logged()){S.page='login';render();return}
+ if(S.cfg&&S.cfg.paystackReady&&!METHODS.some(m=>m[0]==='Card / EFT'))METHODS.push(['Card / EFT','Card / EFT (secure Paystack checkout)']);
  const canPts=S.points.bal>=S.pay.redeem;
  modal(`<div class="row sb"><h2>Checkout</h2><button class="btn sm" type="button" data-act="close">Close</button></div><div class="panel"><div class="row sb"><b>${esc(it.label)}</b><span>${U2(it.amount)} <span class="muted small">${esc(it.per||'')}</span></span></div></div><form class="sec">${sel('Pay with','method','USDT TRC20',METHODS)}<div class="note" id="howto">Pay to the address or account shown after you place the order. Then upload your proof of payment. An admin approves it and your service activates. Nothing is active before that.</div>${canPts?`<label style="flex-direction:row;align-items:center;gap:8px"><input type="checkbox" name="pts" value="1" style="width:auto"> Use ${S.pay.redeem} points for ${U2(S.pay.redeemVal)} off</label>`:''}<button class="btn pri" type="submit">Place order</button></form>`,d=>{
   const amt=Math.max(0,it.amount-(d.pts?S.pay.redeemVal:0));const btn=document.querySelector('#sheet button[type=submit]');if(btn)btn.disabled=true;
