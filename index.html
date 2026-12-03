@@ -5246,13 +5246,43 @@ document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest
  function tick(){const app=document.getElementById('app');if(!app)return;let el=document.getElementById('live36');
   if(!el){el=document.createElement('div');el.id='live36';el.setAttribute('data-act','');app.parentNode.insertBefore(el,app)}
   read();const sec=(Date.now()-T0)/1000;
-  if(S.role){const sit=base.tok+base.tst+base.tst*0.0012/86400*sec;
+  if(S.role){return;const sit=base.tok+base.tst+base.tst*0.0012/86400*sec;
    el.innerHTML='<span class="dot">●</span><span>SI LIVE</span><span>Points <b>'+f(base.pts,2)+'</b></span><span>Staked <b>'+f(base.stk,2)+'</b></span><span>SIT <b>'+f(sit,6)+'</b></span><a data-act="nav" data-v="community">Community</a>'}
   else{const g=base.guest||{};const pt=+(g.points||g.pts||g.staked||0),st=+(g.sit||g.tokens||0);
    el.innerHTML='<span class="dot">●</span><span>SI LIVE</span><span>Community points <b>'+f(pt,2)+'</b></span><span>SIT <b>'+f(st,6)+'</b></span>'+(base.h?'<span>Ledger block <b>'+base.h+'</b></span>':'')}
   if(Date.now()-last>30000){last=Date.now();if(!S.role)guest()}}
  setInterval(()=>{try{tick()}catch(e){}},500);try{tick()}catch(e){}
  const r2=render;render=function(){r2.apply(this,arguments);fixAff()};
+})();
+
+/* ===== r37: Atlas-only accounts, Deriv under brokers, coloured ms staking meter, explainer ===== */
+(function(){const AT='https://app.atlasfunded.com/?afmc=5arhttpsappatlasfundedcom',DV='https://t.deriv.link?t=36FE2A6W53S2';
+ const css=document.createElement('style');css.textContent='#live36{height:26px;box-sizing:border-box;flex-wrap:nowrap!important;overflow:hidden!important;font-size:10px!important;gap:10px!important;padding:0 10px!important;align-items:center}#live36 span,#live36 a{flex:none}.top{top:26px!important}#live36 .c1{color:#f5d38a}#live36 .c2{color:#38bdf8}#live36 .c3{color:#34d399}#live36 .c4{color:#c084fc}#live36 .c5{color:#fb7185}#live36 i{font-style:normal;opacity:.6;margin-right:3px}.ex37{border:1px solid rgba(217,169,83,.3);border-radius:18px;padding:16px;margin:12px 0;background:rgba(67,185,255,.06)}.ex37 h2{margin:0 0 6px}.ex37 .g{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:10px;margin-top:8px}.ex37 .k{border:1px solid rgba(255,255,255,.14);border-radius:12px;padding:12px}.ex37 .k b{display:block;margin-bottom:4px}.ex37 .k p{margin:0;font-size:12.5px;line-height:1.45;opacity:.85}';document.head.appendChild(css);
+ /* Atlas accounts */
+ try{const VW=window.VIEWS||VIEWS,hd=window.__r15.head,ch=(k,arr)=>'<div class="row">'+arr.map(x=>'<button class="btn sm '+(S.f[k]===x?'pri':'')+'" data-act="filt" data-v="'+k+'|'+x+'">'+x+'</button>').join('')+'</div>',fm=n=>'$'+Number(n).toLocaleString('en-US');
+  VW.market=()=>{const list=[5000,10000,25000,50000,100000,400000].map(z=>({size:z})),firms=['All'].concat(list.map(a=>fm(a.size)));
+   return hd('Atlas Funded accounts','Pick a size and continue on the Atlas Funded website through our link.')+ch('firm',firms)+'<div class="card-list">'+list.filter(a=>S.f.firm==='All'||fm(a.size)===S.f.firm).map(window.acctCard).join('')+'</div><div class="note">This is a referral link. We may earn a commission if you sign up. Trading carries a risk of loss and nothing is guaranteed.</div>'};
+  window.acctCard=function(a){return '<div class="panel acct"><div class="row sb"><span class="muted small">Atlas Funded</span></div><div class="size">'+fm(a.size)+'</div><div class="small muted">Funded account challenge from Atlas Funded. Price, rules and payouts are set by Atlas and shown on their site.</div><a class="btn pri" href="'+AT+'" target="_blank" rel="noopener noreferrer sponsored" style="display:block;text-align:center;text-decoration:none">Open at Atlas Funded</a></div>'}}catch(e){console.error('r37 market',e)}
+ /* Deriv first in broker table */
+ try{const bo=brokerRows;window.brokerRows=()=>'<tr><td><b>Deriv</b> <span class="pill gold">Recommended</span></td><td class="num">-</td><td>Synthetic and forex</td><td>See Deriv</td><td>Deriv platforms</td><td class="num">See Deriv</td><td>Varies</td><td><a class="btn sm" href="'+DV+'" target="_blank" rel="noopener noreferrer sponsored">Open account</a></td></tr>'+bo()}catch(e){}
+ /* live meter in ms */
+ const T0=performance.now(),f=(n,d)=>Number(n||0).toLocaleString('en-US',{minimumFractionDigits:d,maximumFractionDigits:d});let gs=null,gt=0;
+ function frame(){const el=document.getElementById('live36');if(el){let pts=0,stk=0,tok=0,tst=0;try{const p=S.points||{};pts=+p.bal||0;stk=+(p.staked||p.stk||0)||0}catch(e){}try{const m=(SITOK.state()||{}).me||{};tok=+m.tok||0;tst=+m.stk||0}catch(e){}
+  const sec=(performance.now()-T0)/1000,sitE=tst*0.0012/86400*sec,ptsE=stk*0.0002/86400*sec;
+  if(S.role)el.innerHTML='<span class="c5">●LIVE</span><span class="c1"><i>PTS</i>'+f(pts,2)+'</span><span class="c2"><i>STAKED</i>'+f(stk,2)+'</span><span class="c3"><i>EARN est</i>'+f(ptsE,8)+'</span><span class="c4"><i>SIT</i>'+f(tok+tst+sitE,8)+'</span><span class="c3"><i>SIT EARN</i>'+f(sitE,8)+'</span>';}
+  requestAnimationFrame(frame)}
+ /* tick() from r36 also writes; stop it for members by letting frame win every 16ms */
+ requestAnimationFrame(frame);
+ /* explainer */
+ function exHtml(){let tx='',sp='';try{const t=SITOK.TAX,p=SITOK.SPLIT;tx='Buy '+(t.buy*100)+'%, sell '+(t.sell*100)+'%, transfer '+(t.xfer*100)+'%, conversion '+(t.conv*100)+'%';sp='Referral rewards '+p.refl*100+'%, liquidity '+p.liq*100+'%, marketing '+p.mkt*100+'%, buy-back '+p.bb*100+'%'}catch(e){}
+  return '<section class="ex37" id="ex37"><div class="small" style="letter-spacing:.12em;color:#f5d38a">HOW POINTS AND SIT WORK</div><h2>Loyalty points and the Super Intelligence token</h2><div class="g">'+
+  '<div class="k"><b>🎁 Points are loyalty points</b><p>Like retail loyalty points, you earn points on this site for taking part: learning, completing lessons and tests, and interacting. Points are platform credit, $1 = 1 point. They are not money, not a security and not a token.</p></div>'+
+  '<div class="k"><b>🪙 SIT is an educational community token</b><p>The Super Intelligence token (SIT) is a community token that will launch on a blockchain in the future. Until then it lives on an internal ledger that you can see on the Chain ledger page. It is not listed or tradable outside this site yet.</p></div>'+
+  '<div class="k"><b>⚖️ Tokenomics</b><p>Total supply 100,000,000 SIT. '+(tx?tx+'. ':'')+(sp?'Tax split: '+sp+'. ':'')+'Every movement is recorded on the internal ledger so supply and balances always add up.</p></div>'+
+  '<div class="k"><b>🤖 Agents do real tasks</b><p>Platform agents are given points and SIT to run real jobs, such as scanning markets, posting signals, answering questions and handling support. Each agent has its own balance, wallet, transactions and activity log on the Agents page.</p></div>'+
+  '<div class="k"><b>📈 Activity</b><p>Counters at the top of the page show real balances and staking figures as they move. Points staking earnings are an estimate; SIT staking accrues on the ledger.</p></div></div><div class="fine small muted" style="margin-top:10px">Education and community only. Not financial advice. No profit is guaranteed and the token has no promised value.</div></section>'}
+ function putEx(){const m=document.querySelector('main');if(!m)return;const home=!S.role&&S.page==='home',ov=S.role==='client'&&S.tab==='overview';const o=document.getElementById('ex37');if(!home&&!ov){o&&o.remove();return}if(o)return;const l=document.getElementById('lk35'),d=document.createElement('div');d.innerHTML=exHtml();l&&l.parentNode===m?l.after(d.firstChild):m.appendChild(d.firstChild)}
+ const r3=render;render=function(){r3.apply(this,arguments);setTimeout(()=>{try{putEx()}catch(e){}},420)};try{render()}catch(e){}
 })();
 </script>
 
