@@ -2512,7 +2512,7 @@ async function mountPublicStake(){
  let node=document.getElementById('si-public-staking');
  if(!node){node=document.createElement('section');node.id='si-public-staking';node.className='hsec';node.style.cssText='margin:18px auto;max-width:1200px;padding:16px;border:1px solid var(--line);border-radius:16px;background:var(--surface);';
  const hero=app.querySelector('.hero');if(hero&&hero.parentNode)hero.parentNode.insertBefore(node,hero.nextSibling);else app.insertBefore(node,app.firstChild);}
- node.innerHTML='<div class="si-promo-ticker" style="overflow:hidden;white-space:nowrap;padding:9px 12px;margin-bottom:12px;border-radius:9px;background:linear-gradient(90deg,#6b4b16,#b8862b,#6b4b16);color:#fff;font-weight:700;letter-spacing:.03em">50% OFF the first 10 subscriptions — use code NEW at checkout</div><div class="row sb"><div><h2 style="margin:0">Community staking dashboard</h2><p class="muted small" style="margin:5px 0">Live totals from recorded platform ledgers</p></div><span class="small muted" id="si-stake-updated">Updating…</span></div><div class="grid" style="margin-top:12px"><div class="panel stat"><div class="k">Total points staked</div><div class="v" id="si-points-staked">—</div><div class="small muted">Server wallet ledger</div></div><div class="panel stat"><div class="k">Total SIT staked</div><div class="v" id="si-token-staked">—</div><div class="small muted">Server token ledger</div></div><div class="panel stat"><div class="k">Points staking yield</div><div class="v">Not configured</div><div class="small muted">No estimated earnings shown</div></div></div>';
+ node.innerHTML='<div class="row sb"><div><h2 style="margin:0">Community staking dashboard</h2><p class="muted small" style="margin:5px 0">Live totals from recorded platform ledgers</p></div><span class="small muted" id="si-stake-updated">Updating…</span></div><div class="grid" style="margin-top:12px"><div class="panel stat"><div class="k">Total points staked</div><div class="v" id="si-points-staked">—</div><div class="small muted">Server wallet ledger</div></div><div class="panel stat"><div class="k">Total SIT staked</div><div class="v" id="si-token-staked">—</div><div class="small muted">Server token ledger</div></div><div class="panel stat"><div class="k">Points staking yield</div><div class="v">Not configured</div><div class="small muted">No estimated earnings shown</div></div></div>';
  const [p,t]=await Promise.all([xapi('points_pub'),xapi('tok')]);
  const pe=document.getElementById('si-points-staked'),te=document.getElementById('si-token-staked'),up=document.getElementById('si-stake-updated');
  if(pe)pe.textContent=p&&p.totalStaked!=null?Number(p.totalStaked).toLocaleString(undefined,{maximumFractionDigits:2}):'Unavailable';
@@ -5081,7 +5081,7 @@ try{render()}catch(e){}
 </script>
 
 <script>
-(function(){try{const q=new URLSearchParams(location.search);if(q.get('payment')==='return'){setTimeout(()=>{try{toast('Thank you. Your payment is being confirmed. Access opens by itself within a few minutes.')}catch(e){}},1800);history.replaceState(null,'',location.pathname)}else if(q.get('payment')==='cancelled'){setTimeout(()=>{try{toast('Payment cancelled. You can try again any time.')}catch(e){}},1800);history.replaceState(null,'',location.pathname)}}catch(e){}})();
+(function(){try{const q=new URLSearchParams(location.search);if(q.get('payment')==='return'){setTimeout(()=>{try{toast('Thank you. Your payment is being confirmed. Access opens by itself within a few minutes.')}catch(e){}},1800);window.__payReturn=1;setTimeout(()=>history.replaceState(null,'',location.pathname),6000)}else if(q.get('payment')==='cancelled'){setTimeout(()=>{try{toast('Payment cancelled. You can try again any time.')}catch(e){}},1800);history.replaceState(null,'',location.pathname)}}catch(e){}})();
 </script>
 
 <script>
@@ -5207,19 +5207,52 @@ const add=(r,g,t,idx)=>{const x=(NAV[r]||[]).find(a=>a[0]===g);if(x&&!x[1].some(
 
 <script>
 (function(){
-/* ===== r35: community and partner links as buttons (home, overview, menu) ===== */
+/* ===== r35: community and partner links as buttons (home, overview, menu). VIP is paid through NOWPayments, then the member is sent to WhatsApp. ===== */
 const LK=[['🌐','Everything on the platform','Open the full Super Intelligence platform','https://super-intelligence-app.kbfoundationconsortium.workers.dev/','pri'],
-['💎','Join the VIP community and signals','VVIP or bespoke SI signals, $128.99. Only after payment you will be approved.','https://chat.whatsapp.com/IIiQxIdyd6MGeoe141nzkz?s=cl&p=a&iam=2',''],
+['💎','Join the VIP community and signals','VVIP or bespoke SI signals, $99.99 a month. Pay securely, then you are sent straight to WhatsApp.','','','vip35'],
 ['📊','Recommended broker: Deriv','Open a trading account with our recommended broker','https://t.deriv.link?t=36FE2A6W53S2',''],
-['🏆','Get funded: Atlas Funded','Discounted evaluations, funding up to $400,000','https://app.atlasfunded.com/?afmc=5arhttpsappatlasfundedcom',''],
-['📱','Original app (launching soon)','The first Super Intelligence site','https://super-intelligence-hazel.vercel.app','']];
-const st=document.createElement('style');st.textContent='.lk35{border:1px solid var(--line,rgba(217,169,83,.3));border-radius:18px;padding:16px;margin:12px 0;background:linear-gradient(135deg,rgba(67,185,255,.08),rgba(217,169,83,.10))}.lk35 h2{margin:0 0 2px}.lk35 .g{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:10px;margin-top:10px}.lk35 a.b{display:flex;gap:10px;align-items:center;text-decoration:none;color:inherit;border:1px solid var(--line,rgba(255,255,255,.18));border-radius:14px;padding:12px;background:rgba(0,0,0,.18)}.lk35 a.b.pri{background:var(--gold,#d8a64b);color:#14110a;border-color:transparent}.lk35 a.b span.i{font-size:22px}.lk35 a.b b{display:block;font-size:14px}.lk35 a.b small{display:block;opacity:.75;font-size:11.5px;line-height:1.3}.lk35 .fine{font-size:11px;opacity:.7;margin-top:10px}';document.head.appendChild(st);
-const html=()=>'<section class="lk35" id="lk35"><div class="small" style="letter-spacing:.12em;color:#f5d38a">COMMUNITY AND PARTNERS</div><h2>Learn. Trade. Innovate. Build. Evolve.</h2><div class="muted small">Think beyond limits. Tap a button to open it.</div><div class="g">'+LK.map(l=>'<a class="b '+l[4]+'" href="'+l[3]+'" target="_blank" rel="noopener noreferrer sponsored"><span class="i">'+l[0]+'</span><span><b>'+l[1]+'</b><small>'+l[2]+'</small></span></a>').join('')+'</div><div class="fine">Broker and prop-firm buttons are referral links, so we may earn a commission if you sign up. Trading carries a risk of loss and no result is guaranteed. Education only, not financial advice.</div></section>';
+['🏆','Get funded: compare prop firms','See Atlas Funded and other firms side by side, funding up to $400,000','','','cmp35']];
+const st=document.createElement('style');st.textContent='.lk35{border:1px solid var(--line,rgba(217,169,83,.3));border-radius:18px;padding:16px;margin:12px 0;background:linear-gradient(135deg,rgba(67,185,255,.08),rgba(217,169,83,.10))}.lk35 h2{margin:0 0 2px}.lk35 .g{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:10px;margin-top:10px}.lk35 .b{display:flex;gap:10px;align-items:center;text-decoration:none;color:inherit;border:1px solid var(--line,rgba(255,255,255,.18));border-radius:14px;padding:12px;background:rgba(0,0,0,.18);text-align:left;font:inherit;cursor:pointer;width:100%}.lk35 .b.pri{background:var(--gold,#d8a64b);color:#14110a;border-color:transparent}.lk35 .b span.i{font-size:22px}.lk35 .b b{display:block;font-size:14px}.lk35 .b small{display:block;opacity:.75;font-size:11.5px;line-height:1.3}.lk35 .fine{font-size:11px;opacity:.7;margin-top:10px}';document.head.appendChild(st);
+const VP={on:false,link:'',at:0};
+async function vipState(){if(!S.role||Date.now()-VP.at<15000)return;VP.at=Date.now();try{const r=await fetch('/api/x?a=vip',{credentials:'same-origin'});if(r.ok){const j=await r.json();VP.on=!!j.active;VP.link=j.link||'';const b=document.querySelector('#lk35 [data-act=vip35]');if(b)b.querySelector('b').textContent=VP.on?'Open the VIP WhatsApp group':'Join the VIP community and signals'}}catch(e){}}
+const btn=l=>l[3]?'<a class="b '+l[4]+'" href="'+l[3]+'" target="_blank" rel="noopener noreferrer sponsored"><span class="i">'+l[0]+'</span><span><b>'+l[1]+'</b><small>'+l[2]+'</small></span></a>':'<button class="b '+l[4]+'" data-act="'+l[5]+'"><span class="i">'+l[0]+'</span><span><b>'+l[1]+'</b><small>'+l[2]+'</small></span></button>';
+const html=()=>'<section class="lk35" id="lk35"><div class="small" style="letter-spacing:.12em;color:#f5d38a">COMMUNITY AND PARTNERS</div><h2>Learn. Trade. Innovate. Build. Evolve.</h2><div class="muted small">Think beyond limits. Tap a button to open it.</div><div class="g">'+LK.map(btn).join('')+'</div><div class="fine">Broker and prop-firm links are referral links, so we may earn a commission if you sign up. Trading carries a risk of loss and no result is guaranteed. Education only, not financial advice.</div></section>';
 function put(){const m=document.querySelector('main');if(!m)return;const home=!S.role&&S.page==='home',ov=S.role==='client'&&S.tab==='overview';if(!home&&!ov){const o=document.getElementById('lk35');o&&o.remove();return}if(document.getElementById('lk35'))return;
- const d=document.createElement('div');d.innerHTML=html();const el=d.firstChild,ed=document.getElementById('edu32');ed&&ed.parentNode===m?ed.after(el):m.insertBefore(el,m.firstChild)}
+ const d=document.createElement('div');d.innerHTML=html();const el=d.firstChild,ed=document.getElementById('edu32');ed&&ed.parentNode===m?ed.after(el):m.insertBefore(el,m.firstChild);vipState()}
 const r1=render;render=function(){r1.apply(this,arguments);setTimeout(()=>{try{put()}catch(e){}},260)};
 try{render()}catch(e){}
-document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-act=mn32]');if(b)setTimeout(()=>{const m=document.getElementById('m32');if(m&&!m.querySelector('a.lkm')){m.insertAdjacentHTML('beforeend',LK.slice(1).map(l=>'<a class="lkm" href="'+l[3]+'" target="_blank" rel="noopener noreferrer sponsored" style="display:flex;gap:10px;padding:11px 12px;color:inherit;text-decoration:none;border-radius:10px"><span>'+l[0]+'</span><span>'+l[1]+'</span></a>').join(''))}},60)},true);
+window.SI_VIP=async function(){if(!S.role){toast('Create a free account or sign in first, then join the VIP community.');try{EXT.hgo('signup')}catch(e){}return}
+ await vipState();VP.at=0;await vipState();if(VP.on&&VP.link){window.open(VP.link,'_blank','noopener');return}
+ try{sessionStorage.setItem('si_vip_pending','1')}catch(e){}SI.gate('vip','VIP community and signals',99.99,'/mo')};
+Object.assign(EXT,{vip35(){window.SI_VIP()},cmp35(){if(!S.role){try{EXT.hscroll('h-compare')}catch(e){}}else{S.tab='partners';render()}}});
+document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-act=mn32]');if(b)setTimeout(()=>{const m=document.getElementById('m32');if(m&&!m.querySelector('.lkm')){m.insertAdjacentHTML('beforeend',[['💎','Join VIP ($99.99/mo)','vip35'],['🏆','Compare prop firms','cmp35']].map(l=>'<button class="lkm" data-act="'+l[2]+'"><span>'+l[0]+'</span><span>'+l[1]+'</span></button>').join('')+'<a class="lkm" href="https://t.deriv.link?t=36FE2A6W53S2" target="_blank" rel="noopener noreferrer sponsored" style="display:flex;gap:10px;padding:11px 12px;color:inherit;text-decoration:none;border-radius:10px"><span>📊</span><span>Deriv broker</span></a>')}},60)},true);
+/* after paying for VIP, wait for the verified payment and open WhatsApp */
+(function(){let pend=false;try{pend=sessionStorage.getItem('si_vip_pending')==='1'}catch(e){}const q=new URLSearchParams(location.search);if(!pend||q.get('payment')!=='return')return;
+ let n=0;const iv=setInterval(async()=>{n++;if(n>60){clearInterval(iv);return}if(!S.role)return;try{const r=await fetch('/api/x?a=vip',{credentials:'same-origin'});const j=await r.json();if(j.active&&j.link){clearInterval(iv);try{sessionStorage.removeItem('si_vip_pending')}catch(e){}toast('Payment confirmed. Opening the VIP WhatsApp group...');setTimeout(()=>{location.href=j.link},1200)}}catch(e){}},4000);
+ setTimeout(()=>{try{toast('Waiting for your payment to be confirmed. You will be sent to WhatsApp automatically.')}catch(e){}},2500)})();
+})();
+
+/* ===== r36: Atlas referral link in the compare table, live top strip ===== */
+(function(){const AT='https://app.atlasfunded.com/?afmc=5arhttpsappatlasfundedcom';
+ function fixAff(){try{if(S.aff&&S.aff[0]){S.aff[0].link=AT;S.aff.forEach(a=>{a.clicks=0;a.signups=0;a.earned=0})}}catch(e){}}
+ fixAff();
+ const css=document.createElement('style');css.textContent='#live36{display:flex;gap:12px;align-items:center;flex-wrap:wrap;font:11px/1.2 ui-monospace,Menlo,Consolas,monospace;padding:4px 12px;background:rgba(0,0,0,.35);border-bottom:1px solid rgba(255,255,255,.08);position:sticky;top:0;z-index:50;overflow-x:auto;white-space:nowrap}#live36 b{color:#f5d38a;font-weight:600}#live36 .dot{color:#34d399;animation:bl36 1.4s infinite}#live36 a{color:inherit;text-decoration:none;cursor:pointer}@keyframes bl36{50%{opacity:.25}}';document.head.appendChild(css);
+ const T0=Date.now();let base={pts:0,stk:0,tok:0,tst:0,h:0,guest:null};
+ const f=(n,d)=>Number(n||0).toLocaleString('en-US',{minimumFractionDigits:d,maximumFractionDigits:d});
+ function read(){try{const p=S.points||{};base.pts=+p.bal||0;base.stk=+(p.staked||p.stk||0)||0}catch(e){}
+  try{const m=(SITOK.state()||{}).me||{};base.tok=+m.tok||0;base.tst=+m.stk||0}catch(e){}}
+ async function guest(){try{const r=await fetch('/api/x?a=comm');const j=await r.json();base.guest=j;base.h=(j.chain&&j.chain.height)||j.height||0}catch(e){}}
+ let last=0;
+ function tick(){const app=document.getElementById('app');if(!app)return;let el=document.getElementById('live36');
+  if(!el){el=document.createElement('div');el.id='live36';el.setAttribute('data-act','');app.parentNode.insertBefore(el,app)}
+  read();const sec=(Date.now()-T0)/1000;
+  if(S.role){const sit=base.tok+base.tst+base.tst*0.0012/86400*sec;
+   el.innerHTML='<span class="dot">●</span><span>SI LIVE</span><span>Points <b>'+f(base.pts,2)+'</b></span><span>Staked <b>'+f(base.stk,2)+'</b></span><span>SIT <b>'+f(sit,6)+'</b></span><a data-act="nav" data-v="community">Community</a>'}
+  else{const g=base.guest||{};const pt=+(g.points||g.pts||g.staked||0),st=+(g.sit||g.tokens||0);
+   el.innerHTML='<span class="dot">●</span><span>SI LIVE</span><span>Community points <b>'+f(pt,2)+'</b></span><span>SIT <b>'+f(st,6)+'</b></span>'+(base.h?'<span>Ledger block <b>'+base.h+'</b></span>':'')}
+  if(Date.now()-last>30000){last=Date.now();if(!S.role)guest()}}
+ setInterval(()=>{try{tick()}catch(e){}},500);try{tick()}catch(e){}
+ const r2=render;render=function(){r2.apply(this,arguments);fixAff()};
 })();
 </script>
 
