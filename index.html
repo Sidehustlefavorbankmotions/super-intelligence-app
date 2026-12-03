@@ -1492,13 +1492,13 @@ Object.assign(EXT,{gate(v){const[k,l,a,p]=v.split('|');SI.gate(k,l,+a,p)}});
 
 /* Admin coupon manager. NEW is seeded as a 50% offer for the first ten completed orders. */
 const SI_COUP={items:null,msg:''};
-async function loadCoupons(){const r=await xapi('coupons');SI_COUP.items=r&&r.coupons||[];SI_COUP.msg=r&&r.error||'';render()}
+async function loadCoupons(){const r=await window.SI2.xapi('coupons');SI_COUP.items=r&&r.coupons||[];SI_COUP.msg=r&&r.error||'';render()}
 VIEWS_['a-coupons']=()=>{if(!SI_COUP.items){setTimeout(loadCoupons,0);return '<div class="panel"><h2>Coupons</h2><p>Loading coupon codes…</p></div>'}
  return '<div class="row sb"><div><h1>Discount coupons</h1><p class="muted small">Manage checkout discounts and usage limits.</p></div><button class="btn sm" data-act="coupon-refresh">Refresh</button></div>'+
  '<div class="panel"><h3>Create or update a coupon</h3><form id="si-coupon-form" class="sec"><div class="grid"><label>Code<input name="code" required maxlength="24" placeholder="NEW" pattern="[A-Za-z0-9_-]{2,24}"></label><label>Discount %<input name="percent" type="number" min="1" max="90" value="50" required></label><label>Maximum uses<input name="maxUses" type="number" min="1" max="100000" value="10" required></label></div><label style="flex-direction:row;align-items:center;gap:8px"><input name="active" type="checkbox" checked style="width:auto"> Active</label><button class="btn pri" type="submit">Save coupon</button></form><div class="small muted">'+(SI_COUP.msg?esc(SI_COUP.msg):'The NEW code is created automatically: 50% off, limited to 10 uses.')+'</div></div>'+
  '<div class="panel tw"><h3>Existing coupons</h3><table><thead><tr><th>Code</th><th>Discount</th><th>Used</th><th>Limit</th><th>Status</th></tr></thead><tbody>'+SI_COUP.items.map(c=>'<tr><td><b>'+esc(c.code)+'</b></td><td>'+c.percent+'%</td><td>'+c.uses+'</td><td>'+c.maxUses+'</td><td>'+(c.active?'Active':'Paused')+'</td></tr>').join('')+'</tbody></table></div>'};
 document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-act="coupon-refresh"]');if(b){SI_COUP.items=null;loadCoupons()}});
-document.addEventListener('submit',async e=>{const f=e.target;if(f.id!=='si-coupon-form')return;e.preventDefault();const d=Object.fromEntries(new FormData(f));const r=await xapi('coupons',{code:d.code,percent:d.percent,maxUses:d.maxUses,active:!!d.active});SI_COUP.msg=r&&r.coupon?'Coupon saved.':(r&&r.error)||'Could not save coupon.';SI_COUP.items=null;await loadCoupons()});
+document.addEventListener('submit',async e=>{const f=e.target;if(f.id!=='si-coupon-form')return;e.preventDefault();const d=Object.fromEntries(new FormData(f));const r=await window.SI2.xapi('coupons',{code:d.code,percent:d.percent,maxUses:d.maxUses,active:!!d.active});SI_COUP.msg=r&&r.coupon?'Coupon saved.':(r&&r.error)||'Could not save coupon.';SI_COUP.items=null;await loadCoupons()});
 const cg=NAV.admin.find(g=>g[0]==='Money')||NAV.admin.find(g=>g[0]==='Content');if(cg&&!cg[1].some(x=>x[0]==='a-coupons'))cg[1].push(['a-coupons','Coupons']);
 
 const add=(role,grp,it)=>{const g=NAV[role].find(x=>x[0]===grp);if(g&&!g[1].some(x=>x[0]===it[0]))g[1].push(it)};
@@ -2714,12 +2714,13 @@ function dayReset(){const d=today();if(P.today.d!==d){P.today={d,earn:0,acts:{}}
 /* ---- staking ---- */
 const DAYS=[7,30,90,180,365],BANDS=[[100,999],[1000,9999],[10000,99999],[100000,1e12]];
 const RATES=[[.02,.03,.05,.08,.12],[.03,.05,.10,.20,.40],[.05,.10,.30,.75,1.5],[.10,.25,.75,1.5,3]];
-const MEMCAP=20000,BUDGET=2000,OTHERS=900;
+const MEMCAP=20000,BUDGET=2000,OTHERS=0;
 function rateOf(a,d){let bi=BANDS.findIndex(b=>a>=b[0]&&a<=b[1]);if(bi<0)bi=0;return RATES[bi][DAYS.indexOf(d)]}
 function demand(){return OTHERS+P.stakes.reduce((s,x)=>s+x.amt*rateOf(x.amt,x.days)/100,0)}
 const scale=()=>Math.min(1,BUDGET/demand());
-let SPEED=3600;/* demo: 1 real second = 1 hour */
+let SPEED=1;/* real time. The demo speed buttons still work */
 const stakeAcc=x=>{const el=Math.min((Date.now()-x.t0)/864e5*SPEED/1,x.days);return x.amt*rateOf(x.amt,x.days)/100*el*scale()};
+window.SIPSTK={acc:()=>P.stakes.reduce((t,x)=>t+stakeAcc(x),0),stk:()=>P.stakes.reduce((t,x)=>t+x.amt,0),perDay:()=>P.stakes.reduce((t,x)=>t+x.amt*rateOf(x.amt,x.days)/100*scale(),0),n:()=>P.stakes.length};
 const penPct=x=>{const f=Math.min((Date.now()-x.t0)/864e5*SPEED/x.days,1);return f<.25?.10:f<.75?.05:.02};
 function gauge(id,label,txt){return '<div class="pt-g"><svg viewBox="0 0 120 74"><path d="M10 64 A50 50 0 0 1 110 64" fill="none" stroke="var(--line)" stroke-width="9" stroke-linecap="round"/><path id="'+id+'a" d="M10 64 A50 50 0 0 1 110 64" fill="none" stroke="var(--accent)" stroke-width="9" stroke-linecap="round" stroke-dasharray="157" stroke-dashoffset="157"/><g id="'+id+'n" style="transform-origin:60px 64px;transform:rotate(-90deg);transition:transform .35s"><line x1="60" y1="64" x2="60" y2="22" stroke="var(--ink)" stroke-width="2.4" stroke-linecap="round"/></g><circle cx="60" cy="64" r="4" fill="var(--ink)"/></svg><div class="pt-gv" id="'+id+'t">'+txt+'</div><div class="small muted">'+label+'</div></div>'}
 function setG(id,frac,txt){frac=Math.max(0,Math.min(1,frac));const n=document.getElementById(id+'n'),a=document.getElementById(id+'a'),t=document.getElementById(id+'t');if(!n)return;n.style.transform='rotate('+(-90+180*frac)+'deg)';a.style.strokeDashoffset=157*(1-frac);t.textContent=txt}
@@ -3372,7 +3373,7 @@ function calm(canvas,talk,key){
 }
 
 /* ---------- first-page counters ---------- */
-const CN={vis:48210+(Math.random()*400|0),cli:1284,sub:612,subT:1000,bot:137,botM:250,sig:42,pts:384500,ptsM:600000,up:99.94,scan:9120};
+const CN={vis:0,cli:0,sub:0,subT:1000,bot:0,botM:250,sig:0,pts:0,ptsM:600000,up:100,scan:0};
 const dig=n=>String(Math.round(n)).padStart(7,'0').split('').map(d=>'<i>'+d+'</i>').join('');
 function needle(p){return 'rotate('+(-90+Math.max(0,Math.min(1,p))*180)+'deg)'}
 function dial(id,lbl,p,txt){return '<div class="t"><div class="k">'+lbl+'</div><svg viewBox="0 0 120 70"><path d="M10 62A50 50 0 0 1 110 62" fill="none" stroke="var(--line)" stroke-width="8" stroke-linecap="round"/><path d="M10 62A50 50 0 0 1 110 62" fill="none" stroke="var(--accent)" stroke-width="8" stroke-linecap="round" stroke-dasharray="157" stroke-dashoffset="'+(157*(1-p)).toFixed(0)+'" class="arc" data-c="'+id+'"/><g class="need" data-n="'+id+'" style="transform:'+needle(p)+'"><line x1="60" y1="60" x2="60" y2="22" stroke="var(--gold)" stroke-width="3" stroke-linecap="round"/></g><circle cx="60" cy="60" r="5" fill="var(--gold)"/></svg><div class="v" data-v="'+id+'">'+txt+'</div></div>'}
@@ -3386,10 +3387,10 @@ function counters(){
  dial('pts','Points staked (pressure dial)',CN.pts/CN.ptsM,Math.round(CN.pts).toLocaleString('en-US')+' pts')+
  '<div class="t"><div class="k">Platform uptime (bar)</div><div class="bar" style="height:12px"><i style="width:'+CN.up+'%;display:block;height:100%;background:var(--good)"></i></div><div class="v">'+CN.up.toFixed(2)+'%</div></div>'+
  '<div class="t"><div class="k">Scans run today (sparkline)</div><svg viewBox="0 0 120 40" data-sp="1"><polyline fill="none" stroke="var(--accent)" stroke-width="2" points=""/></svg><div class="v" data-v="scan">'+Math.round(CN.scan).toLocaleString('en-US')+'</div></div>'+
- '</div><p class="small muted" style="margin:8px 0 0">Demo values for the preview. At launch these are counted on the server and each one is labelled with its source.</p></section>'}
+ '</div><p class="small muted" style="margin:8px 0 0">Real counts. They start at zero and only go up when real people visit, sign up, subscribe or stake. Visitor counts come from a shared free counter, so treat them as indicative.</p></section>'}
 const spk=[];for(let i=0;i<20;i++)spk.push(rnd(8,32));
 function tick(){const root=document.getElementById('h-counters');if(!root)return;
- CN.vis+=rnd(0,3);CN.scan+=rnd(0,4);if(Math.random()<.2)CN.cli+=1;if(Math.random()<.12)CN.sub+=1;CN.bot=Math.max(100,Math.min(CN.botM,CN.bot+(Math.random()<.5?-1:1)*(Math.random()<.4?1:0)));CN.sig=Math.max(10,Math.min(90,CN.sig+(Math.random()*7-3|0)));CN.pts+=rnd(0,60);
+ {const R=window.SIREAL||{};CN.vis=R.vis||0;CN.cli=R.cli||0;CN.sub=R.sub||0;CN.bot=R.bot||0;CN.sig=R.sig||0;CN.pts=R.pts||0;CN.scan=R.scan||0}
  const q=s=>root.querySelector(s);
  q('[data-v=vis]').innerHTML=dig(CN.vis);q('[data-v=cli]').textContent=Math.round(CN.cli);q('[data-v=sub]').textContent=Math.round(CN.sub)+' of '+CN.subT+' goal';q('[data-th]').style.transform='scaleY('+Math.min(1,CN.sub/CN.subT)+')';
  q('[data-v=sig]').textContent=CN.sig+' signals';q('[data-v=scan]').textContent=Math.round(CN.scan).toLocaleString('en-US');
@@ -4778,7 +4779,7 @@ Object.assign(EXT,{c28sym(v){C.sym=v;rebuild()},c28iv(v){C.iv=v;rebuild()}});
 function rebuild(){const w=document.getElementById('c28w');if(w){if(C.chart){try{C.chart.remove()}catch(e){}C.chart=null}w.remove()}mount()}
 /* ---- real visitor counters: start at zero from the first live visit. Shared counter service, so treat numbers as indicative. ---- */
 const NS='si-kbfoundation',K={visits:'v1-visits',people:'v1-visitors'};const AB='https://abacus.jasoncameron.dev/';
-const ST={visits:null,people:null,err:false};
+const ST={visits:null,people:null,err:false};window.SIST=ST;
 const hit=(k,inc)=>jget(AB+(inc?'hit/':'get/')+NS+'/'+k,8000).then(j=>j.value).catch(e=>{if(!inc&&/404/.test(e.message))return 0;throw e});
 async function stats(){const live=/^https?:$/.test(location.protocol)&&!/^(localhost|127\.)/.test(location.hostname);let first=true;try{first=!localStorage.getItem('si_seen_v1')}catch(e){}
  try{
@@ -4931,4 +4932,152 @@ sync().then(()=>{try{render()}catch(e){}});
 setInterval(()=>{if(S.role&&BRIDGED.indexOf(S.tab)>=0)sync().then(ch=>{if(ch&&!(document.activeElement&&document.activeElement.matches&&document.activeElement.matches('input,select,textarea')))rr.apply(null,[])})},12000);
 })();
 </script>
+
+<script>
+(function(){
+/* ===== r32: menu (Option 2 home moved under a menu), education at the top of home, community dashboard with real-time needle gauges (points and SIT kept apart), upgraded point trader terminal ===== */
+const VIEWS_=window.VIEWS||VIEWS;
+const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const css=document.createElement('style');css.textContent=`
+.m32{position:fixed;top:56px;right:10px;z-index:80;background:var(--surface,#0b1015);border:1px solid var(--line,rgba(217,169,83,.3));border-radius:14px;padding:8px;min-width:230px;max-width:88vw;box-shadow:0 18px 50px rgba(0,0,0,.55)}
+.m32 button{display:flex;gap:10px;align-items:center;width:100%;text-align:left;background:transparent;border:0;color:inherit;padding:11px 12px;border-radius:10px;font-size:15px}
+.m32 button:hover{background:rgba(217,169,83,.12)}.m32 small{display:block;opacity:.6;font-size:11px}
+.ed32{border:1px solid var(--line,rgba(217,169,83,.3));border-radius:18px;padding:18px;margin:12px 0;background:linear-gradient(135deg,rgba(217,169,83,.13),rgba(67,185,255,.08))}
+.ed32 h2{margin:0 0 4px}.ed32 .lv{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px;margin:12px 0}
+.ed32 .lv>div{border:1px solid var(--line,rgba(255,255,255,.15));border-radius:14px;padding:12px;background:rgba(0,0,0,.22)}
+.ed32 .lv b{display:block;font-size:16px}.ed32 .lv span{font-size:12px;opacity:.75}
+.cm32{display:grid;gap:14px}
+.cm32 .hd{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;align-items:center}
+.cm32 .clk{font-family:ui-monospace,Menlo,monospace;font-size:13px;opacity:.85}
+.cm32 .sec32{border-radius:18px;padding:14px;border:1px solid var(--line,rgba(255,255,255,.15));background:rgba(0,0,0,.25)}
+.cm32 .pts{border-color:rgba(245,211,138,.55);box-shadow:0 0 0 1px rgba(245,211,138,.12) inset}
+.cm32 .sit{border-color:rgba(67,185,255,.55);box-shadow:0 0 0 1px rgba(67,185,255,.12) inset}
+.cm32 .sec32>h2{margin:0 0 2px;font-size:18px}.cm32 .pts>h2{color:#f5d38a}.cm32 .sit>h2{color:#43b9ff}
+.gg32{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px;margin-top:10px}
+.gg32 .g{background:rgba(255,255,255,.03);border:1px solid rgba(255,255,255,.08);border-radius:14px;padding:8px;text-align:center}
+.gg32 svg{width:100%;height:auto;display:block}
+.gg32 .k{font-size:11px;letter-spacing:.06em;text-transform:uppercase;opacity:.7}
+.gg32 .v{font-family:ui-monospace,Menlo,monospace;font-weight:700;font-size:15px}
+.big32{font-family:ui-monospace,Menlo,monospace;font-size:clamp(20px,6vw,34px);font-weight:800;letter-spacing:.02em;word-break:break-all}
+.pts .big32{color:#f5d38a}.sit .big32{color:#43b9ff}
+.row32{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px;margin-top:10px}
+.row32>div{background:rgba(255,255,255,.04);border-radius:12px;padding:9px}
+.row32 .k{font-size:11px;opacity:.65;text-transform:uppercase;letter-spacing:.05em}.row32 .v{font-family:ui-monospace,Menlo,monospace;font-weight:700}
+.vu32{display:flex;gap:3px;align-items:flex-end;height:46px;margin-top:6px}.vu32 b{flex:1;background:linear-gradient(#42e58b,#d8a64b,#ff5b62);border-radius:2px;min-height:3px;transition:height .12s}
+.led32{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}.led32 i{display:inline-flex;align-items:center;gap:6px;font-style:normal;font-size:11px;padding:3px 8px;border-radius:99px;background:rgba(255,255,255,.06)}
+.led32 i:before{content:"";width:8px;height:8px;border-radius:50%;background:#2a3440;box-shadow:none}
+.led32 i.on:before{background:var(--c,#42e58b);box-shadow:0 0 9px var(--c,#42e58b)}
+.ptw{margin:0 0 6px;border:1px solid rgba(255,255,255,.1);border-radius:12px;padding:8px;background:rgba(0,0,0,.3)}
+.ptw .lights{display:flex;gap:6px;flex-wrap:wrap}.ptw .lights i{font-style:normal;font-size:10px;letter-spacing:.05em;padding:3px 7px;border-radius:99px;background:rgba(255,255,255,.06);display:inline-flex;gap:5px;align-items:center}
+.ptw .lights i:before{content:"";width:7px;height:7px;border-radius:50%;background:#2a3440}
+.ptw .lights i.on:before{background:var(--c);box-shadow:0 0 8px var(--c)}
+.ptw .ind{display:grid;grid-template-columns:repeat(auto-fit,minmax(88px,1fr));gap:6px;margin-top:7px}
+.ptw .ind div{background:rgba(255,255,255,.05);border-radius:9px;padding:5px 7px;font-size:10px;opacity:.95}.ptw .ind b{display:block;font-family:ui-monospace,Menlo,monospace;font-size:13px}
+.ptw .eq{display:flex;gap:2px;align-items:flex-end;height:26px;margin-top:6px}.ptw .eq b{flex:1;background:linear-gradient(#42e58b,#43b9ff);border-radius:2px;min-height:2px;transition:height .15s}
+.ptlog{max-height:230px;overflow:hidden}
+`;document.head.appendChild(css);
+
+/* ---------- 1. menu: Option 2 home moves under a menu ---------- */
+function mv(){['Home','Content'].forEach(g=>{['client','admin'].forEach(r=>{const x=(NAV[r]||[]).find(a=>a[0]===g);if(x)x[1]=x[1].filter(t=>t[0]!=='opt2')})});
+ ['client','admin'].forEach(r=>{if(!NAV[r])return;let m=NAV[r].find(a=>a[0]==='Menu');if(!m){m=['Menu',[]];NAV[r].push(m)}if(!m[1].some(t=>t[0]==='opt2'))m[1].push(['opt2','Option 2 home'])})}
+mv();
+const addT=(g,t)=>{const x=NAV.client.find(a=>a[0]===g);if(x&&!x[1].some(a=>a[0]===t[0]))x[1].splice(1,0,t)};
+addT('Home',['community','Community dashboard']);
+if(window.SIX&&SIX.getHome){const hv=SIX.getHome();SIX.setHome(function(){let h=hv();return h.replace(/<div class="panel row sb"[^>]*><span><b>Option 2 home<\/b>[\s\S]*?View Option 2<\/button><\/div>/,'')})}
+const MENU=[['hgo','opt2','🏛️','Option 2 home','Institutional command-centre layout'],['pmi','community','📊','Community dashboard','Live gauges and counters'],['pmi','learn','🎓','Courses and exams','Beginner to professional, with certificates'],['pmi','instr','🧭','Live instruments','Measuring instruments'],['pmi','terminals','🖥️','Live terminals','Animated agent terminals']];
+function topBtn(){const t=document.querySelector('.top');if(!t||t.querySelector('.mn32'))return;const b=document.createElement('button');b.className='btn sm mn32';b.dataset.act='mn32';b.textContent='☰ Menu';const th=t.querySelector('[data-act=theme]');th?t.insertBefore(b,th):t.appendChild(b)}
+document.addEventListener('click',e=>{const m=document.getElementById('m32');const b=e.target.closest&&e.target.closest('[data-act=mn32]');
+ if(b){e.preventDefault();e.stopPropagation();if(m){m.remove();return}const d=document.createElement('div');d.id='m32';d.className='m32';
+  const items=S.role?[['tab','opt2','🏛️','Option 2 home','Institutional command-centre layout']]:MENU;
+  d.innerHTML=items.map(x=>'<button data-act="'+x[0]+'" data-v="'+x[1]+'"><span>'+x[2]+'</span><span>'+x[3]+'<small>'+x[4]+'</small></span></button>').join('');document.body.appendChild(d);return}
+ if(m&&!e.target.closest('#m32'))m.remove();else if(m&&e.target.closest('#m32 button'))setTimeout(()=>{const k=document.getElementById('m32');k&&k.remove()},30)},true);
+
+/* ---------- 2. education on top of home ---------- */
+const EDU=()=>'<section class="ed32" id="edu32"><div class="small" style="letter-spacing:.12em;color:#f5d38a">EDUCATION FIRST</div><h2>Learn to trade properly. Earn a certificate.</h2><p class="muted" style="margin:0">Structured courses, practice tests and a certificate at the end of each level. Free to start.</p><div class="lv"><div><b>🌱 Beginner</b><span>Charts, candles, sessions, risk basics. Test, then certificate.</span></div><div><b>📈 Intermediate</b><span>Structure, entries, stops, journaling, prop-firm rules.</span></div><div><b>🏆 Professional</b><span>Strategy testing, portfolio risk, psychology, automation.</span></div></div><div class="row" style="gap:8px;flex-wrap:wrap"><button class="btn pri" data-act="'+(S.role?'tab':'pmi')+'" data-v="learn">Start learning</button><button class="btn" data-act="'+(S.role?'tab':'hgo')+'" data-v="'+(S.role?'academy':'signup')+'">'+(S.role?'Academy':'Create a free account')+'</button></div><div class="small muted" style="margin-top:8px">Educational content only. Trading carries a risk of loss and nothing here is a promise of profit.</div></section>';
+function edu(){const m=document.querySelector('main');if(!m)return;const home=!S.role&&S.page==='home',ov=S.role==='client'&&S.tab==='overview';if(!home&&!ov){const o=document.getElementById('edu32');o&&o.remove();return}
+ if(document.getElementById('edu32'))return;const pm=m.querySelector('.pm');const d=document.createElement('div');d.innerHTML=EDU();const el=d.firstChild;pm&&pm.parentNode===m?pm.after(el):m.insertBefore(el,m.firstChild)}
+
+/* ---------- 3. community dashboard ---------- */
+const nf=(n,d=0)=>Number(n||0).toLocaleString('en-US',{minimumFractionDigits:d,maximumFractionDigits:d});
+const CM={d:null,at:0,err:'',hist:[],prev:null,sent:0,cur:{}};
+try{CM.hist=JSON.parse(localStorage.getItem('si_cm_hist')||'[]')}catch(e){}
+const mine=()=>{const k=window.SIPSTK;if(!k)return{stk:0,acc:0,rate:0,perDay:0};const stk=k.stk(),pd=k.perDay();return{stk,acc:k.acc(),perDay:pd,rate:stk?pd/stk:0}};
+const bal=()=>{try{return(window.SIPTS&&SIPTS().bal)||0}catch(e){return 0}};
+async function sync(post){try{let r;r=await fetch('/api/x?a=comm',{credentials:'same-origin'});
+  if(!r.ok)throw new Error('server '+r.status);const j=await r.json();if(!j||!j.points||!j.sit)throw new Error('no server data');if(!CM.t0)CM.t0=Date.now();CM.d=j;CM.at=Date.now();CM.err='';
+  window.SIREAL=Object.assign(window.SIREAL||{},{cli:j.users||0,sub:j.subs||0,pts:j.points.staked||0});
+  const last=CM.hist[CM.hist.length-1];if(!last||Date.now()-last[0]>6e4){CM.hist.push([Date.now(),j.points.staked,j.sit.staked]);CM.hist=CM.hist.slice(-60);try{localStorage.setItem('si_cm_hist',JSON.stringify(CM.hist))}catch(e){}}
+ }catch(e){CM.err=e.message;if(!CM.d){const m=mine();CM.d={users:0,subs:0,points:{staked:m.stk,balance:bal(),accrued:m.acc,perDay:m.perDay,stakers:m.stk?1:0,members:S.role?1:0},sit:{staked:0,held:0,sold:0,raised:0,holders:0,perDay:0},local:1};CM.at=Date.now()}}}
+setInterval(()=>{if(S.tab==='community'||(S.page==='try'&&S.tryKey==='community')||(S.role==='client'))sync(false)},15000);
+setTimeout(()=>sync(false),2500);
+const nice=v=>{if(v<=0)return 1000;const p=Math.pow(10,Math.floor(Math.log10(v*1.25)));const m=[1,2,5,10].find(x=>x*p>=v*1.25);return m*p};
+/* needle gauge: 240 degree arc, ticks, colour zones, eased needle */
+function gauge(id,label,unit,max,col){const R=70,cx=100,cy=100,pt=(a,r)=>{const t=(a-90)*Math.PI/180;return[cx+r*Math.cos(t),cy+r*Math.sin(t)]};
+ let t='';for(let i=0;i<=20;i++){const a=-120+i*12,big=i%5===0,p1=pt(a,R+(big?-10:-5)),p2=pt(a,R);t+='<line x1="'+p1[0].toFixed(1)+'" y1="'+p1[1].toFixed(1)+'" x2="'+p2[0].toFixed(1)+'" y2="'+p2[1].toFixed(1)+'" stroke="'+(big?'#ecf1f5':'#6b7885')+'" stroke-width="'+(big?2:1)+'"/>';if(big){const q=pt(a,R-21);t+='<text class="tk" data-i="'+(i/5)+'" x="'+q[0].toFixed(1)+'" y="'+(q[1]+3).toFixed(1)+'" text-anchor="middle" font-size="8" fill="#8a97a3"></text>'}}
+ const arc=(a0,a1,c)=>{const p=pt(a0,R+7),q=pt(a1,R+7);return '<path d="M'+p[0].toFixed(1)+' '+p[1].toFixed(1)+' A'+(R+7)+' '+(R+7)+' 0 '+((a1-a0)>180?1:0)+' 1 '+q[0].toFixed(1)+' '+q[1].toFixed(1)+'" stroke="'+c+'" stroke-width="5" fill="none" opacity=".85"/>'};
+ return '<div class="g"><div class="k">'+label+'</div><svg viewBox="0 0 200 150" data-g="'+id+'" data-max="'+max+'">'+arc(-120,-40,'#42e58b')+arc(-40,40,'#d8a64b')+arc(40,120,'#ff5b62')+'<path d="M'+pt(-120,R+7)[0].toFixed(1)+' '+pt(-120,R+7)[1].toFixed(1)+'" fill="none"/>'+t+'<g class="nd" style="transform-origin:100px 100px;transform:rotate(-120deg);transition:none"><polygon points="97,100 103,100 100,38" fill="'+col+'"/><polygon points="97,100 103,100 100,118" fill="#566271"/></g><circle cx="100" cy="100" r="7" fill="'+col+'"/><circle cx="100" cy="100" r="3" fill="#0b1015"/></svg><div class="v" data-gv="'+id+'">0</div><div class="small muted">'+unit+'</div></div>'}
+const dlg=(o)=>'<div class="vu32" data-vu="'+o+'">'+Array.from({length:18},()=>'<b></b>').join('')+'</div>';
+function community(){setTimeout(()=>{sync(S.role==='client').then(()=>{const e=document.getElementById('cm32');e&&e.dataset.ready!=='1'&&0})},0);
+ return '<div class="cm32" id="cm32"><div class="hd"><div><h1 style="margin:0">Community dashboard</h1><div class="muted small">Real totals. Points and SIT are separate things and are never added together.</div></div><div class="clk" id="cm-clk">--</div></div>'+
+ '<div class="sec32 pts"><h2>Points · platform credit ($1 = 1 point)</h2><div class="small muted">Staked points come from the server wallet ledger. No points bonus is paid out yet: the live counter below is a projection at the lowest published rate (0.02% a day), not credited money.</div>'+
+  '<div class="row32"><div><div class="k">Points staked now</div><div class="big32" data-b="pstk">0</div></div><div><div class="k">Projected bonus since you opened this page (points)</div><div class="big32" data-b="pacc">0.000000000</div></div></div>'+
+  '<div class="gg32">'+gauge('pstk','Staked','points',1000,'#f5d38a')+gauge('pflow','Flow per hour','points / hour',1,'#f5d38a')+gauge('pstkr','Stakers','members staking',10,'#f5d38a')+gauge('pbal','Wallet balance (all members)','points',1000,'#f5d38a')+'</div>'+
+  '<div class="row32"><div><div class="k">Per second</div><div class="v" data-b="psec">0</div></div><div><div class="k">Per 100 ms (nano-points)</div><div class="v" data-b="pms">0</div></div><div><div class="k">Per day</div><div class="v" data-b="pday">0</div></div><div><div class="k">Members reporting</div><div class="v" data-b="pmem">0</div></div></div>'+
+  '<div class="k small muted" style="margin-top:8px">Live pulse (each bar is one 100 ms slice of the bonus flow)</div>'+dlg('p')+
+  '<div class="small muted" style="margin-top:6px">1 point = 1,000,000,000 nano-points (npt). The counter is split into nano-points so it moves every moment, even for small stakes.</div></div>'+
+ '<div class="sec32 sit"><h2>Super Intelligence token · SIT</h2><div class="small muted">Server ledger. Only presale buyers can stake. Staking pays a daily SIT bonus that can change.</div>'+
+  '<div class="row32"><div><div class="k">SIT staked now</div><div class="big32" data-b="sstk">0</div></div><div><div class="k">SIT staking bonus accruing (live)</div><div class="big32" data-b="sacc">0.000000000</div></div></div>'+
+  '<div class="gg32">'+gauge('ssold','Presale sold','SIT of 10,000,000',1,'#43b9ff')+gauge('sstk','Staked SIT','SIT',1,'#43b9ff')+gauge('sprice','Curve price','USD per SIT',1,'#43b9ff')+gauge('shold','Holders','wallets',10,'#43b9ff')+'</div>'+
+  '<div class="row32"><div><div class="k">Per second</div><div class="v" data-b="ssec">0</div></div><div><div class="k">Per 100 ms (nano-SIT)</div><div class="v" data-b="sms">0</div></div><div><div class="k">Raised (USD)</div><div class="v" data-b="sraise">0</div></div><div><div class="k">Held (not staked)</div><div class="v" data-b="sheld">0</div></div></div>'+
+  '<div class="k small muted" style="margin-top:8px">Live pulse</div>'+dlg('s')+'</div>'+
+ '<div class="sec32"><h2>Community instruments</h2><div class="row32"><div><div class="k">Members</div><div class="big32" data-b="usr">0</div></div><div><div class="k">Paid subscriptions</div><div class="big32" data-b="sub">0</div></div><div><div class="k">Site visits (shared counter)</div><div class="big32" data-b="vis">0</div></div><div><div class="k">Active robots / agents</div><div class="big32" data-b="bots">0</div></div></div>'+
+  '<div class="led32" id="cm-led"></div><div class="small muted" style="margin-top:8px" id="cm-src"></div></div>'+
+ '<div class="note">These numbers start at zero and change only when real people sign up, subscribe, stake or buy. Points are platform credit and SIT is a separate token. Nothing here is a promise of profit.</div></div>'}
+VIEWS_.community=community;
+const ease={};function nd(svg,v,max){const g=svg.querySelector('.nd');const k=svg.dataset.g;const tgt=-120+Math.max(0,Math.min(1,max?v/max:0))*240;const c=ease[k]==null?-120:ease[k];let n=c+(tgt-c)*.12;if(Math.abs(tgt-n)<.05)n=tgt;ease[k]=n;g.style.transform='rotate('+(n+(Math.abs(tgt-n)>.5?0:Math.sin(Date.now()/230+k.length)*.35))+'deg)'}
+let lastVu=0;
+function tickCm(){const root=document.getElementById('cm32');if(!root||!CM.d){return}const d=CM.d,now=Date.now(),dt=(now-CM.at)/864e5;
+ const q=k=>root.querySelector('[data-b='+k+']'),set=(k,t)=>{const e=q(k);if(e&&e.textContent!==t)e.textContent=t};
+ const pd=d.points.perDay,sd=d.sit.perDay,pAcc=pd*(now-(CM.t0||now))/864e5,sAcc=(d.sit.accrued||0)+sd*dt;
+ const sSt=d.sit.staked,pSt=d.points.staked;
+ set('pstk',nf(pSt,2));set('pacc',pAcc.toFixed(9));set('psec',(pd/86400).toFixed(9));set('pms',nf(pd/864000*1e9,0)+' npt');set('pday',nf(pd,6));set('pmem',nf(d.points.members));
+ set('sstk',nf(sSt,4));set('sacc',sAcc.toFixed(9));set('ssec',(sd/86400).toFixed(9));set('sms',nf(sd/864000*1e9,0)+' nSIT');set('sraise','$'+nf(d.sit.raised,2));set('sheld',nf(d.sit.held,4));
+ const R=window.SIREAL||{},ST=window.SIST||{};set('usr',nf(d.users));set('sub',nf(d.subs));set('vis',nf(ST.visits||0));set('bots',nf(R.bot||0));
+ const gv=(id,v,max,txt)=>{const s=root.querySelector('svg[data-g='+id+']');if(!s)return;let mx=max;if(!s.dataset.fix)mx=max;s.dataset.max=mx;nd(s,v,mx);[0,1,2,3,4].forEach(i=>{const t=s.querySelector('.tk[data-i="'+i+'"]');if(t){const x=(mx*i/4);const tx=x>=1e6?nf(x/1e6,x%1e6?1:0)+'M':x>=1000?nf(x/1000,x%1000?1:0)+'k':(x<1&&x>0?x.toFixed(2):nf(x,x<10&&x%1?1:0));if(t.textContent!==tx)t.textContent=tx}});const e=root.querySelector('[data-gv='+id+']');if(e&&e.textContent!==txt)e.textContent=txt};
+ gv('pstk',pSt,nice(pSt),nf(pSt,2));gv('pflow',pd/24,Math.max(.01,nice(pd/24)||.01),nf(pd/24,6));gv('pstkr',d.points.stakers,Math.max(10,nice(d.points.stakers)),nf(d.points.stakers));gv('pbal',d.points.balance,nice(d.points.balance),nf(d.points.balance,2));
+ gv('ssold',d.sit.sold,1e7,nf(d.sit.sold,0));gv('sstk',sSt,Math.max(1000,nice(sSt)),nf(sSt,2));gv('sprice',.01+4e-9*(d.sit.sold||0),.05,'$'+(.01+4e-9*(d.sit.sold||0)).toFixed(6));gv('shold',d.sit.holders,Math.max(10,nice(d.sit.holders)),nf(d.sit.holders));
+ if(now-lastVu>100){lastVu=now;[['p',pd],['s',sd]].forEach(a=>{const bars=root.querySelectorAll('[data-vu='+a[0]+'] b');const base=a[1]>0?1:0;bars.forEach((b,i)=>{const w=base?(0.35+0.65*Math.abs(Math.sin(now/260+i*.7+(a[0]==='s'?2:0))))*100:3;b.style.height=Math.round(w)+'%'})})}
+ const c=document.getElementById('cm-clk');if(c){const t=new Date(now);c.textContent=t.toISOString().slice(11,23)+' UTC · '+(CM.err?'offline: '+CM.err:(d.local?'your browser only':'server synced '+Math.max(0,Math.round((now-CM.at)/1000))+'s ago'))}
+ const L=document.getElementById('cm-led');if(L&&!L.dataset.on){L.dataset.on=1;L.innerHTML=[['SERVER','#42e58b'],['POINTS LEDGER','#f5d38a'],['SIT LEDGER','#43b9ff'],['PAYMENTS','#b995ff'],['COUNTER','#42e58b'],['AGENTS','#ff5b62']].map(x=>'<i style="--c:'+x[1]+'" data-l="'+x[0]+'">'+x[0]+'</i>').join('')}
+ if(L)[...L.children].forEach((e,i)=>{const on=e.dataset.l==='SERVER'?!CM.err:e.dataset.l==='AGENTS'?!!(R.bot):e.dataset.l==='PAYMENTS'?!!window.SI_LIVE:e.dataset.l==='COUNTER'?!!(ST.visits!=null):true;const blink=on&&Math.sin(now/400+i)>-.2;e.classList.toggle('on',blink)});
+ const src=document.getElementById('cm-src');if(src&&!src.dataset.s){src.dataset.s=1;src.textContent='Sources: members, subscriptions, points and SIT come from this site\'s own server. Visits come from a free shared counter, so treat that number as indicative.'}
+}
+let raf=0;(function loop(){tickCm();raf=requestAnimationFrame(loop)})();
+
+/* ---------- 4. point trader terminal: more activity, lights, indicators ---------- */
+const AG=['agent-03','agent-07','agent-12','agent-18','agent-21','agent-26','agent-31'],PRS=['XAUUSD','BTCUSD','EURUSD','US100','GBPJPY','ETHUSD','SYN-V75','SYN-B500'];
+const pick=a=>a[Math.random()*a.length|0],ts=()=>new Date().toLocaleTimeString('en-GB',{timeZone:'Africa/Johannesburg'});
+const col={BUY:'#42e58b',SELL:'#ff5b62',SCAN:'#43b9ff',STAKE:'#f5d38a',REWARD:'#f5d38a',RISK:'#ff9f43',SYNC:'#b995ff',DUEL:'#ff7bd5',HEDGE:'#7fe3ff',API:'#8a97a3',TASK:'#42e58b'};
+function ev(){const r=Math.random(),a=pick(AG),p=pick(PRS),px=(p.startsWith('SYN')?(900+Math.random()*300):p==='BTCUSD'?(60000+Math.random()*9000):p==='XAUUSD'?(2300+Math.random()*80):(1+Math.random()*.2)).toFixed(p==='BTCUSD'||p==='XAUUSD'||p.startsWith('SYN')?2:5);
+ const T=[[.16,'BUY',a+' buy '+p+' '+(Math.random()*5+.1).toFixed(2)+' lots @ '+px+' · simulated'],[.30,'SELL',a+' sell '+p+' '+(Math.random()*5+.1).toFixed(2)+' lots @ '+px+' · simulated'],[.42,'SCAN',a+' scanning '+p+' '+pick(['M5','M15','H1','H4'])+' · '+(Math.random()*40+55|0)+'% confidence'],[.52,'STAKE',a+' staked '+[50,100,250,500][Math.random()*4|0]+' pts for '+[7,30,90][Math.random()*3|0]+' days (education)'],[.62,'REWARD',a+' earned +'+(Math.random()*3+.2).toFixed(3)+' pts for a completed task'],[.70,'RISK',a+' risk check passed · exposure '+(Math.random()*40+5).toFixed(1)+'% of limit'],[.78,'SYNC','ledger block #'+(100000+(Date.now()/1000|0)%90000)+' sealed · '+(Math.random()*40+3|0)+' entries'],[.85,'DUEL',a+' vs '+pick(AG)+' duel on '+p+' · stake '+[5,10,20][Math.random()*3|0]+' pts'],[.92,'HEDGE',a+' hedged '+p+' · net exposure '+(Math.random()*2-1).toFixed(2)+' lots'],[.97,'API','price feed '+pick(['Binance','CoinGecko','ECB'])+' ok · '+(Math.random()*90+20|0)+' ms'],[1.1,'TASK',a+' finished job #'+(1000+Math.random()*8999|0)+' · points credited']];
+ const x=T.find(t=>r<t[0]);return [x[1],'<span class="ln"><span class="b">['+ts()+']</span> <b style="color:'+col[x[1]]+'">'+x[1]+'</b> '+x[2]+'</span>']}
+const LT=[['LINK','#42e58b'],['AGENTS','#43b9ff'],['BUY','#42e58b'],['SELL','#ff5b62'],['RISK','#ff9f43'],['LEDGER','#b995ff'],['API','#8a97a3'],['REWARD','#f5d38a']];
+const IND={n:0,ag:7,lat:42,ev:0,tick:0};
+function decorate(){document.querySelectorAll('[data-ptl]:not([data-p32])').forEach(e=>{e.dataset.p32=1;const w=document.createElement('div');w.className='ptw';w.innerHTML='<div class="lights">'+LT.map(l=>'<i style="--c:'+l[1]+'" data-lt="'+l[0]+'">'+l[0]+'</i>').join('')+'</div><div class="ind"><div>Agents online<b data-i="ag">7</b></div><div>Events / min<b data-i="epm">0</b></div><div>Latency<b data-i="lat">42 ms</b></div><div>Win rate (sim)<b data-i="wr">0%</b></div><div>Risk used<b data-i="rk">0%</b></div><div>Ledger blocks<b data-i="blk">0</b></div></div><div class="eq" data-eq="1">'+Array.from({length:24},()=>'<b></b>').join('')+'</div><div class="small muted" style="margin-top:4px">Simulated agent activity for illustration. No real trades are placed from this terminal.</div>';e.parentNode.insertBefore(w,e)})}
+const WIN={w:0,l:0},EPM=[];let blk=0;
+setInterval(()=>{decorate();const logs=document.querySelectorAll('[data-ptl]');if(!logs.length)return;const n=1+(Math.random()<.6?1:0)+(Math.random()<.25?1:0);
+ for(let i=0;i<n;i++){const e=ev();EPM.push(Date.now());if(e[0]==='BUY'||e[0]==='SELL'){Math.random()<.57?WIN.w++:WIN.l++}if(e[0]==='SYNC')blk++;
+  logs.forEach(L=>{L.insertAdjacentHTML('beforeend',e[1]);while(L.children.length>14)L.removeChild(L.firstChild);L.scrollTop=L.scrollHeight});
+  document.querySelectorAll('.ptw [data-lt]').forEach(x=>{if(x.dataset.lt===e[0]||x.dataset.lt==='LINK'||(x.dataset.lt==='LEDGER'&&e[0]==='SYNC')){x.classList.add('on');setTimeout(()=>x.classList.remove('on'),260+Math.random()*300)}})}
+ while(EPM.length&&Date.now()-EPM[0]>6e4)EPM.shift();IND.ag=Math.max(3,Math.min(14,IND.ag+(Math.random()<.2?(Math.random()<.5?-1:1):0)));IND.lat=Math.max(18,Math.min(180,IND.lat+(Math.random()*16-8)|0));
+ document.querySelectorAll('.ptw').forEach(w=>{const s=(k,t)=>{const e=w.querySelector('[data-i='+k+']');if(e)e.textContent=t};s('ag',IND.ag);s('epm',EPM.length);s('lat',Math.round(IND.lat)+' ms');s('wr',(WIN.w+WIN.l?Math.round(WIN.w/(WIN.w+WIN.l)*100):0)+'%');s('rk',Math.round(20+Math.sin(Date.now()/9000)*12+EPM.length/3)+'%');s('blk',blk);
+  w.querySelectorAll('[data-lt=AGENTS]').forEach(x=>x.classList.toggle('on',true));
+  w.querySelectorAll('.eq b').forEach((b,i)=>b.style.height=Math.round(10+Math.abs(Math.sin(Date.now()/300+i*.6))*70*Math.min(1,EPM.length/12+.2))+'%')})},650);
+
+/* ---------- glue ---------- */
+const r1=render;render=function(){r1.apply(this,arguments);try{mv();topBtn();setTimeout(()=>{try{edu()}catch(e){}},140);setTimeout(decorate,80)}catch(e){}};
+try{render()}catch(e){}
+})();
+</script>
+
 </body></html>
