@@ -2494,7 +2494,7 @@ function certsView(){const c=Object.values(L.d.progress.certs||{});if(!c.length)
  return c.map(x=>'<div class="panel lx-cert2"><div class="muted small">SUPER INTELLIGENCE ACADEMY</div><h2>Certificate of completion</h2><p>This certifies that</p><h3>'+esc(x.name)+'</h3><p>passed the <b>'+esc(x.course)+'</b> ('+esc(x.level)+') final exam with <b>'+x.score+'%</b></p><div class="muted small">'+new Date(x.at).toISOString().slice(0,10)+' &middot; ID '+esc(x.id)+'<br>Educational certificate. It is not a financial qualification or licence.</div><button class="btn" onclick="window.print()">Print</button></div>').join('')}
 function paintL(){const el=document.getElementById('lx-root');if(!el)return;if(!L.d){el.innerHTML=L.err?'<div class="note">'+esc(L.err)+'</div>':'Loading courses...';return}
  el.innerHTML=tabs()+(L.err?'<div class="note">'+esc(L.err)+'</div>':'')+(L.tab==='courses'?coursesView():L.tab==='tests'?testsView():L.tab==='daily'?dailyView():certsView());const b=document.getElementById('lx-bal');if(b&&WL.w)b.textContent=WL.w.bal.toLocaleString()+' points'}
-VIEWS_.learn=()=>{setTimeout(()=>{loadLearn(true)},0);return '<div class="row sb"><div><h1>Courses and exams</h1><p class="muted" style="margin:4px 0 0">Six courses from beginner to institutional trader. Learn each module, pass the quiz, sit the final exam and earn points and a certificate.</p></div><span class="pill gold" id="lx-bal">'+(WL.w?WL.w.bal.toLocaleString()+' points':'')+'</span></div><div id="lx-root" style="margin-top:12px">Loading courses...</div>'};
+VIEWS_.learnSrv=()=>{setTimeout(()=>{loadLearn(true)},0);return '<div class="row sb"><div><h1>Courses and exams</h1><p class="muted" style="margin:4px 0 0">Fourteen courses from beginner to institutional trader. Learn each module, pass the quiz, sit the final exam and earn points and a certificate.</p></div><span class="pill gold" id="lx-bal">'+(WL.w?WL.w.bal.toLocaleString()+' points':'')+'</span></div><div id="lx-root" style="margin-top:12px">Loading courses...</div>'};
 /* ---------- wallet UI ---------- */
 function paintW(){const el=document.getElementById('wl-root');if(!el)return;const w=WL.w;if(!w){el.innerHTML=WL.err?'<div class="note">'+esc(WL.err)+'</div>':'Loading wallet...';return}
  el.innerHTML='<div class="grid"><div class="panel stat"><div class="k">Available points</div><div class="v" style="color:var(--gold)">'+Number(w.bal||0).toLocaleString()+'</div></div><div class="panel stat"><div class="k">Staked points</div><div class="v">'+Number(w.staked||0).toLocaleString()+'</div></div><div class="panel stat"><div class="k">Your wallet code</div><div class="v mono" style="font-size:20px">'+esc(w.code)+'</div><button class="btn sm" data-wl="copy">Copy code</button></div><div class="panel stat"><div class="k">Sent today</div><div class="v">'+w.sentToday+' / '+w.sendLimit+'</div></div></div>'+
@@ -5182,6 +5182,44 @@ const add=(g,t,after)=>{const x=(NAV.client||[]).find(a=>a[0]===g);if(x&&!x[1].s
 add('AI hub',['fleet','Agent fleet']);add('Super Intelligence token',['chainledger','SIT ledger']);
 ['admin'].forEach(r=>{const x=(NAV[r]||[]).find(a=>/AI|token/i.test(a[0]));if(x&&!x[1].some(a=>a[0]==='fleet')){x[1].push(['fleet','Agent fleet'])}});
 const r1=render;render=function(){r1.apply(this,arguments)};
+})();
+</script>
+
+
+<script>
+(function(){
+/* ===== r34: learning pathways (Beginner, Intermediate, Professional) with a certificate each, shown at the top of Courses and exams; sidebar entries ===== */
+const VIEWS_=window.VIEWS||VIEWS;const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const st=document.createElement('style');st.textContent='.pw32{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:12px;margin:12px 0}.pw32>div{border:1px solid var(--line,rgba(255,255,255,.15));border-radius:16px;padding:12px;background:linear-gradient(160deg,rgba(217,169,83,.10),rgba(0,0,0,.18))}.pw32 h3{margin:0 0 2px}.pw32 .bar{height:8px;border-radius:99px;background:rgba(255,255,255,.1);overflow:hidden;margin:8px 0}.pw32 .bar i{display:block;height:100%;background:linear-gradient(90deg,#42e58b,#d8a64b)}.pw32 .cr{display:flex;justify-content:space-between;gap:8px;font-size:13px;padding:4px 0;border-bottom:1px solid rgba(255,255,255,.07);align-items:center}.pw32 .cr button{font-size:12px}.pw32 .got{color:#42e58b;font-weight:700}';document.head.appendChild(st);
+VIEWS_.learnlocal=VIEWS_.learn;
+if(VIEWS_.learnSrv)VIEWS_.learn=function(){return '<div id="pw32-wrap"></div>'+VIEWS_.learnSrv.apply(this,arguments)};
+function fill(){const w=document.getElementById('pw32-wrap');if(!w)return;const L=window.SI2&&SI2.LX;if(!L||!L.d||!L.d.tracks){if(!w.dataset.f){w.dataset.f=1;w.innerHTML='<div class="small muted">Loading pathways...</div>'}return}
+ const d=L.d,cs={};d.courses.forEach(c=>cs[c.id]=c),certs=d.progress.certs||{};
+ const html='<div><h2 style="margin:0">Pathways and certificates</h2><div class="muted small">Finish every course in a level, pass each final exam, and earn the level certificate. '+d.courses.length+' courses in total.</div></div><div class="pw32">'+d.tracks.map(T=>{const done=T.courses.filter(id=>certs[id]).length,have=certs['track-'+T.key],pct=Math.round(done/T.courses.length*100);
+  return '<div><h3>'+({beginner:'🌱 ',intermediate:'📈 ',professional:'🏆 '}[T.key]||'')+esc(T.level)+'</h3><div class="small muted">'+esc(T.name)+'</div><div class="bar"><i style="width:'+pct+'%"></i></div><div class="small">'+(have?'<span class="got">Certificate earned</span>':done+' of '+T.courses.length+' courses complete')+'</div>'+T.courses.map(id=>'<div class="cr"><span>'+(certs[id]?'✓ ':'○ ')+esc(cs[id]?cs[id].name:id)+'</span><button class="btn sm" data-lx="course" data-v="'+id+'">'+(certs[id]?'Review':'Open')+'</button></div>').join('')+(have?'<button class="btn pri sm" style="margin-top:8px" data-lx="tab" data-v="certs">View certificate</button>':'')+'</div>'}).join('')+'</div>';
+ if(w.dataset.h!==html){w.dataset.h=html;w.innerHTML=html}}
+setInterval(fill,800);
+const add=(r,g,t,idx)=>{const x=(NAV[r]||[]).find(a=>a[0]===g);if(x&&!x[1].some(a=>a[0]===t[0]))x[1].splice(idx==null?x[1].length:idx,0,t)};
+['client','admin'].forEach(r=>{add(r,'Learn',['learn','Courses and exams'],0);add(r,'Learn',['learnlocal','Practice lessons'])});
+})();
+</script>
+
+
+<script>
+(function(){
+/* ===== r35: community and partner links as buttons (home, overview, menu) ===== */
+const LK=[['🌐','Everything on the platform','Open the full Super Intelligence platform','https://super-intelligence-app.kbfoundationconsortium.workers.dev/','pri'],
+['💎','Join the VIP community and signals','VVIP or bespoke SI signals, $128.99. Only after payment you will be approved.','https://chat.whatsapp.com/IIiQxIdyd6MGeoe141nzkz?s=cl&p=a&iam=2',''],
+['📊','Recommended broker: Deriv','Open a trading account with our recommended broker','https://t.deriv.link?t=36FE2A6W53S2',''],
+['🏆','Get funded: Atlas Funded','Discounted evaluations, funding up to $400,000','https://app.atlasfunded.com/?afmc=5arhttpsappatlasfundedcom',''],
+['📱','Original app (launching soon)','The first Super Intelligence site','https://super-intelligence-hazel.vercel.app','']];
+const st=document.createElement('style');st.textContent='.lk35{border:1px solid var(--line,rgba(217,169,83,.3));border-radius:18px;padding:16px;margin:12px 0;background:linear-gradient(135deg,rgba(67,185,255,.08),rgba(217,169,83,.10))}.lk35 h2{margin:0 0 2px}.lk35 .g{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:10px;margin-top:10px}.lk35 a.b{display:flex;gap:10px;align-items:center;text-decoration:none;color:inherit;border:1px solid var(--line,rgba(255,255,255,.18));border-radius:14px;padding:12px;background:rgba(0,0,0,.18)}.lk35 a.b.pri{background:var(--gold,#d8a64b);color:#14110a;border-color:transparent}.lk35 a.b span.i{font-size:22px}.lk35 a.b b{display:block;font-size:14px}.lk35 a.b small{display:block;opacity:.75;font-size:11.5px;line-height:1.3}.lk35 .fine{font-size:11px;opacity:.7;margin-top:10px}';document.head.appendChild(st);
+const html=()=>'<section class="lk35" id="lk35"><div class="small" style="letter-spacing:.12em;color:#f5d38a">COMMUNITY AND PARTNERS</div><h2>Learn. Trade. Innovate. Build. Evolve.</h2><div class="muted small">Think beyond limits. Tap a button to open it.</div><div class="g">'+LK.map(l=>'<a class="b '+l[4]+'" href="'+l[3]+'" target="_blank" rel="noopener noreferrer sponsored"><span class="i">'+l[0]+'</span><span><b>'+l[1]+'</b><small>'+l[2]+'</small></span></a>').join('')+'</div><div class="fine">Broker and prop-firm buttons are referral links, so we may earn a commission if you sign up. Trading carries a risk of loss and no result is guaranteed. Education only, not financial advice.</div></section>';
+function put(){const m=document.querySelector('main');if(!m)return;const home=!S.role&&S.page==='home',ov=S.role==='client'&&S.tab==='overview';if(!home&&!ov){const o=document.getElementById('lk35');o&&o.remove();return}if(document.getElementById('lk35'))return;
+ const d=document.createElement('div');d.innerHTML=html();const el=d.firstChild,ed=document.getElementById('edu32');ed&&ed.parentNode===m?ed.after(el):m.insertBefore(el,m.firstChild)}
+const r1=render;render=function(){r1.apply(this,arguments);setTimeout(()=>{try{put()}catch(e){}},260)};
+try{render()}catch(e){}
+document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-act=mn32]');if(b)setTimeout(()=>{const m=document.getElementById('m32');if(m&&!m.querySelector('a.lkm')){m.insertAdjacentHTML('beforeend',LK.slice(1).map(l=>'<a class="lkm" href="'+l[3]+'" target="_blank" rel="noopener noreferrer sponsored" style="display:flex;gap:10px;padding:11px 12px;color:inherit;text-decoration:none;border-radius:10px"><span>'+l[0]+'</span><span>'+l[1]+'</span></a>').join(''))}},60)},true);
 })();
 </script>
 
