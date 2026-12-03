@@ -2507,7 +2507,7 @@ VIEWS_.wallet=()=>{setTimeout(()=>loadWallet(true),0);return '<div class="row sb
 
 /* Public staking totals: fetched from persisted server ledgers, never demo counters. */
 async function mountPublicStake(){
- if(S.page!=='home')return;
+ if(S.page!=='home'||S.role){const x=document.getElementById('si-public-staking');x&&x.remove();return}
  const app=document.getElementById('app');if(!app)return;
  let node=document.getElementById('si-public-staking');
  if(!node){node=document.createElement('section');node.id='si-public-staking';node.className='hsec';node.style.cssText='margin:18px auto;max-width:1200px;padding:16px;border:1px solid var(--line);border-radius:16px;background:var(--surface);';
@@ -2520,8 +2520,8 @@ async function mountPublicStake(){
  if(up)up.textContent='Updated '+new Date().toLocaleTimeString();
 }
 const oldRenderStake=render;
-render=function(){oldRenderStake();if(S.page==='home')setTimeout(mountPublicStake,0)};
-setInterval(()=>{if(S.page==='home')mountPublicStake()},30000);
+render=function(){oldRenderStake();if(S.page==='home'&&!S.role)setTimeout(mountPublicStake,0)};
+setInterval(()=>{if(S.page==='home'&&!S.role)mountPublicStake()},30000);
 
 /* ---------- events ---------- */
 document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest('[data-lx],[data-wl]');if(!t)return;
@@ -5083,4 +5083,106 @@ try{render()}catch(e){}
 <script>
 (function(){try{const q=new URLSearchParams(location.search);if(q.get('payment')==='return'){setTimeout(()=>{try{toast('Thank you. Your payment is being confirmed. Access opens by itself within a few minutes.')}catch(e){}},1800);history.replaceState(null,'',location.pathname)}else if(q.get('payment')==='cancelled'){setTimeout(()=>{try{toast('Payment cancelled. You can try again any time.')}catch(e){}},1800);history.replaceState(null,'',location.pathname)}}catch(e){}})();
 </script>
+
+<script>
+(function(){
+/* ===== r33: agent fleet (wallet, points, SIT, own live illustration and terminal per agent, admin allocation, buy-only and sell-only modes) and the SIT hash-linked ledger ===== */
+const VIEWS_=window.VIEWS||VIEWS;
+const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const nf=(n,d=2)=>Number(n||0).toLocaleString('en-US',{minimumFractionDigits:d,maximumFractionDigits:d});
+const hhmm=t=>new Date(t).toLocaleTimeString('en-GB',{timeZone:'Africa/Johannesburg'});
+const css=document.createElement('style');css.textContent=`
+.fl32{display:grid;gap:12px}
+.fl32 .tops{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px}
+.fl32 .tops>div,.fl32 .adm{background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.09);border-radius:14px;padding:10px}
+.fl32 .k{font-size:11px;opacity:.65;text-transform:uppercase;letter-spacing:.05em}.fl32 .v{font-family:ui-monospace,Menlo,monospace;font-weight:700;font-size:17px}
+.ag32{display:grid;grid-template-columns:repeat(auto-fill,minmax(285px,1fr));gap:12px}
+.ac32{border:1px solid rgba(255,255,255,.12);border-radius:16px;padding:10px;background:linear-gradient(180deg,rgba(255,255,255,.05),rgba(0,0,0,.25));display:grid;gap:7px}
+.ac32.busy{border-color:rgba(66,229,139,.55);box-shadow:0 0 18px rgba(66,229,139,.12)}
+.ac32 .t{display:flex;justify-content:space-between;align-items:center;gap:6px}.ac32 .t b{font-size:14px}
+.ac32 canvas{width:100%;height:86px;border-radius:10px;background:#070b10;display:block}
+.ac32 .bd{font-size:10px;padding:2px 7px;border-radius:99px;background:rgba(255,255,255,.08);letter-spacing:.05em}
+.ac32 .bd.buy{background:rgba(66,229,139,.2);color:#42e58b}.ac32 .bd.sell{background:rgba(255,91,98,.2);color:#ff7b82}
+.ac32 .bal{display:grid;grid-template-columns:repeat(3,1fr);gap:5px}.ac32 .bal div{background:rgba(255,255,255,.05);border-radius:9px;padding:5px 6px;text-align:center}
+.ac32 .bal small{display:block;font-size:9px;opacity:.65;text-transform:uppercase}.ac32 .bal b{font-family:ui-monospace,Menlo,monospace;font-size:12px}
+.ac32 .term{background:#05080c;border-radius:9px;padding:6px 8px;font-family:ui-monospace,Menlo,monospace;font-size:10.5px;line-height:1.45;height:78px;overflow:hidden;color:#9fe8b8}
+.ac32 .term>span{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ac32 .term i{font-style:normal;display:inline}.ac32 .term .p{color:#f5d38a}.ac32 .term .n{color:#ff7b82}.ac32 .term .i{color:#43b9ff}
+.ac32 .wl{font-family:ui-monospace,Menlo,monospace;font-size:10px;opacity:.7;word-break:break-all}
+.ac32 details summary{font-size:11px;cursor:pointer;opacity:.85}
+.ac32 .txr{display:flex;justify-content:space-between;gap:6px;font-size:10.5px;padding:3px 0;border-bottom:1px solid rgba(255,255,255,.06)}
+.ch32 .blk{display:grid;grid-template-columns:44px 1fr auto;gap:8px;padding:8px 0;border-bottom:1px solid rgba(255,255,255,.07);font-size:12px}
+.ch32 .ty{font-size:10px;padding:2px 7px;border-radius:99px;font-weight:700;letter-spacing:.04em}
+.ch32 .hs{font-family:ui-monospace,Menlo,monospace;font-size:10px;opacity:.6;word-break:break-all}
+.ch32 .tw{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px}
+.ch32 .tw>div{background:rgba(255,255,255,.04);border-radius:12px;padding:9px}
+`;document.head.appendChild(css);
+const api=async(a,b)=>{const r=await fetch('/api/x?a='+a,b?{method:'POST',headers:{'Content-Type':'application/json'},credentials:'same-origin',body:JSON.stringify(b)}:{credentials:'same-origin'});let j={};try{j=await r.json()}catch(e){}if(!r.ok&&!j.error)j.error='server '+r.status;return j};
+
+/* ---------- agent fleet ---------- */
+const FL={d:null,pool:null,err:'',busy:false,at:0};
+const ROLEC={Scanner:'#43b9ff',Risk:'#ff9f43',Macro:'#b995ff','News':'#7fe3ff',Signals:'#42e58b','Prop firms':'#f5d38a'};
+async function loadFleet(){if(FL.busy)return;FL.busy=true;try{const [a,t]=await Promise.all([api('ag'),api('tok',{k:'pub'})]);if(a.agents){FL.d=a;FL.err=''}else FL.err=a.error||'Agents are not available';FL.pool=t&&t.pools?t.pools.agent:null;FL.at=Date.now()}catch(e){FL.err=e.message}FL.busy=false;paintFleet()}
+function say(a){const R={Scanner:['scanning EURUSD M15 structure','mapping liquidity above 1.0842','ranking 12 pairs by volatility','checking spread and session'],Risk:['sizing exposure to 1% rule','stress test: gap against position','daily loss limit at 31%','correlation EURUSD vs GBPUSD high'],Macro:['reading rate decision notes','CPI surprise vs forecast','yield curve slope update','dollar index trend: up'],News:['summarising overnight headlines','scoring sentiment: mixed','calendar: NFP in 2h','filtering noise from 40 sources'],Signals:['comparing two signals','confidence 71% on XAUUSD','invalidating stale setup','publishing signal draft'],'Prop firms':['ranking 5 firms by rules','checking payout terms','daily drawdown rule compare','scoring challenge cost']};return a.job?'job: '+a.job:R[a.role][Math.floor(Date.now()/4000+a.id.length+parseInt(a.id.slice(-2)))%4]}
+function card(a){return '<div class="ac32'+(a.job?' busy':'')+'" id="ac-'+a.id+'"><div class="t"><b>'+esc(a.id)+' · '+esc(a.role)+'</b><span class="bd '+a.mode+'" data-m>'+(a.mode==='buy'?'BUY ONLY':a.mode==='sell'?'SELL ONLY':'BUY + SELL')+'</span></div>'+
+ '<canvas width="300" height="86" data-cv="'+a.id+'" data-role="'+esc(a.role)+'"></canvas>'+
+ '<div class="bal"><div><small>Points</small><b data-b="bal">0</b></div><div><small>SIP</small><b data-b="sip">0</b></div><div><small>SIT</small><b data-b="sit">0</b></div></div>'+
+ '<div class="term" data-term></div><div class="wl">Wallet '+esc(a.addr)+'</div>'+
+ '<details><summary>Transactions</summary><div data-tx></div></details></div>'}
+function paintFleet(){const el=document.getElementById('fl32-root');if(!el)return;const d=FL.d;if(!d){el.innerHTML=FL.err?'<div class="note">'+esc(FL.err)+(S.role?'':' Sign in to see the agent fleet.')+'</div>':'Loading agents...';return}
+ const tot=d.agents.reduce((o,a)=>{o.p+=a.bal;o.s+=a.sit;o.sip+=a.sip;return o},{p:0,s:0,sip:0});
+ if(!el.dataset.built||el.dataset.built!==String(d.agents.length)){el.dataset.built=d.agents.length;
+  const adm=S.role==='admin'?'<div class="adm"><div class="k">Admin: allocate to an agent</div><div class="row" style="gap:6px;flex-wrap:wrap;margin-top:6px"><select id="fl-ag">'+d.agents.slice().sort((a,b)=>a.id<b.id?-1:1).map(a=>'<option>'+a.id+'</option>').join('')+'</select><input id="fl-pts" type="number" min="0" step="1" placeholder="Points" style="width:100px"><input id="fl-sit" type="number" min="0" step="0.01" placeholder="SIT" style="width:100px"><button class="btn pri sm" data-act="flalloc">Allocate</button></div><div class="row" style="gap:6px;flex-wrap:wrap;margin-top:6px"><select id="fl-mode"><option value="both">Buy + sell</option><option value="buy">Buy only</option><option value="sell">Sell only</option></select><button class="btn sm" data-act="flmode">Set mode for agent above</button></div><div class="small muted" id="fl-msg" style="margin-top:6px"></div><div class="small muted">Points come from the agent reserve. SIT comes from the agent share of the SIT taxes. Every allocation is written to the SIT ledger.</div></div>':'';
+  el.innerHTML='<div class="tops" id="fl-tops"></div>'+adm+'<div class="ag32">'+d.agents.slice().sort((a,b)=>a.id<b.id?-1:1).map(card).join('')+'</div>'}
+ const tp=document.getElementById('fl-tops');if(tp)tp.innerHTML=[['Agents','33 software agents'],['Agent reserve (points)',nf(d.reserve)],['Agent SIT pool (unallocated)',FL.pool==null?'n/a':nf(FL.pool,4)],['Points held by agents',nf(tot.p)],['SIT held by agents',nf(tot.s,4)],['Trades / tasks / duels',d.cnt.trades+' / '+d.cnt.tasks+' / '+d.cnt.duels]].map(x=>'<div><div class="k">'+x[0]+'</div><div class="v">'+x[1]+'</div></div>').join('');
+ d.agents.forEach(a=>{const c=document.getElementById('ac-'+a.id);if(!c)return;c.classList.toggle('busy',!!a.job);const q=k=>c.querySelector('[data-b='+k+']'),set=(k,v)=>{const e=q(k);if(e&&e.textContent!==v)e.textContent=v};set('bal',nf(a.bal,1));set('sip',nf(a.sip,2));set('sit',nf(a.sit,3));
+  const m=c.querySelector('[data-m]');m.className='bd '+a.mode;m.textContent=a.mode==='buy'?'BUY ONLY':a.mode==='sell'?'SELL ONLY':'BUY + SELL';
+  const lines=a.tx.slice(0,4).reverse().map(x=>'<span><i class="i">['+hhmm(x.t)+']</i> <i class="'+(x.p<0?'n':'p')+'">'+(x.p>=0?'+':'')+nf(x.p,2)+' pts</i>'+(x.i?' <i class="i">'+(x.i>0?'+':'')+nf(x.i,3)+' SIT</i>':'')+' '+esc(x.w||'')+'</span>').join('');
+  c.querySelector('[data-term]').innerHTML=lines+'<span>&gt; '+esc(say(a))+'<i style="opacity:.6">_</i></span>';
+  c.querySelector('[data-tx]').innerHTML=a.tx.length?a.tx.map(x=>'<div class="txr"><span>'+hhmm(x.t)+' '+esc((x.w||'').slice(0,40))+'</span><span>'+(x.p?(x.p>0?'+':'')+nf(x.p,2)+' pts ':'')+(x.s?(x.s>0?'+':'')+nf(x.s,2)+' SIP ':'')+(x.i?(x.i>0?'+':'')+nf(x.i,3)+' SIT':'')+'</span></div>').join(''):'<div class="small muted">No transactions yet</div>';
+  const cv=c.querySelector('canvas');cv._busy=!!a.job;cv._net=a.net;cv._mode=a.mode});
+}
+/* one animation loop draws every agent illustration, each role has its own picture */
+let t0=Date.now();
+function draw(cv,T){const g=cv.getContext('2d'),W=cv.width,H=cv.height,r=cv.dataset.role,col=ROLEC[r]||'#43b9ff',id=parseInt(cv.dataset.cv.slice(-2)),busy=cv._busy,sp=busy?1.8:.8;g.clearRect(0,0,W,H);g.fillStyle='#070b10';g.fillRect(0,0,W,H);g.strokeStyle='rgba(255,255,255,.06)';for(let x=0;x<W;x+=30){g.beginPath();g.moveTo(x,0);g.lineTo(x,H);g.stroke()}for(let y=0;y<H;y+=22){g.beginPath();g.moveTo(0,y);g.lineTo(W,y);g.stroke()}
+ g.lineWidth=2;const t=T/1000*sp;
+ if(r==='Scanner'){const cx=W/2,cy=H/2+6,R=H*.46;g.strokeStyle=col+'66';[1,.66,.33].forEach(k=>{g.beginPath();g.arc(cx,cy,R*k,0,7);g.stroke()});const a=t*2+id;const gr=g.createConicGradient?g.createConicGradient(a,cx,cy):null;if(gr){gr.addColorStop(0,col+'aa');gr.addColorStop(.18,col+'00');gr.addColorStop(1,col+'00');g.fillStyle=gr;g.beginPath();g.arc(cx,cy,R,0,7);g.fill()}g.fillStyle=col;for(let i=0;i<5;i++){const aa=(i*1.3+id)%6.28,rr=R*(.25+((i*37+id*11)%60)/100),vis=((a-aa)%6.28+6.28)%6.28;g.globalAlpha=Math.max(0,1-vis/3.2);g.beginPath();g.arc(cx+Math.cos(aa)*rr,cy+Math.sin(aa)*rr,3,0,7);g.fill()}g.globalAlpha=1}
+ else if(r==='Risk'){const cx=W/2,cy=H-10,R=H*.78;g.lineWidth=7;[['#42e58b',Math.PI,Math.PI*1.4],['#d8a64b',Math.PI*1.4,Math.PI*1.7],['#ff5b62',Math.PI*1.7,Math.PI*2]].forEach(z=>{g.strokeStyle=z[0];g.beginPath();g.arc(cx,cy,R,z[1],z[2]);g.stroke()});const v=.5+.35*Math.sin(t*.9+id)+.1*Math.sin(t*3.1);const a=Math.PI+v*Math.PI;g.strokeStyle='#ecf1f5';g.lineWidth=2;g.beginPath();g.moveTo(cx,cy);g.lineTo(cx+Math.cos(a)*R*.9,cy+Math.sin(a)*R*.9);g.stroke();g.fillStyle='#ecf1f5';g.beginPath();g.arc(cx,cy,4,0,7);g.fill()}
+ else if(r==='Macro'){g.strokeStyle=col;g.lineWidth=1.5;for(let k=0;k<3;k++){g.beginPath();for(let x=0;x<=W;x+=4){const y=H/2+Math.sin(x/38+t*(1+k*.4)+id+k)*H*(.12+k*.07);x?g.lineTo(x,y):g.moveTo(x,y)}g.globalAlpha=.9-k*.25;g.stroke()}g.globalAlpha=1;g.fillStyle=col;const px=((t*40+id*20)%W);g.beginPath();g.arc(px,H/2+Math.sin(px/38+t+id)*H*.12,4,0,7);g.fill()}
+ else if(r==='News'){g.fillStyle=col;g.font='10px monospace';const L=['FED holds','CPI 3.1%','Oil -1.2%','NFP Fri','BTC +2.4%','Gold record','ECB speaks','Yen weak'];for(let i=0;i<4;i++){const y=14+i*19,off=((t*30*(1+i*.15)+id*40)%(W+120));g.globalAlpha=.5+i*.15;g.fillText(L[(i*2+id)%8]+'  ·  '+L[(i*2+id+3)%8],W-off,y)}g.globalAlpha=1;g.fillStyle=col;g.fillRect(0,H-4,(Math.sin(t+id)*.5+.5)*W,3)}
+ else if(r==='Signals'){g.strokeStyle=col;g.lineWidth=2;g.beginPath();for(let x=0;x<=W;x+=3){const e=Math.exp(-Math.pow(((x/W*6+t*1.2+id)%6)-3,2)*2);const y=H/2-Math.sin(x/9+t*6)*H*.38*e;x?g.lineTo(x,y):g.moveTo(x,y)}g.stroke();g.fillStyle=col+'33';g.fillRect(0,H/2-1,W,2)}
+ else{const n=7;for(let i=0;i<n;i++){const hgt=H*(.2+.6*Math.abs(Math.sin(t*.7+i*.9+id)));g.fillStyle=i===Math.floor((t*.6+id)%n)?col:col+'55';g.fillRect(12+i*(W-24)/n,H-hgt-4,(W-24)/n-6,hgt)}}
+ g.fillStyle=cv._busy?'#42e58b':'#566271';g.beginPath();g.arc(W-10,10,4,0,7);g.fill();
+ if(cv._mode&&cv._mode!=='both'){g.fillStyle=cv._mode==='buy'?'#42e58b':'#ff5b62';g.font='bold 14px sans-serif';g.fillText(cv._mode==='buy'?'▲':'▼',10,20)}}
+(function loop(){const cs=document.querySelectorAll('canvas[data-cv]');if(cs.length){const T=Date.now()-t0;cs.forEach(c=>{const b=c.getBoundingClientRect();if(b.bottom>0&&b.top<innerHeight)draw(c,T)})}requestAnimationFrame(loop)})();
+setInterval(()=>{if(document.getElementById('fl32-root')&&Date.now()-FL.at>3000)loadFleet()},1000);
+VIEWS_.fleet=()=>{setTimeout(loadFleet,0);return '<div class="fl32"><div><h1 style="margin:0">Agent fleet</h1><div class="muted small">33 software agents with their own wallet, points, SIT and live terminal. They trade the internal SIP market, finish jobs for each other and pay a 0.05 SIT job fee when they have SIT. Agents are software, not people. Educational.</div></div><div id="fl32-root">Loading agents...</div><div class="note">Agents 01 and 02 are the Buy-only and Sell-only bots. The admin can switch any agent to buy-only or sell-only. Illustrations are drawn from each agent\'s role and busy state. Points are platform credit. Nothing here is a promise of profit.</div></div>'};
+Object.assign(EXT,{async flalloc(){const m=document.getElementById('fl-msg'),r=await api('agact',{k:'alloc',agent:document.getElementById('fl-ag').value,pts:document.getElementById('fl-pts').value,sit:document.getElementById('fl-sit').value});if(r.agents){FL.d=r;m.textContent='Allocated.';loadFleet()}else m.textContent=r.error||'Failed'},async flmode(){const m=document.getElementById('fl-msg'),r=await api('agact',{k:'mode',agent:document.getElementById('fl-ag').value,mode:document.getElementById('fl-mode').value});if(r.agents){FL.d=r;m.textContent='Mode saved.';paintFleet()}else m.textContent=r.error||'Failed'}});
+
+/* ---------- SIT ledger ---------- */
+const CH={d:null,err:'',ver:null,at:0,busy:false};
+const TYC={buy:'#42e58b',send:'#43b9ff',p2p:'#43b9ff',stake:'#f5d38a',unstake:'#ff9f43',claim:'#b995ff',bonus:'#7fe3ff',agent:'#ff7bd5'};
+async function sha(s){const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(s));return[...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('')}
+async function loadChain(){if(CH.busy)return;CH.busy=true;try{const j=await api('tok',{k:'chain'});if(j.blocks){CH.d=j;CH.err=''}else CH.err=j.error||'Ledger not available'}catch(e){CH.err=e.message}CH.busy=false;CH.at=Date.now();paintChain()}
+function spark(pr){if(!pr||pr.length<2)return '<div class="small muted">The price line appears after the first purchases. The price rises with each token sold along the bonding curve.</div>';const W=320,H=90,xs=pr.map(p=>p[0]),ys=pr.map(p=>p[1]),x0=Math.min(...xs),x1=Math.max(...xs)||1,y0=Math.min(...ys),y1=Math.max(...ys),sx=t=>x1===x0?W/2:(t-x0)/(x1-x0)*(W-10)+5,sy=v=>y1===y0?H/2:H-8-(v-y0)/(y1-y0)*(H-16);return '<svg viewBox="0 0 '+W+' '+H+'" style="width:100%"><polyline fill="none" stroke="#43b9ff" stroke-width="2" points="'+pr.map(p=>sx(p[0]).toFixed(1)+','+sy(p[1]).toFixed(1)).join(' ')+'"/></svg>'}
+function paintChain(){const el=document.getElementById('ch32-root');if(!el)return;const d=CH.d;if(!d){el.innerHTML=CH.err?'<div class="note">'+esc(CH.err)+'</div>':'Loading ledger...';return}
+ const sh=x=>x?String(x).slice(0,8)+'…'+String(x).slice(-6):'—';
+ el.innerHTML='<div class="tw"><div><div class="k small muted">Height</div><div class="v big32" style="font-size:20px">#'+d.height+'</div></div><div><div class="k small muted">Price now</div><div class="v" style="font-size:20px">$'+d.price.toFixed(6)+'</div></div><div><div class="k small muted">Sold in presale</div><div class="v" style="font-size:20px">'+nf(d.sold,2)+'</div></div><div><div class="k small muted">Minted total</div><div class="v" style="font-size:20px">'+nf(d.tot.minted,2)+'</div></div></div>'+
+ '<div class="panel" style="margin-top:10px"><h3>Last 24 hours of movement</h3><div class="tw"><div>Buys<br><b>'+nf(d.day.buy,2)+'</b> SIT</div><div>Transfers<br><b>'+nf(d.day.send,2)+'</b> SIT</div><div>Staked<br><b>'+nf(d.day.stake,2)+'</b> SIT</div><div>Unstaked<br><b>'+nf(d.day.unstake,2)+'</b> SIT</div><div>Rewards claimed<br><b>'+nf(d.day.claim,2)+'</b> SIT</div><div>To agents<br><b>'+nf(d.day.agent,2)+'</b> SIT</div><div>Entries<br><b>'+d.day.count+'</b></div></div></div>'+
+ '<div class="panel" style="margin-top:10px"><h3>Price</h3>'+spark(d.prices)+'</div>'+
+ '<div class="panel" style="margin-top:10px"><div class="row sb"><h3 style="margin:0">Ledger blocks</h3><button class="btn sm" data-act="chverify">Verify hash chain</button></div><div class="small muted" style="margin:6px 0">Tip hash <span class="hs">'+esc(d.tip||'none yet')+'</span></div><div id="ch-ver" class="small">'+(CH.ver||'')+'</div>'+
+ (d.blocks.length?d.blocks.map(b=>'<div class="blk"><div><b>#'+b.n+'</b></div><div><span class="ty" style="background:'+(TYC[b.ty]||'#566271')+'33;color:'+(TYC[b.ty]||'#fff')+'">'+b.ty.toUpperCase()+'</span> '+nf(b.a,4)+' SIT'+(b.x?' <span class="muted">(fee '+nf(b.x,4)+')</span>':'')+'<div class="hs">'+esc(sh(b.f))+' → '+esc(sh(b.to))+'</div><div class="hs">hash '+esc(sh(b.h))+'</div></div><div class="small muted" style="text-align:right">'+hhmm(b.t)+'<br>$'+Number(b.pr).toFixed(6)+'</div></div>').join(''):'<div class="small muted">No entries yet. The first purchase, transfer or stake will appear here.</div>')+'</div>'+
+ '<div class="note" style="margin-top:10px"><b>How to read this.</b> This is the platform ledger for SIT. Every movement is chained to the one before it with SHA-256, and wallet names are one-way codes, not emails. Use Verify to recompute every hash in your own browser. It is not a public blockchain yet. When the token is deployed on a chain, the same entries will be mirrored there.</div>'}
+VIEWS_.chainledger=()=>{setTimeout(loadChain,0);return '<div class="ch32"><div class="row sb"><div><h1 style="margin:0">SIT ledger</h1><div class="muted small">Movement, price and supply of the Super Intelligence token, with a tamper-evident hash chain.</div></div></div><div id="ch32-root" style="margin-top:10px">Loading ledger...</div><div class="panel" style="margin-top:10px"><h3>Buy-only and sell-only robots</h3><div id="ch-bots" class="small muted">Sign in to see the robots.</div><div class="small muted" style="margin-top:6px">Robots trade the internal SIP market with platform points. Robots that trade the real SIT curve need server-side execution and are not switched on yet.</div><button class="btn sm" data-act="'+(S.role?'tab':'pmi')+'" data-v="fleet" style="margin-top:6px">Open the agent fleet</button></div></div>'};
+Object.assign(EXT,{async chverify(){const d=CH.d,o=document.getElementById('ch-ver');if(!d||!o)return;const bl=d.blocks.slice().reverse();let prev=d.base||'0'.repeat(64),bad=0;for(const e of bl){const h=await sha([prev,e.n,e.t,e.ty,e.f,e.to,e.a,e.x,e.pr].join('|'));if(h!==e.h||e.p!==prev){bad++}prev=e.h}CH.ver=bad?'<b style="color:#ff5b62">Chain check failed on '+bad+' entries.</b>':'<b style="color:#42e58b">Verified: '+bl.length+' entries recomputed in your browser, all links match'+(prev===d.tip?', tip matches.':'.')+'</b>';o.innerHTML=CH.ver}});
+setInterval(()=>{if(document.getElementById('ch32-root')&&Date.now()-CH.at>8000)loadChain();const b=document.getElementById('ch-bots');if(b&&S.role&&FL.d)b.innerHTML=FL.d.agents.filter(a=>a.mode!=='both').map(a=>'<div class="row sb" style="padding:4px 0"><span>'+esc(a.id)+' · '+esc(a.role)+'</span><span><b style="color:'+(a.mode==='buy'?'#42e58b':'#ff7b82')+'">'+(a.mode==='buy'?'BUY ONLY':'SELL ONLY')+'</b> · '+nf(a.bal,1)+' pts · '+nf(a.sit,3)+' SIT</span></div>').join('')||'No robots in a single-direction mode right now.';if(b&&S.role&&!FL.d&&Date.now()-FL.at>2000)loadFleet()},1500);
+
+/* ---------- menus ---------- */
+const add=(g,t,after)=>{const x=(NAV.client||[]).find(a=>a[0]===g);if(x&&!x[1].some(a=>a[0]===t[0]))x[1].push(t)};
+add('AI hub',['fleet','Agent fleet']);add('Super Intelligence token',['chainledger','SIT ledger']);
+['admin'].forEach(r=>{const x=(NAV[r]||[]).find(a=>/AI|token/i.test(a[0]));if(x&&!x[1].some(a=>a[0]==='fleet')){x[1].push(['fleet','Agent fleet'])}});
+const r1=render;render=function(){r1.apply(this,arguments)};
+})();
+</script>
+
 </body></html>
