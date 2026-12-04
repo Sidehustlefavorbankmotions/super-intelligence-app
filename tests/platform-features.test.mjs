@@ -54,3 +54,14 @@ test('payment receipts and signup welcome emails are sent by the mail service', 
   assert.match(worker, /Welcome to Super Intelligence/);
   assert.match(worker, /mailSend\(env, fetch, email/);
 });
+
+test('admin broadcasts support Brevo as well as Resend', () => {
+  assert.match(worker, /api\\.brevo\\.com\\/v3\\/smtp\\/email/);
+  assert.match(worker, /provider === 'brevo'/);
+  assert.match(worker, /broadcastReady: !!\\(\\(env\\.BREVO_API_KEY/);
+});
+
+test('community points staking does not advertise a fabricated yield', () => {
+  assert.match(worker, /perDay: 0, projected: false, yieldRate: 0/);
+  assert.match(worker, /No points staking yield is configured/);
+});
