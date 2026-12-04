@@ -14,3 +14,5 @@ jobs:
       - name: Validate Worker JavaScript
         working-directory: cf
         run: node --check worker-with-site.js
+      - name: Run platform regression tests
+        run: node --test tests/platform-features.test.mjs
