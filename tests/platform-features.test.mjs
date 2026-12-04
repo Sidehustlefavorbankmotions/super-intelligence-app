@@ -56,12 +56,12 @@ test('payment receipts and signup welcome emails are sent by the mail service', 
 });
 
 test('admin broadcasts support Brevo as well as Resend', () => {
-  assert.match(worker, /api\\.brevo\\.com\\/v3\\/smtp\\/email/);
-  assert.match(worker, /provider === 'brevo'/);
-  assert.match(worker, /broadcastReady: !!\\(\\(env\\.BREVO_API_KEY/);
+  assert.ok(worker.includes('https://api.brevo.com/v3/smtp/email'));
+  assert.ok(worker.includes("provider === 'brevo'"));
+  assert.ok(worker.includes('broadcastReady: !!((env.BREVO_API_KEY'));
 });
 
 test('community points staking does not advertise a fabricated yield', () => {
-  assert.match(worker, /perDay: 0, projected: false, yieldRate: 0/);
-  assert.match(worker, /No points staking yield is configured/);
+  assert.ok(worker.includes('perDay: 0, projected: false, yieldRate: 0'));
+  assert.ok(worker.includes('No points staking yield is configured'));
 });
