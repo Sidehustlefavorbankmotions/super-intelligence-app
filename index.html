@@ -2505,18 +2505,37 @@ function paintW(){const el=document.getElementById('wl-root');if(!el)return;cons
 const adminBox=()=>'<div class="panel" style="margin-top:12px"><h3>Admin: member wallet</h3><form id="wl-adm" class="wl-f"><label>Member email<input id="wa-em" placeholder="member@email.com"></label><label>Add or remove points<input id="wa-p" type="number" value="0"></label><label>Reason<input id="wa-why" placeholder="Reason"></label><button class="btn" type="submit">Apply</button></form>'+(WL.amsg?'<div class="note">'+esc(WL.amsg)+'</div>':'')+'</div>';
 VIEWS_.wallet=()=>{setTimeout(()=>loadWallet(true),0);return '<div class="row sb"><div><h1>Points wallet</h1><p class="muted" style="margin:4px 0 0">Your points, your history and peer-to-peer sending between accounts.</p></div></div><div id="wl-root" style="margin-top:12px">Loading wallet...</div>'};
 
-/* Public staking totals: fetched from persisted server ledgers, never demo counters. */
+/* Public staking totals and gauges: all values come from persisted server ledgers. */
 async function mountPublicStake(){
  if(S.page!=='home'||S.role){const x=document.getElementById('si-public-staking');x&&x.remove();return}
  const app=document.getElementById('app');if(!app)return;
  let node=document.getElementById('si-public-staking');
  if(!node){node=document.createElement('section');node.id='si-public-staking';node.className='hsec';node.style.cssText='margin:18px auto;max-width:1200px;padding:16px;border:1px solid var(--line);border-radius:16px;background:var(--surface);';
  const hero=app.querySelector('.hero');if(hero&&hero.parentNode)hero.parentNode.insertBefore(node,hero.nextSibling);else app.insertBefore(node,app.firstChild);}
- node.innerHTML='<div class="row sb"><div><h2 style="margin:0">Community staking dashboard</h2><p class="muted small" style="margin:5px 0">Live totals from recorded platform ledgers</p></div><span class="small muted" id="si-stake-updated">Updating…</span></div><div class="grid" style="margin-top:12px"><div class="panel stat"><div class="k">Total points staked</div><div class="v" id="si-points-staked">—</div><div class="small muted">Server wallet ledger</div></div><div class="panel stat"><div class="k">Total SIT staked</div><div class="v" id="si-token-staked">—</div><div class="small muted">Server token ledger</div></div><div class="panel stat"><div class="k">Points staking yield</div><div class="v">Not configured</div><div class="small muted">No estimated earnings shown</div></div></div>';
- const [p,t]=await Promise.all([xapi('points_pub'),xapi('tok')]);
- const pe=document.getElementById('si-points-staked'),te=document.getElementById('si-token-staked'),up=document.getElementById('si-stake-updated');
- if(pe)pe.textContent=p&&p.totalStaked!=null?Number(p.totalStaked).toLocaleString(undefined,{maximumFractionDigits:2}):'Unavailable';
- if(te)te.textContent=t&&t.totalStaked!=null?Number(t.totalStaked).toLocaleString(undefined,{maximumFractionDigits:3}):'Unavailable';
+ const gaugeCard=(id,title,note)=>'<div class="panel stat"><div class="row sb"><div><div class="k">'+title+'</div><div class="v" id="'+id+'-value">—</div></div><span class="pill">LIVE</span></div><svg viewBox="0 0 120 74" role="img" aria-label="'+title+' live gauge" style="width:100%;max-width:180px;height:94px;display:block;margin:5px auto 0"><path d="M10 64 A50 50 0 0 1 110 64" fill="none" stroke="var(--line)" stroke-width="9" stroke-linecap="round"/><path id="'+id+'-arc" d="M10 64 A50 50 0 0 1 110 64" fill="none" stroke="var(--accent)" stroke-width="9" stroke-linecap="round" stroke-dasharray="157" stroke-dashoffset="157"/><g id="'+id+'-needle" style="transform-origin:60px 64px;transform:rotate(-90deg);transition:transform .35s ease"><line x1="60" y1="64" x2="60" y2="22" stroke="var(--ink)" stroke-width="2.4" stroke-linecap="round"/></g><circle cx="60" cy="64" r="4" fill="var(--ink)"/></svg><div class="small muted" style="text-align:center" id="'+id+'-scale">Scale loading</div><div class="small muted" style="margin-top:7px">'+note+'</div></div>';
+ node.innerHTML='<div class="row sb"><div><h2 style="margin:0">Community staking dashboard</h2><p class="muted small" style="margin:5px 0">Live totals and accrued rewards from recorded platform ledgers</p></div><span class="small muted" id="si-stake-updated">Updating…</span></div><div class="grid" style="margin-top:12px">'+
+ gaugeCard('si-points','Total points staked','Recorded member wallet balances; points staking yield is not configured.')+
+ gaugeCard('si-token','Total SIT staked','Recorded SIT token staking balances.')+
+ gaugeCard('si-accrued','SIT accrued rewards','Server-calculated staking and reflection accrual; not a guaranteed future return.')+
+ '<div class="panel stat"><div class="k">Points staking earnings</div><div class="v">Not configured</div><div class="small muted">No points yield is assumed or estimated.</div></div></div>';
+ const [p,t,c]=await Promise.all([xapi('points_pub'),xapi('tok'),xapi('comm')]);
+ const fmt=(v,d)=>Number(v).toLocaleString(undefined,{maximumFractionDigits:d});
+ const setGauge=(id,raw,digits)=>{
+  const value=document.getElementById(id+'-value'),arc=document.getElementById(id+'-arc'),needle=document.getElementById(id+'-needle'),scale=document.getElementById(id+'-scale');
+  const v=Number(raw);
+  if(!Number.isFinite(v)){if(value)value.textContent='Unavailable';if(scale)scale.textContent='Server data unavailable';return}
+  const n=Math.max(0,v),power=n>0?Math.pow(10,Math.floor(Math.log10(n))):1;
+  const max=n>0?([1,2,5,10].map(x=>x*power).find(x=>x>=n)||10*power):1;
+  const fraction=Math.max(0,Math.min(1,n/max));
+  if(value)value.textContent=fmt(n,digits);
+  if(arc)arc.style.strokeDashoffset=String(157*(1-fraction));
+  if(needle)needle.style.transform='rotate('+(-90+180*fraction)+'deg)';
+  if(scale)scale.textContent='Scale: 0 to '+fmt(max,digits);
+ };
+ setGauge('si-points',p&&p.totalStaked,2);
+ setGauge('si-token',t&&t.totalStaked,3);
+ setGauge('si-accrued',c&&c.sit&&c.sit.accrued,4);
+ const up=document.getElementById('si-stake-updated');
  if(up)up.textContent='Updated '+new Date().toLocaleTimeString();
 }
 const oldRenderStake=render;
