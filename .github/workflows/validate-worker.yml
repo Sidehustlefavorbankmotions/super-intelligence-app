@@ -5,6 +5,8 @@ on:
       - main
     paths:
       - 'cf/worker-with-site.js'
+      - 'index.html'
+      - 'tests/**'
       - '.github/workflows/validate-worker.yml'
 jobs:
   syntax:
