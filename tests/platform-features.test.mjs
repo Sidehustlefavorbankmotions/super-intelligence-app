@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 
 const worker = readFileSync(new URL('../cf/worker-with-site.js', import.meta.url), 'utf8');
+const html = readFileSync(new URL('../index.html', import.meta.url), 'utf8');
 
 test('Card/EFT checkout is created through Paystack', () => {
   assert.match(worker, /api\.paystack\.co\/transaction\/initialize/);
@@ -64,4 +65,15 @@ test('admin broadcasts support Brevo as well as Resend', () => {
 test('community points staking does not advertise a fabricated yield', () => {
   assert.ok(worker.includes('perDay: 0, projected: false, yieldRate: 0'));
   assert.ok(worker.includes('No points staking yield is configured'));
+});
+
+test('public staking dashboard renders live gauges from server ledgers', () => {
+  assert.match(html, /xapi\('points_pub'\)/);
+  assert.match(html, /xapi\('tok'\)/);
+  assert.match(html, /xapi\('comm'\)/);
+  assert.match(html, /gaugeCard\('si-points'/);
+  assert.match(html, /gaugeCard\('si-token'/);
+  assert.match(html, /gaugeCard\('si-accrued'/);
+  assert.match(html, /si-accrued-needle/);
+  assert.match(html, /No points yield is assumed or estimated/);
 });
