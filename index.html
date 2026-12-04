@@ -5007,7 +5007,7 @@ async function sync(post){try{let r;r=await fetch('/api/x?a=comm',{credentials:'
   if(!r.ok)throw new Error('server '+r.status);const j=await r.json();if(!j||!j.points||!j.sit)throw new Error('no server data');if(!CM.t0)CM.t0=Date.now();CM.d=j;CM.at=Date.now();CM.err='';
   window.SIREAL=Object.assign(window.SIREAL||{},{cli:j.users||0,sub:j.subs||0,pts:j.points.staked||0});
   const last=CM.hist[CM.hist.length-1];if(!last||Date.now()-last[0]>6e4){CM.hist.push([Date.now(),j.points.staked,j.sit.staked]);CM.hist=CM.hist.slice(-60);try{localStorage.setItem('si_cm_hist',JSON.stringify(CM.hist))}catch(e){}}
- }catch(e){CM.err=e.message;if(!CM.d){const m=mine();CM.d={users:0,subs:0,points:{staked:m.stk,balance:bal(),accrued:m.acc,perDay:m.perDay,stakers:m.stk?1:0,members:S.role?1:0},sit:{staked:0,held:0,sold:0,raised:0,holders:0,perDay:0},local:1};CM.at=Date.now()}}}
+ }catch(e){CM.err=e.message;if(!CM.d){const m=mine();CM.d={users:0,subs:0,points:{staked:m.stk,balance:bal(),accrued:m.acc,perDay:0,stakers:m.stk?1:0,members:S.role?1:0},sit:{staked:0,held:0,sold:0,raised:0,holders:0,perDay:0},local:1};CM.at=Date.now()}}}
 setInterval(()=>{if(S.tab==='community'||(S.page==='try'&&S.tryKey==='community')||(S.role==='client'))sync(false)},15000);
 setTimeout(()=>sync(false),2500);
 const nice=v=>{if(v<=0)return 1000;const p=Math.pow(10,Math.floor(Math.log10(v*1.25)));const m=[1,2,5,10].find(x=>x*p>=v*1.25);return m*p};
