@@ -74,6 +74,6 @@ test('public staking dashboard renders live gauges from server ledgers', () => {
   assert.match(html, /gaugeCard\('si-points'/);
   assert.match(html, /gaugeCard\('si-token'/);
   assert.match(html, /gaugeCard\('si-accrued'/);
-  assert.match(html, /si-accrued-needle/);
+  assert.match(html, /id\+'-needle'/);
   assert.match(html, /No points yield is assumed or estimated/);
 });
