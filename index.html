@@ -2143,7 +2143,7 @@ VIEWS_.srobots=()=>{const adm=S.role==='admin';
 const add=(role,grp,it)=>{const g=NAV[role].find(x=>x[0]===grp);if(g&&!g[1].some(x=>x[0]===it[0]))g[1].push(it)};
 add('client','Home',['srobots','Always-on robots']);add('admin','Accounts',['srobots','Always-on robots']);
 })();
-/* ===== p18: Strategy studio (12 live strategies on any asset, marked chart + chat terminal) ===== */
+/* ===== p18: Strategy studio (19 live strategies on any asset, marked chart + chat terminal) ===== */
 (function(){
 const SI=window.SI2,M=SI.MK,VIEWS_=window.VIEWS||VIEWS;
 const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -2176,6 +2176,13 @@ function structure(a,I){const k=3,P=pivots(a,k),ev=[];let sh=null,sl=null,tr=0,p
   const c=a[i].c;if(sh&&!sh.used&&c>sh.p){ev.push({i,dir:1,type:tr<0?'CHoCH':'BOS',lvl:sh.p,from:sh.i});tr=1;sh.used=true}
   else if(sl&&!sl.used&&c<sl.p){ev.push({i,dir:-1,type:tr>0?'CHoCH':'BOS',lvl:sl.p,from:sl.i});tr=-1;sl.used=true}}
  return{ev,tr}}
+const TT=c=>c.t>1e11?c.t/1000:c.t,UM=c=>Math.floor((TT(c)%86400)/60),UD=c=>Math.floor(TT(c)/86400);
+function tw(a,d,m0,m1){let i0=-1,i1=-1,hi=-1e99,lo=1e99;for(let i=0;i<a.length;i++){if(UD(a[i])!==d)continue;const m=UM(a[i]);if(m>=m0&&m<m1){if(i0<0)i0=i;i1=i;if(a[i].h>hi)hi=a[i].h;if(a[i].l<lo)lo=a[i].l}}return i0<0?null:{i0,i1,hi,lo}}
+const tdays=(a,k)=>{const d=UD(a[a.length-1]),r=[];for(let q=k-1;q>=0;q--)r.push(d-q);return r};
+const nowMin=a=>UM(a[a.length-1]);
+const TIMEWIN=[['London kill zone',420,600,'accent'],['New York AM kill zone',720,900,'gold'],['New York PM window',1110,1200,'bad']];
+function nextWin(m,W){let best=null;W.forEach(w=>{let d=w[1]-m;if(d<=0)d+=1440;if(best===null||d<best[0])best=[d,w[0]]});return best}
+const hmT=m=>String(Math.floor(m/60)).padStart(2,'0')+':'+String(m%60).padStart(2,'0');
 const S12=[
 {id:'smc-bos',name:'SMC: structure (BOS / CHoCH)',grp:'SMC',desc:'Smart Money Concepts reads market structure. A Break of Structure (BOS) is a close beyond the last swing in the trend direction: the trend continues. A Change of Character (CHoCH) is the first break against the trend: the trend may be turning.',
  run(a,I){const {ev,tr}=structure(a,I),marks=[],segs=[];ev.slice(-14).forEach(e=>{marks.push(mk(e.i,e.dir>0?'buy':'sell',e.type+(e.dir>0?' up':' down'),e.dir>0?a[e.i].l:a[e.i].h,e.type+' '+(e.dir>0?'bullish':'bearish')+': close beyond the swing '+(e.dir>0?'high ':'low ')+e.lvl.toFixed(4)+(e.type==='CHoCH'?'. First break against the old trend, a possible reversal.':'. Trend continuation.')));segs.push({i0:e.from,i1:e.i,price:e.lvl,label:e.type,col:e.dir>0?'good':'bad'})});
@@ -2236,7 +2243,43 @@ const S12=[
    const pd=d;if(d===1&&a[i].c<fl)d=-1;else if(d===-1&&a[i].c>fu)d=1;dir.push(d);const v=d===1?fl:fu;st.push(v);
    if(i>=Math.max(10,n-160)&&d!==pd&&i>10)marks.push(mk(i,d>0?'buy':'sell','ST flip '+(d>0?'up':'down'),d>0?a[i].l:a[i].h,'Supertrend flipped '+(d>0?'bullish':'bearish')+'; trailing stop now at '+v.toFixed(4)+'.'))}
   const l=marks[marks.length-1],age=l?n-1-l.i:99,paths=[];let cur=null;for(let i=Math.max(0,n-200);i<n;i++){if(!cur||cur.d!==dir[i]){cur={d:dir[i],pts:[],col:dir[i]>0?'good':'bad'};paths.push(cur)}cur.pts.push([i,st[i]])}
-  return{marks:marks.slice(-8),pts:paths,v:l&&age<=6?{side:l.side,text:l.label+' '+age+' bars ago'}:{side:'flat',text:'Supertrend is '+(dir[n-1]>0?'bullish':'bearish')+' (line at '+st[n-1].toFixed(4)+')'}}}}
+  return{marks:marks.slice(-8),pts:paths,v:l&&age<=6?{side:l.side,text:l.label+' '+age+' bars ago'}:{side:'flat',text:'Supertrend is '+(dir[n-1]>0?'bullish':'bearish')+' (line at '+st[n-1].toFixed(4)+')'}}}},
+{id:'t-asia',name:'Time: Asian range and London sweep',grp:'Time',desc:'Time-based strategy. The Asian session (00:00 to 07:00 UTC) is usually quiet and builds a range with stops resting above and below it. In the London window (07:00 to 12:00 UTC) price often sweeps one side of that range and then moves the other way. The box is the Asian range, the lines are its high and low, and a mark shows a sweep that closed back inside. Times are UTC and shift by one hour with daylight saving in the US or UK.',
+ run(a,I){const n=a.length,zones=[],marks=[],segs=[];tdays(a,3).forEach(d=>{const r=tw(a,d,0,420);if(!r)return;const L=tw(a,d,420,720);const end=L?L.i1:Math.min(n-1,r.i1+24);zones.push({i0:r.i0,i1:end,top:r.hi,bot:r.lo,label:'Asia range',col:'accent'});
+  for(let i=r.i1+1;i<=end&&i<n;i++){const m=UM(a[i]);if(m<420||m>=720)continue;if(a[i].h>r.hi&&a[i].c<r.hi){marks.push(mk(i,'sell','Asia high swept',a[i].h,'London swept the Asian high at '+r.hi.toFixed(4)+' and closed back inside the range.'));break}if(a[i].l<r.lo&&a[i].c>r.lo){marks.push(mk(i,'buy','Asia low swept',a[i].l,'London swept the Asian low at '+r.lo.toFixed(4)+' and closed back inside the range.'));break}}});
+  const t=tw(a,UD(a[n-1]),0,420),m=nowMin(a),lm=marks[marks.length-1],age=lm?n-1-lm.i:99;
+  const v=lm&&age<=10?{side:lm.side,text:lm.label+' '+age+' bars ago. Wait for a structure break before acting.'}:m<420?{side:'flat',text:'Asian range is forming ('+hmT(m)+' UTC). Wait for London at 07:00.'}:{side:'flat',text:'No sweep of the Asian range yet today.'};
+  const lines=t?[{price:t.hi,label:'Asia high',col:'accent'},{price:t.lo,label:'Asia low',col:'accent'}]:[];return{zones:zones.slice(-3),marks:marks.slice(-4),lines,segs,v}}},
+{id:'t-kz',name:'Time: kill zones (London, New York)',grp:'Time',desc:'Time-based strategy. Kill zones are the hours when most volume and the cleanest moves tend to appear: London 07:00 to 10:00 UTC, New York AM 12:00 to 15:00 UTC and New York PM 18:30 to 20:00 UTC. The boxes show the high and low printed inside each window for the last two days. It tells you when to look for setups, not which way to trade.',
+ run(a,I){const n=a.length,zones=[],marks=[];tdays(a,2).forEach(d=>{TIMEWIN.forEach(w=>{const r=tw(a,d,w[1],w[2]);if(!r)return;zones.push({i0:r.i0,i1:r.i1,top:r.hi,bot:r.lo,label:w[0],col:w[3]});marks.push(mk(r.i0,'buy',w[0].split(' ').slice(0,2).join(' ')+' open',a[r.i0].o,w[0]+' starts at '+hmT(w[1])+' UTC.'))})});
+  const m=nowMin(a),w=TIMEWIN.find(w=>m>=w[1]&&m<w[2]),nx=nextWin(m,TIMEWIN);const v=w?{side:'flat',text:'Inside the '+w[0]+' ('+hmT(w[1])+' to '+hmT(w[2])+' UTC). Volatility window is open.'}:{side:'flat',text:'Outside the kill zones. Next: '+nx[1]+' in '+Math.floor(nx[0]/60)+' h '+(nx[0]%60)+' min.'};
+  return{zones:zones.slice(-6),marks:marks.slice(-4),lines:[],v}}},
+{id:'t-sb',name:'Time: Silver Bullet windows',grp:'Time',desc:'Time-based strategy. The Silver Bullet looks for one fair value gap inside three one-hour windows: 08:00 to 09:00, 15:00 to 16:00 and 19:00 to 20:00 UTC (the 3, 10 and 14 hour New York windows in winter). A gap that forms inside a window is boxed, and the mark shows which way it points. It needs a clear draw on liquidity and a stop beyond the gap.',
+ run(a,I){const n=a.length,zones=[],marks=[],W=[[480,540],[900,960],[1140,1200]],at=I.atr;tdays(a,3).forEach(d=>{for(let i=2;i<n;i++){if(UD(a[i])!==d)continue;const m=UM(a[i]);if(!W.some(w=>m>=w[0]&&m<w[1]))continue;let top,bot,dir=0;if(a[i].l>a[i-2].h&&a[i].l-a[i-2].h>at[i]*.2){dir=1;bot=a[i-2].h;top=a[i].l}else if(a[i].h<a[i-2].l&&a[i-2].l-a[i].h>at[i]*.2){dir=-1;top=a[i-2].l;bot=a[i].h}if(!dir)continue;let fill=false;for(let q=i+1;q<n;q++){if(dir>0?a[q].l<=bot:a[q].h>=top){fill=true;break}}
+   zones.push({i0:i-1,i1:fill?Math.min(n-1,i+12):n-1,top,bot,label:dir>0?'SB bull gap':'SB bear gap',col:dir>0?'good':'bad'});marks.push(mk(i,dir>0?'buy':'sell','SB gap',dir>0?bot:top,'Silver Bullet gap between '+bot.toFixed(4)+' and '+top.toFixed(4)+(fill?' (already filled).':' (still open).')))}});
+  const m=nowMin(a),inW=W.some(w=>m>=w[0]&&m<w[1]),lm=marks[marks.length-1],age=lm?n-1-lm.i:99;
+  const v=lm&&age<=8?{side:lm.side,text:lm.label+' '+age+' bars ago. Look for a retrace into the gap.'}:inW?{side:'flat',text:'Inside a Silver Bullet window. Watching for a gap.'}:{side:'flat',text:'Outside the Silver Bullet windows (08, 15 and 19 UTC).'};
+  return{zones:zones.slice(-4),marks:marks.slice(-5),lines:[],v}}},
+{id:'t-po3',name:'Time: Power of 3 (accumulate, manipulate, distribute)',grp:'Time',desc:'Time-based strategy. Each day price tends to move in three phases. Accumulation: the quiet Asian range. Manipulation: a London push beyond one side of that range. Distribution: the real move toward the other side. The box is the accumulation, the mark is the manipulation, and the dashed line is the distribution target (the opposite side of the range).',
+ run(a,I){const n=a.length,zones=[],marks=[],segs=[];tdays(a,2).forEach(d=>{const r=tw(a,d,0,420);if(!r)return;const L=tw(a,d,420,900);const end=L?L.i1:n-1;zones.push({i0:r.i0,i1:r.i1,top:r.hi,bot:r.lo,label:'A: accumulation',col:'accent'});
+  for(let i=r.i1+1;i<=end&&i<n;i++){if(a[i].h>r.hi&&a[i].c<r.hi){marks.push(mk(i,'sell','M: high taken',a[i].h,'Manipulation above the range, then distribution down toward '+r.lo.toFixed(4)));segs.push({i0:i,i1:Math.min(n-1,i+30),price:r.lo,label:'D target',col:'bad'});break}if(a[i].l<r.lo&&a[i].c>r.lo){marks.push(mk(i,'buy','M: low taken',a[i].l,'Manipulation below the range, then distribution up toward '+r.hi.toFixed(4)));segs.push({i0:i,i1:Math.min(n-1,i+30),price:r.hi,label:'D target',col:'good'});break}}});
+  const lm=marks[marks.length-1],age=lm?n-1-lm.i:99,m=nowMin(a);const v=lm&&age<=40?{side:lm.side,text:lm.label+' ('+age+' bars ago). Distribution phase if price keeps moving to the target.'}:m<420?{side:'flat',text:'Accumulation phase (Asian range).'}:{side:'flat',text:'Waiting for the manipulation move.'};
+  return{zones:zones.slice(-2),marks:marks.slice(-3),lines:[],segs:segs.slice(-2),v}}},
+{id:'t-open',name:'Time: session opens (midnight, London, New York)',grp:'Time',desc:'Time-based strategy. The opening price of a session is a reference many traders watch. Lines show today\'s midnight UTC open, the London open (07:00 UTC) and the New York open (13:30 UTC). Price above the midnight open is read as a bullish context and below as bearish; it is context, not a signal.',
+ run(a,I){const n=a.length,d=UD(a[n-1]),segs=[],marks=[];const open=(m,label,col)=>{for(let i=0;i<n;i++){if(UD(a[i])===d&&UM(a[i])>=m){segs.push({i0:i,i1:n-1,price:a[i].o,label:label+' open',col});marks.push(mk(i,'buy',label,a[i].o,label+' open at '+a[i].o.toFixed(4)+' ('+hmT(m)+' UTC).'));return a[i].o}}return null};
+  const mid=open(0,'Midnight','accent');open(420,'London','gold');open(810,'New York','bad');const px=a[n-1].c;
+  const v=mid==null?{side:'flat',text:'No midnight open in view.'}:px>mid?{side:'buy',text:'Price is above the midnight open ('+mid.toFixed(4)+'): bullish context.'}:{side:'sell',text:'Price is below the midnight open ('+mid.toFixed(4)+'): bearish context.'};
+  return{zones:[],marks:marks.slice(-3),lines:[],segs,v}}},
+{id:'t-hour',name:'Time: hourly opens and 90-minute cycles',grp:'Time',desc:'Time-based strategy. Each hour has an opening price and price often returns to it. Lines show the last six hourly opens. Marks show the start of each 90-minute cycle (00:00, 01:30, 03:00 and so on). Above the current hourly open leans up for that hour, below leans down.',
+ run(a,I){const n=a.length,segs=[],marks=[];let hs=[];for(let i=Math.max(1,n-300);i<n;i++){if(UM(a[i])%60===0&&(UM(a[i-1])%60!==0||UD(a[i-1])!==UD(a[i])))hs.push(i);if(UM(a[i])%90===0&&UM(a[i-1])%90!==0)marks.push(mk(i,'buy','90m',a[i].o,'A new 90-minute cycle starts at '+hmT(UM(a[i]))+' UTC.'))}
+  hs=hs.slice(-6);hs.forEach((i,k)=>segs.push({i0:i,i1:n-1,price:a[i].o,label:(k===hs.length-1?'This hour':'H-'+(hs.length-1-k))+' open',col:k===hs.length-1?'accent':'muted'}));
+  const cur=hs.length?a[hs[hs.length-1]].o:null,px=a[n-1].c;const v=cur==null?{side:'flat',text:'No hourly open in view. Use a timeframe of M30 or lower.'}:px>cur?{side:'buy',text:'Price is above this hour\'s open ('+cur.toFixed(4)+').'}:{side:'sell',text:'Price is below this hour\'s open ('+cur.toFixed(4)+').'};
+  return{zones:[],marks:marks.slice(-4),lines:[],segs,v}}},
+{id:'t-orb',name:'Time: 30-minute opening range breakout',grp:'Time',desc:'Time-based strategy. The first 30 minutes after the New York open (13:30 to 14:00 UTC) set an opening range. A close beyond its high or low, with a retest, is the classic opening range breakout. The box is the range, and the mark is the first close outside it.',
+ run(a,I){const n=a.length,zones=[],marks=[];tdays(a,2).forEach(d=>{const r=tw(a,d,810,840);if(!r)return;let end=r.i1;for(let i=r.i1+1;i<n&&UD(a[i])===d&&UM(a[i])<1080;i++){end=i;if(a[i].c>r.hi){marks.push(mk(i,'buy','ORB up',a[i].c,'Closed above the opening range high '+r.hi.toFixed(4)+'.'));break}if(a[i].c<r.lo){marks.push(mk(i,'sell','ORB down',a[i].c,'Closed below the opening range low '+r.lo.toFixed(4)+'.'));break}}
+  zones.push({i0:r.i0,i1:Math.min(n-1,Math.max(end,r.i1+6)),top:r.hi,bot:r.lo,label:'Opening range',col:'accent'})});
+  const lm=marks[marks.length-1],age=lm?n-1-lm.i:99;const v=lm&&age<=12?{side:lm.side,text:lm.label+' '+age+' bars ago. Wait for a retest before acting.'}:{side:'flat',text:'No breakout of the 13:30 to 14:00 UTC range yet.'};
+  return{zones:zones.slice(-2),marks:marks.slice(-3),lines:[],v}}}
 ];
 /* ---------- state ---------- */
 const ST=SI.STU={sym:'EURUSD',tf:'M15',strat:'smc-bos',zoom:90,msgs:[],hl:0,sig:'',res:null,data:null,busy:false,err:'',all:[],lastAt:0,started:false,seq:0};
@@ -2281,7 +2324,7 @@ function draw(){const cv=document.getElementById('sx-cv');if(!cv)return;const d=
 function paintChat(){const el=document.getElementById('sx-chat');if(!el)return;const atEnd=el.scrollTop+el.clientHeight>=el.scrollHeight-30;el.innerHTML=ST.msgs.map(m=>'<div class="sx-m '+(m.who==='me'?'sx-me':'sx-bot')+'">'+m.html+'</div>').join('');if(atEnd)el.scrollTop=el.scrollHeight}
 function paintTable(){const el=document.getElementById('sx-tab');if(!el)return;if(!ST.all.length){el.innerHTML='<div class="muted">Waiting for prices...</div>';return}
  let b=0,s=0;ST.all.forEach(x=>{if(x.r.v.side==='buy')b++;else if(x.r.v.side==='sell')s++});const net=b-s;
- el.innerHTML='<div class="row sb" style="margin-bottom:8px"><b>All 12 strategies, live on '+esc(ST.sym)+' '+ST.tf+'</b><span class="sx-v sx-'+(net>0?'buy':net<0?'sell':'flat')+'">'+b+' buy / '+s+' sell / '+(12-b-s)+' flat</span></div>'+
+ el.innerHTML='<div class="row sb" style="margin-bottom:8px"><b>All strategies, live on '+esc(ST.sym)+' '+ST.tf+'</b><span class="sx-v sx-'+(net>0?'buy':net<0?'sell':'flat')+'">'+b+' buy / '+s+' sell / '+(12-b-s)+' flat</span></div>'+
  '<div class="sx-grid">'+ST.all.map(x=>'<button class="sx-row'+(x.s.id===ST.strat?' on':'')+'" data-sxs="'+x.s.id+'"><span class="sx-dot sx-'+x.r.v.side+'"></span><span><b>'+esc(x.s.name)+'</b><br><span class="muted small">'+esc(x.r.v.text)+'</span></span></button>').join('')+'</div>'}
 function paintTop(){const el=document.getElementById('sx-info');if(!el)return;const sg=strat(ST.strat),d=ST.data;el.innerHTML='<b>'+esc(sg.name)+'</b> <span class="pill">'+esc(sg.grp)+'</span> '+(d?'<span class="pill '+(d.real?'ok':'')+'">'+(d.real?'REAL DATA':'SIMULATED')+'</span>':'')+'<div class="muted small">'+esc(sg.desc)+'</div>'+(ST.err?'<div class="note">'+esc(ST.err)+'</div>':'')+(d?'<div class="muted small">Source: '+esc(d.src)+'. Updated '+new Date(ST.lastAt).toLocaleTimeString([], {hour12:false})+'. Refreshes automatically.</div>':'')}
 function paintAll(){paintTop();paintTable();paintChat();draw()}
@@ -2308,7 +2351,7 @@ VIEWS_.strat=()=>{if(!ST.started){ST.started=true;say('Welcome. Pick any asset a
  return '<div class="row sb"><div><h1>Strategy studio</h1><p class="muted" style="margin:4px 0 0">Type any asset, choose a strategy and watch it analyse live. Every signal is marked and labelled on the chart and explained in the chat.</p></div></div>'+
  '<div class="panel sx-ctl"><label>Asset or quote<input id="sx-sym" list="sx-dl" autocomplete="off" spellcheck="false" placeholder="EURUSD, XAUUSD, NAS100, SUIUSDT"><datalist id="sx-dl">'+dl+'</datalist></label>'+
  '<label>Timeframe<select id="sx-tf">'+Object.keys(BTFX).map(t=>'<option>'+t+'</option>').join('')+'</select></label>'+
- '<label>Strategy<select id="sx-st">'+['SMC','ICT','Levels','Trend','Momentum','Volatility'].map(g=>'<optgroup label="'+g+'">'+S12.filter(s=>s.grp===g).map(s=>'<option value="'+s.id+'">'+esc(s.name)+'</option>').join('')+'</optgroup>').join('')+'</select></label>'+
+ '<label>Strategy<select id="sx-st">'+['SMC','ICT','Time','Levels','Trend','Momentum','Volatility'].map(g=>'<optgroup label="'+g+'">'+S12.filter(s=>s.grp===g).map(s=>'<option value="'+s.id+'">'+esc(s.name)+'</option>').join('')+'</optgroup>').join('')+'</select></label>'+
  '<label>Candles shown<input id="sx-zoom" type="range" min="30" max="250" step="10"></label><button class="btn" id="sx-go">Analyse now</button></div>'+
  '<div class="panel" id="sx-info" style="margin-top:10px"></div>'+
  '<div class="sx-lay"><div class="panel sx-chart"><canvas id="sx-cv" aria-label="Price chart with strategy markers"></canvas></div>'+
@@ -2733,9 +2776,9 @@ VIEWS_.stake=()=>{dayReset();const sc=scale();return '<div><h1>Staking</h1><p cl
  (P.stakes.length?P.stakes.map(stakeRow).join(''):'<div class="panel muted">No active stakes yet.</div>')+
  '<div class="panel"><h3>How staking works</h3><ul class="clean"><li>You lock points for a set time. A daily bonus builds up in points, shown ticking above.</li><li>Unstaking early forfeits the unpaid bonus and costs a penalty: 10% of the stake before 25% of the time, 5% before 75%, 2% after.</li><li>Penalties go to the community reserve.</li><li>Rates can be changed by admin and are paid from a limited budget.</li></ul></div>'};
 function tickStake(){document.querySelectorAll('.pt-st').forEach(el=>{const i=+el.dataset.i,x=P.stakes[i];if(!x)return;const acc=stakeAcc(x),fr=Math.min((Date.now()-x.t0)/864e5*SPEED/x.days,1),r=rateOf(x.amt,x.days);
- el.querySelector('.stAcc').textContent=f3(acc);el.querySelector('.stBar').style.width=(fr*100).toFixed(1)+'%';
+ el.querySelector('.stAcc').textContent=Number(acc).toLocaleString(undefined,{minimumFractionDigits:8,maximumFractionDigits:8});el.querySelector('.stBar').style.width=(fr*100).toFixed(1)+'%';
  const left=Math.max(0,x.days*(1-fr));el.querySelector('.stInfo').textContent='Time left '+(left>=1?left.toFixed(1)+' days':(left*24).toFixed(1)+' hours')+' · penalty if you unstake now '+Math.round(penPct(x)*100)+'% ('+f2(x.amt*penPct(x))+' pts)';
- setG('r'+i,r/3,r+'%');setG('t'+i,1-fr,Math.round((1-fr)*100)+'%');setG('a'+i,Math.min(acc/(x.amt*.5),1),f3(acc))});
+ setG('r'+i,r/3,r+'%');setG('t'+i,1-fr,Math.round((1-fr)*100)+'%');setG('a'+i,Math.min(acc/(x.amt*.5),1),Number(acc).toLocaleString(undefined,{minimumFractionDigits:8,maximumFractionDigits:8}))});
  const a=document.getElementById('stAmt'),pv=document.getElementById('stPrev');if(a&&pv){const am=+a.value,d=+document.getElementById('stDays').value;if(am>=100){const r=rateOf(am,d);pv.textContent='Rate '+r+'% per day, about '+f2(am*r/100)+' pts a day and '+f2(am*r/100*d*scale())+' pts over '+d+' days (before any budget scaling).'}else pv.textContent='Minimum 100 points.'}}
 /* ---- earn daily ---- */
 VIEWS_.earn=()=>{dayReset();const g=LOGIN[(Math.max(P.streak,1)-1)%7];const nx=LOGIN[P.streak%7];return '<div><h1>Earn daily</h1><p class="muted">Every engagement earns points. 1 point = $1 of site credit.</p></div>'+
@@ -3164,7 +3207,7 @@ const C={ /* key:[pattern or SIT:mode, hue, shape, speed, [script]] */
  profile:['ring',250,'circle',.7,['Keeping your details safe.']],
  notifs:['rain',220,'circle',.8,['New alerts arrive here.']]};
 const hash=s=>{let h=7;for(let i=0;i<s.length;i++)h=(h*31+s.charCodeAt(i))>>>0;return h};
-const SKIP=['indicators','eaapp','terminals','agents','aihub','opt2'];
+const SKIP=['indicators','eaapp','terminals','agents','aihub','opt2','commlog','agentlive','disclaimer'];
 const HID='si_term_hide';let hid={};try{hid=JSON.parse(localStorage.getItem(HID))||{}}catch(e){}
 function cfgFor(k){const h=hash(k),c=C[k];if(c){return{sit:c[0].startsWith('SIT:')?c[0].slice(4):null,hue:c[1],c:{pat:c[0],hue:c[1],shape:c[2],n:22,speed:c[3],script:c[4]}}}
  const lab=(window.LBLX&&window.LBLX[k])||k.replace(/^a-/,'');return{sit:null,hue:h%360,c:{pat:PATS[h%PATS.length],hue:h%360,shape:SHP[(h>>3)%4],n:18+h%8,speed:.8+(h%7)/10,script:[k.startsWith('a-')?'Audit agent: logging changes on '+lab+'.':'Agents are preparing '+lab+'.','Checking data and permissions.','Illustration only. Live data needs the connected server.']}}}
@@ -3384,7 +3427,7 @@ function counters(){
  '<div class="t"><div class="k">Subscriptions (thermometer)</div><svg viewBox="0 0 120 90"><rect x="50" y="8" width="16" height="60" rx="8" fill="var(--surface2)" stroke="var(--line)"/><circle cx="58" cy="76" r="11" fill="var(--bad)"/><rect x="54" y="8" width="8" height="68" rx="4" fill="var(--bad)" data-th="1" style="transform-origin:58px 76px;transform:scaleY('+(CN.sub/CN.subT)+');transition:transform 2s"/></svg><div class="v" data-v="sub">'+Math.round(CN.sub)+' of '+CN.subT+' goal</div></div>'+
  dial('bot','Autotrading robots active (speedometer)',CN.bot/CN.botM,CN.bot+' running')+
  '<div class="t"><div class="k">Signals this hour (VU meter)</div><div class="vu" data-vu="1">'+Array.from({length:14},()=>'<b style="height:20%"></b>').join('')+'</div><div class="v" data-v="sig">'+CN.sig+' signals</div></div>'+
- dial('pts','Points staked (pressure dial)',CN.pts/CN.ptsM,Math.round(CN.pts).toLocaleString('en-US')+' pts')+
+ dial('pts','Points staked (pressure dial)',CN.pts/CN.ptsM,CN.pts.toLocaleString('en-US',{minimumFractionDigits:6,maximumFractionDigits:6})+' pts')+
  '<div class="t"><div class="k">Platform uptime (bar)</div><div class="bar" style="height:12px"><i style="width:'+CN.up+'%;display:block;height:100%;background:var(--good)"></i></div><div class="v">'+CN.up.toFixed(2)+'%</div></div>'+
  '<div class="t"><div class="k">Scans run today (sparkline)</div><svg viewBox="0 0 120 40" data-sp="1"><polyline fill="none" stroke="var(--accent)" stroke-width="2" points=""/></svg><div class="v" data-v="scan">'+Math.round(CN.scan).toLocaleString('en-US')+'</div></div>'+
  '</div><p class="small muted" style="margin:8px 0 0">Real counts. They start at zero and only go up when real people visit, sign up, subscribe or stake. Visitor counts come from a shared free counter, so treat them as indicative.</p></section>'}
@@ -3394,7 +3437,7 @@ function tick(){const root=document.getElementById('h-counters');if(!root)return
  const q=s=>root.querySelector(s);
  q('[data-v=vis]').innerHTML=dig(CN.vis);q('[data-v=cli]').textContent=Math.round(CN.cli);q('[data-v=sub]').textContent=Math.round(CN.sub)+' of '+CN.subT+' goal';q('[data-th]').style.transform='scaleY('+Math.min(1,CN.sub/CN.subT)+')';
  q('[data-v=sig]').textContent=CN.sig+' signals';q('[data-v=scan]').textContent=Math.round(CN.scan).toLocaleString('en-US');
- [['bot',CN.bot/CN.botM,CN.bot+' running'],['pts',CN.pts/CN.ptsM,Math.round(CN.pts).toLocaleString('en-US')+' pts']].forEach(a=>{q('[data-n='+a[0]+']').style.transform=needle(a[1]+rnd(-.02,.02));q('[data-c='+a[0]+']').setAttribute('stroke-dashoffset',(157*(1-a[1])).toFixed(0));q('[data-v='+a[0]+']').textContent=a[2]});
+ [['bot',CN.bot/CN.botM,CN.bot+' running'],['pts',CN.pts/CN.ptsM,CN.pts.toLocaleString('en-US',{minimumFractionDigits:6,maximumFractionDigits:6})+' pts']].forEach(a=>{q('[data-n='+a[0]+']').style.transform=needle(a[1]+rnd(-.02,.02));q('[data-c='+a[0]+']').setAttribute('stroke-dashoffset',(157*(1-a[1])).toFixed(0));q('[data-v='+a[0]+']').textContent=a[2]});
  $$('[data-vu] b',root).forEach(b=>b.style.height=Math.round(rnd(12,100))+'%');
  spk.push(rnd(8,32));spk.shift();q('[data-sp] polyline').setAttribute('points',spk.map((v,i)=>(i*6.3).toFixed(1)+','+(40-v).toFixed(1)).join(' '))}
 setInterval(tick,2400);
@@ -5243,7 +5286,7 @@ document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest
   try{const m=(SITOK.state()||{}).me||{};base.tok=+m.tok||0;base.tst=+m.stk||0}catch(e){}}
  async function guest(){try{const r=await fetch('/api/x?a=comm');const j=await r.json();base.guest=j;base.h=(j.chain&&j.chain.height)||j.height||0}catch(e){}}
  let last=0;
- function tick(){const app=document.getElementById('app');if(!app)return;let el=document.getElementById('live36');
+ function tick(){if(window.__strip38)return;const app=document.getElementById('app');if(!app)return;let el=document.getElementById('live36');
   if(!el){el=document.createElement('div');el.id='live36';el.setAttribute('data-act','');app.parentNode.insertBefore(el,app)}
   read();const sec=(Date.now()-T0)/1000;
   if(S.role){return;const sit=base.tok+base.tst+base.tst*0.0012/86400*sec;
@@ -5267,7 +5310,7 @@ document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest
  try{const bo=brokerRows;window.brokerRows=()=>'<tr><td><b>Deriv</b> <span class="pill gold">Recommended</span></td><td class="num">-</td><td>Synthetic and forex</td><td>See Deriv</td><td>Deriv platforms</td><td class="num">See Deriv</td><td>Varies</td><td><a class="btn sm" href="'+DV+'" target="_blank" rel="noopener noreferrer sponsored">Open account</a></td></tr>'+bo()}catch(e){}
  /* live meter in ms */
  const T0=performance.now(),f=(n,d)=>Number(n||0).toLocaleString('en-US',{minimumFractionDigits:d,maximumFractionDigits:d});let gs=null,gt=0;
- function frame(){const el=document.getElementById('live36');if(el){let pts=0,stk=0,tok=0,tst=0;try{const p=S.points||{};pts=+p.bal||0;stk=+(p.staked||p.stk||0)||0}catch(e){}try{const m=(SITOK.state()||{}).me||{};tok=+m.tok||0;tst=+m.stk||0}catch(e){}
+ function frame(){const el=window.__strip38?null:document.getElementById('live36');if(el){let pts=0,stk=0,tok=0,tst=0;try{const p=S.points||{};pts=+p.bal||0;stk=+(p.staked||p.stk||0)||0}catch(e){}try{const m=(SITOK.state()||{}).me||{};tok=+m.tok||0;tst=+m.stk||0}catch(e){}
   const sec=(performance.now()-T0)/1000,sitE=tst*0.0012/86400*sec,ptsE=stk*0.0002/86400*sec;
   if(S.role)el.innerHTML='<span class="c5">●LIVE</span><span class="c1"><i>PTS</i>'+f(pts,2)+'</span><span class="c2"><i>STAKED</i>'+f(stk,2)+'</span><span class="c3"><i>EARN est</i>'+f(ptsE,8)+'</span><span class="c4"><i>SIT</i>'+f(tok+tst+sitE,8)+'</span><span class="c3"><i>SIT EARN</i>'+f(sitE,8)+'</span>';}
   requestAnimationFrame(frame)}
@@ -5281,8 +5324,174 @@ document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest
   '<div class="k"><b>⚖️ Tokenomics</b><p>Total supply 100,000,000 SIT. '+(tx?tx+'. ':'')+(sp?'Tax split: '+sp+'. ':'')+'Every movement is recorded on the internal ledger so supply and balances always add up.</p></div>'+
   '<div class="k"><b>🤖 Agents do real tasks</b><p>Platform agents are given points and SIT to run real jobs, such as scanning markets, posting signals, answering questions and handling support. Each agent has its own balance, wallet, transactions and activity log on the Agents page.</p></div>'+
   '<div class="k"><b>📈 Activity</b><p>Counters at the top of the page show real balances and staking figures as they move. Points staking earnings are an estimate; SIT staking accrues on the ledger.</p></div></div><div class="fine small muted" style="margin-top:10px">Education and community only. Not financial advice. No profit is guaranteed and the token has no promised value.</div></section>'}
- function putEx(){const m=document.querySelector('main');if(!m)return;const home=!S.role&&S.page==='home',ov=S.role==='client'&&S.tab==='overview';const o=document.getElementById('ex37');if(!home&&!ov){o&&o.remove();return}if(o)return;const l=document.getElementById('lk35'),d=document.createElement('div');d.innerHTML=exHtml();l&&l.parentNode===m?l.after(d.firstChild):m.appendChild(d.firstChild)}
+ function putEx(){const o0=document.getElementById('ex37');o0&&o0.remove();return;const m=document.querySelector('main');if(!m)return;const home=!S.role&&S.page==='home',ov=S.role==='client'&&S.tab==='overview';const o=document.getElementById('ex37');if(!home&&!ov){o&&o.remove();return}if(o)return;const l=document.getElementById('lk35'),d=document.createElement('div');d.innerHTML=exHtml();l&&l.parentNode===m?l.after(d.firstChild):m.appendChild(d.firstChild)}
  const r3=render;render=function(){r3.apply(this,arguments);setTimeout(()=>{try{putEx()}catch(e){}},420)};try{render()}catch(e){}
+})();
+
+/* ===== r38: shared staking source, 3-row live meter, 10-minute time rewards, verified tasks, community log, agents live, disclaimer, home order ===== */
+(function(){
+'use strict';
+const SI=window.SI2||{},VW=window.VIEWS||VIEWS,xapi=SI.xapi;
+window.__strip38=1;
+const f=(n,d)=>Number(n||0).toLocaleString('en-US',{minimumFractionDigits:d,maximumFractionDigits:d});
+const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const say=t=>{try{toast(t)}catch(e){}};
+const persist=()=>{try{localStorage.setItem('si_pts_v2',JSON.stringify(SIPTS()))}catch(e){}};
+
+/* ---------- one staking source for every page ---------- */
+const SIU=window.SIU={
+ P(){try{return SIPTS()}catch(e){return{bal:0,ledger:[],stakes:[],res:{member:0,agent:0,reward:0},today:{}}}},
+ bal(){return +this.P().bal||0},
+ local(){try{return SIPSTK.stk()}catch(e){return 0}},
+ staked(){const w=SI.WL&&SI.WL.w;return this.local()+(w?Math.max(0,Number(w.staked)||0):0)},
+ acc(){try{return SIPSTK.acc()}catch(e){return 0}},
+ perDay(){try{return SIPSTK.perDay()}catch(e){return 0}},
+ sit(){const n=performance.now();if(this._c&&n-this._c<250)return this._v;let v={tok:0,stk:0,rew:0};try{const m=(SITOK.state()||{}).me||{};v={tok:+m.tok||0,stk:+m.stk||0,rew:+m.rew||0}}catch(e){}this._c=n;this._v=v;return v}
+};
+let lastLocal=-1;
+setInterval(()=>{if(S.role!=='client'||!xapi)return;const n=SIU.local();if(n!==lastLocal){lastLocal=n;xapi('pstk',{n})}},8000);
+
+/* ---------- shared live feeds ---------- */
+const FEED={comm:null,pulse:null,tc:0,tp:0,rate:0,ev:[]};
+async function pullComm(){try{const r=await fetch('/api/x?a=comm');if(r.ok){FEED.comm=await r.json();FEED.tc=performance.now()}}catch(e){}}
+async function pullPulse(){try{const r=await fetch('/api/x?a=pulse');if(!r.ok)return;const j=await r.json(),now=performance.now();
+ if(FEED.pulse){const dt=(now-FEED.tp)/1000;if(dt>2)FEED.rate=Math.max(0,((j.reserve||0)-(FEED.pulse.reserve||0))/dt)}
+ FEED.pulse=j;FEED.tp=now;mergeEv(j.ev||[]);paintLog()}catch(e){}}
+setInterval(pullComm,30000);setInterval(pullPulse,5000);pullComm();pullPulse();
+
+/* ---------- 10-minute time rewards ---------- */
+const TM={acc:0,loc:0,n:0,max:6,act:Date.now(),last:performance.now(),hb:0};
+['pointerdown','keydown','scroll','touchstart','mousemove','click'].forEach(e=>addEventListener(e,()=>{TM.act=Date.now()},{passive:true,capture:true}));
+const active=()=>S.role==='client'&&!document.hidden&&Date.now()-TM.act<120000;
+setInterval(()=>{const n=performance.now(),dt=n-TM.last;TM.last=n;if(!active())return;TM.loc+=Math.min(dt,2000);TM.hb+=Math.min(dt,2000);
+ if(TM.hb>=30000){TM.hb=0;beat()}},500);
+async function beat(){if(!xapi)return;const r=await xapi('tpulse',{});if(!r||r.acc==null)return;TM.acc=r.acc;TM.loc=0;TM.n=r.n||0;TM.max=r.max||6;
+ if(r.awarded>0){const P=SIU.P();P.bal=Math.round((P.bal+r.awarded)*1000)/1000;P.ledger.unshift({t:Date.now(),type:'time',amt:r.awarded,note:'Time on site: 10 active minutes'});persist();say('+'+r.awarded+' points: 10 active minutes on the site');setTimeout(pullPulse,800)}}
+const tmText=()=>{if(S.role!=='client')return '--:--';if(TM.n>=TM.max)return 'DONE TODAY';const left=Math.max(0,600000-(TM.acc+TM.loc)),s=Math.ceil(left/1000);return String(Math.floor(s/60)).padStart(2,'0')+':'+String(s%60).padStart(2,'0')};
+
+/* ---------- verified tasks: points only after the real action ---------- */
+const DONE=()=>{const P=SIU.P();P.today=P.today||{};P.today.done=P.today.done||{};return P.today.done};
+const mark=k=>{const d=DONE();if(!d[k]){d[k]=Date.now();persist()}};
+document.addEventListener('click',e=>{if(S.role!=='client')return;const b=e.target.closest&&e.target.closest('[data-act]');if(!b)return;const a=b.dataset.act||'';
+ if(a==='addpost')mark('post');else if(/scan|sigopen|sigcalc|sc2/i.test(a))mark('scan');else if(/share|copyref|refcopy|affcopy|reflink/i.test(a))mark('share');else if(/^lesson$|openmod|lesson|mod$/i.test(a))mark('lesson')},true);
+const TASKINFO={lesson:['Open a course lesson and read it','learnSrv'],share:['Copy or share your referral link','affiliate'],scan:['Run the scanner or open a signal','scanner2'],quiz:['Pass a quiz','learnSrv'],post:['Post in the community','community']};
+const oldTask=EXT.ptask;
+EXT.ptask=function(k){const d=DONE();if(window.SISTUDIED&&SISTUDIED()){d.quiz=d.quiz||1;d.lesson=d.lesson||1}
+ const t=TASKINFO[k]||['Finish the task',''];if(!d[k]){say('Do the task first: '+t[0]+'. Points are paid after it is done.');if(t[1]&&VW[t[1]]){S.tab=t[1];render()}return}
+ d[k]=0;persist();return oldTask.apply(this,arguments)};
+
+/* ---------- 3-row live meter ---------- */
+const css=document.createElement('style');css.textContent='#live38{position:sticky;top:0;z-index:60;background:rgba(6,10,14,.94);border-bottom:1px solid rgba(255,255,255,.1);padding:2px 8px;font:10px/16px ui-monospace,Menlo,Consolas,monospace;color:#cbd5e1}#live38 .r{display:flex;gap:10px;white-space:nowrap;overflow-x:auto;overflow-y:hidden;height:16px;scrollbar-width:none}#live38 .r::-webkit-scrollbar{display:none}#live38 .r span{flex:none}#live38 i{font-style:normal;opacity:.65;margin-right:4px}#live38 b{font-weight:600}.c1{color:#f5d38a}.c2{color:#38bdf8}.c3{color:#34d399}.c4{color:#c084fc}.c5{color:#fb7185}.c6{color:#fb923c}.c7{color:#a3e635}.top{top:50px!important}'+
+'.rt38{background:#050a0e;border:1px solid rgba(255,255,255,.12);border-radius:12px;padding:10px;font:12px/1.5 ui-monospace,Menlo,Consolas,monospace;height:340px;overflow:auto}.rt38 .rl{white-space:pre-wrap;word-break:break-word;border-left:2px solid currentColor;padding-left:8px;margin:2px 0}.rt38 .rl span{opacity:.55;margin-right:6px}.rt38 .rl.new{animation:nw38 1.6s}@keyframes nw38{from{background:rgba(255,255,255,.18)}to{background:transparent}}.ch38{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0}.kp38{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px;margin:10px 0}.kp38>div{border:1px solid rgba(255,255,255,.14);border-radius:12px;padding:8px 10px}.kp38 .k{font-size:11px;opacity:.7}.kp38 .v{font:600 15px ui-monospace,Menlo,monospace}.at38{width:100%;border-collapse:collapse;font-size:12px}.at38 th,.at38 td{padding:6px 5px;text-align:right;border-bottom:1px solid rgba(255,255,255,.08);white-space:nowrap}.at38 th:first-child,.at38 td:first-child{text-align:left}.av38{display:inline-block;width:22px;height:22px;border-radius:50%;vertical-align:middle;margin-right:6px;animation:pl38 2.4s infinite}@keyframes pl38{50%{box-shadow:0 0 10px 2px currentColor}}.dsc38{position:fixed;inset:0;z-index:300;background:rgba(0,0,0,.72);overflow:auto;padding:14px}.dsc38>div{max-width:760px;margin:0 auto}';
+document.head.appendChild(css);
+const ROWS={
+ m:[[['● LIVE','c5'],['PTS','c1','pts',3],['STAKED','c2','stk',3],['BONUS','c3','bon',8],['REWARD IN','c6','tm']],
+    [['SIT','c4','sit',6],['STAKED','c2','sst',6],['EARNED','c3','sea',9],['SIT PRICE $','c1','spx',6],['BLOCK','c7','blk',0]],
+    [['COMM STAKED','c2','cst',3],['COMM BONUS','c3','cbo',8],['PTS RESERVE','c5','prs',4],['SIT RESERVE $','c4','srs',4],['ONLINE','c6','onl',0],['AGENTS','c7','agn',0]]],
+ g:[[['● LIVE','c5'],['COMM STAKED','c2','cst',3],['COMM BONUS','c3','cbo',8],['MEMBERS','c6','mem',0]],
+    [['SIT STAKED','c4','csit',6],['SIT ACCRUED','c3','cacc',9],['SIT PRICE $','c1','spx',6],['BLOCK','c7','blk',0]],
+    [['PTS RESERVE','c5','prs',4],['SIT RESERVE $','c4','srs',4],['ONLINE','c6','onl',0],['AGENTS','c7','agn',0]]]};
+const T0=performance.now();let mode='';
+function build(){const m=S.role==='client'?'m':'g';let el=document.getElementById('live38');const app=document.getElementById('app');if(!app)return null;
+ const o=document.getElementById('live36');o&&o.remove();
+ if(!el){el=document.createElement('div');el.id='live38';app.parentNode.insertBefore(el,app);mode=''}
+ if(mode!==m){mode=m;el.innerHTML=ROWS[m].map(r=>'<div class="r">'+r.map(c=>'<span class="'+c[1]+'"><i>'+c[0]+'</i>'+(c[2]?'<b data-k="'+c[2]+'" data-d="'+(c[3]||0)+'">0</b>':'')+'</span>').join('')+'</div>').join('')}
+ return el}
+function val(k){const now=performance.now(),cm=(FEED.comm&&FEED.comm.points&&FEED.comm.sit)?FEED.comm:null,pu=(FEED.pulse&&FEED.pulse.ev)?FEED.pulse:null,sec=(now-T0)/1000;
+ switch(k){
+ case'pts':return SIU.bal();case'stk':return SIU.staked();case'bon':return SIU.acc();
+ case'sit':{const s=SIU.sit();return s.tok+s.stk}case'sst':return SIU.sit().stk;
+ case'sea':{const s=SIU.sit();return s.rew+s.stk*0.0012/86400*sec}
+ case'spx':return pu?pu.sitPrice:0;case'blk':return pu?pu.chain:0;
+ case'cst':return cm?cm.points.staked:0;case'cbo':return cm?cm.points.staked*0.0002/86400*sec:0;
+ case'csit':return cm?cm.sit.staked:0;case'cacc':return cm?cm.sit.accrued+cm.sit.perDay/86400*((now-FEED.tc)/1000):0;
+ case'prs':return pu?(pu.reserve||0)+FEED.rate*((now-FEED.tp)/1000):0;
+ case'srs':{const p=pu&&pu.sitPools;return p?Object.values(p).reduce((a,b)=>a+(+b||0),0):0}
+ case'onl':return pu?pu.online:0;case'agn':return pu?pu.agents:0;case'mem':return cm?cm.points.members:0}
+ return 0}
+let lastP=0;
+function frame(t){requestAnimationFrame(frame);if(t-lastP<33)return;lastP=t;const el=build();if(!el)return;
+ el.querySelectorAll('b[data-k]').forEach(b=>{const k=b.dataset.k;const s=k==='tm'?tmText():f(val(k),+b.dataset.d||0);if(b.textContent!==s)b.textContent=s});
+ const tm=el.querySelector('[data-k=tm]');if(tm)tm.textContent=tmText()}
+/* the 'tm' chip has no data-d, so give it its own element */
+ROWS.m[0][4]=['REWARD IN','c6','tm',0];
+requestAnimationFrame(frame);
+
+/* ---------- community log (real ledger events, newest first) ---------- */
+const CL={f:'all',seen:new Set(),new:new Set()};
+function mergeEv(list){list.forEach(e=>{const k=e.src+'|'+e.ts+'|'+e.u+'|'+e.t;if(!CL.seen.has(k)){CL.seen.add(k);e._k=k;FEED.ev.push(e);CL.new.add(k)}});FEED.ev.sort((a,b)=>(b.ts||0)-(a.ts||0));FEED.ev=FEED.ev.slice(0,150)}
+const SRC={points:['c1','Points'],stake:['c2','Stake'],sit:['c4','SIT ledger'],agent:['c3','Agents']};
+function line(e){const c=(SRC[e.src]||SRC.points)[0],tm=new Date(e.ts||Date.now()).toISOString().slice(11,19);let t;
+ if(e.src==='points')t=e.u+' '+(e.p>=0?'earned +'+e.p:'spent '+e.p)+' pts: '+e.t;
+ else if(e.src==='stake')t=e.u+' holds '+f(e.p,2)+' points staked';
+ else if(e.src==='sit')t='block '+(e.n||'?')+' '+e.t+(e.h?' hash '+e.h:'');
+ else t=e.t;
+ return '<div class="rl '+c+(CL.new.has(e._k)?' new':'')+'"><span>'+tm+'</span>'+esc(t)+'</div>'}
+function paintLog(){const el=document.getElementById('rt38');if(!el)return;const L=FEED.ev.filter(e=>CL.f==='all'||e.src===CL.f).slice(0,70);
+ el.innerHTML=L.length?L.map(line).join(''):'<div class="rl c1">No events yet. The log starts at zero and fills as members earn, stake and as agents work.</div>';CL.new.clear();
+ const p=FEED.pulse;if(p){const set=(k,v)=>{const x=document.getElementById('kp-'+k);if(x)x.textContent=v};set('ev',FEED.ev.length);set('onl',p.online);set('blk',p.chain);set('agn',p.agents)}}
+const chips=()=>'<div class="ch38">'+[['all','All'],['points','Points'],['stake','Stake'],['sit','SIT ledger'],['agent','Agents']].map(c=>'<button class="btn sm '+(CL.f===c[0]?'pri':'')+'" data-act="cl38" data-v="'+c[0]+'">'+c[1]+'</button>').join('')+'</div>';
+VW.commlog=()=>{setTimeout(()=>{pullPulse();try{SIUI.initTerms()}catch(e){}},0);
+ return '<div><h1>Community log</h1><p class="muted">Every points, stake, SIT ledger and agent event, straight from the server ledgers. Members appear only as userXXXX. Nothing here is simulated; the log is empty until real activity happens.</p></div>'+
+ '<div class="kp38"><div><div class="k">Events shown</div><div class="v c1" id="kp-ev">0</div></div><div><div class="k">Members online</div><div class="v c6" id="kp-onl">0</div></div><div><div class="k">SIT ledger block</div><div class="v c4" id="kp-blk">0</div></div><div><div class="k">Active agents</div><div class="v c3" id="kp-agn">0</div></div></div>'+
+ '<div class="lp-t"><div class="lp-th"><b></b><b></b><b></b> community.agents <span>● illustration</span></div><canvas data-term="swarm" style="height:150px"></canvas><div class="lp-talk"></div></div><div class="small muted" style="margin:4px 2px 8px">The picture is an illustration. The terminal below is the real log.</div>'+
+ chips()+'<div class="rt38" id="rt38"></div>'};
+Object.assign(EXT,{cl38(v){CL.f=v;render()}});
+
+/* ---------- agents live ---------- */
+const AL={d:null,prev:{},busy:false,at:0};
+async function loadAgents(){if(AL.busy||!xapi)return;AL.busy=true;const r=await xapi('ag');AL.busy=false;if(r&&r.agents){AL.prev={};(AL.d?AL.d.agents:[]).forEach(a=>AL.prev[a.id]={bal:a.bal,t:AL.at});AL.d=r;AL.at=performance.now();paintAgents()}}
+setInterval(()=>{if(S.tab==='agentlive'&&S.role&&!document.hidden)loadAgents()},4000);
+const hue=id=>{let h=0;for(const c of String(id))h=(h*31+c.charCodeAt(0))%360;return h};
+function paintAgents(){const el=document.getElementById('al38');if(!el||!AL.d)return;const d=AL.d,A=d.agents,sum=k=>A.reduce((n,a)=>n+(+a[k]||0),0);
+ const kp=(l,v,c)=>'<div><div class="k">'+l+'</div><div class="v '+c+'">'+v+'</div></div>';
+ el.innerHTML='<div class="kp38">'+kp('Agents',A.length,'c3')+kp('Points held',f(sum('bal'),2),'c1')+kp('SIT held',f(sum('sit'),4),'c4')+kp('SIT staked (policy 50%)',f(sum('sit')*.5,4),'c2')+kp('Jobs done',(d.cnt&&d.cnt.tasks)||0,'c6')+kp('Trades',(d.cnt&&d.cnt.trades)||0,'c7')+kp('Reserve',f(d.reserve,2),'c5')+'</div>'+
+ '<div style="overflow:auto"><table class="at38"><thead><tr><th>Agent</th><th>Job or mode</th><th>Points</th><th>vs 1,000 start</th><th>SIT</th><th>SIT staked</th><th>SIT earned/s</th><th>Last transaction</th></tr></thead><tbody>'+
+ A.map(a=>{const h=hue(a.id),pnl=a.bal-1000,stk=(+a.sit||0)*.5,tx=(a.tx&&a.tx[0])?(typeof a.tx[0]==='string'?a.tx[0]:(a.tx[0].t||JSON.stringify(a.tx[0]))):'-';
+  return '<tr><td><span class="av38" style="background:hsl('+h+',80%,55%);color:hsl('+h+',80%,55%)"></span><b>'+esc(a.id)+'</b> <span class="muted">'+esc(a.role||'')+'</span></td><td>'+esc(a.job||a.mode||a.st||'')+'</td><td class="c1" data-agb="'+esc(a.id)+'">'+f(a.bal,4)+'</td><td style="color:'+(pnl>=0?'#34d399':'#fb7185')+'">'+(pnl>=0?'+':'')+f(pnl,4)+'</td><td class="c4">'+f(a.sit,6)+'</td><td class="c2">'+f(stk,6)+'</td><td class="c3">'+(stk*0.0012/86400).toFixed(10)+'</td><td class="muted" style="max-width:240px;overflow:hidden;text-overflow:ellipsis">'+esc(String(tx).slice(0,80))+'</td></tr>'}).join('')+'</tbody></table></div>'+
+ '<h3 style="margin-top:14px">Agent activity</h3><div class="rt38">'+(d.log||[]).map(l=>'<div class="rl c3"><span></span>'+esc(l.t)+'</div>').join('')+'</div>'+
+ '<div class="small muted" style="margin-top:8px">Agents are software with platform credit. Balances come from the server, which advances their jobs and trades by the real time that has passed. SIT staked uses the fixed policy of staking half of each agent\'s SIT; its earnings use the ledger rate of 0.12% a day.</div>'}
+VW.agentlive=()=>{setTimeout(()=>{loadAgents();try{SIUI.initTerms()}catch(e){}},0);
+ return '<div><h1>Agents live</h1><p class="muted">Every agent with its wallet, earnings, SIT and last transaction, refreshed every few seconds from the server.</p></div>'+
+ '<div class="lp-t"><div class="lp-th"><b></b><b></b><b></b> agents.live <span>● illustration</span></div><canvas data-term="orbit" style="height:150px"></canvas><div class="lp-talk"></div></div>'+
+ '<div id="al38" style="margin-top:10px">Loading agents...</div>'};
+
+/* ---------- disclaimer ---------- */
+function discHtml(){return '<div><h1>Disclaimer</h1><p class="muted">Please read this before you use Super Intelligence.</p></div>'+
+ '<div class="panel"><h3>Education only, not advice</h3><p class="small">Everything on this site is for education and information. Nothing is financial, investment, legal or tax advice. Trading forex, crypto and other markets carries a high risk of loss and you can lose all your capital. No profit, funding result or return is guaranteed. Past or simulated results do not predict future results. Challenges and competitions are challenges, not promises.</p></div>'+
+ '<div class="panel"><h3>Points are loyalty points</h3><p class="small">Points reward you for taking part, the way retail loyalty points do: learning, finishing lessons and tests, staying active and interacting. They are platform credit worth $1 per point on this site. They are not money, not a deposit, not a security and not a token. Staking points is an educational feature and any bonus is not guaranteed and can change.</p></div>'+
+ '<div class="panel"><h3>Super Intelligence token (SIT)</h3><p class="small">SIT is an educational community token. It is not yet on a public blockchain. Until it launches, it exists only on this site\'s internal ledger, which you can inspect on the ledger pages. It has no promised value, no guaranteed market and may never be listed. Do not buy SIT expecting a profit. Total supply is 100,000,000 SIT and every movement is recorded on the internal ledger so supply and balances add up.</p></div>'+
+ '<div class="panel"><h3>Agents</h3><p class="small">Agents are software programs that perform tasks and use platform credit on the internal ledger. Balances you see for them are internal platform balances, not customer funds.</p></div>'+
+ '<div class="panel"><h3>Referral links and partners</h3><p class="small">Links to brokers and prop firms (including Deriv and Atlas Funded) are referral links. We may earn a commission if you sign up. Those firms set their own prices, rules and payouts, and we do not control them.</p></div>'+
+ '<div class="panel"><h3>Payments</h3><p class="small">Subscriptions and payments are processed by NOWPayments. Access is activated after the payment is confirmed.</p></div>'+
+ '<div class="panel"><h3>Operator</h3><p class="small">Super Intelligence is operated by KBFoundation Consortium AUM (Pty) Ltd, South Africa. Rules for crypto assets and financial services differ by country and you are responsible for following the laws that apply to you.</p></div>'}
+VW.disclaimer=discHtml;
+Object.assign(EXT,{disc38(){if(S.role==='client'){S.tab='disclaimer';render();return}
+ let o=document.getElementById('dsc38');if(o){o.remove();return}o=document.createElement('div');o.id='dsc38';o.className='dsc38';o.innerHTML='<div><button class="btn" data-act="discx38">Close</button><div style="margin-top:10px">'+discHtml()+'</div></div>';document.body.appendChild(o)},
+ discx38(){const o=document.getElementById('dsc38');o&&o.remove()}});
+
+/* ---------- navigation entries ---------- */
+function nav(){try{const g=NAV.client.find(x=>x[0]==='Earn');if(g)[['commlog','Community log'],['agentlive','Agents live'],['disclaimer','Disclaimer']].forEach(it=>{if(!g[1].some(x=>x[0]===it[0]))g[1].push(it)})}catch(e){}}
+nav();
+
+/* ---------- fixups that run after every render ---------- */
+const HOME=['.pm','.lp-hero','#edu32','#h-stats','#si-public-staking','#lk35','#h-qa','#h-scan','.hz-strip','#h-live','#h-counters','#h-instr','#h-markets','#h-fg','#h-cot','#h-calendar','#h-news','#h-compare','#h-brokers','#h-pf','#h-copy','#h-books','#h-blog','#h-news-box','#h-preview'];
+function reorderHome(){if(S.role||S.page!=='home')return;const m=document.querySelector('main');if(!m)return;
+ const want=HOME.map(s=>{try{return m.querySelector(':scope > '+s)}catch(e){return null}}).filter(Boolean);let ref=m.firstElementChild;
+ want.forEach(el=>{if(ref===el){ref=el.nextElementSibling;return}m.insertBefore(el,ref)})}
+function fix(){nav();const ex=document.getElementById('ex37');ex&&ex.remove();
+ /* disclaimer links */
+ const fine=document.querySelector('#lk35 .fine');if(fine&&!fine.querySelector('[data-act=disc38]'))fine.insertAdjacentHTML('beforeend',' <a href="#disclaimer" data-act="disc38" style="color:inherit;text-decoration:underline">Read the full disclaimer</a>.');
+ const foot=document.querySelector('.foot');if(foot&&!foot.querySelector('[data-act=disc38]'))foot.insertAdjacentHTML('beforeend',' <a href="#disclaimer" data-act="disc38" style="color:inherit;text-decoration:underline">Disclaimer</a>');
+ /* wallet page: same staked figure as the Staking page, staking is managed in one place */
+ document.querySelectorAll('#wl-root .panel.stat').forEach(p=>{const k=p.querySelector('.k');if(k&&/Staked points/i.test(k.textContent)){const v=p.querySelector('.v');const s=f(SIU.staked(),3);if(v&&v.textContent!==s)v.textContent=s}});
+ const form=document.getElementById('wl-stake');if(form&&!form.dataset.fx){form.dataset.fx=1;const pn=form.closest('.panel');if(pn)pn.innerHTML='<h3>Staking</h3><p class="muted small">Staking is managed in one place so every page shows the same figure. You have <b>'+f(SIU.staked(),3)+'</b> points staked.</p><button class="btn pri" data-act="tab" data-v="stake">Open staking</button>'}
+ /* task buttons say what is needed */
+ document.querySelectorAll('[data-act=ptask]').forEach(b=>{const d=DONE(),k=b.dataset.v;const s=(d[k]||(window.SISTUDIED&&SISTUDIED()&&(k==='quiz'||k==='lesson')))?'Claim points':'Go and do it';if(b.textContent!==s)b.textContent=s});
+ reorderHome()}
+setInterval(fix,800);
+const r0=render;render=function(){r0.apply(this,arguments);setTimeout(()=>{try{fix();paintLog()}catch(e){}},250);setTimeout(()=>{try{reorderHome()}catch(e){}},1600)};
+try{render()}catch(e){}
 })();
 </script>
 
