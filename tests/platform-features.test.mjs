@@ -4,6 +4,29 @@ import { readFileSync } from 'node:fs';
 
 const worker = readFileSync(new URL('../cf/worker-with-site.js', import.meta.url), 'utf8');
 const html = readFileSync(new URL('../index.html', import.meta.url), 'utf8');
+function embeddedHomepage(source) {
+  const marker = 'const ASSETS =';
+  const markerAt = source.indexOf(marker);
+  const start = source.indexOf('{', markerAt + marker.length);
+  assert.ok(markerAt >= 0 && start >= 0, 'Worker ASSETS object should exist');
+  let depth = 0, quoted = false, escaped = false, end = -1;
+  for (let i = start; i < source.length; i += 1) {
+    const ch = source[i];
+    if (quoted) {
+      if (escaped) escaped = false;
+      else if (ch === '\\\\') escaped = true;
+      else if (ch === '"') quoted = false;
+      continue;
+    }
+    if (ch === '"') { quoted = true; continue; }
+    if (ch === '{') depth += 1;
+    else if (ch === '}' && --depth === 0) { end = i; break; }
+  }
+  assert.ok(end > start, 'Worker ASSETS object should be complete');
+  const assets = JSON.parse(source.slice(start, end + 1));
+  return assets['/index.html'] && assets['/index.html'][1];
+}
+
 
 test('Card/EFT checkout is created through Paystack', () => {
   assert.match(worker, /api\.paystack\.co\/transaction\/initialize/);
@@ -76,4 +99,8 @@ test('public staking dashboard renders live gauges from server ledgers', () => {
   assert.match(html, /gaugeCard\('si-accrued'/);
   assert.match(html, /id\+'-needle'/);
   assert.match(html, /No points yield is assumed or estimated/);
+});
+
+test('Cloudflare Worker embeds the current homepage byte-for-byte', () => {
+  assert.equal(embeddedHomepage(worker), html);
 });
