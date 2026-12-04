@@ -22,7 +22,7 @@ for (let i = objectStart; i < worker.length; i += 1) {
   const character = worker[i];
   if (quoted) {
     if (escaped) escaped = false;
-    else if (character === '\\\\') escaped = true;
+    else if (character === '\\') escaped = true;
     else if (character === '"') quoted = false;
     continue;
   }
@@ -56,10 +56,10 @@ if (!Array.isArray(assets['/index.html']) || assets['/index.html'].length !== 2)
 }
 
 if (assets['/index.html'][1] === homepage) {
-  process.stdout.write('Cloudflare Worker homepage asset is already in sync.\\n');
+  process.stdout.write('Cloudflare Worker homepage asset is already in sync.\n');
 } else {
   assets['/index.html'][1] = homepage;
   const updated = worker.slice(0, objectStart) + JSON.stringify(assets) + worker.slice(objectEnd + 1);
   await writeFile(workerPath, updated, 'utf8');
-  process.stdout.write('Synced root index.html into cf/worker-with-site.js.\\n');
+  process.stdout.write('Synced root index.html into cf/worker-with-site.js.\n');
 }
