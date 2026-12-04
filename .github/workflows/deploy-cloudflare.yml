@@ -17,15 +17,22 @@ jobs:
         run: node --check worker-with-site.js
       - name: Run payment, rewards and staking regression tests
         run: node --test tests/platform-features.test.mjs
-      - name: Check required secrets
+      - name: Check Cloudflare deployment credentials
+        id: credentials
+        shell: bash
         run: |
-          for n in CLOUDFLARE_API_TOKEN CLOUDFLARE_ACCOUNT_ID; do
-            if [ -z "${!n}" ]; then echo "::error::Missing GitHub secret $n (Settings > Secrets and variables > Actions)"; exit 1; fi
-          done
+          if [ -n "$CLOUDFLARE_API_TOKEN" ] && [ -n "$CLOUDFLARE_ACCOUNT_ID" ]; then
+            echo "ready=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "ready=false" >> "$GITHUB_OUTPUT"
+            echo "::warning::Cloudflare deploy skipped. Add CLOUDFLARE_API_TOKEN and CLOUDFLARE_ACCOUNT_ID under GitHub Settings > Secrets and variables > Actions to enable automatic deployment."
+          fi
       - name: Deploy worker
+        if: steps.credentials.outputs.ready == 'true'
         working-directory: cf
         run: npx --yes wrangler@3 deploy
       - name: Set server variables (only the ones you added as GitHub secrets)
+        if: steps.credentials.outputs.ready == 'true'
         working-directory: cf
         env:
           SESSION_SECRET: ${{ secrets.SESSION_SECRET }}
@@ -53,5 +60,6 @@ jobs:
             if [ -n "$v" ]; then printf '%s' "$v" | npx --yes wrangler@3 secret put "$n" && echo "set $n"; else echo "skip $n (not provided)"; fi
           done
       - name: Show the live address
+        if: steps.credentials.outputs.ready == 'true'
         working-directory: cf
         run: npx --yes wrangler@3 deployments list | tail -5
