@@ -152,3 +152,11 @@ test('member controls expose distinct mining and minting wallets and NOWPayments
   assert.match(html, /id="si-top-mint"/);
   assert.match(html, /VW\.aimining=/);
 });
+
+
+test('inactivity decay runs daily while away and resets immediately on login', () => {
+  assert.match(worker, /const days = Math\.min\(30, Math\.floor\(Math\.max\(0, now - Number\(m\.lastActiveAt\)\) \/ MINE_MS\)\)/);
+  assert.match(worker, /m\.lastInactiveDays = gapDays/);
+  assert.match(worker, /m\.inactivityDays = 0/);
+  assert.match(html, /Number\(d\.lastInactiveDays\)\|\|0/);
+});
