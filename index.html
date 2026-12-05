@@ -1,4 +1,4 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#0B6E6A"><link rel="apple-touch-icon" href="icon-192.png"><meta name="apple-mobile-web-app-capable" content="yes"><title>Super Intelligence Preview</title><style>
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#0B6E6A"><link rel="apple-touch-icon" href="icon-192.png"><meta name="apple-mobile-web-app-capable" content="yes"><title>Super Intelligence Community</title><style>
 /* Layout: sticky top bar + scrollable tab rail; content in a single column that becomes a 2-col grid on wide screens. */
 :root{
   --bg:#EEF2F1; --surface:#FFFFFF; --surface2:#E4EBEA; --ink:#10232A; --muted:#5B6E74; --line:#D3DEDC;
@@ -2548,18 +2548,37 @@ function paintW(){const el=document.getElementById('wl-root');if(!el)return;cons
 const adminBox=()=>'<div class="panel" style="margin-top:12px"><h3>Admin: member wallet</h3><form id="wl-adm" class="wl-f"><label>Member email<input id="wa-em" placeholder="member@email.com"></label><label>Add or remove points<input id="wa-p" type="number" value="0"></label><label>Reason<input id="wa-why" placeholder="Reason"></label><button class="btn" type="submit">Apply</button></form>'+(WL.amsg?'<div class="note">'+esc(WL.amsg)+'</div>':'')+'</div>';
 VIEWS_.wallet=()=>{setTimeout(()=>loadWallet(true),0);return '<div class="row sb"><div><h1>Points wallet</h1><p class="muted" style="margin:4px 0 0">Your points, your history and peer-to-peer sending between accounts.</p></div></div><div id="wl-root" style="margin-top:12px">Loading wallet...</div>'};
 
-/* Public staking totals: fetched from persisted server ledgers, never demo counters. */
+/* Public staking totals and gauges: all values come from persisted server ledgers. */
 async function mountPublicStake(){
  if(S.page!=='home'||S.role){const x=document.getElementById('si-public-staking');x&&x.remove();return}
  const app=document.getElementById('app');if(!app)return;
  let node=document.getElementById('si-public-staking');
  if(!node){node=document.createElement('section');node.id='si-public-staking';node.className='hsec';node.style.cssText='margin:18px auto;max-width:1200px;padding:16px;border:1px solid var(--line);border-radius:16px;background:var(--surface);';
  const hero=app.querySelector('.hero');if(hero&&hero.parentNode)hero.parentNode.insertBefore(node,hero.nextSibling);else app.insertBefore(node,app.firstChild);}
- node.innerHTML='<div class="row sb"><div><h2 style="margin:0">Community staking dashboard</h2><p class="muted small" style="margin:5px 0">Live totals from recorded platform ledgers</p></div><span class="small muted" id="si-stake-updated">Updating…</span></div><div class="grid" style="margin-top:12px"><div class="panel stat"><div class="k">Total points staked</div><div class="v" id="si-points-staked">—</div><div class="small muted">Server wallet ledger</div></div><div class="panel stat"><div class="k">Total SIT staked</div><div class="v" id="si-token-staked">—</div><div class="small muted">Server token ledger</div></div><div class="panel stat"><div class="k">Points staking yield</div><div class="v">Not configured</div><div class="small muted">No estimated earnings shown</div></div></div>';
- const [p,t]=await Promise.all([xapi('points_pub'),xapi('tok')]);
- const pe=document.getElementById('si-points-staked'),te=document.getElementById('si-token-staked'),up=document.getElementById('si-stake-updated');
- if(pe)pe.textContent=p&&p.totalStaked!=null?Number(p.totalStaked).toLocaleString(undefined,{maximumFractionDigits:2}):'Unavailable';
- if(te)te.textContent=t&&t.totalStaked!=null?Number(t.totalStaked).toLocaleString(undefined,{maximumFractionDigits:3}):'Unavailable';
+ const gaugeCard=(id,title,note)=>'<div class="panel stat"><div class="row sb"><div><div class="k">'+title+'</div><div class="v" id="'+id+'-value">—</div></div><span class="pill">LIVE</span></div><svg viewBox="0 0 120 74" role="img" aria-label="'+title+' live gauge" style="width:100%;max-width:180px;height:94px;display:block;margin:5px auto 0"><path d="M10 64 A50 50 0 0 1 110 64" fill="none" stroke="var(--line)" stroke-width="9" stroke-linecap="round"/><path id="'+id+'-arc" d="M10 64 A50 50 0 0 1 110 64" fill="none" stroke="var(--accent)" stroke-width="9" stroke-linecap="round" stroke-dasharray="157" stroke-dashoffset="157"/><g id="'+id+'-needle" style="transform-origin:60px 64px;transform:rotate(-90deg);transition:transform .35s ease"><line x1="60" y1="64" x2="60" y2="22" stroke="var(--ink)" stroke-width="2.4" stroke-linecap="round"/></g><circle cx="60" cy="64" r="4" fill="var(--ink)"/></svg><div class="small muted" style="text-align:center" id="'+id+'-scale">Scale loading</div><div class="small muted" style="margin-top:7px">'+note+'</div></div>';
+ node.innerHTML='<div class="row sb"><div><h2 style="margin:0">Community staking dashboard</h2><p class="muted small" style="margin:5px 0">Live totals and accrued rewards from recorded platform ledgers</p></div><span class="small muted" id="si-stake-updated">Updating…</span></div><div class="grid" style="margin-top:12px">'+
+ gaugeCard('si-points','Total points staked','Recorded member wallet balances; points staking yield is not configured.')+
+ gaugeCard('si-token','Total SIT staked','Recorded SIT token staking balances.')+
+ gaugeCard('si-accrued','SIT accrued rewards','Server-calculated staking and reflection accrual; not a guaranteed future return.')+
+ '<div class="panel stat"><div class="k">Points staking earnings</div><div class="v">Not configured</div><div class="small muted">No points yield is assumed or estimated.</div></div></div>';
+ const [p,t,c]=await Promise.all([xapi('points_pub'),xapi('tok'),xapi('comm')]);
+ const fmt=(v,d)=>Number(v).toLocaleString(undefined,{maximumFractionDigits:d});
+ const setGauge=(id,raw,digits)=>{
+  const value=document.getElementById(id+'-value'),arc=document.getElementById(id+'-arc'),needle=document.getElementById(id+'-needle'),scale=document.getElementById(id+'-scale');
+  const v=Number(raw);
+  if(!Number.isFinite(v)){if(value)value.textContent='Unavailable';if(scale)scale.textContent='Server data unavailable';return}
+  const n=Math.max(0,v),power=n>0?Math.pow(10,Math.floor(Math.log10(n))):1;
+  const max=n>0?([1,2,5,10].map(x=>x*power).find(x=>x>=n)||10*power):1;
+  const fraction=Math.max(0,Math.min(1,n/max));
+  if(value)value.textContent=fmt(n,digits);
+  if(arc)arc.style.strokeDashoffset=String(157*(1-fraction));
+  if(needle)needle.style.transform='rotate('+(-90+180*fraction)+'deg)';
+  if(scale)scale.textContent='Scale: 0 to '+fmt(max,digits);
+ };
+ setGauge('si-points',p&&p.totalStaked,2);
+ setGauge('si-token',t&&t.totalStaked,3);
+ setGauge('si-accrued',c&&c.sit&&c.sit.accrued,4);
+ const up=document.getElementById('si-stake-updated');
  if(up)up.textContent='Updated '+new Date().toLocaleTimeString();
 }
 const oldRenderStake=render;
@@ -5050,7 +5069,7 @@ async function sync(post){try{let r;r=await fetch('/api/x?a=comm',{credentials:'
   if(!r.ok)throw new Error('server '+r.status);const j=await r.json();if(!j||!j.points||!j.sit)throw new Error('no server data');if(!CM.t0)CM.t0=Date.now();CM.d=j;CM.at=Date.now();CM.err='';
   window.SIREAL=Object.assign(window.SIREAL||{},{cli:j.users||0,sub:j.subs||0,pts:j.points.staked||0});
   const last=CM.hist[CM.hist.length-1];if(!last||Date.now()-last[0]>6e4){CM.hist.push([Date.now(),j.points.staked,j.sit.staked]);CM.hist=CM.hist.slice(-60);try{localStorage.setItem('si_cm_hist',JSON.stringify(CM.hist))}catch(e){}}
- }catch(e){CM.err=e.message;if(!CM.d){const m=mine();CM.d={users:0,subs:0,points:{staked:m.stk,balance:bal(),accrued:m.acc,perDay:m.perDay,stakers:m.stk?1:0,members:S.role?1:0},sit:{staked:0,held:0,sold:0,raised:0,holders:0,perDay:0},local:1};CM.at=Date.now()}}}
+ }catch(e){CM.err=e.message;if(!CM.d){const m=mine();CM.d={users:0,subs:0,points:{staked:m.stk,balance:bal(),accrued:m.acc,perDay:0,stakers:m.stk?1:0,members:S.role?1:0},sit:{staked:0,held:0,sold:0,raised:0,holders:0,perDay:0},local:1};CM.at=Date.now()}}}
 setInterval(()=>{if(S.tab==='community'||(S.page==='try'&&S.tryKey==='community')||(S.role==='client'))sync(false)},15000);
 setTimeout(()=>sync(false),2500);
 const nice=v=>{if(v<=0)return 1000;const p=Math.pow(10,Math.floor(Math.log10(v*1.25)));const m=[1,2,5,10].find(x=>x*p>=v*1.25);return m*p};
@@ -5403,7 +5422,7 @@ function val(k){const now=performance.now(),cm=(FEED.comm&&FEED.comm.points&&FEE
  case'sit':{const s=SIU.sit();return s.tok+s.stk}case'sst':return SIU.sit().stk;
  case'sea':{const s=SIU.sit();return s.rew+s.stk*0.0012/86400*sec}
  case'spx':return pu?pu.sitPrice:0;case'blk':return pu?pu.chain:0;
- case'cst':return cm?cm.points.staked:0;case'cbo':return cm?cm.points.staked*0.0002/86400*sec:0;
+ case'cst':return cm?cm.points.staked:0;case'cbo':return cm?cm.points.staked*(+cm.points.yieldRate||0)/86400*sec:0;
  case'csit':return cm?cm.sit.staked:0;case'cacc':return cm?cm.sit.accrued+cm.sit.perDay/86400*((now-FEED.tc)/1000):0;
  case'prs':return pu?(pu.reserve||0)+FEED.rate*((now-FEED.tp)/1000):0;
  case'srs':{const p=pu&&pu.sitPools;return p?Object.values(p).reduce((a,b)=>a+(+b||0),0):0}
@@ -5492,6 +5511,59 @@ function fix(){nav();const ex=document.getElementById('ex37');ex&&ex.remove();
 setInterval(fix,800);
 const r0=render;render=function(){r0.apply(this,arguments);setTimeout(()=>{try{fix();paintLog()}catch(e){}},250);setTimeout(()=>{try{reorderHome()}catch(e){}},1600)};
 try{render()}catch(e){}
+})();
+
+/* ===== r39: skin and theme picker. Default stays the original blue. ===== */
+(function(){
+'use strict';
+const V=['bg','surface','surface2','ink','muted','line','accent','accent-ink','gold','accent2'];
+/* [id, name, note, light palette, dark palette, extra css] palettes follow V */
+const SK=[
+['','Ocean Blue','The original look. Default.',['#EEF2F1','#FFFFFF','#E4EBEA','#10232A','#5B6E74','#D3DEDC','#0B6E6A','#FFFFFF','#A8741A','#0B6E6A'],['#0B1619','#122227','#1A2F35','#E6EFEE','#8FA6AC','#25414A','#3FC1B8','#06201F','#E0B25A','#3FC1B8'],''],
+['gold','White and Gold','Warm, premium and bright.',['#FFFFFF','#FFFBF1','#F7EDD3','#2A2111','#7A6A47','#E6D5A6','#B8860B','#FFFFFF','#9A6B00','#D9A526'],['#0E0C07','#191409','#241C0C','#F5EBD0','#B5A579','#4A3C18','#E3B64A','#1C1503','#F0C65A','#F5D27A'],''],
+['royal','Royal Blue','A confident true blue.',['#EEF3FF','#FFFFFF','#E1EAFF','#0E1B3D','#55648A','#CCD8F5','#2748E0','#FFFFFF','#B07A12','#4F7CFF'],['#0A1128','#111B3B','#1A2750','#E8EEFF','#98A8D6','#263669','#6C8BFF','#07102E','#E6B85C','#9DB4FF'],''],
+['midnight','Midnight Cyan','Deep navy with an electric cyan edge.',['#E9EEF5','#FFFFFF','#DCE5F0','#0B1B2E','#51657C','#C5D3E3','#0A7EA4','#FFFFFF','#A8741A','#22B8E0'],['#060D18','#0C1829','#132339','#E3F0FF','#86A3C4','#1D3553','#22D3EE','#031820','#E5B954','#67E8F9'],''],
+['emerald','Emerald','Calm green that suits money and growth.',['#EDF5F0','#FFFFFF','#DDEBE2','#0F2A1D','#55735F','#C6DDCF','#12805A','#FFFFFF','#A8741A','#34B27E'],['#07140E','#0D1F16','#14301F','#E4F4EA','#86AE96','#1E4630','#34D399','#04200F','#E0B25A','#6EE7B7'],''],
+['amethyst','Amethyst','Royal purple with a soft glow.',['#F3EFFA','#FFFFFF','#E8E0F6','#1E1535','#6B5E8E','#D8CCEE','#6D3FD1','#FFFFFF','#A8741A','#9B6BF2'],['#0E0A1E','#171030','#221849','#EFE8FF','#A99BD1','#33265F','#A78BFA','#140A33','#E0B25A','#C4B5FD'],''],
+['crimson','Crimson Noir','Black and red, sharp and serious.',['#F6EFEF','#FFFFFF','#EEDFDF','#241112','#7A5A5C','#E2CDCE','#B3202F','#FFFFFF','#A8741A','#E04458'],['#0C0708','#170D0F','#241316','#F7EBEC','#C09EA1','#3A1E22','#EF4B5F','#240509','#E0B25A','#FB7185'],''],
+['graphite','Graphite','Quiet monochrome with a metal finish.',['#F1F1F2','#FFFFFF','#E6E6E8','#141416','#66666D','#D4D4D8','#26262B','#FFFFFF','#8A7440','#52525B'],['#0D0D0F','#17171A','#222226','#F2F2F3','#A0A0A8','#34343A','#E4E4E7','#121214','#D4B66A','#A1A1AA'],''],
+['sunset','Sunset','Warm orange to rose gradients.',['#FFF3EC','#FFFFFF','#FDE4D6','#2B1410','#85594B','#F2D3C3','#D9480F','#FFFFFF','#A8741A','#F0568A'],['#140A08','#201210','#2C1915','#FFEDE4','#D1A595','#47261E','#FB923C','#2A1204','#F0C65A','#FB7185'],'--bgimg:radial-gradient(1200px 600px at 100% -10%,rgba(240,86,138,.18),transparent 60%),radial-gradient(900px 500px at -10% 110%,rgba(251,146,60,.16),transparent 60%)'],
+['carbon','Carbon Terminal','Black screen, lime signal. Built for traders.',['#EEF2EA','#FFFFFF','#E0E8D8','#101808','#5A6B48','#CBD7BD','#3F7D0A','#FFFFFF','#8A7440','#6FB31A'],['#050805','#0B110A','#121B10','#D9F7C8','#7FA56B','#1F3319','#A3E635','#0B1604','#E5C15A','#D9F99D'],'--f-display:ui-monospace,Menlo,Consolas,monospace'],
+['ivory','Ivory Editorial','Serif headings on warm paper.',['#FAF7F0','#FFFEFA','#F0EADB','#1D1A14','#756D5B','#E0D7C2','#7A5C1E','#FFFFFF','#7A5C1E','#A98234'],['#14110B','#1E1A12','#29231A','#F4EEDF','#B8AD93','#3D3524','#D1A954','#1C1503','#E3BD6B','#EAC77C'],'--f-display:Georgia,"Times New Roman",serif'],
+['aurora','Aurora Glass','Frosted glass over a soft night sky.',['#EAF0FB','#FFFFFF','#DDE6F7','#101A33','#5A6A8C','#CAD6EE','#5B5BEA','#FFFFFF','#A8741A','#22B8CF'],['#060A1C','#0E1432','#161E45','#E8EDFF','#9AA7D6','#252F63','#8B8BFF','#0B0B33','#E5B954','#5EEAD4'],'--bgimg:radial-gradient(900px 500px at 10% -10%,rgba(91,91,234,.30),transparent 60%),radial-gradient(900px 600px at 100% 20%,rgba(34,184,207,.22),transparent 60%),radial-gradient(800px 500px at 40% 110%,rgba(240,86,138,.14),transparent 60%)']
+];
+const block=(sel,p,x)=>sel+'{'+V.map((k,i)=>'--'+k+':'+p[i]).join(';')+';'+(x?x+';':'')+'}';
+let css='';
+SK.forEach(s=>{if(!s[0]||s[0]==='gold')return;const a=':root[data-skin="'+s[0]+'"]';
+ css+=block(a+':not([data-theme="dark"])',s[3],s[5])+'@media (prefers-color-scheme:dark){'+block(a+':not([data-theme="light"])',s[4],s[5])+'}'+block(a+'[data-theme="dark"]',s[4],s[5])});
+/* gold keeps its existing palette and gets the shared extras */
+css+=':root[data-skin="gold"]{--accent2:#D9A526}:root[data-skin] body{background:var(--bgimg,var(--bg));background-attachment:fixed}'+
+':root[data-skin] .btn.pri,:root[data-skin] .mark{background-image:linear-gradient(135deg,var(--accent),var(--accent2,var(--accent)))}'+
+':root[data-skin] .panel{box-shadow:0 1px 0 rgba(255,255,255,.04) inset,0 8px 24px -14px rgba(0,0,0,.35)}'+
+':root[data-skin] .top{border-image:linear-gradient(90deg,var(--accent),transparent 70%) 1;border-bottom-width:1px}'+
+':root[data-skin="aurora"] .panel,:root[data-skin="aurora"] .card{background:color-mix(in srgb,var(--surface) 55%,transparent);backdrop-filter:blur(14px) saturate(140%);-webkit-backdrop-filter:blur(14px) saturate(140%)}'+
+':root[data-skin="carbon"] .panel{border-color:color-mix(in srgb,var(--accent) 35%,var(--line))}:root[data-skin="carbon"] h1,:root[data-skin="carbon"] h2{letter-spacing:.02em}'+
+':root[data-skin="ivory"] h1,:root[data-skin="ivory"] h2,:root[data-skin="ivory"] h3{font-weight:600;letter-spacing:-.01em}'+
+'.sk39{position:fixed;inset:0;z-index:400;background:rgba(0,0,0,.6);overflow:auto;padding:14px}.sk39>div{max-width:760px;margin:0 auto;background:var(--surface);color:var(--ink);border:1px solid var(--line);border-radius:18px;padding:16px}'+
+'.sk39 .g{display:grid;grid-template-columns:repeat(auto-fill,minmax(168px,1fr));gap:10px;margin-top:10px}.sk39 .c{border:2px solid var(--line);border-radius:14px;padding:10px;background:var(--bg);color:var(--ink);text-align:left;font:inherit;cursor:pointer}.sk39 .c.on{border-color:var(--accent);box-shadow:0 0 0 3px color-mix(in srgb,var(--accent) 25%,transparent)}.sk39 .sw{display:flex;height:34px;border-radius:9px;overflow:hidden;margin-bottom:8px;border:1px solid rgba(128,128,128,.3)}.sk39 .sw span{flex:1;display:block;width:auto;height:auto;border-radius:0;animation:none}.sk39 b{display:block;font-size:13px}.sk39 small{opacity:.7;font-size:11.5px;line-height:1.3;display:block}.sk39 .m{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0}';
+const st=document.createElement('style');st.id='r39css';st.textContent=css;document.head.appendChild(st);
+const cur=()=>document.documentElement.dataset.skin||'';
+const dark=()=>{const r=document.documentElement;return r.dataset.theme==='dark'||(!r.dataset.theme&&matchMedia('(prefers-color-scheme:dark)').matches)};
+const accentOf=id=>{const s=SK.find(x=>x[0]===id)||SK[0];return (dark()?s[4]:s[3])[6]};
+function apply(id){const r=document.documentElement;if(id)r.dataset.skin=id;else delete r.dataset.skin;try{localStorage.setItem('si_skin',id)}catch(e){}
+ const m=document.querySelector('meta[name=theme-color]');if(m)setTimeout(()=>{try{m.content=getComputedStyle(r).getPropertyValue('--accent').trim()||m.content}catch(e){}},50)}
+function setMode(v){const r=document.documentElement;if(v==='auto')delete r.dataset.theme;else r.dataset.theme=v;try{localStorage.setItem('si_mode',v)}catch(e){}}
+try{const m=localStorage.getItem('si_mode');if(m&&m!=='auto')document.documentElement.dataset.theme=m;const s=localStorage.getItem('si_skin');if(s&&!SK.some(x=>x[0]===s))localStorage.removeItem('si_skin')}catch(e){}
+function open(){let o=document.getElementById('sk39');if(o){o.remove();return}const d=dark(),c=cur();let mode='auto';try{mode=localStorage.getItem('si_mode')||'auto'}catch(e){}
+ o=document.createElement('div');o.id='sk39';o.className='sk39';
+ o.innerHTML='<div><div class="row sb" style="display:flex;justify-content:space-between;align-items:center;gap:10px"><div><h2 style="margin:0">Skins and themes</h2><div class="small muted">Pick a look. Ocean Blue is the original and stays the default.</div></div><button class="btn" data-act="skx39">Done</button></div>'+
+ '<div class="m">'+[['auto','Auto'],['light','Light'],['dark','Dark']].map(m=>'<button class="btn sm '+(mode===m[0]?'pri':'')+'" data-act="skm39" data-v="'+m[0]+'">'+m[1]+'</button>').join('')+'</div>'+
+ '<div class="g">'+SK.map(s=>{const p=d?s[4]:s[3];return '<button class="c'+(c===s[0]?' on':'')+'" data-act="skp39" data-v="'+s[0]+'"><div class="sw"><span style="background:'+p[0]+'"></span><span style="background:'+p[1]+'"></span><span style="background:'+p[6]+'"></span><span style="background:'+p[9]+'"></span><span style="background:'+p[8]+'"></span></div><b>'+s[1]+(s[0]===''?' (default)':'')+'</b><small>'+s[2]+'</small></button>'}).join('')+'</div></div>';
+ document.body.appendChild(o);o.addEventListener('click',e=>{if(e.target===o)o.remove()})}
+Object.assign(EXT,{skin(){open()},skx39(){const o=document.getElementById('sk39');o&&o.remove()},
+ skp39(v){apply(v||'');const o=document.getElementById('sk39');if(o){o.remove();open()}try{toast((SK.find(x=>x[0]===(v||''))||SK[0])[1]+' skin on')}catch(e){}},
+ skm39(v){setMode(v);const o=document.getElementById('sk39');if(o){o.remove();open()}}});
+const th=EXT.theme;EXT.theme=function(){th&&th.apply(this,arguments);try{localStorage.setItem('si_mode',document.documentElement.dataset.theme||'auto')}catch(e){}};
 })();
 </script>
 

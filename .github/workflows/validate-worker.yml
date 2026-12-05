@@ -5,12 +5,19 @@ on:
       - main
     paths:
       - 'cf/worker-with-site.js'
+      - 'index.html'
+      - 'tests/**'
+      - 'scripts/**'
       - '.github/workflows/validate-worker.yml'
 jobs:
   syntax:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+      - name: Sync homepage into Worker assets
+        run: node scripts/sync-worker-assets.mjs
       - name: Validate Worker JavaScript
         working-directory: cf
         run: node --check worker-with-site.js
+      - name: Run platform regression tests
+        run: node --test tests/platform-features.test.mjs
