@@ -123,7 +123,7 @@ test('hashpower boosts use NOWPayments verification and the requested internal t
   assert.match(worker, /const approval = await __x\.approveBoost/);
   assert.match(worker, /boostOrder\.status === 'awaiting'/);
   assert.match(worker, /payment_status/);
-  assert.match(worker, /boostOrder\.status = 'approved'/);
+  assert.match(worker, /order\.status = 'approved'/);
 });
 
 test('hashpower decay and admin multiplier are enforced server-side', () => {
