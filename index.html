@@ -5712,7 +5712,7 @@ function mcard(k){
  '<div class="small" style="color:#8aa0b8;margin-top:8px">Session rewards settle automatically to this separate wallet. Paid boosts apply to the next session. Admin hashpower is 2x.</div>':
  '<div class="act"><button class="pb40 go" data-act="mine40" data-v="'+k+'">Log in to start</button></div>')+'</div>';
 }
-const mineMe=k=>mcard(k);const mineMe=k=>mcard(k);
+const mineMe=k=>mcard(k);
 const mineMe_old=k=>{const s=sess(k),q=M.d&&M.d.mine&&M.d.mine[k],rate=(tot()&&tot()[k==='pts'?'points':'sit'].rate)||(k==='pts'?5:.05);
  return '<div class="panel"><div class="row sb"><b>'+(k==='pts'?'Mine points':'Mint Super Intelligence (SIT)')+'</b><span class="small muted">free · 24 hours</span></div>'+
  (S.role!=='client'?'<p class="muted small">Log in to start. It is free.</p><button class="btn pri" data-act="mine40" data-v="'+k+'">Log in to start</button>':
