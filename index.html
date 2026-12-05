@@ -5639,7 +5639,7 @@ function ticker(){const el=document.getElementById('tk40');if(!el)return;const e
 function evText(e){const tm=new Date(e.ts||Date.now()).toISOString().slice(11,19);if(e.src==='points')return tm+' '+e.u+' '+(e.p>=0?'+':'')+e.p+' pts '+e.t;if(e.src==='sit')return tm+' block '+(e.n||'?')+' '+e.t;if(e.src==='mine'||e.src==='mint')return tm+' '+e.u+' '+e.t;if(e.src==='stake')return tm+' '+e.u+' staked '+f(e.p,2);return tm+' '+e.t}
 let lastP=0,lastTick=0,lastBtn='';
 function frame(t){requestAnimationFrame(frame);if(t-lastP<50)return;lastP=t;const el=build();if(!el)return;
- document.querySelectorAll('#live40 b[data-k],.mg40 b[data-k],.bn40 b[data-k],.kv40[data-k]').forEach(b=>{const k=b.dataset.k,v=val(k),s=f(v,+b.dataset.d||0);if(b.textContent!==s)b.textContent=s});
+ document.querySelectorAll('#live40 b[data-k],.mg40 b[data-k],.bn40 b[data-k],.ec40 b[data-k],.kv40[data-k]').forEach(b=>{const k=b.dataset.k,v=val(k),s=f(v,+b.dataset.d||0);if(b.textContent!==s)b.textContent=s});
  if(t-lastTick>2000){lastTick=t;ticker()}
  const bt=document.getElementById('mbtn40');if(bt){const s=sess('pts').on+'|'+sess('sit').on;if(s!==lastBtn){lastBtn=s;bt.innerHTML=BTN('pts')+' '+BTN('sit')}['pts','sit'].forEach(k=>{const x=document.querySelector('[data-k=btn_'+k+']');if(x){const q=sess(k);x.textContent=(k==='pts'?'⛏ ':'◈ ')+hms(q.left)}})}
  const h=el.offsetHeight;if(h&&el.dataset.h!==String(h)){el.dataset.h=h;document.documentElement.style.setProperty('--l40h',h+'px')}
@@ -5713,17 +5713,24 @@ css.textContent+='.pp40{position:fixed;inset:0;z-index:9999;background:rgba(3,8,
 const ls=(k,v)=>{try{if(v===undefined)return localStorage.getItem(k);localStorage.setItem(k,v)}catch(e){}};
 function showPop(){if(popOn||!PQ.length)return;popOn=true;const p=PQ.shift(),o=document.createElement('div');o.className='pp40';o.innerHTML='<div><div class="ic">'+p.ic+'</div><h2>'+p.h+'</h2><div class="amt">'+(p.amt||'')+'</div><p>'+p.t+'</p><button class="btn pri" data-act="pp40x">'+(p.b||'Continue')+'</button></div>';document.body.appendChild(o)}
 EXT.pp40x=function(){const o=document.querySelector('.pp40');o&&o.remove();popOn=false;setTimeout(showPop,200)};
+
+/* ---------- earning cards shown once after login: tap to open the page, X to close ---------- */
+css.textContent+='.ec40w{position:fixed;left:8px;right:8px;top:calc(var(--l40h,90px) + 8px);z-index:9000;display:flex;flex-direction:column;gap:8px;pointer-events:none}.ec40{pointer-events:auto;position:relative;border:1px solid currentColor;border-radius:14px;padding:12px 40px 12px 14px;background:linear-gradient(160deg,#071427,#0b2a3a);color:#e8f4f8;box-shadow:0 8px 26px rgba(0,0,0,.45);cursor:pointer;animation:ec40 .5s ease-out}.ec40.c3{color:#34d399}.ec40.c4{color:#c084fc}.ec40 .h{font-weight:700;color:#fff}.ec40 .n{font:700 14px ui-monospace,monospace;margin-top:4px;word-break:break-all;text-shadow:0 0 8px currentColor}.ec40 .x{position:absolute;top:6px;right:8px;width:28px;height:28px;border-radius:50%;border:0;background:rgba(255,255,255,.12);color:#fff;font-size:16px;line-height:28px;cursor:pointer}@keyframes ec40{from{transform:translateY(-16px);opacity:0}}';
+function earnCards(){if(document.querySelector('.ec40w'))return;const w=document.createElement('div');w.className='ec40w';
+ w.innerHTML='<div class="ec40 c3" data-act="ec40go" data-v="mining"><button class="x" data-act="ec40x" aria-label="Close">×</button><div class="h">⛏ Congratulations, you are earning mining points</div><div class="n"><b data-k="myM" data-d="9">0</b> pts</div></div><div class="ec40 c4" data-act="ec40go" data-v="minting"><button class="x" data-act="ec40x" aria-label="Close">×</button><div class="h">◈ Congratulations, you are earning minting tokens</div><div class="n"><b data-k="myS" data-d="10">0</b> SIT</div></div>';document.body.appendChild(w)}
+document.addEventListener('click',e=>{const x=e.target.closest&&e.target.closest('[data-act=ec40x]');if(x){e.stopPropagation();e.preventDefault();const c=x.closest('.ec40');c&&c.remove();const w=document.querySelector('.ec40w');if(w&&!w.children.length)w.remove();return}const g=e.target.closest&&e.target.closest('[data-act=ec40go]');if(g){e.stopPropagation();e.preventDefault();const v=g.dataset.v;g.remove();const w=document.querySelector('.ec40w');if(w&&!w.children.length)w.remove();S.tab=v;render()}},true);
 const AS={pts:0,sit:0};let welcomed=false,first=true;
 async function autoLoop(){if(S.role!=='client'||!M.d||popOn)return;
+ try{if(!sessionStorage.getItem('si_wel40')){sessionStorage.setItem('si_wel40','1');earnCards()}}catch(e){}
  if(M.err){for(const k of ['pts','sit']){if(!LOC[k]&&!LOC['off_'+k]){locStart(k);locD()}}return}
- try{if(!sessionStorage.getItem('si_wel40')){sessionStorage.setItem('si_wel40','1');PQ.push({ic:'🚀',h:'Earn every 24 hours',amt:'⛏ Mining + ◈ Minting',t:'Both are free and start automatically when you log in. Earn points by mining and SIT by minting, every 24 hours. Rewards are shared by everyone taking part and grow with your hashpower. Points are platform credit and SIT is only minted for now: it is not launched or traded.',b:'Let\'s go'})}}catch(e){}
+
  const d=M.d.mine,tp=+d.tp||0,ts=+d.ts||0;let sp=ls('si_seen_tp'),ss=ls('si_seen_ts');
  if(sp==null){sp=0;} if(ss==null){ss=0;} sp=+sp;ss=+ss;
  if(tp>sp+1e-9){PQ.push({ic:'⛏️',h:'Congratulations!',amt:'+'+f(tp-sp,4)+' points',t:'Your 24-hour mining session is complete. The points are in your wallet. Your next session starts automatically and your hashpower grows with every consecutive session.'});ls('si_seen_tp',String(tp))}
  if(ts>ss+1e-9){const dl=ts-ss;PQ.push({ic:'◈',h:'Congratulations!',amt:'+'+f(dl,6)+' SIT',t:'Your 24-hour minting session is complete. The SIT is minted to your balance and shows on the tokens page. Minting continues automatically.'});ls('si_seen_ts',String(ts));try{const T=SITOK.state();T.me=T.me||{};T.me.tok=(+T.me.tok||0)+dl;SITOK.save&&SITOK.save()}catch(e){}}
  if(sp===0&&ss===0&&!ls('si_seen_tp')){ls('si_seen_tp',String(tp));ls('si_seen_ts',String(ts))}
  /* automatic start */
- for(const k of ['pts','sit']){if(M.d.mine.off&&M.d.mine.off[k])continue;if(!sess(k).on&&performance.now()-AS[k]>20000){AS[k]=performance.now();const r=await xapi('mstart',{kind:k});if(r&&r.mine){M.d=r;M.off=r.now-Date.now();FEED.mt=r.tot;FEED.mtAt=performance.now();if(first)PQ.push({ic:k==='pts'?'⛏️':'◈',h:k==='pts'?'Mining started':'Minting started',amt:'',t:k==='pts'?'Your free 24-hour mining session is running. Points are paid when it ends. Rewards are shared by everyone mining, boosted by your hashpower.':'Your free 24-hour minting session is running. SIT is minted when it ends. Rewards are shared by everyone minting, boosted by your hashpower. 22,000,000 SIT will ever be minted.',b:'Great'})}}}
+ for(const k of ['pts','sit']){if(M.d.mine.off&&M.d.mine.off[k])continue;if(!sess(k).on&&performance.now()-AS[k]>20000){AS[k]=performance.now();const r=await xapi('mstart',{kind:k});if(r&&r.mine){M.d=r;M.off=r.now-Date.now();FEED.mt=r.tot;FEED.mtAt=performance.now()}}}
  first=false;
  showPop()}
 setInterval(()=>{try{autoLoop()}catch(e){}},2500);
