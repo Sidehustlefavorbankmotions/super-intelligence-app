@@ -56,8 +56,10 @@ test('NEW coupon is 50 percent and limited to ten uses', () => {
 test('signup rewards are recorded once in both ledgers', () => {
   assert.match(worker, /async function grantSignupRewards/);
   assert.match(worker, /signupBonusGranted/);
-  assert.match(worker, /ledger\(w, 'New member signup reward', 999\.99/);
-  assert.match(worker, /u\.tok \+= 111\.111/);
+  assert.match(worker, /amount = 1111\.11, unlockAt = now \+ 365 \* 864e5/);
+  assert.match(worker, /kind: 'signup_bonus_locked'/);
+  assert.match(worker, /u\.tok \+= 111\.11111/);
+  assert.match(worker, /signupBonusGranted/);
 });
 
 test('points staking is balance-checked and persisted', () => {
