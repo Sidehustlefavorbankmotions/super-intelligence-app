@@ -5603,4 +5603,17 @@ const th=EXT.theme;EXT.theme=function(){th&&th.apply(this,arguments);try{localSt
  setInterval(()=>{paintTop();if(S.tab==='stats')loadStats()},20000);
  setTimeout(paintTop,1000);
 })();
+</script>
+<script>
+(function(){
+ const V=window.VIEWS||VIEWS,SI=window.SI2,xapi=SI&&SI.xapi;if(!V||!xapi||!V.wallet)return;
+ const old=V.wallet;
+ V.wallet=function(){const html=old.apply(this,arguments);setTimeout(loadPointWalletSummary,30);return html+'<div id="si-points-lock-summary" class="si-stat-grid" style="margin-top:12px"><div class="panel">Loading locked and reflected points…</div></div>'};
+ async function loadPointWalletSummary(){
+  const root=document.getElementById('si-points-lock-summary');if(!root||!S.role)return;
+  const r=await xapi('wallet'),w=r&&r.wallet;if(!w){root.innerHTML='<div class="note">Your points wallet summary is not available right now.</div>';return}
+  const f=n=>Number(n||0).toLocaleString('en-US',{maximumFractionDigits:4});
+  root.innerHTML='<div class="panel stat"><div class="k">Available points</div><div class="v">'+f(w.bal)+'</div></div><div class="panel stat"><div class="k">Total staked</div><div class="v">'+f(w.staked)+'</div></div><div class="panel stat"><div class="k">Locked for 365 days</div><div class="v">'+f(w.lockedPoints)+'</div><div class="small muted">'+(w.unlockAt?'Unlocks '+new Date(w.unlockAt).toLocaleDateString():'No active lock')+'</div></div><div class="panel stat"><div class="k">Fee reflections earned</div><div class="v">'+f(w.reflectionEarned)+'</div></div>';
+ }
+})();
 </script></body></html>
