@@ -1066,9 +1066,7 @@ function teaserHtml(){const t=S.teaser;if(!t||t.full)return '';
  const an=t.analysis.map(a=>`<div class="panel acct"><div class="row sb">${pill(a.pair)}<span class="muted small">${esc(a.date)}</span></div><h3>${esc(a.title)}</h3><div class="muted small">${esc(a.excerpt)}</div><div class="muted small rdx">The full analysis, levels and the bias change trigger are shown after sign up.</div></div>`).join('');
  return `<section class="hsec" id="h-preview"><div class="row sb"><h2>A look inside</h2>${pill('Sample content')}</div><div class="card-list">${sg}${an}</div><div class="lockbar"><span><b>${t.signalsLocked} more signals</b> and ${t.analysisLocked} more analyses are waiting for members.</span>${goSignup}</div></section>`}
 function newsletterHtml(){return `<section class="hsec" id="h-news-box"><div class="panel"><h3 style="margin:0 0 4px">Get the weekly market brief</h3><p class="muted small" style="margin:0 0 10px">One email a week. Unsubscribe any time.</p><form id="nl" class="row" style="flex-wrap:wrap"><input name="email" type="email" required placeholder="you@example.com" autocomplete="email" style="flex:1;min-width:200px"><button class="btn pri" type="submit">Subscribe</button></form><div class="err" id="nl-msg" role="status"></div></div></section>`}
-const hv0=SIX.getHome();SIX.setHome(function(){let h=hv0();const t=teaserHtml();
- h=h.replace(/(<section class="hero">[\s\S]*?<\/section>)/,'$1'+t);
- const i=h.lastIndexOf('<div class="foot">');if(i>0)h=h.slice(0,i)+newsletterHtml()+h.slice(i);return h});
+const hv0=SIX.getHome();SIX.setHome(function(){return hv0()});
 /* ---- redact later rows for visitors (content is replaced, not just blurred) ---- */
 const RDX=[['h-compare','tbody tr',2],['h-brokers','tbody tr',2],['h-calendar','tbody tr',2],['h-news','.step',2],['h-books','.acct',2],['h-blog','.acct',2]];
 function redact(){if(S.role||S.page!=='home')return;RDX.forEach(([id,sel,keep])=>{const sec=document.getElementById(id);if(!sec)return;const els=[...sec.querySelectorAll(sel)].slice(keep);if(!els.length)return;
