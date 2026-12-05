@@ -107,7 +107,7 @@ async function run(a, c) {
   if (a === 'points_pub') {
     const p = await pointsOverview(store);
     return [200, Object.assign(p, { totalStaked: p.totalStaked, source: 'server-wallet-ledger',
-      yieldRate: 0, yieldStatus: p.earningModel })];
+      yieldRate: 0, stakingSource: 'server-ledger', yieldStatus: 'No points staking yield is configured; reflections are variable and funded only by transaction fees' })];
   }
   if (AG_ACTS[a]) { agH({ getWal, saveWal, ledger, getLp, dayStr, pointFee: recordPointsFee }); return agRun(a, c); }
   if (LEARN_ACTS[a]) { if (!sess) return [401, { error: 'Please sign in' }]; return learnRun(a, c); }
@@ -136,7 +136,7 @@ async function run(a, c) {
     const p = await pointsOverview(store, wl), online = wl.filter(x => x.tm && now - x.tm.last < 180e3).length;
     return [200, { users: nu || p.members, subs: nsub,
       points: Object.assign({}, p, { staked: p.totalStaked, balance: p.totalAvailable, members: p.members, online,
-        perDay: 0, projected: false, yieldRate: 0, yieldStatus: p.earningModel }),
+        perDay: 0, projected: false, yieldRate: 0, stakingSource: 'server-ledger', yieldStatus: 'No points staking yield is configured; reflections are variable and funded only by transaction fees' }),
       sit: { staked: ph.reduce((x, u) => x + (u.stk || 0), 0), held: ph.reduce((x, u) => x + (u.tok || 0) + (u.locked || 0), 0),
         accrued: ph.reduce((x, u) => x + (u.accr || 0) + (u.stk || 0) * TK.APY_D * (now - (u.t || now)) / 864e5, 0),
         sold: tk.sold || 0, raised: tk.raised || 0,
@@ -407,11 +407,11 @@ async function getPointsEconomy(store) {
     byType: raw.byType && typeof raw.byType === 'object' ? raw.byType : {}
   };
 }
-function pointsLocked(w, now) {
+function pointsLocked(w, now = Date.now()) {
   return pointRound((Array.isArray(w && w.lockedLots) ? w.lockedLots : []).reduce((n, lot) =>
     n + ((Number(lot && lot.unlockAt) || 0) > now ? Math.max(0, Number(lot.amount) || 0) : 0), 0));
 }
-function pointsUnlockAt(w, now) {
+function pointsUnlockAt(w, now = Date.now()) {
   const times = (Array.isArray(w && w.lockedLots) ? w.lockedLots : [])
     .filter(lot => (Number(lot && lot.unlockAt) || 0) > now)
     .map(lot => Number(lot.unlockAt));
