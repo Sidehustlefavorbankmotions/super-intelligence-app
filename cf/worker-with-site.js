@@ -104,8 +104,12 @@ async function run(a, c) {
   const { method, body, sess, admin, store } = c;
   const post = method === 'POST';
   if (a === 'tok') return tokRun(c);
-  if (a === 'points_pub') { const wallets = (await store.list('wl-')) || []; const totalStaked = wallets.reduce((n, x) => n + Math.max(0, Number(x.staked) || 0), 0); return [200, { totalStaked: Math.round(totalStaked * 100) / 100, holders: wallets.filter(x => (Number(x.staked) || 0) > 0).length, source: 'server-wallet-ledger', yieldRate: 0, yieldStatus: 'No points staking yield is configured' }]; }
-  if (AG_ACTS[a]) { agH({ getWal, saveWal, ledger, getLp, dayStr }); return agRun(a, c); }
+  if (a === 'points_pub') {
+    const p = await pointsOverview(store);
+    return [200, Object.assign(p, { totalStaked: p.totalStaked, source: 'server-wallet-ledger',
+      yieldRate: 0, yieldStatus: p.earningModel })];
+  }
+  if (AG_ACTS[a]) { agH({ getWal, saveWal, ledger, getLp, dayStr, pointFee: recordPointsFee }); return agRun(a, c); }
   if (LEARN_ACTS[a]) { if (!sess) return [401, { error: 'Please sign in' }]; return learnRun(a, c); }
   if (a === 'stats') {
     let s = (await store.get('stats.json')) || { visitors: 0, softsubs: 0, bookdl: 0, booksubs: 0, downloads: 0 };
@@ -129,9 +133,15 @@ async function run(a, c) {
     let nu = 0, nsub = 0;
     try { if (c.env && c.env.DB) { const r = await c.env.DB.prepare('SELECT COUNT(*) AS n FROM users').first(); nu = (r && r.n) || 0; } } catch (e) { }
     try { const ol = (await (store.list ? store.list('order/') : [])) || []; nsub = ol.filter(o => o && o.status === 'approved' && o.kind !== 'tok').length; } catch (e) { }
-    const pst = wl.reduce((n, x) => n + Math.max(0, Number(x.staked) || 0) + Math.max(0, Number(x.pstk) || 0), 0), online = wl.filter(x => x.tm && now - x.tm.last < 180e3).length, pbal = wl.reduce((n, x) => n + Math.max(0, Number(x.bal) || 0), 0);
-    return [200, { users: nu, subs: nsub, points: { staked: pst, balance: pbal, stakers: wl.filter(x => (Number(x.staked) || 0) + (Number(x.pstk) || 0) > 0).length, members: wl.length, online, perDay: 0, projected: false, yieldRate: 0, yieldStatus: 'No points staking yield is configured' },
-      sit: { staked: ph.reduce((x, u) => x + (u.stk || 0), 0), held: ph.reduce((x, u) => x + (u.tok || 0), 0), accrued: ph.reduce((x, u) => x + (u.accr || 0) + (u.stk || 0) * TK.APY_D * (now - (u.t || now)) / 864e5, 0), sold: tk.sold || 0, raised: tk.raised || 0, holders: ph.filter(u => (u.tok || 0) + (u.stk || 0) > 0).length, perDay: ph.reduce((x, u) => x + (u.stk || 0) * TK.APY_D, 0) }, at: now }];
+    const p = await pointsOverview(store, wl), online = wl.filter(x => x.tm && now - x.tm.last < 180e3).length;
+    return [200, { users: nu || p.members, subs: nsub,
+      points: Object.assign({}, p, { staked: p.totalStaked, balance: p.totalAvailable, members: p.members, online,
+        perDay: 0, projected: false, yieldRate: 0, yieldStatus: p.earningModel }),
+      sit: { staked: ph.reduce((x, u) => x + (u.stk || 0), 0), held: ph.reduce((x, u) => x + (u.tok || 0) + (u.locked || 0), 0),
+        accrued: ph.reduce((x, u) => x + (u.accr || 0) + (u.stk || 0) * TK.APY_D * (now - (u.t || now)) / 864e5, 0),
+        sold: tk.sold || 0, raised: tk.raised || 0,
+        holders: ph.filter(u => (u.tok || 0) + (u.stk || 0) + (u.locked || 0) > 0).length,
+        perDay: ph.reduce((x, u) => x + (u.stk || 0) * TK.APY_D, 0) }, at: now }];
   }
   if (a === 'pulse') {
     /* public community log: real wallet, token and agent events. Members are shown only as userXXXX. */
@@ -382,15 +392,130 @@ async function qa(c) {
 const getCR = () => __courses;
 const LEARN_ACTS = { learn: 1, quiz: 1, survey: 1, daily: 1, wallet: 1, stake: 1, unstake: 1, wsend: 1, wearn: 1, wadmin: 1, pstk: 1, tpulse: 1 };
 const dayStr = () => new Date().toISOString().slice(0, 10);
+const POINTS_SPLIT = { reflection: 0.40, liquidity: 0.25, treasury: 0.15, agents: 0.20 };
+const pointRound = n => Math.round((Number(n) || 0) * 1e6) / 1e6;
+const pointEligible = w => Math.max(0, Number(w && w.bal) || 0) + Math.max(0, Number(w && w.staked) || 0) + Math.max(0, Number(w && w.pstk) || 0);
+async function getPointsEconomy(store) {
+  const raw = (await store.get('points-economy.json')) || {};
+  return {
+    v: 1, index: Math.max(0, Number(raw.index) || 0),
+    totalFees: Math.max(0, Number(raw.totalFees) || 0),
+    totalVolume: Math.max(0, Number(raw.totalVolume) || 0),
+    transactions: Math.max(0, Number(raw.transactions) || 0),
+    reflectionAllocated: Math.max(0, Number(raw.reflectionAllocated) || 0),
+    pools: Object.assign({ reflectionReserve: 0, liquidity: 0, treasury: 0, agents: 0 }, raw.pools || {}),
+    byType: raw.byType && typeof raw.byType === 'object' ? raw.byType : {}
+  };
+}
+function pointsLocked(w, now) {
+  return pointRound((Array.isArray(w && w.lockedLots) ? w.lockedLots : []).reduce((n, lot) =>
+    n + ((Number(lot && lot.unlockAt) || 0) > now ? Math.max(0, Number(lot.amount) || 0) : 0), 0));
+}
+function pointsUnlockAt(w, now) {
+  const times = (Array.isArray(w && w.lockedLots) ? w.lockedLots : [])
+    .filter(lot => (Number(lot && lot.unlockAt) || 0) > now)
+    .map(lot => Number(lot.unlockAt));
+  return times.length ? Math.min(...times) : 0;
+}
+function settlePointsFromState(w, economy) {
+  const prior = Number(w.pointsIndex);
+  if (!Number.isFinite(prior)) { w.pointsIndex = economy.index; return false; }
+  const delta = Math.max(0, economy.index - prior);
+  if (!delta) return false;
+  const reward = pointRound(pointEligible(w) * delta);
+  if (reward > 0) {
+    ledger(w, 'Points reflection from transaction fees', reward, { kind: 'reflection' });
+    w.pointsReflectionEarned = pointRound((Number(w.pointsReflectionEarned) || 0) + reward);
+  }
+  w.pointsIndex = economy.index;
+  return true;
+}
+async function recordPointsFee(c, fee, kind, volume) {
+  const amount = pointRound(fee);
+  if (!(amount > 0)) return { reflection: 0, liquidity: 0, treasury: 0, agents: 0 };
+  const economy = await getPointsEconomy(c.store);
+  const wallets = (await c.store.list('wl-')) || [];
+  const eligible = wallets.reduce((n, w) => n + pointEligible(w), 0);
+  const reflection = pointRound(amount * POINTS_SPLIT.reflection);
+  const liquidity = pointRound(amount * POINTS_SPLIT.liquidity);
+  const treasury = pointRound(amount * POINTS_SPLIT.treasury);
+  const agents = pointRound(amount - reflection - liquidity - treasury);
+  economy.totalFees = pointRound(economy.totalFees + amount);
+  economy.totalVolume = pointRound(economy.totalVolume + Math.max(0, Number(volume) || 0));
+  economy.transactions += 1;
+  economy.byType[kind || 'other'] = pointRound((Number(economy.byType[kind || 'other']) || 0) + amount);
+  economy.pools.liquidity = pointRound(economy.pools.liquidity + liquidity);
+  economy.pools.treasury = pointRound(economy.pools.treasury + treasury);
+  economy.pools.agents = pointRound(economy.pools.agents + agents);
+  if (eligible > 0) {
+    const distribute = pointRound(reflection + economy.pools.reflectionReserve);
+    economy.index += distribute / eligible;
+    economy.reflectionAllocated = pointRound(economy.reflectionAllocated + distribute);
+    economy.pools.reflectionReserve = 0;
+  } else {
+    economy.pools.reflectionReserve = pointRound(economy.pools.reflectionReserve + reflection);
+  }
+  await c.store.put('points-economy.json', economy);
+  return { reflection, liquidity, treasury, agents, eligible };
+}
+async function pointsOverview(store, suppliedWallets) {
+  const wallets = suppliedWallets || (await store.list('wl-')) || [];
+  const economy = await getPointsEconomy(store), now = Date.now();
+  const totalAvailable = wallets.reduce((n, w) => n + Math.max(0, Number(w.bal) || 0), 0);
+  const totalStaked = wallets.reduce((n, w) => n + Math.max(0, Number(w.staked) || 0) + Math.max(0, Number(w.pstk) || 0), 0);
+  const totalLocked = wallets.reduce((n, w) => n + pointsLocked(w, now), 0);
+  const totalSupply = totalAvailable + totalStaked;
+  const reflectionPending = wallets.reduce((n, w) => {
+    const prior = Number(w.pointsIndex);
+    return n + (Number.isFinite(prior) ? pointEligible(w) * Math.max(0, economy.index - prior) : 0);
+  }, 0);
+  const reflectionCredited = wallets.reduce((n, w) => n + Math.max(0, Number(w.pointsReflectionEarned) || 0), 0);
+  return {
+    members: wallets.length,
+    holders: wallets.filter(w => pointEligible(w) > 0).length,
+    stakers: wallets.filter(w => (Number(w.staked) || 0) + (Number(w.pstk) || 0) > 0).length,
+    totalAvailable: pointRound(totalAvailable), totalStaked: pointRound(totalStaked),
+    totalLocked: pointRound(totalLocked), totalSupply: pointRound(totalSupply),
+    lockedRewardMembers: wallets.filter(w => pointsLocked(w, now) > 0).length,
+    reflectionCredited: pointRound(reflectionCredited),
+    reflectionPending: pointRound(reflectionPending),
+    reflectionAllocated: pointRound(economy.reflectionAllocated),
+    totalFees: pointRound(economy.totalFees), totalVolume: pointRound(economy.totalVolume),
+    transactions: economy.transactions, byType: economy.byType,
+    pools: economy.pools, reflectionIndex: economy.index,
+    earningModel: 'Variable transaction-fee reflection; no fixed APY or guaranteed income'
+  };
+}
+
 async function getWal(c, email, name) {
   const ek = await c.ekey(email); let w = await c.store.get('wl-' + ek + '.json');
-  if (!w) { w = { ek, email: String(email).toLowerCase(), name: str(name, 60), bal: 0, staked: 0, led: [], code: 'SI-' + ek.slice(0, 8).toUpperCase(), created: Date.now(), sent: { day: '', n: 0 }, earn: { day: '', n: 0 } }; await c.store.put('wl-' + ek + '.json', w); await c.store.put('wc-' + w.code + '.json', { ek }); }
-  else { if (name && !w.name) w.name = str(name, 60); if (!Number.isFinite(Number(w.staked))) w.staked = 0; }
+  const economy = await getPointsEconomy(c.store);
+  if (!w) {
+    w = { ek, email: String(email).toLowerCase(), name: str(name, 60), bal: 0, staked: 0, led: [],
+      code: 'SI-' + ek.slice(0, 8).toUpperCase(), created: Date.now(),
+      sent: { day: '', n: 0 }, earn: { day: '', n: 0 }, lockedLots: [],
+      pointsIndex: economy.index, pointsReflectionEarned: 0 };
+    await c.store.put('wl-' + ek + '.json', w);
+    await c.store.put('wc-' + w.code + '.json', { ek });
+  } else {
+    if (name && !w.name) w.name = str(name, 60);
+    if (!Number.isFinite(Number(w.staked))) w.staked = 0;
+    if (!Array.isArray(w.lockedLots)) w.lockedLots = [];
+    if (!Number.isFinite(Number(w.pointsIndex))) w.pointsIndex = economy.index;
+    else if (settlePointsFromState(w, economy)) await c.store.put('wl-' + ek + '.json', w);
+  }
   return w;
 }
 const saveWal = (c, w) => c.store.put('wl-' + w.ek + '.json', w);
 function ledger(w, t, p, extra) { w.bal += p; w.led.unshift(Object.assign({ t: str(t, 90), p, ts: Date.now(), bal: w.bal }, extra || {})); if (w.led.length > 100) w.led.length = 100; }
-const pubWal = w => ({ bal: w.bal, staked: Number(w.staked) || 0, available: Math.max(0, Number(w.bal) || 0), code: w.code, led: w.led.slice(0, 60), sentToday: w.sent.day === dayStr() ? w.sent.n : 0, sendLimit: 2000, name: w.name });
+const pubWal = w => ({
+  bal: w.bal, staked: Number(w.staked) || 0, available: Math.max(0, Number(w.bal) || 0),
+  lockedPoints: pointsLocked(w), unlockAt: pointsUnlockAt(w), freeStaked: Math.max(0, (Number(w.staked) || 0) - pointsLocked(w)),
+  totalPoints: pointRound((Number(w.bal) || 0) + (Number(w.staked) || 0) + (Number(w.pstk) || 0)),
+  reflectionEarned: Number(w.pointsReflectionEarned) || 0,
+  code: w.code, led: w.led.slice(0, 60),
+  sentToday: w.sent.day === dayStr() ? w.sent.n : 0, sendLimit: 2000, name: w.name
+});
 async function getLp(c, ek) { return (await c.store.get('lp-' + ek + '.json')) || { mods: {}, fin: {}, sv: {}, daily: { day: '', score: 0 }, certs: {} }; }
 function stripQ(q) { return { q: q.q, o: q.o }; }
 function dailyQs(CR) { const pool = []; CR.COURSES.forEach(co => co.final.forEach(q => pool.push(q))); const n = Math.floor(Date.now() / 864e5); return [0, 1, 2].map(k => pool[(n * 3 + k * 11) % pool.length]); }
@@ -406,7 +531,12 @@ async function learnRun(a, c) {
     if (!Number.isFinite(amount) || amount <= 0 || amount > 100000000) return [400, { error: 'Enter a valid points amount.' }];
     w.staked = Math.max(0, Number(w.staked) || 0);
     if (a === 'stake') { if (amount > w.bal) return [400, { error: 'Not enough available points.' }]; w.staked += amount; ledger(w, 'Staked points', -amount, { kind: 'stake' }); }
-    else { if (amount > w.staked) return [400, { error: 'You cannot unstake more points than you have staked.' }]; w.staked -= amount; ledger(w, 'Unstaked points', amount, { kind: 'unstake' }); }
+    else {
+      const locked = pointsLocked(w, Date.now()), free = Math.max(0, w.staked - locked);
+      if (amount > free) return [400, { error: 'Those points are still inside a 365-day lock. Locked points: ' + locked.toFixed(2) + '. Earliest unlock: ' + (pointsUnlockAt(w) ? new Date(pointsUnlockAt(w)).toISOString() : 'none') }];
+      if (amount > w.staked) return [400, { error: 'You cannot unstake more points than you have staked.' }];
+      w.staked -= amount; ledger(w, 'Unstaked points', amount, { kind: 'unstake' });
+    }
     await saveWal(c, w); return [200, { wallet: pubWal(w), action: a, amount }];
   }
   if (a === 'learn') {
@@ -473,18 +603,41 @@ async function learnRun(a, c) {
     if (/^SI-[A-Za-z0-9]{8}$/.test(to)) { const ix = await store.get('wc-' + to.toUpperCase() + '.json'); rek = ix && ix.ek; } else if (/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(to)) rek = await c.ekey(to);
     const r = rek ? await store.get('wl-' + rek + '.json') : null;
     if (!r) return [404, { error: 'No points wallet found for that code or email. Ask them to open their Points wallet once, then use their wallet code.' }];
+    const economy = await getPointsEconomy(store);
+    if (!Number.isFinite(Number(r.pointsIndex))) r.pointsIndex = economy.index;
+    else settlePointsFromState(r, economy);
+    if (!Array.isArray(r.lockedLots)) r.lockedLots = [];
     if (r.ek === ek) return [400, { error: 'You cannot send points to yourself.' }];
     const today = dayStr(); if (w.sent.day !== today) w.sent = { day: today, n: 0 };
     if (w.sent.n + amt > 2000) return [400, { error: 'Daily sending limit is 2,000 points. You can still send ' + (2000 - w.sent.n) + ' today.' }];
-    if (w.bal < amt) return [400, { error: 'Not enough points. Your balance is ' + w.bal + '.' }];
-    w.sent.n += amt; ledger(w, 'Sent to ' + (r.name || r.code) + (note ? ': ' + note : ''), -amt, { peer: r.code, kind: 'p2p' }); await saveWal(c, w);
-    try { ledger(r, 'Received from ' + (w.name || w.code) + (note ? ': ' + note : ''), amt, { peer: w.code, kind: 'p2p' }); await saveWal(c, r); }
-    catch (e) { w.bal += amt; w.sent.n -= amt; w.led.unshift({ t: 'Transfer refunded', p: amt, ts: Date.now(), bal: w.bal }); await saveWal(c, w); return [502, { error: 'Transfer failed and was refunded.' }]; }
-    return [200, { ok: true, balance: w.bal, to: r.name || r.code, wallet: pubWal(w) }];
+    const fee = pointRound(amt * 0.01), charge = pointRound(amt + fee);
+    if (w.bal < charge) return [400, { error: 'Not enough points for the transfer plus its 1% fee. Required: ' + charge.toFixed(2) + '; available: ' + w.bal.toFixed(2) + '.' }];
+    w.sent.n += amt;
+    ledger(w, 'Sent to ' + (r.name || r.code) + (note ? ': ' + note : '') + ' (includes 1% fee)', -charge,
+      { peer: r.code, kind: 'p2p', transferAmount: amt, fee });
+    await saveWal(c, w);
+    try {
+      ledger(r, 'Received from ' + (w.name || w.code) + (note ? ': ' + note : ''), amt, { peer: w.code, kind: 'p2p' });
+      await saveWal(c, r);
+    } catch (e) {
+      w.bal += charge; w.sent.n -= amt;
+      w.led.unshift({ t: 'Transfer refunded', p: charge, ts: Date.now(), bal: w.bal });
+      await saveWal(c, w);
+      return [502, { error: 'Transfer failed and was refunded.' }];
+    }
+    try { await recordPointsFee(c, fee, 'member_transfer', amt); } catch (e) { }
+    return [200, { ok: true, balance: w.bal, to: r.name || r.code, fee, transferred: amt, wallet: pubWal(w) }];
   }
   if (a === 'wearn') {
     const p = Math.round(Number(body.p)), why = str(body.why, 80) || 'Activity'; if (!isFinite(p) || p === 0 || p > 300 || p < -5000) return [400, { error: 'Bad amount' }];
-    if (p < 0) { if (w.bal < -p) return [400, { error: 'Not enough points', balance: w.bal }]; ledger(w, why, p); await saveWal(c, w); return [200, { balance: w.bal }]; }
+    if (p < 0) {
+      const fee = pointRound((-p) * 0.01), charge = pointRound((-p) + fee);
+      if (w.bal < charge) return [400, { error: 'Not enough points for this transaction and its 1% fee', balance: w.bal, required: charge }];
+      ledger(w, why + ' (includes 1% points fee)', -charge, { kind: 'spend', fee });
+      await saveWal(c, w);
+      try { await recordPointsFee(c, fee, 'member_spend', -p); } catch (e) { }
+      return [200, { balance: w.bal, fee }];
+    }
     const today = dayStr(); if (w.earn.day !== today) w.earn = { day: today, n: 0 };
     const room = Math.max(0, 400 - w.earn.n), give = Math.min(p, room); if (give > 0) { w.earn.n += give; ledger(w, why, give); await saveWal(c, w); }
     return [200, { balance: w.bal, credited: give }];
@@ -1361,9 +1514,23 @@ async function grantSignupRewards(env, email, name) {
   const contact = await getContact(env, e); if (!contact || contact.signupBonusGranted) return false;
   const store = kvStore(env), ctx = { store, ekey: value => sha256hex(String(value).trim().toLowerCase()) };
   const w = await getWal(ctx, e, name);
-  if (!w.signupBonusGranted) { ledger(w, 'New member signup reward', 999.99, { kind: 'signup_bonus' }); w.signupBonusGranted = true; await saveWal(ctx, w); }
+  if (!w.signupBonusGranted) {
+    const now = Date.now(), amount = 1111.11, unlockAt = now + 365 * 864e5;
+    w.lockedLots = Array.isArray(w.lockedLots) ? w.lockedLots : [];
+    w.staked = pointRound((Number(w.staked) || 0) + amount);
+    w.lockedLots.push({ amount, startedAt: now, unlockAt, kind: 'signup_bonus' });
+    w.signupBonusGranted = true;
+    w.led.unshift({ t: 'New member signup reward locked for 365 days', p: 0, amount, ts: now,
+      bal: w.bal, staked: w.staked, unlockAt, kind: 'signup_bonus_locked' });
+    if (w.led.length > 100) w.led.length = 100;
+    await saveWal(ctx, w);
+  }
   const state = await tkLoad(env, store), u = tkU(state, e); tkSettle(state, u, Date.now());
-  if (!u.signupBonusGranted) { u.tok += 111.111; u.signupBonusGranted = true; state.log.unshift({ at: Date.now(), type: 'signup_bonus', email: e, amount: 111.111 }); tkEv(state, Date.now(), 'bonus', 'MINT', e, 111.111); await tkSave(env, store, state); }
+  if (!u.signupBonusGranted) {
+    u.tok += 111.11111; u.signupBonusGranted = true;
+    state.log.unshift({ at: Date.now(), type: 'signup_bonus', email: e, amount: 111.11111 });
+    tkEv(state, Date.now(), 'bonus', 'MINT', e, 111.11111); await tkSave(env, store, state);
+  }
   await upsert(env, e, { signupBonusGranted: true, signupBonusAt: new Date().toISOString() });
   return true;
 }
@@ -1583,12 +1750,17 @@ function agStudied(lp) { return lp && (lp.studied === H.dayStr() || (lp.daily &&
 async function agSettle(c, s, w, u, lp, now) { // resolve the signed-in user's locked offers and duel
   let paid = 0;
   s.offers.forEach(o => { if (o.s === 'locked' && o.ek === w.ek && now >= o.end) { o.s = 'done'; const ok = (o.ans === 'up') === (pxAt(s, o.end) > o.p0), a = s.agents.find(x => x.id === o.by); if (ok && a && a.bal >= o.rw) { a.bal -= o.rw; paid += o.rw; agLog(s, now, 'task', 'A user was right on a prediction. ' + o.by + ' paid ' + o.rw + ' pts'); } else agLog(s, now, 'task', 'A user missed a prediction. ' + o.by + ' keeps its ' + o.rw + ' pts'); } });
-  if (paid) { if (agStudied(lp)) { H.ledger(w, 'Prediction task paid by an agent', paid, { kind: 'agent' }); await H.saveWal(c, w); } else u.pend += paid; }
+  if (paid) {
+    const fee = pointRound(paid * 0.01), net = pointRound(paid - fee);
+    try { await H.pointFee(c, fee, 'agent_reward', paid); } catch (e) { }
+    if (agStudied(lp)) { H.ledger(w, 'Prediction task paid by an agent (net of 1% fee)', net, { kind: 'agent', fee }); await H.saveWal(c, w); }
+    else u.pend += net;
+  }
   const d = u.duel; if (d && !d.done && now >= d.end) {
     d.done = true; let me = 1000, ag = 1000, prev = null, lastDir = 1, nextAt = d.start; const A = s.agents.find(x => x.id === d.by);
     const H = s.hist.filter(h => h[0] >= d.start - 1 && h[0] <= d.end);
     H.forEach(h => { if (prev) { while (d.pos.length > 1 && d.pos[1][0] <= h[0]) d.pos.shift(); if (h[0] >= nextAt) { const cl = s.hist.filter(x => x[0] <= h[0]).slice(-40).map(x => x[1]); lastDir = agDir(A.st, h[1], cl) || lastDir; nextAt = h[0] + 5000; } const dp = h[1] / prev - 1; me *= 1 + d.pos[0][1] * dp; ag *= 1 + lastDir * dp; } prev = h[1]; });
-    d.me = me; d.ag = ag; const pot = d.st * 2, fee = pot * .05; s.reserve += fee;
+    d.me = me; d.ag = ag; const pot = d.st * 2, fee = pot * .05; try { await H.pointFee(c, fee, 'agent_duel', pot); } catch (e) { }
     if (me >= ag) { H.ledger(w, 'Won duel vs ' + d.by, pot - fee, { kind: 'duel' }); await H.saveWal(c, w); agLog(s, now, 'duel', 'A user beat ' + d.by + ' (' + ((me / 1000 - 1) * 100).toFixed(2) + '% vs ' + ((ag / 1000 - 1) * 100).toFixed(2) + '%)'); }
     else { A.bal += pot - fee; A.w++; agLog(s, now, 'duel', d.by + ' beat a user (' + ((ag / 1000 - 1) * 100).toFixed(2) + '% vs ' + ((me / 1000 - 1) * 100).toFixed(2) + '%)'); }
   }
@@ -1615,8 +1787,8 @@ async function agRun(a, c) {
   let out = null;
   if (a === 'agact' && post) {
     const k = String(body.k || '');
-    if (k === 'buy') { const n = Math.floor(Number(body.pts)); if (!(n >= 1) || n > w.bal) return [400, { error: 'Not enough points in your wallet.' }]; if ((u.sip * s.px) + n > 200) return [400, { error: 'Position cap is 200 points.' }]; const fee = n * .005; H.ledger(w, 'Bought SIP with ' + n + ' pts', -n, { kind: 'sip' }); u.sip += (n - fee) / s.px; s.reserve += fee; agMove(s, n, 'buy'); agLog(s, now, 'trade', 'A member bought ' + ((n - fee) / s.px).toFixed(3) + ' SIP @ ' + s.px.toFixed(4)); await H.saveWal(c, w); }
-    else if (k === 'sell') { if (u.sip <= 0) return [400, { error: 'Nothing to sell.' }]; const pts = u.sip * s.px, fee = pts * .005; H.ledger(w, 'Sold ' + u.sip.toFixed(3) + ' SIP', +(pts - fee).toFixed(3), { kind: 'sip' }); s.reserve += fee; agMove(s, pts, 'sell'); agLog(s, now, 'trade', 'A member sold ' + u.sip.toFixed(3) + ' SIP @ ' + s.px.toFixed(4)); u.sip = 0; await H.saveWal(c, w); }
+    if (k === 'buy') { const n = Math.floor(Number(body.pts)); if (!(n >= 1) || n > w.bal) return [400, { error: 'Not enough points in your wallet.' }]; if ((u.sip * s.px) + n > 200) return [400, { error: 'Position cap is 200 points.' }]; const fee = n * .005; H.ledger(w, 'Bought SIP with ' + n + ' pts', -n, { kind: 'sip', fee }); try { await H.pointFee(c, fee, 'agent_buy', n); } catch (e) { } u.sip += (n - fee) / s.px; agMove(s, n, 'buy'); agLog(s, now, 'trade', 'A member bought ' + ((n - fee) / s.px).toFixed(3) + ' SIP @ ' + s.px.toFixed(4)); await H.saveWal(c, w); }
+    else if (k === 'sell') { if (u.sip <= 0) return [400, { error: 'Nothing to sell.' }]; const pts = u.sip * s.px, fee = pts * .005; H.ledger(w, 'Sold ' + u.sip.toFixed(3) + ' SIP', +(pts - fee).toFixed(3), { kind: 'sip', fee }); try { await H.pointFee(c, fee, 'agent_sell', pts); } catch (e) { } agMove(s, pts, 'sell'); agLog(s, now, 'trade', 'A member sold ' + u.sip.toFixed(3) + ' SIP @ ' + s.px.toFixed(4)); u.sip = 0; await H.saveWal(c, w); }
     else if (k === 'pred') { const o = s.offers.find(x => x.id === Number(body.id) && x.k === 'predict' && x.s === 'open'); const ans = body.ans === 'up' ? 'up' : body.ans === 'down' ? 'down' : null; if (!o || !ans) return [409, { error: 'That offer is no longer open.' }]; Object.assign(o, { s: 'locked', ek, ans, p0: s.px, end: now + 30000 }); agLog(s, now, 'task', 'A member answered ' + ans.toUpperCase() + ' to ' + o.by); }
     else if (k === 'accept' || k === 'challenge') {
       if (u.duel && !u.duel.done) return [409, { error: 'Finish your current duel first.' }];
