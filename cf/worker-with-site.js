@@ -141,7 +141,7 @@ async function run(a, c) {
       sit: { staked: ph.reduce((x, u) => x + (u.stk || 0), 0), mintWallet: ph.reduce((x, u) => x + (Number(u.mintWallet) || 0), 0), held: ph.reduce((x, u) => x + (u.tok || 0) + (Number(u.mintWallet) || 0) + (u.locked || 0), 0),
         accrued: ph.reduce((x, u) => x + (u.accr || 0) + (u.stk || 0) * TK.APY_D * (now - (u.t || now)) / 864e5, 0),
         sold: tk.sold || 0, raised: tk.raised || 0,
-        holders: ph.filter(u => (u.tok || 0) + (u.stk || 0) + (u.locked || 0) > 0).length,
+        holders: ph.filter(u => (u.tok || 0) + (Number(u.mintWallet) || 0) + (u.stk || 0) + (u.locked || 0) > 0).length,
         perDay: ph.reduce((x, u) => x + (u.stk || 0) * TK.APY_D, 0) }, at: now }];
   }
   if (a === 'pulse') {
