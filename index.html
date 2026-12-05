@@ -5583,7 +5583,7 @@ const LOCK='si_lm40';let LOC={pts:null,sit:null};try{LOC=Object.assign(LOC,JSON.
 const LOCOFF=()=>{};const saveLoc=()=>{try{localStorage.setItem(LOCK,JSON.stringify(LOC))}catch(e){}};
 function locStart(k){const n=Date.now(),R=k==='pts'?5:0.05;LOC[k]={start:n,end:n+MS,reward:R,paid:false,loc:1};saveLoc()}
 function locD(){LOCOFF();['pts','sit'].forEach(k=>{if(LOC[k]&&LOC[k].end<=Date.now())LOC[k]=null});M.d={now:Date.now(),mine:{pts:LOC.pts,sit:LOC.sit,tp:0,ts:0,hp:{pts:1,sit:1},sk:{},off:{pts:!!LOC.off_pts,sit:!!LOC.off_sit}},bal:0,sit:0,swapPx:100,tot:null};M.off=0}
-async function pullM(){if(!['client','admin'].includes(S.role)||!xapi||M.busy)return;M.busy=true;const r=await xapi('mstate');M.busy=false;if(!(r&&r.mine)){M.err=r&&r.status||1;M.d=null;return}M.err=0;M.d=r;M.off=r.now-Date.now();M.at=performance.now();FEED.mt=r.tot;FEED.mtAt=performance.now()}
+async function pullM(){if(!['client','admin'].includes(S.role)||!xapi||M.busy)return;M.busy=true;const r=await xapi('mstate',{});M.busy=false;if(!(r&&r.mine)){M.err=r&&r.status||1;M.d=null;return}M.err=0;M.d=r;M.off=r.now-Date.now();M.at=performance.now();FEED.mt=r.tot;FEED.mtAt=performance.now()}
 setInterval(pullM,15000);setInterval(()=>{if(S.role==='client'&&(!M.d||M.err))pullM()},3000);
 const srvNow=()=>Date.now()+M.off;
 function sess(k){const q=M.d&&M.d.mine&&M.d.mine[k];if(!q)return{on:false,frac:0,left:0,acc:0};const now=srvNow(),on=q.end>now&&!q.paid;return{on,frac:Math.max(0,Math.min(1,(now-q.start)/MS)),left:q.end-now,acc:on?(now-q.start)/MS*q.reward:0,q}}
@@ -5776,7 +5776,7 @@ css.textContent+='.ec40w{position:fixed;left:8px;right:8px;top:calc(var(--l40h,9
 function earnCards(){if(document.querySelector('.ec40w'))return;const w=document.createElement('div');w.className='ec40w';
  w.innerHTML='<div class="ec40 c3" data-act="ec40go" data-v="mining"><button class="x" data-act="ec40x" aria-label="Close">×</button><div class="h">⛏ Congratulations, you are earning mining points</div><div class="n"><b data-k="myM" data-d="9">0</b> pts</div></div><div class="ec40 c4" data-act="ec40go" data-v="minting"><button class="x" data-act="ec40x" aria-label="Close">×</button><div class="h">◈ Congratulations, you are earning minting tokens</div><div class="n"><b data-k="myS" data-d="10">0</b> SIT</div></div>';document.body.appendChild(w)}
 document.addEventListener('click',e=>{const x=e.target.closest&&e.target.closest('[data-act=ec40x]');if(x){e.stopPropagation();e.preventDefault();const c=x.closest('.ec40');c&&c.remove();const w=document.querySelector('.ec40w');if(w&&!w.children.length)w.remove();return}const g=e.target.closest&&e.target.closest('[data-act=ec40go]');if(g){e.stopPropagation();e.preventDefault();const v=g.dataset.v;g.remove();const w=document.querySelector('.ec40w');if(w&&!w.children.length)w.remove();S.tab=v;render()}},true);
-const AS={pts:0,sit:0};let welcomed=false,first=true;
+const AS={pts:-1e9,sit:-1e9};let welcomed=false,first=true;
 async function autoLoop(){if(!['client','admin'].includes(S.role)||!M.d||popOn)return;
  try{if(!sessionStorage.getItem('si_wel40')){sessionStorage.setItem('si_wel40','1');earnCards()}}catch(e){}
  if(M.err)return;
@@ -5789,7 +5789,7 @@ async function autoLoop(){if(!['client','admin'].includes(S.role)||!M.d||popOn)r
  /* Start a first-time member automatically once. Completed sessions require the user to restart. */
  for(const k of ['pts','sit']){
   const q=M.d.mine[k];
-  if(!q&&!(M.d.mine.off&&M.d.mine.off[k])&&performance.now()-AS[k]>20000){
+  if((!q||q.paid)&&!(M.d.mine.off&&M.d.mine.off[k])&&performance.now()-AS[k]>20000){
    AS[k]=performance.now();const r=await xapi('mstart',{kind:k});
    if(r&&r.mine){M.d=r;M.off=r.now-Date.now();FEED.mt=r.tot;FEED.mtAt=performance.now()}
   }
@@ -5803,13 +5803,13 @@ async function autoLoop(){if(!['client','admin'].includes(S.role)||!M.d||popOn)r
  if(tp>sp+1e-9){PQ.push({ic:'⛏️',h:'Mining session complete',amt:'+'+f(tp-sp,4)+' points',t:'Your mining reward settled automatically into your separate points mining wallet. Transfer it to your points balance or convert it to SIT.',b:'Open mining wallet',go:'mining'});ls('si_seen_tp',String(tp));completed=true}
  if(ts>ss+1e-9){const dl=ts-ss;PQ.push({ic:'◈',h:'Minting session complete',amt:'+'+f(dl,6)+' SIT',t:'Your minted SIT settled automatically into your separate minting wallet. Transfer it to your liquid SIT balance when ready.',b:'Open minting wallet',go:'minting'});ls('si_seen_ts',String(ts));completed=true}
  if(sp===0&&ss===0&&!ls('si_seen_tp')){ls('si_seen_tp',String(tp));ls('si_seen_ts',String(ts))}
- if(completed)PQ.push({ic:'⚡',h:'Ready for the next session?',amt:'Mine points · Mint SIT',t:'Start your next 24-hour sessions from the dashboard. Completed sessions no longer restart silently.',b:'Open mining and minting',go:'mining'});
+ if(false&&completed)PQ.push({ic:'⚡',h:'Ready for the next session?',amt:'Mine points · Mint SIT',t:'Start your next 24-hour sessions from the dashboard. Completed sessions no longer restart silently.',b:'Open mining and minting',go:'mining'});
  first=false;
  showPop()}
 setInterval(()=>{try{autoLoop()}catch(e){}},2500);
 /* ---------- banners (a few pages only, after login) ---------- */
 function banners(){if(S.role!=='client'||!['overview','points','stake'].includes(S.tab))return;const m=document.querySelector('main');if(!m||m.querySelector('.bn40'))return;
- const d=document.createElement('div');d.className='bn40';d.style.cssText='display:block;border:0;background:none;padding:0';d.innerHTML='<div class="lbl" style="font-weight:700;margin:6px 0">Mining and minting'+(M.err?' · preview mode (log out and in again to save rewards)':' · start each 24-hour session when ready')+'</div><div class="mcg">'+mcard('pts')+mcard('sit')+'</div><div class="row" style="gap:8px;flex-wrap:wrap"><button class="btn sm" data-act="tab" data-v="livestats">Live stats</button><button class="btn sm" data-act="tab" data-v="stakegauges">Staking gauges</button></div>';
+ const d=document.createElement('div');d.className='bn40';d.style.cssText='display:block;border:0;background:none;padding:0';d.innerHTML='<div class="lbl" style="font-weight:700;margin:6px 0">Mining and minting'+(M.err?' · preview mode (log out and in again to save rewards)':' · automatic every 24 hours, stop any time')+'</div><div class="mcg">'+mcard('pts')+mcard('sit')+'</div><div class="row" style="gap:8px;flex-wrap:wrap"><button class="btn sm" data-act="tab" data-v="livestats">Live stats</button><button class="btn sm" data-act="tab" data-v="stakegauges">Staking gauges</button></div>';
  const h=m.querySelector('h1');(h&&h.parentElement&&h.parentElement.parentElement===m?h.parentElement:m.firstElementChild).after(d)}
 function nav(){try{const h=NAV.client.find(x=>x[0]==='Home');if(h&&!h[1].some(x=>x[0]==='stakegauges'))h[1].splice(1,0,['stakegauges','Staking gauges']);const g=NAV.client.find(x=>x[0]==='Earn');if(g)[['mining','Mining'],['minting','Minting'],['livestats','Live stats'],['aimining','AI Mining']].forEach(it=>{if(!g[1].some(x=>x[0]===it[0]))g[1].unshift(it)});if(!NAV.admin.some(x=>x[0]==='Earn'))NAV.admin.push(['Earn',[['aimining','AI Mining'],['mining','Mining'],['minting','Minting'],['livestats','Live stats']]]);else{const ga=NAV.admin.find(x=>x[0]==='Earn');[['aimining','AI Mining'],['mining','Mining'],['minting','Minting'],['livestats','Live stats']].forEach(it=>{if(!ga[1].some(x=>x[0]===it[0]))ga[1].unshift(it)})}}catch(e){}}
 nav();setInterval(()=>{nav();try{banners()}catch(e){}},1000);
@@ -5865,7 +5865,7 @@ try{render()}catch(e){}
  V.stats=()=>{setTimeout(loadStats,0);return '<div id="si-stats-root">Loading live statistics…</div>'};
  async function paintTop(){
   if(topBusy||!S.role)return;const a=document.getElementById('si-top-points'),b=document.getElementById('si-top-sit'),c=document.getElementById('si-top-mine'),d=document.getElementById('si-top-mint');if(!a||!b||!c||!d)return;topBusy=true;
-  const rs=await Promise.all([xapi('wallet'),xapi('tok',{k:'me'}),xapi('mstate')]);topBusy=false;
+  const rs=await Promise.all([xapi('wallet'),xapi('tok',{k:'me'}),xapi('mstate',{})]);topBusy=false;
   if(rs[0]&&rs[0].wallet)a.textContent=fmt(rs[0].wallet.bal);
   if(rs[1]&&!rs[1].error&&rs[1].tok!=null)b.textContent=fmt(rs[1].tok);
   if(rs[2]&&!rs[2].error){c.textContent=fmt(rs[2].mineWallet);d.textContent=fmt(rs[2].mintWallet)}
