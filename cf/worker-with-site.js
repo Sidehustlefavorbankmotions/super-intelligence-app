@@ -138,7 +138,7 @@ async function run(a, c) {
       points: Object.assign({}, p, { staked: p.totalStaked, balance: p.totalAvailable, members: p.members, online,
         perDay: 0, projected: false, yieldRate: 0, stakingSource: 'server-ledger', yieldStatus: 'No points staking yield is configured; reflections are variable and funded only by transaction fees' }),
       mining: mineTotals(wl, tk, await agLoad(c.env || {}, store), now, c.env),
-      sit: { staked: ph.reduce((x, u) => x + (u.stk || 0), 0), held: ph.reduce((x, u) => x + (u.tok || 0) + (u.locked || 0), 0),
+      sit: { staked: ph.reduce((x, u) => x + (u.stk || 0), 0), mintWallet: ph.reduce((x, u) => x + (Number(u.mintWallet) || 0), 0), held: ph.reduce((x, u) => x + (u.tok || 0) + (Number(u.mintWallet) || 0) + (u.locked || 0), 0),
         accrued: ph.reduce((x, u) => x + (u.accr || 0) + (u.stk || 0) * TK.APY_D * (now - (u.t || now)) / 864e5, 0),
         sold: tk.sold || 0, raised: tk.raised || 0,
         holders: ph.filter(u => (u.tok || 0) + (u.stk || 0) + (u.locked || 0) > 0).length,
@@ -391,26 +391,34 @@ async function qa(c) {
 
 /* ---------- academy, exams, points wallet and peer-to-peer points ---------- */
 const getCR = () => __courses;
-const LEARN_ACTS = { learn: 1, quiz: 1, survey: 1, daily: 1, wallet: 1, stake: 1, unstake: 1, wsend: 1, wearn: 1, wadmin: 1, pstk: 1, tpulse: 1, mstate: 1, mstart: 1, mstop: 1, swap: 1 };
+const LEARN_ACTS = { learn: 1, quiz: 1, survey: 1, daily: 1, wallet: 1, stake: 1, unstake: 1, wsend: 1, wearn: 1, wadmin: 1, pstk: 1, tpulse: 1, mstate: 1, mstart: 1, mstop: 1, swap: 1, hpboost: 1, minemove: 1 };
 
 /* ===== Mining (points) and Minting (SIT): free 24-hour sessions, credited when the session ends. Rates are server settings. ===== */
 const MINE_MS = 864e5, mineRate = (env, k) => k === 'sit' ? (Number((env || {}).MINE_SIT) || 0.05) : (Number((env || {}).MINE_PTS) || 5); // per-participant cap at hashpower 1
 const MINE_POOL = (env, k) => k === 'sit' ? (Number((env || {}).MINT_POOL) || 5) : (Number((env || {}).MINE_POOL) || 500); // daily emission shared by everyone active
-const SIT_SUPPLY = 22e6, mineHp = (m, k) => 1 + 0.1 * Math.min(10, ((m && m.sk) || {})[k] || 0); // hashpower: +10% per consecutive session, up to 2x
+const SIT_SUPPLY = 22e6, SIT_BOOST_PRICE_USD = 0.01;
+const mineHp = (m, k) => {
+  const streak = 1 + 0.1 * Math.min(10, Math.max(0, Number(((m && m.sk) || {})[k]) || 0));
+  const paid = Math.max(0, Number(((m && m.paidHp) || {})[k]) || 0);
+  const inactiveDays = Math.max(0, Math.min(30, Number(m && m.inactivityDays) || 0));
+  const activityFactor = Math.max(0, 1 - inactiveDays / 30);
+  return Math.round(streak * (1 + paid) * activityFactor * (m && m.admin ? 2 : 1) * 1e6) / 1e6;
+}; // 10% per consecutive session, paid boosts, 30-day inactivity decay; admin is 2x
 const mineShare = (env, k, hp, sumHp) => Math.min(mineRate(env, k) * hp, MINE_POOL(env, k) * hp / Math.max(hp, sumHp));
 const swapPx = tk => 100 + 0.5 * ((tk.sw && tk.sw.sit) || 0); // points per 1 SIT; rises as more SIT is swapped
 function mineTotals(wl, tk, ag, now, env) {
   let mined = 0, minted = 0, inP = 0, inS = 0, mp = 0, ms = 0, hpP = 0, hpS = 0;
-  wl.forEach(x => { const m = x.mine || {}; mined += Number(m.tp) || 0; minted += Number(m.ts) || 0; ['pts', 'sit'].forEach(k => { const q = m[k]; if (q && q.end > now) { const h = mineHp(m, k), fr = Math.max(0, Math.min(1, (now - q.start) / MINE_MS)); if (k === 'pts') { hpP += h; mp++; inP += fr * h; } else { hpS += h; ms++; inS += fr * h; } } }); });
+  wl.forEach(x => { const m = x.mine || {}; mined += Number(m.tp) || 0; minted += Number(m.ts) || 0; ['pts', 'sit'].forEach(k => { const q = m[k]; if (q && q.end > now) { const h = Number(q.hp) || mineHp(m, k), fr = Math.max(0, Math.min(1, (now - q.start) / MINE_MS)); if (k === 'pts') { hpP += h; mp++; inP += fr * h; } else { hpS += h; ms++; inS += fr * h; } } }); });
   const rP = mineShare(env, 'pts', 1, Math.max(1, hpP)), rS = mineShare(env, 'sit', 1, Math.max(1, hpS)); inP *= rP; inS *= rS;
   const am = ag ? (ag.mined || 0) : 0, as = ag ? (ag.minted || 0) : 0, sw = tk.sw || { pts: 0, sit: 0, fee: 0, n: 0 };
-  return { points: { mined: mined + am, users: mined, agents: am, inProgress: inP, miners: mp, rate: rP, hashpower: hpP, pool: MINE_POOL(env, 'pts') }, sit: { supply: SIT_SUPPLY, minted: (tk.minted || 0) + (tk.mintRes || 0) + (tk.mintAg || 0) + as + (tk.reflMinted || 0), users: minted, agents: as, reflection: tk.reflMinted || 0, reserve: tk.mintRes || 0, agentPool: tk.mintAg || 0, inProgress: inS, minters: ms, rate: rS, hashpower: hpS, pool: MINE_POOL(env, 'sit') },
+  const mintWallets = Object.values(tk.users || {}).reduce((n, u) => n + Math.max(0, Number(u.mintWallet) || 0), 0);
+  return { points: { mined: mined + am, users: mined, agents: am, miningWallet: wl.reduce((n, x) => n + Math.max(0, Number(x.mineWallet) || 0), 0), inProgress: inP, miners: mp, rate: rP, hashpower: hpP, pool: MINE_POOL(env, 'pts') }, sit: { supply: SIT_SUPPLY, minted: (tk.minted || 0) + (tk.mintRes || 0) + (tk.mintAg || 0) + as + (tk.reflMinted || 0), wallets: mintWallets, hashpowerMinted: tk.hashpowerMinted || 0, users: minted, agents: as, reflection: tk.reflMinted || 0, reserve: tk.mintRes || 0, agentPool: tk.mintAg || 0, inProgress: inS, minters: ms, rate: rS, hashpower: hpS, pool: MINE_POOL(env, 'sit') },
     swap: { price: swapPx(tk), pts: sw.pts, sit: sw.sit, fee: sw.fee, n: sw.n, tax: 0.02, reflPT: tk.rPT || 0 }, trading: false };
 }
 const dayStr = () => new Date().toISOString().slice(0, 10);
 const POINTS_SPLIT = { reflection: 0.40, liquidity: 0.25, treasury: 0.15, agents: 0.20 };
 const pointRound = n => Math.round((Number(n) || 0) * 1e6) / 1e6;
-const pointEligible = w => Math.max(0, Number(w && w.bal) || 0) + Math.max(0, Number(w && w.staked) || 0) + Math.max(0, Number(w && w.pstk) || 0);
+const pointEligible = w => Math.max(0, Number(w && w.bal) || 0) + Math.max(0, Number(w && w.mineWallet) || 0) + Math.max(0, Number(w && w.staked) || 0) + Math.max(0, Number(w && w.pstk) || 0);
 async function getPointsEconomy(store) {
   const raw = (await store.get('points-economy.json')) || {};
   return {
@@ -478,9 +486,10 @@ async function pointsOverview(store, suppliedWallets) {
   const wallets = suppliedWallets || (await store.list('wl-')) || [];
   const economy = await getPointsEconomy(store), now = Date.now();
   const totalAvailable = wallets.reduce((n, w) => n + Math.max(0, Number(w.bal) || 0), 0);
+  const totalMiningWallet = wallets.reduce((n, w) => n + Math.max(0, Number(w.mineWallet) || 0), 0);
   const totalStaked = wallets.reduce((n, w) => n + Math.max(0, Number(w.staked) || 0) + Math.max(0, Number(w.pstk) || 0), 0);
   const totalLocked = wallets.reduce((n, w) => n + pointsLocked(w, now), 0);
-  const totalSupply = totalAvailable + totalStaked;
+  const totalSupply = totalAvailable + totalMiningWallet + totalStaked;
   const reflectionPending = wallets.reduce((n, w) => {
     const prior = Number(w.pointsIndex);
     return n + (Number.isFinite(prior) ? pointEligible(w) * Math.max(0, economy.index - prior) : 0);
@@ -490,7 +499,7 @@ async function pointsOverview(store, suppliedWallets) {
     members: wallets.length,
     holders: wallets.filter(w => pointEligible(w) > 0).length,
     stakers: wallets.filter(w => (Number(w.staked) || 0) + (Number(w.pstk) || 0) > 0).length,
-    totalAvailable: pointRound(totalAvailable), totalStaked: pointRound(totalStaked),
+    totalAvailable: pointRound(totalAvailable), totalMiningWallet: pointRound(totalMiningWallet), totalStaked: pointRound(totalStaked),
     totalLocked: pointRound(totalLocked), totalSupply: pointRound(totalSupply),
     lockedRewardMembers: wallets.filter(w => pointsLocked(w, now) > 0).length,
     reflectionCredited: pointRound(reflectionCredited),
@@ -507,7 +516,7 @@ async function getWal(c, email, name) {
   const ek = await c.ekey(email); let w = await c.store.get('wl-' + ek + '.json');
   const economy = await getPointsEconomy(c.store);
   if (!w) {
-    w = { ek, email: String(email).toLowerCase(), name: str(name, 60), bal: 0, staked: 0, led: [],
+    w = { ek, email: String(email).toLowerCase(), name: str(name, 60), bal: 0, mineWallet: 0, staked: 0, led: [],
       code: 'SI-' + ek.slice(0, 8).toUpperCase(), created: Date.now(),
       sent: { day: '', n: 0 }, earn: { day: '', n: 0 }, lockedLots: [],
       pointsIndex: economy.index, pointsReflectionEarned: 0 };
@@ -525,9 +534,9 @@ async function getWal(c, email, name) {
 const saveWal = (c, w) => c.store.put('wl-' + w.ek + '.json', w);
 function ledger(w, t, p, extra) { w.bal += p; w.led.unshift(Object.assign({ t: str(t, 90), p, ts: Date.now(), bal: w.bal }, extra || {})); if (w.led.length > 100) w.led.length = 100; }
 const pubWal = w => ({
-  bal: w.bal, staked: Number(w.staked) || 0, available: Math.max(0, Number(w.bal) || 0),
+  bal: w.bal, mineWallet: Math.max(0, Number(w.mineWallet) || 0), staked: Number(w.staked) || 0, available: Math.max(0, Number(w.bal) || 0),
   lockedPoints: pointsLocked(w), unlockAt: pointsUnlockAt(w), freeStaked: Math.max(0, (Number(w.staked) || 0) - pointsLocked(w)),
-  totalPoints: pointRound((Number(w.bal) || 0) + (Number(w.staked) || 0) + (Number(w.pstk) || 0)),
+  totalPoints: pointRound((Number(w.bal) || 0) + (Number(w.mineWallet) || 0) + (Number(w.staked) || 0) + (Number(w.pstk) || 0)),
   reflectionEarned: Number(w.pointsReflectionEarned) || 0,
   code: w.code, led: w.led.slice(0, 60),
   sentToday: w.sent.day === dayStr() ? w.sent.n : 0, sendLimit: 2000, name: w.name
@@ -659,27 +668,152 @@ async function learnRun(a, c) {
     return [200, { balance: w.bal, credited: give }];
   }
   if (a === 'pstk') { const n = Math.max(0, Math.min(20000, Number(body.n) || 0)); w.pstk = Math.round(n * 1000) / 1000; w.pstkAt = Date.now(); await saveWal(c, w); return [200, { ok: true, pstk: w.pstk }]; }
+  if (a === 'hpboost') {
+    if (!post) return [405, { error: 'Method not allowed' }];
+    if (!npKey(c.env || {}) || !npSecret(c.env || {})) return [503, { error: 'NOWPayments checkout and IPN secrets must be configured before buying hashpower.' }];
+    const usd = Math.round((Number(body.usd) || 0) * 100) / 100;
+    const kind = body.kind === 'sit' ? 'sit' : 'pts';
+    if (!Number.isFinite(usd) || usd < 25 || usd > 2500) return [400, { error: 'Choose a boost from $25 to $2,500.' }];
+    const tokens = pointRound(usd / SIT_BOOST_PRICE_USD), power = pointRound(usd / 25);
+    const origin = c.origin || '', id = 'H' + Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
+    let response, invoice;
+    try {
+      response = await (c.fetch || fetch)('https://api.nowpayments.io/v1/invoice', {
+        method: 'POST', headers: { 'x-api-key': npKey(c.env || {}), 'content-type': 'application/json' },
+        body: JSON.stringify({ price_amount: usd, price_currency: 'usd', order_id: id,
+          order_description: 'Super Intelligence ' + (kind === 'pts' ? 'mining' : 'minting') + ' hashpower boost',
+          ipn_callback_url: origin + '/api/nowpay-ipn',
+          success_url: origin + '/?hashpower=paid&reference=' + encodeURIComponent(id),
+          cancel_url: origin + '/?hashpower=cancelled' })
+      });
+      invoice = await response.json().catch(() => ({}));
+    } catch (e) { return [502, { error: 'NOWPayments could not create the hashpower checkout.' }]; }
+    if (!response.ok || !/^https:\/\/(?:[a-z0-9-]+\.)?nowpayments\.io\//i.test(String(invoice.invoice_url || ''))) {
+      return [502, { error: 'NOWPayments could not create the hashpower checkout (' + response.status + ').' }];
+    }
+    const order = { id, email: String(sess.email).toLowerCase(), name: str(sess.name, 60), kind, usd, tokens, tokenPriceUsd: SIT_BOOST_PRICE_USD,
+      power, status: 'awaiting', invoice: String(invoice.id || '').slice(0, 60), createdAt: Date.now(), paymentProvider: 'NOWPayments' };
+    await store.put('hpboost/' + id + '.json', order);
+    return [200, { order: { id, kind, usd, tokens, tokenPriceUsd: SIT_BOOST_PRICE_USD, power, status: order.status }, paymentUrl: invoice.invoice_url }];
+  }
   if (a === 'mstate' || a === 'mstart' || a === 'mstop') {
     const now = Date.now(), tk = await tkLoad(c.env || {}, store), m = w.mine || (w.mine = { tp: 0, ts: 0 }); let dirty = false;
-    m.off = m.off || {};
-    if (a === 'mstop') { if (!post) return [405, { error: 'Method not allowed' }]; const k = body.kind === 'sit' ? 'sit' : 'pts', q = m[k]; if (q && q.end > now && !q.paid) { q.frac = Math.max(0, Math.min(1, (now - q.start) / MINE_MS)); q.end = now; } m.off[k] = true; dirty = true; }
+    m.off = m.off || {}; m.paidHp = m.paidHp || {}; m.pendingTokens = m.pendingTokens || {}; m.pendingBoostUsd = m.pendingBoostUsd || {};
+    if (!c.cron) {
+      if (!c.admin && Number(m.lastActiveAt) > 0) {
+        const gapDays = Math.min(30, Math.floor(Math.max(0, now - Number(m.lastActiveAt)) / MINE_MS));
+        if (gapDays > 0) {
+          m.inactivityDays = Math.min(30, (Number(m.inactivityDays) || 0) + gapDays);
+          m.lastInactiveDays = gapDays; m.lastInactiveAt = now; dirty = true;
+        }
+      }
+      if (c.admin) m.inactivityDays = 0;
+      m.admin = !!c.admin; m.lastActiveAt = now; dirty = true;
+    }
+    if (a === 'mstop') {
+      if (!post) return [405, { error: 'Method not allowed' }];
+      const k = body.kind === 'sit' ? 'sit' : 'pts', q = m[k];
+      if (q && q.end > now && !q.paid) { q.frac = Math.max(0, Math.min(1, (now - q.start) / MINE_MS)); q.end = now; }
+      m.off[k] = true; dirty = true;
+    }
     const wlAll = (await store.list('wl-')) || [];
-    const settle = async k => { const q = m[k]; if (q && q.end <= now && !q.paid) { m.sk = m.sk || {}; const hp = mineHp(m, k); let sum = hp; wlAll.forEach(x => { if (x.ek !== w.ek && x.mine && x.mine[k] && x.mine[k].end > now) sum += mineHp(x.mine, k); });
-      let r = Math.round(mineShare(c.env, k, hp, sum) * (q.frac == null ? 1 : q.frac) * 1e6) / 1e6; q.paid = true; m.sk[k] = q.frac != null ? 0 : (m.last && m.last[k] && q.start - m.last[k] < 48 * 36e5) ? (m.sk[k] || 0) + 1 : 1; m.last = m.last || {}; m.last[k] = q.end; q.reward = r; q.hp = hp;
-      if (k === 'pts') { m.tp += r; ledger(w, 'Mining reward (24h session, hashpower ' + hp.toFixed(1) + 'x)', r, { kind: 'mine' }); }
-      else { const minted = (tk.minted || 0) + (tk.mintRes || 0) + (tk.mintAg || 0); if (minted + r * 1.2 > SIT_SUPPLY) r = Math.max(0, (SIT_SUPPLY - minted) / 1.2); q.reward = r; m.ts += r; const u = tkU(tk, w.email); tkSettle(tk, u, now); u.tok += r; const res = r * 0.1, agp = r * 0.1; tk.minted = (tk.minted || 0) + r; tk.mintRes = (tk.mintRes || 0) + res; tk.mintAg = (tk.mintAg || 0) + agp; tkEv(tk, now, 'mint', 'MINT', w.email, r); tkEv(tk, now, 'reserve', 'MINT', 'RESERVE', res);
-        try { const ag = await agLoad(c.env || {}, store); ag.agents.forEach(a => { a.sit += agp / ag.agents.length; }); ag.minted = (ag.minted || 0) + 0; await agSave(c.env || {}, store, ag); } catch (e) { } }
-      dirty = true; } };
+    const settle = async k => {
+      const q = m[k];
+      if (q && q.end <= now && !q.paid) {
+        const hp = Number(q.hp) || mineHp(m, k); let sum = hp;
+        wlAll.forEach(x => {
+          if (x.ek === w.ek) return;
+          const om = x.mine || {}, oq = om[k];
+          if (oq && !oq.paid && Number(oq.start) < Number(q.end) && Number(oq.end) > Number(q.start)) sum += Number(oq.hp) || mineHp(om, k);
+        });
+        let reward = Math.round(mineShare(c.env, k, hp, sum) * (q.frac == null ? 1 : q.frac) * 1e6) / 1e6;
+        q.paid = true; m.sk = m.sk || {};
+        m.sk[k] = q.frac != null ? 0 : (m.last && m.last[k] && q.start - m.last[k] < 48 * 36e5) ? (m.sk[k] || 0) + 1 : 1;
+        m.last = m.last || {}; m.last[k] = q.end; q.reward = reward; q.hp = hp;
+        if (k === 'pts') {
+          m.tp += reward; w.mineWallet = pointRound((Number(w.mineWallet) || 0) + reward);
+          w.led.unshift({ t: 'Mining reward (24h session, hashpower ' + hp.toFixed(2) + 'x)', p: 0, amount: reward,
+            ts: now, bal: w.bal, mineWallet: w.mineWallet, kind: 'mine', wallet: 'mining' });
+          if (w.led.length > 100) w.led.length = 100;
+        } else {
+          const minted = (tk.minted || 0) + (tk.mintRes || 0) + (tk.mintAg || 0);
+          if (minted + reward * 1.2 > SIT_SUPPLY) reward = Math.max(0, (SIT_SUPPLY - minted) / 1.2);
+          q.reward = reward; m.ts += reward; const u = tkU(tk, w.email); tkSettle(tk, u, now);
+          u.mintWallet = pointRound((Number(u.mintWallet) || 0) + reward);
+          const reserve = reward * 0.1, agentPool = reward * 0.1;
+          tk.minted = (tk.minted || 0) + reward; tk.mintRes = (tk.mintRes || 0) + reserve; tk.mintAg = (tk.mintAg || 0) + agentPool;
+          tkEv(tk, now, 'mint', 'MINT', w.email, reward); tkEv(tk, now, 'reserve', 'MINT', 'RESERVE', reserve);
+          try { const ag = await agLoad(c.env || {}, store); if (ag.agents.length) ag.agents.forEach(agent => { agent.sit += agentPool / ag.agents.length; }); await agSave(c.env || {}, store, ag); } catch (e) { }
+        }
+        const pending = pointRound(Number(m.pendingTokens[k]) || 0);
+        if (pending > 0) {
+          const u = tkU(tk, w.email); tkSettle(tk, u, now);
+          u.mintWallet = pointRound((Number(u.mintWallet) || 0) + pending);
+          tk.boostPending = Math.max(0, (Number(tk.boostPending) || 0) - pending);
+          tk.hashpowerMinted = pointRound((Number(tk.hashpowerMinted) || 0) + pending);
+          tk.minted = pointRound((Number(tk.minted) || 0) + pending);
+          m.pendingTokens[k] = 0; m.pendingBoostUsd[k] = 0;
+          tkEv(tk, now, 'hashpower_boost_mint', 'HASHPOWER', w.email, pending, pending * SIT_BOOST_PRICE_USD);
+        }
+        dirty = true;
+      }
+    };
     await settle('pts'); await settle('sit');
     if (a === 'mstart') {
       if (!post) return [405, { error: 'Method not allowed' }];
       const k = body.kind === 'sit' ? 'sit' : 'pts', q = m[k];
       if (q && q.end > now) return [409, { error: 'A session is already running', mine: m }];
-      m[k] = { start: now, end: now + MINE_MS, reward: mineRate(c.env, k), paid: false }; m.off[k] = false; dirty = true;
+      m.inactivityDays = 0; m.admin = !!c.admin;
+      const hp = mineHp(m, k);
+      m[k] = { start: now, end: now + MINE_MS, reward: mineRate(c.env, k), hp, admin: !!c.admin, paid: false };
+      m.off[k] = false; dirty = true;
     }
     if (dirty) { await saveWal(c, w); if (tk) await tkSave(c.env || {}, store, tk); }
     const wl = (await store.list('wl-')) || [], ag = await agLoad(c.env || {}, store), u = tkU(tk, w.email);
-    return [200, { now, mine: { pts: m.pts || null, sit: m.sit || null, tp: m.tp || 0, ts: m.ts || 0, hp: { pts: mineHp(m, 'pts'), sit: mineHp(m, 'sit') }, sk: m.sk || {}, off: m.off || {} }, bal: w.bal, sit: u.tok, swapPx: swapPx(tk), tot: mineTotals(wl, tk, ag, now, c.env) }];
+    return [200, { now, mine: { pts: m.pts || null, sit: m.sit || null, tp: m.tp || 0, ts: m.ts || 0,
+      hp: { pts: m.pts && m.pts.end > now ? (Number(m.pts.hp) || mineHp(m, 'pts')) : mineHp(m, 'pts'),
+        sit: m.sit && m.sit.end > now ? (Number(m.sit.hp) || mineHp(m, 'sit')) : mineHp(m, 'sit') },
+      sk: m.sk || {}, paidHp: m.paidHp || {}, pendingTokens: m.pendingTokens || {},
+      pendingBoostUsd: m.pendingBoostUsd || {}, inactivityDays: Number(m.inactivityDays) || 0,
+      lastInactiveDays: Number(m.lastInactiveDays) || 0, lastInactiveAt: Number(m.lastInactiveAt) || 0,
+      admin: !!c.admin, off: m.off || {} },
+      mineWallet: Number(w.mineWallet) || 0, mintWallet: Number(u.mintWallet) || 0,
+      bal: w.bal, sit: u.tok, swapPx: swapPx(tk), tot: mineTotals(wl, tk, ag, now, c.env) }];
+  }
+  if (a === 'minemove') {
+    if (!post) return [405, { error: 'Method not allowed' }];
+    const kind = body.kind === 'sit' ? 'sit' : 'pts', action = String(body.action || ''), amount = pointRound(Number(body.amount) || 0);
+    if (!(amount > 0) || amount > 100000000) return [400, { error: 'Enter a valid transfer amount.' }];
+    const tk = await tkLoad(c.env || {}, store), now = Date.now(), u = tkU(tk, w.email); tkSettle(tk, u, now);
+    if (kind === 'pts' && action === 'points') {
+      const available = Math.max(0, Number(w.mineWallet) || 0);
+      if (amount > available) return [400, { error: 'Not enough points in your mining wallet.' }];
+      w.mineWallet = pointRound(available - amount);
+      ledger(w, 'Transfer from mining wallet to points balance', amount, { kind: 'mine_transfer', sourceWallet: 'mining' });
+      await saveWal(c, w); return [200, { ok: true, wallet: pubWal(w), mineWallet: w.mineWallet }];
+    }
+    if (kind === 'pts' && action === 'convert') {
+      const available = Math.max(0, Number(w.mineWallet) || 0);
+      if (amount > available) return [400, { error: 'Not enough points in your mining wallet.' }];
+      const fee = pointRound(amount * 0.02), sitAmount = pointRound((amount - fee) / Math.max(1, swapPx(tk)));
+      w.mineWallet = pointRound(available - amount); u.tok = pointRound((Number(u.tok) || 0) + sitAmount);
+      const held = tkTotalHeld(tk), refl = fee / Math.max(1, swapPx(tk));
+      if (held > 0) tk.rPT += refl / held; else tk.pools.refl += fee;
+      tk.reflMinted = pointRound((Number(tk.reflMinted) || 0) + refl);
+      tk.sw = tk.sw || { pts: 0, sit: 0, fee: 0, n: 0 }; tk.sw.pts += amount; tk.sw.sit += sitAmount; tk.sw.fee += fee; tk.sw.n++;
+      tkEv(tk, now, 'mine_convert', w.email, 'SIT', sitAmount, fee);
+      await saveWal(c, w); await tkSave(c.env || {}, store, tk);
+      return [200, { ok: true, points: amount, sit: sitAmount, fee, wallet: pubWal(w), tokenWallet: tkMe(tk, w.email, now) }];
+    }
+    if (kind === 'sit' && action === 'transfer') {
+      const available = Math.max(0, Number(u.mintWallet) || 0);
+      if (amount > available) return [400, { error: 'Not enough SIT in your minting wallet.' }];
+      u.mintWallet = pointRound(available - amount); u.tok = pointRound((Number(u.tok) || 0) + amount);
+      tkEv(tk, now, 'mint_wallet_transfer', 'MINT_WALLET', w.email, amount);
+      await tkSave(c.env || {}, store, tk);
+      return [200, { ok: true, amount, tokenWallet: tkMe(tk, w.email, now) }];
+    }
+    return [400, { error: 'Unsupported wallet transfer.' }];
   }
   if (a === 'swap') {
     if (!post) return [405, { error: 'Method not allowed' }];
@@ -713,7 +847,47 @@ async function learnRun(a, c) {
   }
   return [400, { error: 'Unknown action' }];
 }
-module.exports = { run, cleanSite, ytid, COT };
+async function approveBoost(env, store, order, pid) {
+  const tk = await tkLoad(env, store);
+  const alreadyMinted = (Number(tk.minted) || 0) + (Number(tk.mintRes) || 0) + (Number(tk.mintAg) || 0) + (Number(tk.reflMinted) || 0);
+  const reserved = Number(tk.boostPending) || 0;
+  if (alreadyMinted + reserved + Number(order.tokens) > 22e6) return { ok: false, reason: 'SIT supply limit reached before this boost could be credited.' };
+  const walletCtx = { store, ekey: value => sha256hex(String(value).trim().toLowerCase()) };
+  const w = await getWal(walletCtx, order.email, order.name), m = w.mine || (w.mine = { tp: 0, ts: 0 });
+  m.paidHp = m.paidHp || {}; m.pendingTokens = m.pendingTokens || {}; m.pendingBoostUsd = m.pendingBoostUsd || {};
+  m.paidHp[order.kind] = pointRound((Number(m.paidHp[order.kind]) || 0) + Number(order.power));
+  m.pendingTokens[order.kind] = pointRound((Number(m.pendingTokens[order.kind]) || 0) + Number(order.tokens));
+  m.pendingBoostUsd[order.kind] = pointRound((Number(m.pendingBoostUsd[order.kind]) || 0) + Number(order.usd));
+  m.admin = isAdmin(env, order.email);
+  w.led.unshift({ t: 'NOWPayments hashpower boost paid — ' + order.kind, p: 0, amount: Number(order.usd),
+    tokensPending: Number(order.tokens), hashpowerAdded: Number(order.power), ts: Date.now(), bal: w.bal,
+    kind: 'hashpower_boost_pending', wallet: order.kind === 'pts' ? 'mining' : 'minting' });
+  if (w.led.length > 100) w.led.length = 100;
+  await saveWal(walletCtx, w);
+  tk.boostPending = pointRound((Number(tk.boostPending) || 0) + Number(order.tokens));
+  await tkSave(env, store, tk);
+  order.status = 'approved'; order.paymentId = pid; order.paidAt = Date.now();
+  order.hashpowerAdded = Number(order.power); order.tokensPending = Number(order.tokens); order.rewardStatus = 'pending_session';
+  await store.put('hpboost/' + order.id + '.json', order);
+  return { ok: true, hashpowerAdded: order.power, tokensPending: order.tokens };
+}
+async function mineTick(env) {
+  const store = kvStore(env), wallets = (await store.list('wl-')) || [], now = Date.now();
+  let settled = 0;
+  for (const wallet of wallets) {
+    if (!wallet || !wallet.email || !wallet.mine) continue;
+    const due = ['pts', 'sit'].some(k => wallet.mine[k] && !wallet.mine[k].paid && Number(wallet.mine[k].end) <= now);
+    if (!due) continue;
+    try {
+      await learnRun('mstate', { method: 'GET', body: {}, sess: { email: wallet.email, name: wallet.name || '' },
+        admin: isAdmin(env, wallet.email), store, env, cron: true, limited: () => false,
+        ekey: value => sha256hex(String(value).trim().toLowerCase()), fetch: (u, o) => fetch(u, o) });
+      settled++;
+    } catch (e) { }
+  }
+  return { settled };
+}
+module.exports = { run, cleanSite, ytid, COT, mineTick, approveBoost };
 
 return module.exports; })();
 const __content = (function(){ const module = { exports: {} }; const exports = module.exports;
@@ -1541,21 +1715,21 @@ async function tkSave(env, store, s) {
   if (env.DB) { await env.DB.prepare('INSERT INTO kv(k,v) VALUES(?,?) ON CONFLICT(k) DO UPDATE SET v=excluded.v').bind('tok-state', v).run(); }
   else await store.put('tok-state.json', { s: v });
 }
-const tkU = (s, id) => (s.users[id] = s.users[id] || { tok: 0, stk: 0, pp: s.rPT, accr: 0, t: Date.now(), locked: 0, bought: 0 });
+const tkU = (s, id) => (s.users[id] = s.users[id] || { tok: 0, mintWallet: 0, stk: 0, pp: s.rPT, accr: 0, t: Date.now(), locked: 0, bought: 0 });
 function tkSettle(s, u, now) { // reflection and staking accrual
-  const held = u.tok + u.stk + u.locked; u.accr += held * (s.rPT - u.pp); u.pp = s.rPT;
+  const held = u.tok + (Number(u.mintWallet) || 0) + u.stk + u.locked; u.accr += held * (s.rPT - u.pp); u.pp = s.rPT;
   if (u.stk > 0) u.accr += u.stk * TK.APY_D * (now - u.t) / 864e5; u.t = now;
 }
-const tkTotalHeld = s => Object.values(s.users).reduce((a, u) => a + u.tok + u.stk + u.locked, 0);
+const tkTotalHeld = s => Object.values(s.users).reduce((a, u) => a + u.tok + (Number(u.mintWallet) || 0) + u.stk + u.locked, 0);
 function tkTax(s, usd, kind) { // returns tax in USD and routes the split; reflection raises the index
   const t = usd * TK.TAX[kind]; s.pools.liq += t * TK.SPLIT.liq; s.pools.mkt += t * TK.SPLIT.mkt; s.pools.agent += t * TK.SPLIT.agent;
   const refl = t * TK.SPLIT.refl, held = tkTotalHeld(s), tk = refl / Math.max(tkPrice(s.sold), 1e-9);
   if (held > 0) s.rPT += tk / held; else s.pools.refl += refl; return t;
 }
-function tkPub(s) { const users = Object.values(s.users); const totalStaked = users.reduce((n, u) => n + (Number(u.stk) || 0), 0); const totalHeld = users.reduce((n, u) => n + (Number(u.tok) || 0) + (Number(u.stk) || 0) + (Number(u.locked) || 0), 0); return { price: tkPrice(s.sold), sold: s.sold, presale: TK.PRE, raised: s.raised, end: TK.END, holders: users.filter(u => u.tok + u.stk > 0).length, totalStaked, totalHeld, stakingSource: 'server-ledger', tax: TK.TAX, split: TK.SPLIT, pools: s.pools, rPT: s.rPT, addr: s.addr || {} }; }
+function tkPub(s) { const users = Object.values(s.users); const totalStaked = users.reduce((n, u) => n + (Number(u.stk) || 0), 0); const totalHeld = users.reduce((n, u) => n + (Number(u.tok) || 0) + (Number(u.mintWallet) || 0) + (Number(u.stk) || 0) + (Number(u.locked) || 0), 0); return { price: tkPrice(s.sold), sold: s.sold, presale: TK.PRE, raised: s.raised, end: TK.END, holders: users.filter(u => u.tok + (Number(u.mintWallet) || 0) + u.stk > 0).length, totalStaked, totalHeld, hashpowerMinted: s.hashpowerMinted || 0, boostPending: s.boostPending || 0, stakingSource: 'server-ledger', tax: TK.TAX, split: TK.SPLIT, pools: s.pools, rPT: s.rPT, addr: s.addr || {} }; }
 function tkMe(s, id, now) {
   const u = tkU(s, id); tkSettle(s, u, now);
-  return { me: id, tok: u.tok, stk: u.stk, locked: u.locked, pending: u.accr, bought: u.bought, price: tkPrice(s.sold), value: (u.tok + u.stk + u.locked) * tkPrice(s.sold),
+  return { me: id, tok: u.tok, mintWallet: Number(u.mintWallet) || 0, stk: u.stk, locked: u.locked, pending: u.accr, bought: u.bought, price: tkPrice(s.sold), value: (u.tok + (Number(u.mintWallet) || 0) + u.stk + u.locked) * tkPrice(s.sold),
     orders: s.orders.filter(o => o.uid === id).slice(-30), p2p: s.p2p.filter(o => o.seller === id || o.buyer === id || o.s === 'open').slice(-40) };
 }
 
@@ -1652,6 +1826,38 @@ async function tokIpn(env, store, raw, sig, f) {
       if ((st0 === 'failed' || st0 === 'expired') && so.status === 'awaiting') { so.status = st0 === 'expired' ? 'expired' : 'failed'; await store.put('order/' + sid + '.json', so); }
       return [200, { ok: true, status: st0 }];
     } }
+  const boostId = String(pay.order_id || ''), boostOrder = /^H[a-z0-9]{4,30}$/.test(boostId) ? await store.get('hpboost/' + boostId + '.json') : null;
+  if (boostOrder) {
+    const status = String(pay.payment_status || '');
+    if (boostOrder.status === 'approved') return [200, { ok: true, duplicate: true, order: boostId }];
+    if (status === 'finished' && boostOrder.status === 'awaiting') {
+      const amountOk = String(pay.price_currency || '').toLowerCase() === 'usd' && Number(pay.price_amount) >= Number(boostOrder.usd) - 0.01;
+      if (!amountOk) {
+        boostOrder.status = 'review'; boostOrder.note = 'Verified payment amount did not match the hashpower invoice.'; boostOrder.paymentId = pid;
+        await store.put('hpboost/' + boostId + '.json', boostOrder);
+        try { await notifyAdmins(env, f, 'Hashpower boost needs review — ' + boostId, 'The NOWPayments amount did not match the hashpower boost order for ' + boostOrder.email + '.'); } catch (e) { }
+        return [200, { ok: true, review: true }];
+      }
+      const approval = await __x.approveBoost(env, store, boostOrder, pid);
+      if (!approval.ok) {
+        boostOrder.status = 'review'; boostOrder.note = approval.reason; boostOrder.paymentId = pid;
+        await store.put('hpboost/' + boostId + '.json', boostOrder);
+        try { await notifyAdmins(env, f, 'Hashpower boost requires review — ' + boostId, approval.reason); } catch (e) { }
+        return [200, { ok: true, review: true }];
+      }
+      try {
+        await mailSend(env, f, boostOrder.email, 'Hashpower boost payment confirmed — Super Intelligence',
+          'Your USD ' + Number(boostOrder.usd).toFixed(2) + ' hashpower boost has been verified. Added hashpower: +' + Number(boostOrder.power).toFixed(2) + 'x to the ' + boostOrder.kind + ' lane.\n\n' +
+          Number(boostOrder.tokens).toLocaleString('en-US') + ' SIT are queued in your minting wallet and will be credited after your next ' + boostOrder.kind + ' session ends or is stopped. Token reference used: USD 0.01 per SIT, internal pre-list reference only; this is not a listed-market price.\n\nSuper Intelligence');
+      } catch (e) { }
+      try { await notifyAdmins(env, f, 'Hashpower boost paid — ' + boostId, boostOrder.email + ' paid USD ' + Number(boostOrder.usd).toFixed(2) + '. +' + Number(boostOrder.power).toFixed(2) + 'x hashpower is active for the next session; ' + Number(boostOrder.tokens).toLocaleString('en-US') + ' SIT awaits session settlement.'); } catch (e) { }
+      return [200, { ok: true, status: 'approved', order: boostId, hashpowerAdded: boostOrder.power, tokensPending: boostOrder.tokens }];
+    }
+    if ((status === 'failed' || status === 'expired') && boostOrder.status === 'awaiting') {
+      boostOrder.status = status; boostOrder.paymentId = pid; await store.put('hpboost/' + boostId + '.json', boostOrder);
+    }
+    return [200, { ok: true, status }];
+  }
   const s = await tkLoad(env, store), o = s.orders.find(x => x.id === String(pay.order_id));
   if (!o || o.chain !== 'NOWPAY') return [200, { ok: true, ignored: 'unknown order' }];
   const now = Date.now(), st = String(pay.payment_status || ''); o.np = { pid, status: st, sig: sigOk, paid: Number(pay.actually_paid) || 0, at: now };
@@ -1888,7 +2094,7 @@ let __schemaDone = false;
 async function ensureSchema(env) { if (__schemaDone || !env.DB) return; try { await env.DB.batch(["CREATE TABLE IF NOT EXISTS pos (id INTEGER PRIMARY KEY AUTOINCREMENT, robot TEXT NOT NULL, sym TEXT NOT NULL, d INTEGER NOT NULL, e REAL NOT NULL, sd REAL NOT NULL, sl REAL NOT NULL, tp REAL NOT NULL, t INTEGER NOT NULL, why TEXT, bars INTEGER DEFAULT 0)","CREATE TABLE IF NOT EXISTS trades (id INTEGER PRIMARY KEY AUTOINCREMENT, robot TEXT NOT NULL, sym TEXT NOT NULL, d INTEGER NOT NULL, e REAL, x REAL, r REAL NOT NULL, why TEXT, t0 INTEGER, t1 INTEGER NOT NULL)","CREATE INDEX IF NOT EXISTS tr_robot ON trades(robot, t1)","CREATE TABLE IF NOT EXISTS kv (k TEXT PRIMARY KEY, v TEXT)","CREATE TABLE IF NOT EXISTS users(id TEXT PRIMARY KEY, email TEXT UNIQUE, name TEXT, provider TEXT, pass_hash TEXT, ref TEXT, role TEXT DEFAULT 'client', created_at INTEGER)","CREATE TABLE IF NOT EXISTS memory(uid TEXT, mk TEXT, val TEXT, updated_at INTEGER, PRIMARY KEY(uid, mk))","CREATE TABLE IF NOT EXISTS tok_balances(uid TEXT PRIMARY KEY, tokens REAL DEFAULT 0, staked REAL DEFAULT 0, pending_reflection REAL DEFAULT 0, updated_at INTEGER)","CREATE TABLE IF NOT EXISTS tok_orders(id TEXT PRIMARY KEY, uid TEXT, usd REAL, tokens REAL, chain TEXT, tx_hash TEXT, status TEXT DEFAULT 'pending', created_at INTEGER, decided_at INTEGER)","CREATE TABLE IF NOT EXISTS tok_transfers(id TEXT PRIMARY KEY, from_uid TEXT, to_uid TEXT, amount REAL, tax REAL, created_at INTEGER)","CREATE TABLE IF NOT EXISTS p2p_escrow(id TEXT PRIMARY KEY, seller TEXT, buyer TEXT, asset TEXT, amount REAL, price_usd REAL, status TEXT DEFAULT 'open', created_at INTEGER, updated_at INTEGER)"].map(q => env.DB.prepare(q))); __schemaDone = true; } catch (e) { console.error('schema', e && e.message); }
   if (!env.SESSION_SECRET && !__sec && env.DB) { try { let r = await env.DB.prepare('SELECT v FROM kv WHERE k=?').bind('sess-secret').first(); if (!r) { const b = crypto.getRandomValues(new Uint8Array(32)); const v = Array.from(b, x => x.toString(16).padStart(2, '0')).join(''); await env.DB.prepare('INSERT OR IGNORE INTO kv(k,v) VALUES(?,?)').bind('sess-secret', v).run(); r = await env.DB.prepare('SELECT v FROM kv WHERE k=?').bind('sess-secret').first(); } __sec = r && r.v || ''; } catch (e) { console.error('secret', e && e.message); } } }
 export default {
-  async scheduled(ev, env, ctx) { await ensureSchema(env); ctx.waitUntil(agTick(env).catch(e => console.error('agents', e && e.message))); ctx.waitUntil(__eng.tick(env, (u, o) => fetch(u, o)).catch(e => console.error('engine', e && e.message))); },
+  async scheduled(ev, env, ctx) { await ensureSchema(env); ctx.waitUntil(agTick(env).catch(e => console.error('agents', e && e.message))); ctx.waitUntil(__eng.tick(env, (u, o) => fetch(u, o)).catch(e => console.error('engine', e && e.message))); ctx.waitUntil(__x.mineTick(env).catch(e => console.error('mining settlement', e && e.message))); },
   async fetch(req, env) { await ensureSchema(env);
     const url = new URL(req.url);
     try {
