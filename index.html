@@ -2791,7 +2791,6 @@ function stakeRow(x,i){return '<div class="panel pt-st" data-i="'+i+'"><div clas
 VIEWS_.stake=()=>{dayReset();const sc=scale();return '<div><h1>Staking</h1><p class="muted">Lock points for a daily bonus. Points are platform credit worth $1 each, and staking here is for education. The bonus is not guaranteed and can change.</p></div>'+
  '<div class="panel"><div class="row sb"><b>Balance</b><b>'+f2(P.bal)+' pts</b></div><label>Amount (min 100, max '+MEMCAP.toLocaleString()+')<input id="stAmt" type="number" min="100" value="'+sel.amt+'"></label><label>Lock for<select id="stDays">'+DAYS.map(d=>'<option '+(d===sel.days?'selected':'')+' value="'+d+'">'+d+' days</option>').join('')+'</select></label><div class="small muted" id="stPrev"></div><div class="row" style="gap:8px;flex-wrap:wrap;margin-top:8px"><button class="btn pri" data-act="dostake">Stake points</button></div></div>'+
  '<div class="panel"><b>Rate table (% per day, simple, not compounding)</b><div class="tw"><table><thead><tr><th>Points</th>'+DAYS.map(d=>'<th>'+d+'d</th>').join('')+'</tr></thead><tbody>'+BANDS.map((b,i)=>'<tr><td>'+b[0].toLocaleString()+(b[1]<1e11?'–'+b[1].toLocaleString():'+')+'</td>'+RATES[i].map(r=>'<td>'+r+'</td>').join('')+'</tr>').join('')+'</tbody></table></div><div class="small muted">Daily rewards budget '+BUDGET.toLocaleString()+' pts. Demand now '+f2(demand())+' pts/day. Rates are scaled to '+Math.round(sc*100)+'% when demand passes the budget.</div></div>'+
- '<div class="panel"><b>Demo speed</b><div class="row" style="gap:6px;flex-wrap:wrap;margin-top:6px">'+[[1,'Real time'],[3600,'1 sec = 1 hour'],[86400,'1 sec = 1 day']].map(s=>'<button class="btn sm '+(SPEED===s[0]?'pri':'')+'" data-act="stspeed" data-v="'+s[0]+'">'+s[1]+'</button>').join('')+'</div><div class="small muted">Only for this preview, so you can watch points grow.</div></div>'+
  (P.stakes.length?P.stakes.map(stakeRow).join(''):'<div class="panel muted">No active stakes yet.</div>')+
  '<div class="panel"><h3>How staking works</h3><ul class="clean"><li>You lock points for a set time. A daily bonus builds up in points, shown ticking above.</li><li>Unstaking early forfeits the unpaid bonus and costs a penalty: 10% of the stake before 25% of the time, 5% before 75%, 2% after.</li><li>Penalties go to the community reserve.</li><li>Rates can be changed by admin and are paid from a limited budget.</li></ul></div>'};
 function tickStake(){document.querySelectorAll('.pt-st').forEach(el=>{const i=+el.dataset.i,x=P.stakes[i];if(!x)return;const acc=stakeAcc(x),fr=Math.min((Date.now()-x.t0)/864e5*SPEED/x.days,1),r=rateOf(x.amt,x.days);
@@ -3226,7 +3225,7 @@ const C={ /* key:[pattern or SIT:mode, hue, shape, speed, [script]] */
  profile:['ring',250,'circle',.7,['Keeping your details safe.']],
  notifs:['rain',220,'circle',.8,['New alerts arrive here.']]};
 const hash=s=>{let h=7;for(let i=0;i<s.length;i++)h=(h*31+s.charCodeAt(i))>>>0;return h};
-const SKIP=['indicators','eaapp','terminals','agents','aihub','opt2','commlog','agentlive','disclaimer'];
+const SKIP=['stakegauges','indicators','eaapp','terminals','agents','aihub','opt2','commlog','agentlive','disclaimer','mining','minting','livestats'];
 const HID='si_term_hide';let hid={};try{hid=JSON.parse(localStorage.getItem(HID))||{}}catch(e){}
 function cfgFor(k){const h=hash(k),c=C[k];if(c){return{sit:c[0].startsWith('SIT:')?c[0].slice(4):null,hue:c[1],c:{pat:c[0],hue:c[1],shape:c[2],n:22,speed:c[3],script:c[4]}}}
  const lab=(window.LBLX&&window.LBLX[k])||k.replace(/^a-/,'');return{sit:null,hue:h%360,c:{pat:PATS[h%PATS.length],hue:h%360,shape:SHP[(h>>3)%4],n:18+h%8,speed:.8+(h%7)/10,script:[k.startsWith('a-')?'Audit agent: logging changes on '+lab+'.':'Agents are preparing '+lab+'.','Checking data and permissions.','Illustration only. Live data needs the connected server.']}}}
@@ -4241,7 +4240,7 @@ V.presale=()=>{const p=priceNow();return head('Super Intelligence token: presale
 '<div class="grid" style="margin-top:10px;grid-template-columns:repeat(auto-fit,minmax(280px,1fr))"><div class="panel"><h3>Buy SIT</h3><label>Amount in USD (crypto equivalent)<input id="pre-usd" type="number" min="10" value="100" oninput="window.SIQUOTE&&SIQUOTE()"></label><label>Pay with<select id="pre-coin"><option>USDT (TRC20)</option><option>USDT (ERC20)</option><option>BTC</option><option>ETH</option><option>SOL</option></select></label><div class="kv small" id="pre-q" style="margin:8px 0"></div><button class="btn pri" data-act="preorder">Create order</button><p class="small muted">You will see the admin’s wallet address, send the crypto, then paste the transaction hash. Tokens are credited only after an admin confirms the payment. Prices shown in USD; use the ZAR button for rands.</p><div id="pre-ord"></div></div>'+
 '<div class="panel"><h3>Price curve</h3><canvas id="ps-cv" style="width:100%;height:150px"></canvas><div class="small muted">Formula: P(s) = $0.01 + $0.000000004 × s. Cost to buy from s0 to s1 = 0.01·(s1−s0) + 2·10⁻⁹·(s1²−s0²). The more sold, the higher the next price.</div></div></div>'+
 '<div class="panel" style="margin-top:10px"><h3>Convert points to SIT</h3><p class="small muted">Platform points convert at $1 = 1 point, 2% conversion tax. Cap 500 SIT a day. Points must have been earned by studying.</p><div class="row" style="gap:6px"><input id="pre-pts" type="number" value="10" min="1" style="width:90px"><button class="btn sm" data-act="preconv">Convert points</button></div></div>'+
-'<div class="panel" style="margin-top:10px"><h3>Tokenomics (supply 100,000,000 SIT)</h3><div style="display:flex;flex-wrap:wrap;gap:14px;align-items:center"><canvas id="ps-pie" width="180" height="180" style="width:180px;height:180px"></canvas><div class="small" style="min-width:220px">'+ALLOC.map(a=>'<div><span style="display:inline-block;width:10px;height:10px;background:'+a[2]+';border-radius:2px"></span> '+a[0]+': <b>'+a[1]+'%</b> ('+num(TOT*a[1]/100,0)+')</div>').join('')+'</div></div>'+
+'<div class="panel" style="margin-top:10px"><h3>Tokenomics (supply 22,000,000 SIT)</h3><div style="display:flex;flex-wrap:wrap;gap:14px;align-items:center"><canvas id="ps-pie" width="180" height="180" style="width:180px;height:180px"></canvas><div class="small" style="min-width:220px">'+ALLOC.map(a=>'<div><span style="display:inline-block;width:10px;height:10px;background:'+a[2]+';border-radius:2px"></span> '+a[0]+': <b>'+a[1]+'%</b> ('+num(TOT*a[1]/100,0)+')</div>').join('')+'</div></div>'+
 '<table class="tbl" style="margin-top:10px"><tr><th>Tax</th><th>Rate</th><th>Where it goes</th></tr><tr><td>Buy</td><td>'+TAX.buy*100+'%</td><td rowspan="4" class="small">Reflection to all holders 40% · liquidity and reserves 25% · marketing 15% · agent buy-backs 20%</td></tr><tr><td>Sell</td><td>'+TAX.sell*100+'%</td></tr><tr><td>Transfer</td><td>'+TAX.xfer*100+'%</td></tr><tr><td>Conversion</td><td>'+TAX.conv*100+'%</td></tr></table><div class="small muted">Reflection: every taxed buy adds to a per-token reward index, so each holder’s balance grows by (balance × change in index). Supply and demand: price follows tokens sold; taxes lower what a buyer receives and feed the reserves.</div></div>'+
 '<div class="panel" style="margin-top:10px"><h3>Roadmap</h3>'+roadmap.map(r=>'<div style="border-left:3px solid #4DA3FF;padding:2px 10px;margin:8px 0"><b>'+r[0]+'</b><div class="small">'+r[1]+'</div></div>').join('')+'</div>'+
 '<div class="panel" style="margin-top:10px"><h3>Live feed</h3><div class="ptlog" id="ps-feed" style="max-height:200px;overflow:auto"></div></div>'+NOTE};
@@ -4407,7 +4406,7 @@ V.launch=()=>{const t=T(),p=window.SITOK?SITOK.price():P0,stk1000=1000*.0012;ret
 '<div style="height:12px;background:#0007;border-radius:8px;overflow:hidden;margin-top:10px"><div id="ln-bar" style="height:100%;width:'+Math.max(.3,t.sold/PRE*100)+'%;background:linear-gradient(90deg,#4DA3FF,#2BD576)"></div></div><div class="small muted" style="margin-top:4px">Price rises with every token sold: from $0.01 to $0.05 across 10,000,000 presale tokens.</div></section>'+
 '<div class="ln-steps"><div class="panel"><span class="n">1</span><h3>Learn</h3><p class="small muted">Eight crypto lessons, from what a blockchain is to creating your own token. Pass each quiz to earn 25 SIT.</p></div><div class="panel"><span class="n">2</span><h3>Buy</h3><p class="small muted">Send crypto (USDT, BTC, ETH or SOL), paste the transaction hash, and an admin confirms. The token amount comes from the live price curve.</p></div><div class="panel"><span class="n">3</span><h3>Stake and trade</h3><p class="small muted">Presale buyers stake for 0.12% a day (1,000 SIT earns '+stk1000.toFixed(1)+' SIT a day). Agents make steady buy-backs and you can see them live.</p></div></div>'+
 '<div class="grid" style="margin-top:10px;grid-template-columns:repeat(auto-fit,minmax(290px,1fr))"><div class="panel"><h3>Price curve</h3><canvas id="ln-cv" style="width:100%;height:150px"></canvas><div class="small muted">P(s) = $0.01 + $0.000000004 × tokens sold. Gold dot = where we are now.</div></div><div class="panel"><div class="row sb"><h3 style="margin:0">Live candles</h3><span class="pill good">LIVE</span></div><canvas id="ln-cc" style="width:100%;height:150px"></canvas><div class="small muted">One-minute candles from every presale and agent buy.</div></div></div>'+
-'<div class="panel" style="margin-top:10px"><h3>Tokenomics: 100,000,000 SIT</h3><div style="display:flex;flex-wrap:wrap;gap:14px;align-items:center"><canvas id="ln-pie" width="180" height="180" style="width:180px;height:180px"></canvas><div class="small" style="min-width:220px">'+ALLOC.map(a=>'<div><span style="display:inline-block;width:10px;height:10px;background:'+a[2]+';border-radius:2px"></span> '+a[0]+': <b>'+a[1]+'%</b></div>').join('')+'</div></div><table class="tbl" style="margin-top:10px"><tr><th>Tax</th><th>Rate</th></tr><tr><td>Buy</td><td>3%</td></tr><tr><td>Sell</td><td>5%</td></tr><tr><td>Transfer</td><td>1%</td></tr><tr><td>Conversion (points to SIT)</td><td>2%</td></tr></table><p class="small muted">Every tax is split: 40% reflection to all holders by balance, 25% liquidity and reserves, 15% marketing, 20% agent buy-backs. Reflection means your balance grows when others trade, without you doing anything.</p></div>'+
+'<div class="panel" style="margin-top:10px"><h3>Tokenomics: 22,000,000 SIT</h3><div style="display:flex;flex-wrap:wrap;gap:14px;align-items:center"><canvas id="ln-pie" width="180" height="180" style="width:180px;height:180px"></canvas><div class="small" style="min-width:220px">'+ALLOC.map(a=>'<div><span style="display:inline-block;width:10px;height:10px;background:'+a[2]+';border-radius:2px"></span> '+a[0]+': <b>'+a[1]+'%</b></div>').join('')+'</div></div><table class="tbl" style="margin-top:10px"><tr><th>Tax</th><th>Rate</th></tr><tr><td>Buy</td><td>3%</td></tr><tr><td>Sell</td><td>5%</td></tr><tr><td>Transfer</td><td>1%</td></tr><tr><td>Conversion (points to SIT)</td><td>2%</td></tr></table><p class="small muted">Every tax is split: 40% reflection to all holders by balance, 25% liquidity and reserves, 15% marketing, 20% agent buy-backs. Reflection means your balance grows when others trade, without you doing anything.</p></div>'+
 '<div class="panel" style="margin-top:10px"><h3>Roadmap</h3>'+[['Now to 31 Dec 2026','Internal presale for early holders, admin-confirmed crypto orders, staking and agent buy-backs.'],['Q1 2027','Independent contract audit, legal opinion, testnet, whitelist and KYC.'],['Q1–Q2 2027','Mainnet launch (Base is the planned network), verified contract, locked liquidity, claim page.'],['Q2 2027','Exchange opens to buyers, sells after vetting, bot tap and public API.'],['H2 2027','Courses and tasks pay SIT, institutional courses, governance votes.']].map(r=>'<div style="border-left:3px solid #4DA3FF;padding:2px 10px;margin:8px 0"><b>'+r[0]+'</b><div class="small">'+r[1]+'</div></div>').join('')+'</div>'+
 '<div class="panel" style="margin-top:10px"><h3>Live feed: agents and buyers</h3><div class="ptlog" id="ln-feed" style="max-height:200px;overflow:auto"></div></div>'+
 '<div class="panel" style="margin-top:10px"><h3>Questions</h3><div class="small"><b>Is SIT on a blockchain today?</b> No. During the internal phase balances sit on the platform ledger. After audit and launch they can be claimed on the chosen network.<br><br><b>Can I sell now?</b> You can place a sell order; sells open after vetting and launch.<br><br><b>Is staking guaranteed?</b> No. The rate is 0.12% a day from a capped staking pool and can change.<br><br><b>Who confirms payments?</b> An admin checks the transaction hash before tokens are credited.</div></div>'+
@@ -5340,7 +5339,7 @@ document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest
   return '<section class="ex37" id="ex37"><div class="small" style="letter-spacing:.12em;color:#f5d38a">HOW POINTS AND SIT WORK</div><h2>Loyalty points and the Super Intelligence token</h2><div class="g">'+
   '<div class="k"><b>🎁 Points are loyalty points</b><p>Like retail loyalty points, you earn points on this site for taking part: learning, completing lessons and tests, and interacting. Points are platform credit, $1 = 1 point. They are not money, not a security and not a token.</p></div>'+
   '<div class="k"><b>🪙 SIT is an educational community token</b><p>The Super Intelligence token (SIT) is a community token that will launch on a blockchain in the future. Until then it lives on an internal ledger that you can see on the Chain ledger page. It is not listed or tradable outside this site yet.</p></div>'+
-  '<div class="k"><b>⚖️ Tokenomics</b><p>Total supply 100,000,000 SIT. '+(tx?tx+'. ':'')+(sp?'Tax split: '+sp+'. ':'')+'Every movement is recorded on the internal ledger so supply and balances always add up.</p></div>'+
+  '<div class="k"><b>⚖️ Tokenomics</b><p>Total supply 22,000,000 SIT. '+(tx?tx+'. ':'')+(sp?'Tax split: '+sp+'. ':'')+'Every movement is recorded on the internal ledger so supply and balances always add up.</p></div>'+
   '<div class="k"><b>🤖 Agents do real tasks</b><p>Platform agents are given points and SIT to run real jobs, such as scanning markets, posting signals, answering questions and handling support. Each agent has its own balance, wallet, transactions and activity log on the Agents page.</p></div>'+
   '<div class="k"><b>📈 Activity</b><p>Counters at the top of the page show real balances and staking figures as they move. Points staking earnings are an estimate; SIT staking accrues on the ledger.</p></div></div><div class="fine small muted" style="margin-top:10px">Education and community only. Not financial advice. No profit is guaranteed and the token has no promised value.</div></section>'}
  function putEx(){const o0=document.getElementById('ex37');o0&&o0.remove();return;const m=document.querySelector('main');if(!m)return;const home=!S.role&&S.page==='home',ov=S.role==='client'&&S.tab==='overview';const o=document.getElementById('ex37');if(!home&&!ov){o&&o.remove();return}if(o)return;const l=document.getElementById('lk35'),d=document.createElement('div');d.innerHTML=exHtml();l&&l.parentNode===m?l.after(d.firstChild):m.appendChild(d.firstChild)}
@@ -5362,7 +5361,7 @@ const SIU=window.SIU={
  P(){try{return SIPTS()}catch(e){return{bal:0,ledger:[],stakes:[],res:{member:0,agent:0,reward:0},today:{}}}},
  bal(){return +this.P().bal||0},
  local(){try{return SIPSTK.stk()}catch(e){return 0}},
- staked(){const w=SI.WL&&SI.WL.w;return this.local()+(w?Math.max(0,Number(w.staked)||0):0)},
+ staked(){return this.local()},
  acc(){try{return SIPSTK.acc()}catch(e){return 0}},
  perDay(){try{return SIPSTK.perDay()}catch(e){return 0}},
  sit(){const n=performance.now();if(this._c&&n-this._c<250)return this._v;let v={tok:0,stk:0,rew:0};try{const m=(SITOK.state()||{}).me||{};v={tok:+m.tok||0,stk:+m.stk||0,rew:+m.rew||0}}catch(e){}this._c=n;this._v=v;return v}
@@ -5371,7 +5370,7 @@ let lastLocal=-1;
 setInterval(()=>{if(S.role!=='client'||!xapi)return;const n=SIU.local();if(n!==lastLocal){lastLocal=n;xapi('pstk',{n})}},8000);
 
 /* ---------- shared live feeds ---------- */
-const FEED={comm:null,pulse:null,tc:0,tp:0,rate:0,ev:[]};
+const FEED=window.__FEED38={comm:null,pulse:null,tc:0,tp:0,rate:0,ev:[]};
 async function pullComm(){try{const r=await fetch('/api/x?a=comm');if(r.ok){FEED.comm=await r.json();FEED.tc=performance.now()}}catch(e){}}
 async function pullPulse(){try{const r=await fetch('/api/x?a=pulse');if(!r.ok)return;const j=await r.json(),now=performance.now();
  if(FEED.pulse){const dt=(now-FEED.tp)/1000;if(dt>2)FEED.rate=Math.max(0,((j.reserve||0)-(FEED.pulse.reserve||0))/dt)}
@@ -5429,7 +5428,7 @@ function val(k){const now=performance.now(),cm=(FEED.comm&&FEED.comm.points&&FEE
  case'onl':return pu?pu.online:0;case'agn':return pu?pu.agents:0;case'mem':return cm?cm.points.members:0}
  return 0}
 let lastP=0;
-function frame(t){requestAnimationFrame(frame);if(t-lastP<33)return;lastP=t;const el=build();if(!el)return;
+function frame(t){requestAnimationFrame(frame);if(window.__off38||t-lastP<33)return;lastP=t;const el=build();if(!el)return;
  el.querySelectorAll('b[data-k]').forEach(b=>{const k=b.dataset.k;const s=k==='tm'?tmText():f(val(k),+b.dataset.d||0);if(b.textContent!==s)b.textContent=s});
  const tm=el.querySelector('[data-k=tm]');if(tm)tm.textContent=tmText()}
 /* the 'tm' chip has no data-d, so give it its own element */
@@ -5479,7 +5478,7 @@ VW.agentlive=()=>{setTimeout(()=>{loadAgents();try{SIUI.initTerms()}catch(e){}},
 function discHtml(){return '<div><h1>Disclaimer</h1><p class="muted">Please read this before you use Super Intelligence.</p></div>'+
  '<div class="panel"><h3>Education only, not advice</h3><p class="small">Everything on this site is for education and information. Nothing is financial, investment, legal or tax advice. Trading forex, crypto and other markets carries a high risk of loss and you can lose all your capital. No profit, funding result or return is guaranteed. Past or simulated results do not predict future results. Challenges and competitions are challenges, not promises.</p></div>'+
  '<div class="panel"><h3>Points are loyalty points</h3><p class="small">Points reward you for taking part, the way retail loyalty points do: learning, finishing lessons and tests, staying active and interacting. They are platform credit worth $1 per point on this site. They are not money, not a deposit, not a security and not a token. Staking points is an educational feature and any bonus is not guaranteed and can change.</p></div>'+
- '<div class="panel"><h3>Super Intelligence token (SIT)</h3><p class="small">SIT is an educational community token. It is not yet on a public blockchain. Until it launches, it exists only on this site\'s internal ledger, which you can inspect on the ledger pages. It has no promised value, no guaranteed market and may never be listed. Do not buy SIT expecting a profit. Total supply is 100,000,000 SIT and every movement is recorded on the internal ledger so supply and balances add up.</p></div>'+
+ '<div class="panel"><h3>Super Intelligence token (SIT)</h3><p class="small">SIT is an educational community token. It is not yet on a public blockchain. Until it launches, it exists only on this site\'s internal ledger, which you can inspect on the ledger pages. It has no promised value, no guaranteed market and may never be listed. Do not buy SIT expecting a profit. Total supply is 22,000,000 SIT and every movement is recorded on the internal ledger so supply and balances add up.</p></div>'+
  '<div class="panel"><h3>Agents</h3><p class="small">Agents are software programs that perform tasks and use platform credit on the internal ledger. Balances you see for them are internal platform balances, not customer funds.</p></div>'+
  '<div class="panel"><h3>Referral links and partners</h3><p class="small">Links to brokers and prop firms (including Deriv and Atlas Funded) are referral links. We may earn a commission if you sign up. Those firms set their own prices, rules and payouts, and we do not control them.</p></div>'+
  '<div class="panel"><h3>Payments</h3><p class="small">Subscriptions and payments are processed by NOWPayments. Access is activated after the payment is confirmed.</p></div>'+
@@ -5564,6 +5563,151 @@ Object.assign(EXT,{skin(){open()},skx39(){const o=document.getElementById('sk39'
  skp39(v){apply(v||'');const o=document.getElementById('sk39');if(o){o.remove();open()}try{toast((SK.find(x=>x[0]===(v||''))||SK[0])[1]+' skin on')}catch(e){}},
  skm39(v){setMode(v);const o=document.getElementById('sk39');if(o){o.remove();open()}}});
 const th=EXT.theme;EXT.theme=function(){th&&th.apply(this,arguments);try{localStorage.setItem('si_mode',document.documentElement.dataset.theme||'auto')}catch(e){}};
+})();
+</script>
+<script>
+/* ===== r40: Mine points + Mint SIT (free 24h sessions), swap, 4-line live bar, Mining / Minting / Live stats pages, banners ===== */
+(function(){
+'use strict';
+const SI=window.SI2||{},VW=window.VIEWS||VIEWS,xapi=SI.xapi,FEED=window.__FEED38||{comm:null,pulse:null,ev:[]},SIU=window.SIU;
+window.__off38=1;
+const MS=864e5;
+const f=(n,d)=>Number(n||0).toLocaleString('en-US',{minimumFractionDigits:d,maximumFractionDigits:d});
+const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const say=t=>{try{toast(t)}catch(e){}};
+const hms=ms=>{const s=Math.max(0,Math.ceil(ms/1000));return String(Math.floor(s/3600)).padStart(2,'0')+':'+String(Math.floor(s/60)%60).padStart(2,'0')+':'+String(s%60).padStart(2,'0')};
+
+/* ---------- my mining state (server) ---------- */
+const M={d:null,off:0,at:0,busy:false};
+async function pullM(){if(S.role!=='client'||!xapi||M.busy)return;M.busy=true;const r=await xapi('mstate');M.busy=false;if(r&&r.mine){M.d=r;M.off=r.now-Date.now();M.at=performance.now();FEED.mt=r.tot;FEED.mtAt=performance.now()}}
+setInterval(pullM,15000);setInterval(()=>{if(S.role==='client'&&!M.d)pullM()},3000);
+const srvNow=()=>Date.now()+M.off;
+function sess(k){const q=M.d&&M.d.mine&&M.d.mine[k];if(!q)return{on:false,frac:0,left:0,acc:0};const now=srvNow(),on=q.end>now&&!q.paid;return{on,frac:Math.max(0,Math.min(1,(now-q.start)/MS)),left:q.end-now,acc:on?(now-q.start)/MS*q.reward:0,q}}
+/* community totals: use the newest of comm.mining (30 s) and mstate.tot (15 s) */
+function tot(){const a=FEED.comm&&FEED.comm.mining,b=FEED.mt;if(a&&b)return (FEED.mtAt>(FEED.tc||0))?b:a;return b||a||null}
+const totAt=()=>{const a=FEED.comm&&FEED.comm.mining,b=FEED.mt;return (a&&b)?(FEED.mtAt>(FEED.tc||0)?FEED.mtAt:FEED.tc):(b?FEED.mtAt:FEED.tc)||performance.now()};
+
+/* ---------- value feed for the bar and pages ---------- */
+const T0=performance.now();
+function val(k){const now=performance.now(),sec=(now-T0)/1000,t=tot(),dt=t?(now-totAt())/1000:0,cm=FEED.comm,pu=FEED.pulse,sw=t&&t.swap;
+ switch(k){
+ case'wbal':return M.d?M.d.bal:(SI.WL&&SI.WL.w?+SI.WL.w.bal||0:0);
+ case'spts':return SIU.bal();
+ case'myM':{const s=sess('pts');return ((M.d&&M.d.mine.tp)||0)+s.acc}
+ case'myS':{const s=sess('sit');return ((M.d&&M.d.mine.ts)||0)+s.acc}
+ case'sit':{const s=SIU.sit(),srv=M.d?M.d.sit:0;return Math.max(s.tok+s.stk,srv)}
+ case'tm':return 0;
+ case'cM':return t?t.points.mined+t.points.inProgress+t.points.miners*t.points.rate/86400*dt:0;
+ case'cS':return t?t.sit.minted+t.sit.inProgress+t.sit.minters*t.sit.rate/86400*dt:0;
+ case'miners':return t?t.points.miners:0;case'minters':return t?t.sit.minters:0;
+ case'swp':return sw?sw.price:(M.d?M.d.swapPx:100);
+ case'refl':return t?t.sit.reflection:0;case'swn':return sw?sw.pts:0;
+ case'stk':return SIU.staked();case'bon':return SIU.acc();
+ case'cst':return cm?cm.points.staked:0;
+ case'ast':return pu&&pu.agStk?pu.agStk.pts:0;case'asit':return pu&&pu.agStk?pu.agStk.sit:0;
+ case'prs':return pu?(pu.reserve||0)+(FEED.rate||0)*((now-(FEED.tp||now))/1000):0;
+ case'srs':{const p=pu&&pu.sitPools;return p?Object.values(p).reduce((a,b)=>a+(+b||0),0):0}
+ case'onl':return pu?pu.online:0;case'agn':return pu?pu.agents:0;case'blk':return pu?pu.chain:0;
+ case'mem':return cm?cm.points.members:0;case'sub':return cm?cm.subs:0;
+ case'csit':return cm?cm.sit.staked:0;case'cbal':return cm?cm.points.balance:0;
+ case'sup':return 22000000;case'left':return 22000000-val('cS');case'pct':return val('cS')/22000000*100;case'aM':return t?t.points.agents:0;case'aS':return t?t.sit.agents:0}
+ return 0}
+const BTN=k=>{const s=sess(k);return s.on?'<span class="mb40 on" data-k="btn_'+k+'">'+(k==='pts'?'⛏ ':'◈ ')+hms(s.left)+'</span>':'<button class="mb40" data-act="mine40" data-v="'+k+'">'+(k==='pts'?'⛏ MINE POINTS 24h':'◈ MINT SIT 24h')+'</button>'};
+const C=(l,c,k,d)=>['<span class="ch40 '+c+'"><i>'+l+'</i><b data-k="'+k+'" data-d="'+d+'">0</b></span>'];
+const ROWS={
+ m:[[C('WALLET PTS','c1','wbal',3),C('MINED BY ME','c3','myM',6),C('MINTED BY ME SIT','c4','myS',8),C('MY SIT','c4','sit',6),C('STAKED PTS','c2','stk',3),C('BONUS est','c3','bon',8)],
+    [C('TOTAL MINED PTS','c1','cM',4),C('TOTAL MINTED SIT','c4','cS',6),C('MINING NOW','c7','miners',0),C('MINTING NOW','c6','minters',0),C('1 SIT = PTS','c1','swp',4),C('REFLECTED SIT','c3','refl',6),C('SIT SUPPLY','c1','sup',0),C('LEFT TO MINT','c2','left',4)],
+    [C('COMMUNITY STAKED','c2','cst',3),C('AGENTS STAKED','c7','ast',2),C('POINTS RESERVE','c5','prs',4),C('SIT RESERVE $','c4','srs',4),C('ONLINE','c6','onl',0),C('AGENTS','c7','agn',0),C('BLOCK','c3','blk',0)]],
+ g:[[C('TOTAL MINED PTS','c1','cM',4),C('TOTAL MINTED SIT','c4','cS',6),C('MINING NOW','c7','miners',0),C('MINTING NOW','c6','minters',0)],
+    [C('1 SIT = PTS','c1','swp',4),C('REFLECTED SIT','c3','refl',6),C('SIT SUPPLY','c1','sup',0),C('LEFT TO MINT','c2','left',4),C('COMMUNITY STAKED','c2','cst',3),C('AGENTS STAKED','c7','ast',2)],
+    [C('POINTS RESERVE','c5','prs',4),C('SIT RESERVE $','c4','srs',4),C('ONLINE','c6','onl',0),C('MEMBERS','c3','mem',0),C('AGENTS','c7','agn',0),C('BLOCK','c3','blk',0)]]};
+const css=document.createElement('style');css.textContent='#live40{position:sticky;top:0;z-index:300;background:#070b12;border-bottom:1px solid rgba(255,255,255,.18);padding:4px 6px 0;font:10px/14px ui-monospace,Menlo,Consolas,monospace;color:#cbd5e1;isolation:isolate}'+
+'#mbtn40{display:flex;gap:4px;flex:none}.mb40{white-space:nowrap}#live40 .r{display:flex;align-items:flex-start;gap:4px;overflow-x:auto;scrollbar-width:none;margin-bottom:4px}#live40 .r::-webkit-scrollbar{display:none}'+
+'.ch40{flex:none;border:1px solid currentColor;border-radius:7px;padding:1px 6px;background:rgba(255,255,255,.04);white-space:nowrap}.ch40 i{font-style:normal;opacity:.7;margin-right:5px;font-size:9px}.ch40 b{font-weight:700}'+
+'#live40 .tk{overflow:hidden;white-space:nowrap;height:16px;border-top:1px dashed rgba(255,255,255,.2);margin:0 -6px;padding:1px 0;background:#04070c}#live40 .tk>div{display:inline-block;white-space:nowrap;animation:tk40 60s linear infinite}#live40 .tk span{margin-right:26px}@keyframes tk40{from{transform:translateX(412px)}to{transform:translateX(-100%)}}'+
+'.mb40{flex:none;border:1px solid #34d399;color:#34d399;background:rgba(52,211,153,.12);border-radius:7px;padding:1px 8px;font:700 10px ui-monospace,monospace;cursor:pointer}.mb40.on{border-color:#38bdf8;color:#38bdf8;cursor:default;display:inline-block}.mb40+.mb40,.mb40+.ch40{margin-left:0}'+
+'.c1{color:#f5d38a}.c2{color:#38bdf8}.c3{color:#34d399}.c4{color:#c084fc}.c5{color:#fb7185}.c6{color:#fb923c}.c7{color:#a3e635}'+
+'.top{top:var(--l40h,64px)!important;z-index:250!important}#live38{display:none!important}'+
+'.bn40{border:1px solid rgba(255,255,255,.16);border-radius:14px;padding:12px;margin:10px 0;display:flex;gap:10px;align-items:center;flex-wrap:wrap;background:linear-gradient(120deg,rgba(56,189,248,.14),rgba(52,211,153,.12))}.bn40 b{flex:1 1 180px}.bn40 .btn{flex:none}'+
+'.mg40{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px;margin:10px 0}.mg40>div{border:1px solid currentColor;border-radius:12px;padding:8px 10px;background:rgba(255,255,255,.03)}.mg40 .k{font-size:11px;opacity:.75;color:inherit}.mg40 .v{font:700 17px ui-monospace,monospace;word-break:break-all}'+
+'.pg40{height:10px;border-radius:6px;background:rgba(255,255,255,.12);overflow:hidden;margin:6px 0}.pg40>div{height:100%;background:linear-gradient(90deg,#38bdf8,#34d399);width:0}';
+document.head.appendChild(css);
+let mode='',tick='';
+function build(){const m=S.role==='client'?'m':'g';let el=document.getElementById('live40');const app=document.getElementById('app');if(!app)return null;
+ if(!el){el=document.createElement('div');el.id='live40';app.parentNode.insertBefore(el,app);mode=''}
+ if(mode!==m){mode=m;const rows=ROWS[m].map((r,i)=>'<div class="r">'+(m==='m'&&i===0?'<span id="mbtn40">'+BTN('pts')+' '+BTN('sit')+'</span>':'')+r.join('')+'</div>').join('');el.innerHTML=rows+'<div class="tk"><div id="tk40"></div></div>'}
+ return el}
+function ticker(){const el=document.getElementById('tk40');if(!el)return;const ev=(FEED.ev||[]).slice(0,10),t=tot();
+ const parts=['<span class="c1">TOTAL MINED <b data-k="cM" data-d="4">0</b> pts</span>','<span class="c4">TOTAL MINTED <b data-k="cS" data-d="6">0</b> SIT</span>','<span class="c3">1 SIT = <b data-k="swp" data-d="4">0</b> pts</span>']
+  .concat(ev.map((e,i)=>'<span class="'+['c2','c6','c7','c5','c3','c1','c4'][i%7]+'">'+esc(evText(e))+'</span>'));
+ const h=parts.join('');if(h!==tick){tick=h;el.innerHTML=h}}
+function evText(e){const tm=new Date(e.ts||Date.now()).toISOString().slice(11,19);if(e.src==='points')return tm+' '+e.u+' '+(e.p>=0?'+':'')+e.p+' pts '+e.t;if(e.src==='sit')return tm+' block '+(e.n||'?')+' '+e.t;if(e.src==='mine'||e.src==='mint')return tm+' '+e.u+' '+e.t;if(e.src==='stake')return tm+' '+e.u+' staked '+f(e.p,2);return tm+' '+e.t}
+let lastP=0,lastTick=0,lastBtn='';
+function frame(t){requestAnimationFrame(frame);if(t-lastP<50)return;lastP=t;const el=build();if(!el)return;
+ document.querySelectorAll('#live40 b[data-k],.mg40 b[data-k],.kv40[data-k]').forEach(b=>{const k=b.dataset.k,v=val(k),s=f(v,+b.dataset.d||0);if(b.textContent!==s)b.textContent=s});
+ if(t-lastTick>2000){lastTick=t;ticker()}
+ const bt=document.getElementById('mbtn40');if(bt){const s=sess('pts').on+'|'+sess('sit').on;if(s!==lastBtn){lastBtn=s;bt.innerHTML=BTN('pts')+' '+BTN('sit')}['pts','sit'].forEach(k=>{const x=document.querySelector('[data-k=btn_'+k+']');if(x){const q=sess(k);x.textContent=(k==='pts'?'⛏ ':'◈ ')+hms(q.left)}})}
+ const h=el.offsetHeight;if(h&&el.dataset.h!==String(h)){el.dataset.h=h;document.documentElement.style.setProperty('--l40h',h+'px')}
+ page(t)}
+requestAnimationFrame(frame);
+
+/* ---------- actions ---------- */
+Object.assign(EXT,{
+ async mine40(k){if(S.role!=='client'){say('Log in first. Mining and minting are free.');return}const r=await xapi('mstart',{kind:k});if(r&&r.mine){M.d=r;M.off=r.now-Date.now();say(k==='pts'?'Mining started. It runs for 24 hours and pays '+f(r.tot.points.rate,2)+' points at the end.':'Minting started. It runs for 24 hours and mints '+f(r.tot.sit.rate,3)+' SIT at the end.');setTimeout(()=>{try{S.tab!=='x'&&render()}catch(e){}},50)}else say((r&&r.error)||'Could not start')},
+ async swap40(){const i=document.getElementById('sw40');const P=Math.round((+(i&&i.value)||0)*100)/100;const r=await xapi('swap',{pts:P});if(r&&r.sit){say('Swapped '+P+' points for '+f(r.sit,6)+' SIT. 2% fee shared with SIT holders.');pullM();try{render()}catch(e){}}else say((r&&r.error)||'Swap failed')},
+ sw40in(){const i=document.getElementById('sw40'),o=document.getElementById('sw40o');if(!i||!o)return;const P=+i.value||0,px=val('swp');o.textContent=P>=10?'You get about '+f((P*.98)/px,6)+' SIT (fee '+f(P*.02,2)+' pts, reflected to holders)':'Minimum 10 points'}});
+document.addEventListener('input',e=>{if(e.target&&e.target.id==='sw40')EXT.sw40in()});
+
+/* ---------- live terminal: real numbers, typed line by line ---------- */
+const TL={n:0};
+function aiLines(){const t=tot(),pu=FEED.pulse,L=[];if(t){L.push(['c1','[miner-ai] '+t.points.miners+' members mining points · community has mined '+f(val('cM'),4)+' pts']);L.push(['c4','[mint-ai] '+t.sit.minters+' members minting · '+f(val('cS'),6)+' SIT minted in total']);L.push(['c3','[swap-ai] 1 SIT = '+f(t.swap.price,4)+' pts · '+t.swap.n+' swaps · reflected to holders '+f(t.sit.reflection,6)+' SIT']);L.push(['c7','[agent-ai] agents have mined '+f(t.points.agents,3)+' pts and minted '+f(t.sit.agents,5)+' SIT by doing jobs'])}
+ if(pu){L.push(['c6','[ledger] block '+pu.chain+' · '+pu.online+' members online · '+pu.agents+' agents working']);L.push(['c5','[reserve] points reserve '+f(val('prs'),4)+' · agents staked '+f(val('ast'),2)+' pts'])}
+ const e=(FEED.ev||[])[0];if(e)L.push(['c2','[latest] '+evText(e)]);return L}
+function termTick(){const el=document.getElementById('ai40');if(!el)return;const L=aiLines();if(!L.length)return;const l=L[TL.n++%L.length],tm=new Date().toISOString().slice(11,19);const d=document.createElement('div');d.className='rl '+l[0];d.innerHTML='<span>'+tm+'</span>'+esc(l[1]);el.appendChild(d);while(el.children.length>60)el.firstChild.remove();el.scrollTop=el.scrollHeight}
+setInterval(termTick,1800);
+function journal(src){const el=document.getElementById('jr40');if(!el)return;const L=(FEED.ev||[]).filter(e=>!src||src.includes(e.src)||(e.src==='points'&&/Mining|Swap/.test(e.t))&&src.includes('mine')).slice(0,60);
+ el.innerHTML=L.length?L.map(e=>'<div class="rl '+({points:'c1',mine:'c3',mint:'c4',sit:'c4',stake:'c2',agent:'c7'}[e.src]||'c1')+'"><span>'+new Date(e.ts||Date.now()).toISOString().slice(11,19)+'</span>'+esc(e.src==='points'?e.u+' '+(e.p>=0?'earned +':'spent ')+e.p+' pts: '+e.t:evText(e).slice(9))+'</div>').join(''):'<div class="rl c1">No activity yet. Start mining and it will appear here.</div>'}
+
+/* ---------- pages ---------- */
+const kp=(l,k,c,d)=>'<div class="'+c+'"><div class="k">'+l+'</div><div class="v"><b data-k="'+k+'" data-d="'+d+'">0</b></div></div>';
+const talk='<div class="lp-t"><div class="lp-th"><b></b><b></b><b></b> TITLE <span>● illustration</span></div><canvas data-term="MODE" style="height:150px"></canvas><div class="lp-talk"></div></div>';
+const mineMe=k=>{const s=sess(k),q=M.d&&M.d.mine&&M.d.mine[k],rate=(tot()&&tot()[k==='pts'?'points':'sit'].rate)||(k==='pts'?5:.05);
+ return '<div class="panel"><div class="row sb"><b>'+(k==='pts'?'Mine points':'Mint Super Intelligence (SIT)')+'</b><span class="small muted">free · 24 hours</span></div>'+
+ (S.role!=='client'?'<p class="muted small">Log in to start. It is free.</p><button class="btn pri" data-act="mine40" data-v="'+k+'">Log in to start</button>':
+ '<p class="small muted">'+(k==='pts'?'Press once to mine for 24 hours. When the session ends, '+f(rate,2)+' points are added to your wallet.':'Press once to mint for 24 hours. When the session ends, '+f(rate,3)+' SIT are minted to your SIT balance. This is proof of activity on the internal ledger.')+'</p>'+
+ '<div class="pg40"><div id="pg-'+k+'" style="width:'+(s.frac*100)+'%"></div></div><div class="row sb small"><span id="pt-'+k+'">'+(s.on?hms(s.left)+' left':'No session running')+'</span><span>Earning so far: <b class="kv40 c3" data-k="'+(k==='pts'?'myM':'myS')+'" data-d="'+(k==='pts'?6:8)+'">0</b></span></div>'+
+ (s.on?'<button class="btn" disabled>Session running</button>':'<button class="btn pri" data-act="mine40" data-v="'+k+'">'+(k==='pts'?'Mine points for 24 hours':'Mint SIT for 24 hours')+'</button>')+(q&&q.paid&&!s.on?'<div class="small muted" style="margin-top:6px">Last session paid. You can start another.</div>':'')+'</div>')};
+function pageUpd(){['pts','sit'].forEach(k=>{const s=sess(k),g=document.getElementById('pg-'+k),t=document.getElementById('pt-'+k);if(g)g.style.width=(s.frac*100).toFixed(3)+'%';if(t){const x=s.on?hms(s.left)+' left':'No session running';if(t.textContent!==x)t.textContent=x}})}
+let lastJ=0;function page(t){pageUpd();if(S.tab==='stakegauges')gUpd();if(t-lastJ>3000){lastJ=t;journal(S.tab==='mining'?['mine','agent']:S.tab==='minting'?['mint','sit','agent']:null)}}
+VW.mining=()=>{setTimeout(()=>{pullM();try{SIUI.initTerms()}catch(e){}},0);
+ return '<div><h1>Mining points</h1><p class="muted">Free. Log in, press mine, and your session runs for 24 hours. Points are platform credit worth $1 each: you can swap them to SIT, send, use and stake them. No profit is promised.</p></div>'+
+ '<div class="mg40">'+kp('Total mined (all)','cM','c1',4)+kp('Mined by members','cM','c3',4)+kp('Agents mined','aM','c7',3)+kp('Mining now','miners','c6',0)+kp('My mined','myM','c3',6)+kp('My wallet pts','wbal','c1',3)+'</div>'+mineMe('pts')+
+ talk.replace('TITLE','mining.core').replace('MODE','swarm')+'<div class="small muted" style="margin:4px 2px 8px">Picture is an illustration. The terminal and journal are real data.</div>'+'<h3>Live terminal</h3><div class="rt38" id="ai40" style="height:200px"></div><h3 style="margin-top:12px">Activity journal</h3><div class="rt38" id="jr40"></div>'};
+VW.minting=()=>{setTimeout(()=>{pullM();EXT.sw40in();try{SIUI.initTerms()}catch(e){}},0);
+ return '<div><h1>Minting Super Intelligence (SIT)</h1><p class="muted">Free. SIT is only minted for now: it is not launched and trading is not live. It lives on this site\'s internal ledger and can be swapped from points.</p></div>'+
+ '<div class="mg40">'+kp('Total minted SIT','cS','c4',6)+kp('Total supply','sup','c1',0)+kp('Minted % of supply','pct','c3',8)+kp('Agents minted','aS','c7',5)+kp('Minting now','minters','c6',0)+kp('My minted','myS','c4',8)+kp('My SIT','sit','c4',6)+kp('1 SIT = points','swp','c1',4)+kp('Reflected to holders','refl','c3',6)+kp('Points swapped','swn','c2',2)+'</div>'+mineMe('sit')+
+ '<div class="panel"><b>Swap points to SIT</b><p class="small muted">100 points = 1 SIT at the start. Every swap raises the price. A 2% fee is paid to all SIT holders as reflection.</p>'+(S.role==='client'?'<label>Points to swap (min 10)<input id="sw40" type="number" min="10" step="1" value="10"></label><div class="small" id="sw40o"></div><button class="btn pri" data-act="swap40">Swap</button>':'<p class="small muted">Log in to swap.</p>')+'</div>'+
+ talk.replace('TITLE','mint.chain').replace('MODE','orbit')+'<div class="small muted" style="margin:4px 2px 8px">Picture is an illustration. The terminal and journal are real data.</div>'+'<h3>Live terminal</h3><div class="rt38" id="ai40" style="height:200px"></div><h3 style="margin-top:12px">Activity journal</h3><div class="rt38" id="jr40"></div>'};
+VW.livestats=()=>{setTimeout(()=>{pullM();try{SIUI.initTerms()}catch(e){}},0);
+ const G=[['Total mined pts','cM','c1',4],['Total minted SIT','cS','c4',6],['SIT total supply','sup','c1',0],['Left to mint','left','c2',4],['Minted % of supply','pct','c3',8],['Mining now','miners','c6',0],['Minting now','minters','c7',0],['1 SIT = pts','swp','c1',4],['Reflected SIT','refl','c3',6],['Points swapped','swn','c2',2],['Staked pts (community)','cst','c2',3],['Agents staked pts','ast','c7',2],['Agents staked SIT','asit','c4',5],['Agents mined pts','aM','c3',3],['Agents minted SIT','aS','c4',5],['Points reserve','prs','c5',4],['SIT reserve $','srs','c4',4],['Members','mem','c3',0],['Online now','onl','c6',0],['Agents','agn','c7',0],['Ledger blocks','blk','c3',0],['Subscriptions','sub','c1',0],['Points in wallets','cbal','c1',2]];
+ return '<div><h1>Live stats</h1><p class="muted">Every number on the platform, counting live from the server. Starts at zero and only real activity moves it.</p></div><div class="mg40">'+G.map(g=>kp(g[0],g[1],g[2],g[3])).join('')+'</div>'+
+ talk.replace('TITLE','super-intelligence.ai').replace('MODE','swarm')+'<div class="small muted" style="margin:4px 2px 8px">Picture is an illustration. The terminal and journal are real data.</div>'+'<h3>AI terminal</h3><div class="rt38" id="ai40" style="height:220px"></div><h3 style="margin-top:12px">Activity journal</h3><div class="rt38" id="jr40"></div>'};
+
+/* ---------- staking gauges page ---------- */
+const GA=[['My staked points','stk','c2',20000,'lin',6],['Bonus earned (est)','bon','c3',5,'exp',8],['Bonus per second','bps','c6',.0001,'exp',10],['Daily rate %','rate','c1',3,'lin',4],['Community staked','cst','c2',5000,'exp',3],['Agents staked pts','ast','c7',2000,'exp',2],['Points reserve','prs','c5',1000,'exp',4],['SIT staked (community)','csit','c4',100,'exp',6],['Minted % of supply','pct','c3',1,'exp',8],['1 SIT = points','swp','c1',300,'lin',4]];
+function gHtml(g,i){return '<div class="sgc '+g[2]+'"><svg viewBox="0 0 120 74"><path d="M10 64 A50 50 0 0 1 110 64" fill="none" stroke="currentColor" opacity=".18" stroke-width="9" stroke-linecap="round"/><path class="sa" d="M10 64 A50 50 0 0 1 110 64" fill="none" stroke="currentColor" stroke-width="9" stroke-linecap="round" stroke-dasharray="157" stroke-dashoffset="157"/><g class="sn" style="transform-origin:60px 64px;transform:rotate(-90deg)"><line x1="60" y1="64" x2="60" y2="22" stroke="var(--ink,#fff)" stroke-width="2.4" stroke-linecap="round"/></g><circle cx="60" cy="64" r="4" fill="var(--ink,#fff)"/></svg><div class="gv" data-gi="'+i+'">0</div><div class="small muted">'+g[0]+'</div></div>'}
+function gval(k){if(k==='rate'){const s=SIU.staked();return s?SIU.perDay()/s*100:0}if(k==='bps')return SIU.perDay()/86400;return val(k)}
+function gUpd(){document.querySelectorAll('.sgc').forEach(c=>{const v=c.querySelector('.gv'),g=GA[+v.dataset.gi],x=gval(g[1]),fr=g[4]==='lin'?Math.min(1,x/g[3]):1-Math.exp(-x/g[3]);c.querySelector('.sn').style.transform='rotate('+(-90+180*fr)+'deg)';c.querySelector('.sa').style.strokeDashoffset=157*(1-fr);const s=f(x,g[5]);if(v.textContent!==s)v.textContent=s})}
+VW.stakegauges=()=>{setTimeout(()=>{pullM()},0);return '<div><h1>Staking gauges</h1><p class="muted">Your stake and the community stake in live speedometers. Every needle reads the same numbers as the bar at the top and the Staking page. Points staking is for education and the bonus is not guaranteed.</p></div><div class="sg40">'+GA.map(gHtml).join('')+'</div><div class="row" style="gap:8px;flex-wrap:wrap"><button class="btn pri" data-act="tab" data-v="stake">Open staking</button><button class="btn" data-act="tab" data-v="livestats">Live stats</button></div>'};
+css.textContent+='.sg40{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin:12px 0}.sgc{text-align:center;border:1px solid currentColor;border-radius:14px;padding:8px;background:rgba(255,255,255,.03)}.sgc svg{width:100%;max-width:170px}.sgc .sn,.sgc .sa{transition:transform .4s,stroke-dashoffset .4s}.sgc .gv{font:700 15px ui-monospace,monospace;color:inherit;word-break:break-all}.sgc .small{color:var(--muted,#888)}';
+/* ---------- banners (a few pages only, after login) ---------- */
+function banners(){if(S.role!=='client'||!['overview','points','stake'].includes(S.tab))return;const m=document.querySelector('main');if(!m||m.querySelector('.bn40'))return;
+ const s1=sess('pts'),s2=sess('sit');const d=document.createElement('div');d.className='bn40';d.innerHTML='<b>Free: mine points and mint SIT, 24 hours each.'+(s1.on||s2.on?' A session is running.':' Press once and it runs by itself.')+'</b><button class="btn sm pri" data-act="tab" data-v="mining">Mining</button><button class="btn sm" data-act="tab" data-v="minting">Minting</button><button class="btn sm" data-act="tab" data-v="livestats">Live stats</button><button class="btn sm" data-act="tab" data-v="stakegauges">Staking gauges</button>';
+ const h=m.querySelector('h1');(h&&h.parentElement&&h.parentElement.parentElement===m?h.parentElement:m.firstElementChild).after(d)}
+function nav(){try{const h=NAV.client.find(x=>x[0]==='Home');if(h&&!h[1].some(x=>x[0]==='stakegauges'))h[1].splice(1,0,['stakegauges','Staking gauges']);const g=NAV.client.find(x=>x[0]==='Earn');if(g)[['mining','Mining'],['minting','Minting'],['livestats','Live stats']].forEach(it=>{if(!g[1].some(x=>x[0]===it[0]))g[1].unshift(it)})}catch(e){}}
+nav();setInterval(()=>{nav();try{banners()}catch(e){}},1000);
+const r0=render;render=function(){r0.apply(this,arguments);setTimeout(()=>{try{nav();banners()}catch(e){}},300)};
+try{render()}catch(e){}
 })();
 </script>
 
