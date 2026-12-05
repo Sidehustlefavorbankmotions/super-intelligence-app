@@ -106,3 +106,49 @@ test('public staking dashboard renders live gauges from server ledgers', () => {
 test('Cloudflare Worker embeds the current homepage byte-for-byte', () => {
   assert.equal(embeddedHomepage(worker), html);
 });
+
+
+test('mining and minting rewards settle into separate server wallets', () => {
+  assert.match(worker, /mineWallet: Math\.max\(0, Number\(w\.mineWallet\)/);
+  assert.match(worker, /mintWallet: Number\(u\.mintWallet\) \|\| 0/);
+  assert.match(worker, /w\.mineWallet = pointRound\(\(Number\(w\.mineWallet\) \|\| 0\) \+ reward\)/);
+  assert.match(worker, /u\.mintWallet = pointRound\(\(Number\(u\.mintWallet\) \|\| 0\) \+ reward\)/);
+  assert.match(worker, /if \(a === 'minemove'\)/);
+});
+
+test('hashpower boosts use NOWPayments verification and the requested internal token reference', () => {
+  assert.match(worker, /SIT_BOOST_PRICE_USD = 0\.01/);
+  assert.match(worker, /if \(a === 'hpboost'\)/);
+  assert.match(worker, /api\.nowpayments\.io\/v1\/invoice/);
+  assert.match(worker, /const approval = await __x\.approveBoost/);
+  assert.match(worker, /boostOrder\.status === 'awaiting'/);
+  assert.match(worker, /payment_status/);
+  assert.match(worker, /order\.status = 'approved'/);
+});
+
+test('hashpower decay and admin multiplier are enforced server-side', () => {
+  assert.match(worker, /inactivityDays/);
+  assert.match(worker, /Math\.max\(0, 1 - inactiveDays \/ 30\)/);
+  assert.match(worker, /m && m\.admin \? 2 : 1/);
+  assert.match(worker, /async function mineTick/);
+  assert.match(worker, /__x\.mineTick\(env\)/);
+});
+
+test('public mined and minted figures are settled ledger totals', () => {
+  assert.match(worker, /mining: mineTotals\(wl, tk/);
+  assert.match(html, /case'cM':return t\?t\.points\.mined:0/);
+  assert.match(html, /case'cS':return t\?t\.sit\.minted:0/);
+  assert.match(html, /TOTAL MINED · PTS/);
+  assert.match(html, /TOTAL MINTED · SIT/);
+  assert.match(html, /public-mining-grid/);
+});
+
+test('member controls expose distinct mining and minting wallets and NOWPayments boosts', () => {
+  assert.match(html, /data-v="pts:points"/);
+  assert.match(html, /data-v="pts:convert"/);
+  assert.match(html, /data-v="sit:transfer"/);
+  assert.match(html, /xapi\('hpboost'/);
+  assert.match(html, /id="si-top-mine"/);
+  assert.match(html, /id="si-top-mint"/);
+  assert.match(html, /VW\.aimining=/);
+});

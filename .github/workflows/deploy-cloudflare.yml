@@ -3,6 +3,9 @@ on:
   push:
     branches:
       - main
+  pull_request:
+    branches:
+      - main
   workflow_dispatch:
 jobs:
   deploy:
@@ -30,11 +33,11 @@ jobs:
             echo "::warning::Cloudflare deploy skipped. Add CLOUDFLARE_API_TOKEN and CLOUDFLARE_ACCOUNT_ID under GitHub Settings > Secrets and variables > Actions to enable automatic deployment."
           fi
       - name: Deploy worker
-        if: steps.credentials.outputs.ready == 'true'
+        if: github.event_name != 'pull_request' && steps.credentials.outputs.ready == 'true'
         working-directory: cf
         run: npx --yes wrangler@3 deploy
       - name: Set server variables (only the ones you added as GitHub secrets)
-        if: steps.credentials.outputs.ready == 'true'
+        if: github.event_name != 'pull_request' && steps.credentials.outputs.ready == 'true'
         working-directory: cf
         env:
           SESSION_SECRET: ${{ secrets.SESSION_SECRET }}
@@ -62,6 +65,6 @@ jobs:
             if [ -n "$v" ]; then printf '%s' "$v" | npx --yes wrangler@3 secret put "$n" && echo "set $n"; else echo "skip $n (not provided)"; fi
           done
       - name: Show the live address
-        if: steps.credentials.outputs.ready == 'true'
+        if: github.event_name != 'pull_request' && steps.credentials.outputs.ready == 'true'
         working-directory: cf
         run: npx --yes wrangler@3 deployments list | tail -5
