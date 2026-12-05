@@ -5649,8 +5649,23 @@ requestAnimationFrame(frame);
 
 /* ---------- actions ---------- */
 Object.assign(EXT,{
- async stop40(k){if(M.err){LOC[k]=null;LOC['off_'+k]=1;saveLoc();locD();say('Stopped');return}const r=await xapi('mstop',{kind:k});if(r&&r.mine){M.d=r;M.off=r.now-Date.now();say('Stopped. The share you earned so far was paid.');pullM()}else say((r&&r.error)||'Could not stop')},
- async mine40(k){if(S.role!=='client'){say('Log in first. Mining and minting are free.');return}if(M.err){LOC['off_'+k]=0;locStart(k);locD();say('Started');return}const r=await xapi('mstart',{kind:k});if(r&&r.mine){M.d=r;M.off=r.now-Date.now();say(k==='pts'?'Mining started. It runs for 24 hours and pays '+f(r.tot.points.rate,2)+' points at the end.':'Minting started. It runs for 24 hours and mints '+f(r.tot.sit.rate,3)+' SIT at the end.');setTimeout(()=>{try{S.tab!=='x'&&render()}catch(e){}},50)}else say((r&&r.error)||'Could not start')},
+ async stop40(k){if(M.err){say('The mining server is unavailable. No local reward was recorded.');return}const r=await xapi('mstop',{kind:k});if(r&&r.mine){M.d=r;M.off=r.now-Date.now();say('Stopped. The share you earned so far was paid.');pullM()}else say((r&&r.error)||'Could not stop')},
+ async mine40(k){if(S.role!=='client'){say('Log in first. Mining and minting are free.');return}if(M.err){say('The mining server is unavailable. No local reward was recorded.');return}const r=await xapi('mstart',{kind:k});if(r&&r.mine){M.d=r;M.off=r.now-Date.now();say(k==='pts'?'Mining started. It runs for 24 hours and pays '+f(r.tot.points.rate,2)+' points at the end.':'Minting started. It runs for 24 hours and mints '+f(r.tot.sit.rate,3)+' SIT at the end.');setTimeout(()=>{try{S.tab!=='x'&&render()}catch(e){}},50)}else say((r&&r.error)||'Could not start')},
+ async boost40(k){
+  if(S.role!=='client'){say('Log in to buy hashpower.');return}
+  const i=document.getElementById('boost40-'+k),usd=Math.round((Number(i&&i.value)||0)*100)/100;
+  if(usd<25||usd>2500){say('Choose a hashpower boost from $25 to $2,500.');return}
+  const r=await xapi('hpboost',{kind:k,usd});
+  if(r&&r.paymentUrl){say('NOWPayments checkout created. Complete payment to activate the boost.');window.location.href=r.paymentUrl}
+  else say((r&&r.error)||'Could not create NOWPayments checkout');
+ },
+ async move40(v){
+  const parts=String(v||'').split(':'),kind=parts[0],action=parts[1],i=document.getElementById('move40-'+kind),amount=Number(i&&i.value)||0;
+  if(!(amount>0)){say('Enter an amount greater than zero.');return}
+  const r=await xapi('minemove',{kind,action,amount});
+  if(r&&r.ok){say(action==='convert'?'Converted '+f(amount,4)+' mining points to '+f(r.sit,6)+' SIT.':'Wallet transfer completed.');await pullM();try{render()}catch(e){}}
+  else say((r&&r.error)||'Wallet transfer failed');
+ },
  async swap40(){const i=document.getElementById('sw40');const P=Math.round((+(i&&i.value)||0)*100)/100;const r=await xapi('swap',{pts:P});if(r&&r.sit){say('Swapped '+P+' points for '+f(r.sit,6)+' SIT. 2% fee shared with SIT holders.');pullM();try{render()}catch(e){}}else say((r&&r.error)||'Swap failed')},
  sw40in(){const i=document.getElementById('sw40'),o=document.getElementById('sw40o');if(!i||!o)return;const P=+i.value||0,px=val('swp');o.textContent=P>=10?'You get about '+f((P*.98)/px,6)+' SIT (fee '+f(P*.02,2)+' pts, reflected to holders)':'Minimum 10 points'}});
 document.addEventListener('input',e=>{if(e.target&&e.target.id==='sw40')EXT.sw40in()});
@@ -5694,7 +5709,7 @@ const mineMe_old=k=>{const s=sess(k),q=M.d&&M.d.mine&&M.d.mine[k],rate=(tot()&&t
  (s.on?'<button class="btn" disabled>Session running</button>':'<button class="btn pri" data-act="mine40" data-v="'+k+'">'+(k==='pts'?'Mine points for 24 hours':'Mint SIT for 24 hours')+'</button>')+(q&&q.paid&&!s.on?'<div class="small muted" style="margin-top:6px">Last session paid. You can start another.</div>':'')+'</div>')};
 function pageUpd(){['pts','sit'].forEach(k=>{const s=sess(k);document.querySelectorAll('[data-bar="'+k+'"]').forEach(g=>g.style.width=(s.frac*100).toFixed(3)+'%');document.querySelectorAll('[data-left="'+k+'"]').forEach(t=>{const x=s.on?hms(s.left)+' remaining':'No active session';if(t.textContent!==x)t.textContent=x});
  const off=M.d&&M.d.mine&&M.d.mine.off&&M.d.mine.off[k];document.querySelectorAll('[data-pill="'+k+'"]').forEach(p=>{const x=s.on?'● RUNNING':(off?'STOPPED':'IDLE');if(p.textContent!==x){p.textContent=x;p.classList.toggle('on',s.on)}});document.querySelectorAll('[data-go="'+k+'"]').forEach(b=>b.hidden=s.on);document.querySelectorAll('[data-stop="'+k+'"]').forEach(b=>b.hidden=!s.on)})}
-let lastJ=0;function page(t){pageUpd();if(S.tab==='stakegauges')gUpd();if(t-lastJ>3000){lastJ=t;journal(S.tab==='mining'?['mine','agent']:S.tab==='minting'?['mint','sit','agent']:null)}}
+let lastJ=0;function page(t){pageUpd();if(S.tab==='stakegauges')gUpd();if(t-lastJ>3000){lastJ=t;journal(S.tab==='mining'?['mine','agent']:S.tab==='minting'?['mint','sit','agent']:S.tab==='aimining'?['mine','mint','sit','agent','points']:null)}}
 VW.mining=()=>{setTimeout(()=>{pullM();try{SIUI.initTerms()}catch(e){}},0);
  return '<div><h1>Mining points</h1><p class="muted">Free. Log in, press mine, and your session runs for 24 hours. Points are platform credit worth $1 each: you can swap them to SIT, send, use and stake them. No profit is promised.</p></div>'+
  '<div class="mg40">'+kp('Total mined (all)','cM','c1',9)+kp('Mined by members','cM','c3',9)+kp('Agents mined','aM','c7',3)+kp('Mining now','miners','c6',0)+kp('Hashpower (you / all)','hpp','c7',1)+kp('Network hashpower','chp','c2',1)+kp('Reward per session now','rp','c3',4)+kp('My mined','myM','c3',9)+kp('My speed pts/s','myMs','c7',12)+kp('My wallet pts','wbal','c1',3)+'</div>'+mineMe('pts')+
@@ -5718,11 +5733,11 @@ VW.stakegauges=()=>{setTimeout(()=>{pullM()},0);return '<div><h1>Staking gauges<
 css.textContent+='.sg40{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin:12px 0}.sgc{text-align:center;border:1px solid currentColor;border-radius:14px;padding:8px;background:rgba(255,255,255,.03)}.sgc svg{width:100%;max-width:170px}.sgc .sn,.sgc .sa{transition:transform .4s,stroke-dashoffset .4s}.sgc .gv{font:700 15px ui-monospace,monospace;color:inherit;word-break:break-all}.sgc .small{color:var(--muted,#888)}';
 
 /* ---------- login pop-up, auto mining/minting and Pi-style congratulations ---------- */
-const PQ=[];let popOn=false;
+const PQ=[];let popOn=false,currentPop=null;
 css.textContent+='.pp40{position:fixed;inset:0;z-index:9999;background:rgba(3,8,14,.78);display:flex;align-items:center;justify-content:center;padding:16px}.pp40>div{max-width:380px;width:100%;background:linear-gradient(160deg,#0d2238,#0b3b3a);color:#e8f4f8;border:1px solid rgba(52,211,153,.5);border-radius:20px;padding:22px;text-align:center;box-shadow:0 0 40px rgba(52,211,153,.25)}.pp40 .ic{font-size:54px;animation:pp40 1.2s ease-in-out infinite alternate}@keyframes pp40{to{transform:scale(1.15) rotate(8deg)}}.pp40 h2{margin:6px 0;color:#fff}.pp40 .amt{font:700 26px ui-monospace,monospace;color:#f5d38a;margin:8px 0}.pp40 p{opacity:.85;font-size:14px}';
 const ls=(k,v)=>{try{if(v===undefined)return localStorage.getItem(k);localStorage.setItem(k,v)}catch(e){}};
-function showPop(){if(popOn||!PQ.length)return;popOn=true;const p=PQ.shift(),o=document.createElement('div');o.className='pp40';o.innerHTML='<div><div class="ic">'+p.ic+'</div><h2>'+p.h+'</h2><div class="amt">'+(p.amt||'')+'</div><p>'+p.t+'</p><button class="btn pri" data-act="pp40x">'+(p.b||'Continue')+'</button></div>';document.body.appendChild(o)}
-EXT.pp40x=function(){const o=document.querySelector('.pp40');o&&o.remove();popOn=false;setTimeout(showPop,200)};
+function showPop(){if(popOn||!PQ.length)return;popOn=true;const p=PQ.shift(),o=document.createElement('div');currentPop=p;o.className='pp40';o.innerHTML='<div><div class="ic">'+p.ic+'</div><h2>'+p.h+'</h2><div class="amt">'+(p.amt||'')+'</div><p>'+p.t+'</p><button class="btn pri" data-act="pp40x">'+(p.b||'Continue')+'</button></div>';document.body.appendChild(o)}
+EXT.pp40x=function(){const o=document.querySelector('.pp40');o&&o.remove();popOn=false;if(currentPop&&currentPop.go){S.tab=currentPop.go;try{render()}catch(e){}}currentPop=null;setTimeout(showPop,200)};
 
 /* ---------- earning cards shown once after login: tap to open the page, X to close ---------- */
 css.textContent+='.ec40w{position:fixed;left:8px;right:8px;top:calc(var(--l40h,90px) + 8px);z-index:9000;display:flex;flex-direction:column;gap:8px;pointer-events:none}.ec40{pointer-events:auto;position:relative;border:1px solid currentColor;border-radius:14px;padding:12px 40px 12px 14px;background:linear-gradient(160deg,#071427,#0b2a3a);color:#e8f4f8;box-shadow:0 8px 26px rgba(0,0,0,.45);cursor:pointer;animation:ec40 .5s ease-out}.ec40.c3{color:#34d399}.ec40.c4{color:#c084fc}.ec40 .h{font-weight:700;color:#fff}.ec40 .n{font:700 14px ui-monospace,monospace;margin-top:4px;word-break:break-all;text-shadow:0 0 8px currentColor}.ec40 .x{position:absolute;top:6px;right:8px;width:28px;height:28px;border-radius:50%;border:0;background:rgba(255,255,255,.12);color:#fff;font-size:16px;line-height:28px;cursor:pointer}@keyframes ec40{from{transform:translateY(-16px);opacity:0}}';
@@ -5739,16 +5754,32 @@ async function autoLoop(){if(S.role!=='client'||!M.d||popOn)return;
  if(tp>sp+1e-9){PQ.push({ic:'⛏️',h:'Congratulations!',amt:'+'+f(tp-sp,4)+' points',t:'Your 24-hour mining session is complete. The points are in your wallet. Your next session starts automatically and your hashpower grows with every consecutive session.'});ls('si_seen_tp',String(tp))}
  if(ts>ss+1e-9){const dl=ts-ss;PQ.push({ic:'◈',h:'Congratulations!',amt:'+'+f(dl,6)+' SIT',t:'Your 24-hour minting session is complete. The SIT is minted to your balance and shows on the tokens page. Minting continues automatically.'});ls('si_seen_ts',String(ts));try{const T=SITOK.state();T.me=T.me||{};T.me.tok=(+T.me.tok||0)+dl;SITOK.save&&SITOK.save()}catch(e){}}
  if(sp===0&&ss===0&&!ls('si_seen_tp')){ls('si_seen_tp',String(tp));ls('si_seen_ts',String(ts))}
- /* automatic start */
- for(const k of ['pts','sit']){if(M.d.mine.off&&M.d.mine.off[k])continue;if(!sess(k).on&&performance.now()-AS[k]>20000){AS[k]=performance.now();const r=await xapi('mstart',{kind:k});if(r&&r.mine){M.d=r;M.off=r.now-Date.now();FEED.mt=r.tot;FEED.mtAt=performance.now()}}}
+ /* Start a first-time member automatically once. Completed sessions require the user to restart. */
+ for(const k of ['pts','sit']){
+  const q=M.d.mine[k];
+  if(!q&&!(M.d.mine.off&&M.d.mine.off[k])&&performance.now()-AS[k]>20000){
+   AS[k]=performance.now();const r=await xapi('mstart',{kind:k});
+   if(r&&r.mine){M.d=r;M.off=r.now-Date.now();FEED.mt=r.tot;FEED.mtAt=performance.now()}
+  }
+ }
+ const away=Number(d.inactivityDays)||0,awayAt=String(d.lastInactiveAt||'');
+ if(away>0&&awayAt&&ls('si_seen_inactive_at')!==awayAt){
+  PQ.push({ic:'⏳',h:'Welcome back',amt:away+' inactive day'+(away===1?'s':''),t:'Hashpower decreases by one daily step for each inactive day, up to 30 days. Start a fresh session to restore normal hashpower. Admin accounts are excluded.',b:'Open mining and minting',go:'mining'});
+  ls('si_seen_inactive_at',awayAt);
+ }
+ let completed=false;
+ if(tp>sp+1e-9){PQ.push({ic:'⛏️',h:'Mining session complete',amt:'+'+f(tp-sp,4)+' points',t:'Your mining reward settled automatically into your separate points mining wallet. Transfer it to your points balance or convert it to SIT.',b:'Open mining wallet',go:'mining'});ls('si_seen_tp',String(tp));completed=true}
+ if(ts>ss+1e-9){const dl=ts-ss;PQ.push({ic:'◈',h:'Minting session complete',amt:'+'+f(dl,6)+' SIT',t:'Your minted SIT settled automatically into your separate minting wallet. Transfer it to your liquid SIT balance when ready.',b:'Open minting wallet',go:'minting'});ls('si_seen_ts',String(ts));completed=true}
+ if(sp===0&&ss===0&&!ls('si_seen_tp')){ls('si_seen_tp',String(tp));ls('si_seen_ts',String(ts))}
+ if(completed)PQ.push({ic:'⚡',h:'Ready for the next session?',amt:'Mine points · Mint SIT',t:'Start your next 24-hour sessions from the dashboard. Completed sessions no longer restart silently.',b:'Open mining and minting',go:'mining'});
  first=false;
  showPop()}
 setInterval(()=>{try{autoLoop()}catch(e){}},2500);
 /* ---------- banners (a few pages only, after login) ---------- */
 function banners(){if(S.role!=='client'||!['overview','points','stake'].includes(S.tab))return;const m=document.querySelector('main');if(!m||m.querySelector('.bn40'))return;
- const d=document.createElement('div');d.className='bn40';d.style.cssText='display:block;border:0;background:none;padding:0';d.innerHTML='<div class="lbl" style="font-weight:700;margin:6px 0">Mining and minting'+(M.err?' · preview mode (log out and in again to save rewards)':' · automatic every 24 hours')+'</div><div class="mcg">'+mcard('pts')+mcard('sit')+'</div><div class="row" style="gap:8px;flex-wrap:wrap"><button class="btn sm" data-act="tab" data-v="livestats">Live stats</button><button class="btn sm" data-act="tab" data-v="stakegauges">Staking gauges</button></div>';
+ const d=document.createElement('div');d.className='bn40';d.style.cssText='display:block;border:0;background:none;padding:0';d.innerHTML='<div class="lbl" style="font-weight:700;margin:6px 0">Mining and minting'+(M.err?' · preview mode (log out and in again to save rewards)':' · start each 24-hour session when ready')+'</div><div class="mcg">'+mcard('pts')+mcard('sit')+'</div><div class="row" style="gap:8px;flex-wrap:wrap"><button class="btn sm" data-act="tab" data-v="livestats">Live stats</button><button class="btn sm" data-act="tab" data-v="stakegauges">Staking gauges</button></div>';
  const h=m.querySelector('h1');(h&&h.parentElement&&h.parentElement.parentElement===m?h.parentElement:m.firstElementChild).after(d)}
-function nav(){try{const h=NAV.client.find(x=>x[0]==='Home');if(h&&!h[1].some(x=>x[0]==='stakegauges'))h[1].splice(1,0,['stakegauges','Staking gauges']);const g=NAV.client.find(x=>x[0]==='Earn');if(g)[['mining','Mining'],['minting','Minting'],['livestats','Live stats']].forEach(it=>{if(!g[1].some(x=>x[0]===it[0]))g[1].unshift(it)})}catch(e){}}
+function nav(){try{const h=NAV.client.find(x=>x[0]==='Home');if(h&&!h[1].some(x=>x[0]==='stakegauges'))h[1].splice(1,0,['stakegauges','Staking gauges']);const g=NAV.client.find(x=>x[0]==='Earn');if(g)[['mining','Mining'],['minting','Minting'],['livestats','Live stats'],['aimining','AI Mining']].forEach(it=>{if(!g[1].some(x=>x[0]===it[0]))g[1].unshift(it)})}catch(e){}}
 nav();setInterval(()=>{nav();try{banners()}catch(e){}},1000);
 const r0=render;render=function(){r0.apply(this,arguments);setTimeout(()=>{try{nav();banners()}catch(e){}},300)};
 try{render()}catch(e){}
