@@ -5779,9 +5779,9 @@ async function autoLoop(){if(!['client','admin'].includes(S.role)||!M.d||popOn)r
    if(r&&r.mine){M.d=r;M.off=r.now-Date.now();FEED.mt=r.tot;FEED.mtAt=performance.now()}
   }
  }
- const away=Number(d.inactivityDays)||0,awayAt=String(d.lastInactiveAt||'');
+ const away=Number(d.lastInactiveDays)||0,awayAt=String(d.lastInactiveAt||'');
  if(away>0&&awayAt&&ls('si_seen_inactive_at')!==awayAt){
-  PQ.push({ic:'⏳',h:'Welcome back',amt:away+' inactive day'+(away===1?'s':''),t:'Hashpower decreases by one daily step for each inactive day, up to 30 days. Start a fresh session to restore normal hashpower. Admin accounts are excluded.',b:'Open mining and minting',go:'mining'});
+  PQ.push({ic:'⏳',h:'Welcome back',amt:away+' inactive day'+(away===1?'s':''),t:'Hashpower was reduced by one step for each completed inactive day, up to 30 days. Logging in restores your normal hashpower. Admin accounts are excluded.',b:'Open mining and minting',go:'mining'});
   ls('si_seen_inactive_at',awayAt);
  }
  let completed=false;
