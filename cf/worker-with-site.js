@@ -703,11 +703,12 @@ async function learnRun(a, c) {
       if (!c.admin && Number(m.lastActiveAt) > 0) {
         const gapDays = Math.min(30, Math.floor(Math.max(0, now - Number(m.lastActiveAt)) / MINE_MS));
         if (gapDays > 0) {
-          m.inactivityDays = Math.min(30, (Number(m.inactivityDays) || 0) + gapDays);
-          m.lastInactiveDays = gapDays; m.lastInactiveAt = now; dirty = true;
+          m.lastInactiveDays = gapDays; m.lastInactiveAt = now;
+          dirty = true;
         }
       }
-      if (c.admin) m.inactivityDays = 0;
+      // Logging back in restores normal hashpower immediately.
+      m.inactivityDays = 0;
       m.admin = !!c.admin; m.lastActiveAt = now; dirty = true;
     }
     if (a === 'mstop') {
@@ -873,19 +874,29 @@ async function approveBoost(env, store, order, pid) {
 }
 async function mineTick(env) {
   const store = kvStore(env), wallets = (await store.list('wl-')) || [], now = Date.now();
-  let settled = 0;
+  let settled = 0, decayed = 0;
   for (const wallet of wallets) {
     if (!wallet || !wallet.email || !wallet.mine) continue;
+    const m = wallet.mine, admin = isAdmin(env, wallet.email);
+    if (admin) {
+      if (Number(m.inactivityDays) !== 0) { m.inactivityDays = 0; await store.put('wl-' + wallet.ek + '.json', wallet); }
+    } else if (Number(m.lastActiveAt) > 0) {
+      // Persist one inactivity step per completed 24-hour period, capped at 30.
+      const days = Math.min(30, Math.floor(Math.max(0, now - Number(m.lastActiveAt)) / MINE_MS));
+      if (days > Math.max(0, Number(m.inactivityDays) || 0)) {
+        m.inactivityDays = days; await store.put('wl-' + wallet.ek + '.json', wallet); decayed++;
+      }
+    }
     const due = ['pts', 'sit'].some(k => wallet.mine[k] && !wallet.mine[k].paid && Number(wallet.mine[k].end) <= now);
     if (!due) continue;
     try {
       await learnRun('mstate', { method: 'GET', body: {}, sess: { email: wallet.email, name: wallet.name || '' },
-        admin: isAdmin(env, wallet.email), store, env, cron: true, limited: () => false,
+        admin, store, env, cron: true, limited: () => false,
         ekey: value => sha256hex(String(value).trim().toLowerCase()), fetch: (u, o) => fetch(u, o) });
       settled++;
     } catch (e) { }
   }
-  return { settled };
+  return { settled, decayed };
 }
 module.exports = { run, cleanSite, ytid, COT, mineTick, approveBoost };
 
