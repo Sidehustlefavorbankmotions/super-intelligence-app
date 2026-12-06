@@ -6046,7 +6046,7 @@ function front(){return '<div class="top"><div class="brand"><span class="mark">
 '<section class="hsec k41"><div class="panel"><h2>Support the platform</h2><p class="muted">Donations help us keep the free tier running and build more tools. Payments are by crypto through NOWPayments.</p><button class="btn pri" data-m41="donate">Donate</button></div></section>'+
 '<div class="foot">'+(window.SI_PUBLIC_DISCLOSURE||'Educational information only. Token prices and values are not guaranteed.')+'</div></main>'}
 function setHome(){try{if(window.SIX&&SIX.setHome){SIX.setHome(front);return true}}catch(e){}return false}
-function addBlock(){return '<section class="hsec" id="add41"><h2>Live community numbers</h2><p class="small muted" style="margin:0 0 8px">Real totals from the server ledger. They start from zero.</p><div class="st41" id="com41"><div><small>Loading</small><b>…</b></div></div><div class="row" style="gap:8px;flex-wrap:wrap;margin-top:10px"><button class="btn" data-m41="explain">How mining works</button><button class="btn" data-m41="donate">Donate</button></div></section>'}
+function addBlock(){return '<section class="hsec" id="add41"><h2>An education and research platform for the AI era</h2><p class="muted" style="margin:0 0 12px">Education, data analysis, and research and development, integrating AI, AGI and ASI. The same template can run any business, project or personal use.</p><h2>Live community numbers</h2><p class="small muted" style="margin:0 0 8px">Real totals from the server ledger. They start from zero.</p><div class="st41" id="com41"><div><small>Loading</small><b>…</b></div></div><div class="row" style="gap:8px;flex-wrap:wrap;margin-top:10px"><button class="btn" data-m41="explain">How mining works</button><button class="btn" data-m41="donate">Donate</button></div></section>'}
 function enforce(){try{if(S.role||S.page!=='home'){return}const m=document.querySelector('#app main');if(!m||m.querySelector('#add41'))return;const d=document.createElement('div');d.innerHTML=addBlock();const el=d.firstChild;const hero=m.querySelector('.hero');if(hero&&hero.parentNode===m)hero.after(el);else m.insertBefore(el,m.children[1]||null);paintC()}catch(e){}}
 setInterval(enforce,700);enforce();
 setInterval(()=>{ensureBM();if(!S.role&&S.page==='home'){const r=document.getElementById('com41');if(r&&!CM)pullC();else paintC();}},1500);
@@ -6100,6 +6100,22 @@ function enhance(){try{if(S.role||S.page!=='home')return;const m=document.queryS
 }catch(e){}}
 document.addEventListener('click',e=>{const a=e.target.closest&&e.target.closest('[data-sc42]');if(!a)return;const id=a.dataset.sc42,el=id==='top'?document.body:document.getElementById(id);if(el)el.scrollIntoView({behavior:'smooth',block:'start'});document.querySelectorAll('#menu42 a').forEach(x=>x.classList.toggle('on',x===a))},true);
 setInterval(enhance,800);
+})();
+</script>
+<script>
+/* ===== r43: community dashboard to the bottom of the front page, wallet page shows mined points and minted SIT, loyalty note, hide prices for guests ===== */
+(function(){
+const xapi=(window.SI2||{}).xapi,nf=n=>Number(n||0).toLocaleString('en-US',{maximumFractionDigits:6});
+function move(){try{if(S.role||S.page!=='home')return;const m=document.querySelector('#app main');if(!m)return;
+ [...m.querySelectorAll('h2')].forEach(t=>{const x=t.textContent.trim();if(x==='Subscription prices'||x==='Member access'){let c=t.closest('.panel')||t.closest('section')||t.parentElement;while(c&&c.parentElement!==m&&c.parentElement)c=c.parentElement;if(c&&c!==m)c.style.display='none'}});
+ const t=[...m.querySelectorAll('h2')].find(e=>e.textContent.trim().startsWith('Community staking dashboard'));if(!t)return;
+ let c=t.closest('.panel')||t.closest('section')||t.parentElement;while(c&&c.parentElement!==m&&c.parentElement)c=c.parentElement;if(!c)return;const foot=[...m.children].find(x=>x.classList&&x.classList.contains('foot'));const last=foot?foot.previousElementSibling:m.lastElementChild;if(last===c)return;if(foot)m.insertBefore(c,foot);else m.appendChild(c)}catch(e){}}
+async function wal(){try{if(!(S.role==='client'||S.role==='admin')||S.tab!=='wallet')return;const m=document.querySelector('#app main');if(!m||m.querySelector('#mw43'))return;
+ const r=await xapi('mstate',{});if(!r||r.error||!document.querySelector('#app main')||document.getElementById('mw43'))return;
+ const d=document.createElement('div');d.id='mw43';d.className='panel';d.innerHTML='<b>Mined and minted wallets</b><div class="st41" style="margin-top:8px"><div><small>Mined points wallet</small><b>'+nf(r.mineWallet)+'</b></div><div><small>Minted SIT wallet</small><b>'+nf(r.mintWallet)+'</b></div></div><div class="row" style="gap:8px;flex-wrap:wrap;margin-top:8px"><button class="btn sm" data-act="tab" data-v="mining">Open mining</button><button class="btn sm" data-act="tab" data-v="minting">Open minting</button></div><p class="small muted" style="margin:8px 0 0">Mined points are platform credit ($1 = 1 point). SIT is only minted by proof of activity.</p>';
+ const k=m.querySelector('.panel');if(k)k.after(d);else m.appendChild(d)}catch(e){}}
+function note(){try{if(!S.role)return;const m=document.querySelector('#app main');if(!m||m.querySelector('#ln43'))return;const k=[...m.querySelectorAll('.k')].find(e=>e.textContent.trim()==='Loyalty points');if(!k)return;const n=document.createElement('div');n.id='ln43';n.className='small muted';n.textContent='Earn preview saved on this device. Your wallet balance is the POINTS figure on the top bar.';k.parentElement.appendChild(n)}catch(e){}}
+setInterval(()=>{move();wal();note()},1200);
 })();
 </script>
 </body></html>
