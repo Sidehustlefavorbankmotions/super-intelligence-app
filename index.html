@@ -132,6 +132,8 @@ button.tk-i{cursor:pointer}
 canvas.term{width:100%;height:280px;display:block;background:var(--surface);border:1px solid var(--line);border-radius:10px}
 @media (prefers-reduced-motion:reduce){.tk-track{animation:none}.tk-view{overflow-x:auto}}
 </style></head><body><div id="app"></div><div class="modal" id="modal" hidden><div class="sheet" id="sheet" role="dialog" aria-modal="true"></div></div><div class="toast" id="toast" hidden></div><script>
+window.__pi=function(f,ms){return setInterval(function(){if(!document.hidden)f()},Math.max(ms,3e5))};
+
 /* live-server detection: when the real worker answers /api/config, stop mocking /api */
 try{if(/^https?:$/.test(location.protocol)){const x=new XMLHttpRequest();x.open('GET','/api/config',false);x.send();if(x.status===200&&/"persistent"/.test(x.responseText))window.SI_LIVE=true}}catch(e){}
 (function(){const of=window.fetch;const J=(o,s)=>Promise.resolve(new Response(JSON.stringify(o),{status:s||200,headers:{'content-type':'application/json'}}));
@@ -1581,7 +1583,7 @@ const css=document.createElement('style');css.textContent='.ytw{max-width:760px;
 (async()=>{const r=await xapi('site');if(r.site){S.site=Object.assign({theme:{},hide:[],sections:[],pages:[],videos:[],copy:[],bgStyle:'plain',announce:''},r.site);applySite();render()}
  if(!ss.get('si_v')){ss.set('si_v','1');await xapi('stats',{k:'visitors'})}loadStats();
  if(S.user){const e=await xapi('ent');if(e.keys){S.entSrv=e.keys;S.scanUsed=e.scanUsed||0}}})();
-setInterval(async()=>{if(S.user&&!S.entSrv._t){const e=await xapi('ent');if(e.keys){S.entSrv=e.keys;S.scanUsed=e.scanUsed||0}}},20000);
+__pi(async()=>{if(S.user&&!S.entSrv._t){const e=await xapi('ent');if(e.keys){S.entSrv=e.keys;S.scanUsed=e.scanUsed||0}}},20000);
 })();
 
 /* ===== p14: AI scanner, EA builder, fear and greed gauges, COT, copy trading, robot subscriptions, prices ===== */
@@ -1867,7 +1869,7 @@ async function pull0(force){if(!logged())return;
  const ch=sg!==ST.sig||force;ST.sig=sg;applyAll();if(ch)safeRender()}
 SI.pull=pull;
 setInterval(()=>{if(logged()&&!ST.started){ST.started=true;ST.invReady=false;pull(true)}if(!logged()&&ST.started){ST.started=false;ST.orders=[];ST.payouts=[];ST.clients=[];ST.proofs={};ST.entLoaded=false;ST.seen=null;S.entSrv={};S.subs=[];S.payments=[];S.payouts=[];S.clients=[];S.accounts=[];ST.invReady=false;ST.sig=''}},1500);
-setInterval(()=>{if(logged()&&ST.started)pull()},15000);
+__pi(()=>{if(logged()&&ST.started)pull()},15000);
 /* ---------- 4. checkout and payment gates ---------- */
 const keyOf=it=>it.kind==='propfirm'?'acct:'+slug(it.accId):it.kind==='software'?'sw:'+slug(it.name):it.kind==='signals'?'sig:'+(it.tier==null?0:it.tier):it.kind==='book'?'book:'+slug(it.name):'svc:'+slug(it.name);
 const METHODS=[['USDT TRC20','USDT (TRC20)'],['BTC','Bitcoin'],['ETH','Ethereum'],['Manual EFT','Manual EFT']];
@@ -2089,7 +2091,7 @@ document.addEventListener('change',e=>{const t=e.target;if(!t||!t.dataset)return
  if(t.dataset.lauto){const r=ROB.find(x=>x.id===t.dataset.lauto);if(r)r.autoOpt=t.checked}});
 /* ---------- background: data refresh, self-tune, painting ---------- */
 function prefetch(){if(!S.role||!(S.role==='admin'||SI.subOk()))return;const seen={};ROB.forEach(r=>r.syms.forEach(s=>{if(BIN[s]&&s!=='XAUUSD'&&!seen[s+r.tf]){seen[s+r.tf]=1;klines(s,r.tf)}}))}
-setInterval(prefetch,60000);setTimeout(prefetch,3000);
+__pi(prefetch,60000);setTimeout(prefetch,3000);
 let rot=0;setInterval(()=>{if(!S.role||!(S.role==='admin'||SI.subOk()))return;const r=ROB[rot++%ROB.length];initRobot(r);if(r.autoOpt&&r.mode==='auto'&&!r.lab.busy&&r.hist.length>=0)labOpt(r,true)},45000);
 function paintLab(){document.querySelectorAll('[data-lm]').forEach(e=>{const[id,k]=e.dataset.lm.split(':'),r=ROB.find(x=>x.id===id);if(!r)return;const m=liveM(r),v=k==='exp'?(m.n?(m.exp>=0?'+':'')+f2(m.exp)+'R':'-'):k==='pf'?(m.n?(m.pf>=99?'99+':f2(m.pf)):'-'):(m.n?m.dd.toFixed(1)+'%':'-');if(e.textContent!==v)e.textContent=v});
  document.querySelectorAll('[data-lsp]').forEach(e=>{const r=ROB.find(x=>x.id===e.dataset.lsp);if(!r)return;let b=r.start;const eq=[b];r.hist.slice().reverse().forEach(h=>{b+=h.pnl;eq.push(b)});const h=spark(eq);if(e.dataset.h!==h){e.dataset.h=h;e.innerHTML=h}})}
@@ -2497,7 +2499,7 @@ const ago=t=>{const s=Math.max(0,Math.round((Date.now()-t)/1000));return s<90?'j
 function syncPts(w){if(!w)return;WL.w=w;WL.on=true;if(S.role==='client'){S.points.bal=w.bal;S.points.staked=Number(w.staked)||0;S.points.ledger=w.led.map(l=>({t:l.t,p:l.p}))}}
 async function loadWallet(force){if(WL.busy||!S.role||(!force&&Date.now()-WL.at<15000))return;WL.busy=true;const r=await xapi('wallet');WL.busy=false;WL.at=Date.now();if(r&&r.wallet){syncPts(r.wallet);WL.err=''}else WL.err=(r&&r.error)||'Wallet is not available.';paintW()}
 const old=addPts;addPts=function(t,p){old(t,p);if(S.role==='client'&&WL.on){xapi('wearn',{why:t,p}).then(r=>{if(r&&r.balance!=null){S.points.bal=r.balance}loadWallet(true)})}};
-setInterval(()=>{if(S.role==='client')loadWallet()},60000);setTimeout(()=>{if(S.role==='client')loadWallet(true)},2500);
+__pi(()=>{if(S.role==='client')loadWallet()},60000);setTimeout(()=>{if(S.role==='client')loadWallet(true)},2500);
 async function loadLearn(force){if(L.busy||(L.d&&!force))return;L.busy=true;const r=await xapi('learn');L.busy=false;if(r&&r.courses){L.d=r;L.err='';syncPts(r.wallet)}else L.err=(r&&r.error)||'Courses are not available right now.';paintL()}
 /* ---------- helpers ---------- */
 const mp=(co)=>{const pr=(L.d.progress.mods||{})[co.id]||{};return co.modules.filter(m=>pr[m.id]&&pr[m.id].pass).length};
@@ -2572,7 +2574,7 @@ async function mountPublicStake(){
 }
 const oldRenderStake=render;
 render=function(){oldRenderStake();if(S.page==='home'&&!S.role)setTimeout(mountPublicStake,0)};
-setInterval(()=>{if(S.page==='home'&&!S.role)mountPublicStake()},30000);
+__pi(()=>{if(S.page==='home'&&!S.role)mountPublicStake()},30000);
 
 /* ---------- events ---------- */
 document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest('[data-lx],[data-wl]');if(!t)return;
@@ -4472,7 +4474,7 @@ const MK=['si_pts_v2','si_tok_v1','si_s7_comp','si_ag2','si_study_day','si_ref',
 const api=(p,b)=>fetch('/api/x?a=mem',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(b||{}),credentials:'same-origin'}).then(r=>r.ok?r.json():null).catch(()=>null);
 async function memSync(){if(!window.SI_LIVE||!S.role||S.role==='admin'&&0||busy)return;busy=true;try{if(!pulled){const j=await api('mem',{k:'get'});pulled=true;if(j&&j.data){const lt=+(localStorage.getItem('si_mem_t')||0);if(j.t>lt&&!sessionStorage.getItem('si_mem_done')){MK.forEach(k=>{if(j.data[k]!=null)localStorage.setItem(k,j.data[k])});localStorage.setItem('si_mem_t',String(j.t));sessionStorage.setItem('si_mem_done','1');location.reload();return}}}
  const d={};MK.forEach(k=>{const v=localStorage.getItem(k);if(v!=null)d[k]=v});const h=JSON.stringify(d);if(h!==lastH&&h.length<280000){const j=await api('mem',{k:'put',data:d});if(j&&j.t){lastH=h;localStorage.setItem('si_mem_t',String(j.t))}}}finally{busy=false}}
-setInterval(memSync,15000);setTimeout(memSync,3000);
+__pi(memSync,15000);setTimeout(memSync,3000);
 })();
 </script>
 
@@ -4992,7 +4994,7 @@ function banner(){const m=document.querySelector('main');if(!m||!S.role)return;c
 EXT.lvgo=()=>{S.tab='sitlive';render()};
 let lastSync=0;const rr=render;render=function(){rr.apply(this,arguments);setTimeout(banner,60);if(S.role&&BRIDGED.indexOf(S.tab)>=0&&Date.now()-lastSync>3000){lastSync=Date.now();sync().then(ch=>{if(ch&&BRIDGED.indexOf(S.tab)>=0&&!(document.activeElement&&document.activeElement.matches&&document.activeElement.matches('input,select,textarea')))rr.apply(null,[])})}};
 sync().then(()=>{try{render()}catch(e){}});
-setInterval(()=>{if(S.role&&BRIDGED.indexOf(S.tab)>=0)sync().then(ch=>{if(ch&&!(document.activeElement&&document.activeElement.matches&&document.activeElement.matches('input,select,textarea')))rr.apply(null,[])})},12000);
+__pi(()=>{if(S.role&&BRIDGED.indexOf(S.tab)>=0)sync().then(ch=>{if(ch&&!(document.activeElement&&document.activeElement.matches&&document.activeElement.matches('input,select,textarea')))rr.apply(null,[])})},12000);
 })();
 </script>
 
@@ -5071,7 +5073,7 @@ async function sync(post){try{let r;r=await fetch('/api/x?a=comm',{credentials:'
   window.SIREAL=Object.assign(window.SIREAL||{},{cli:j.users||0,sub:j.subs||0,pts:j.points.staked||0});
   const last=CM.hist[CM.hist.length-1];if(!last||Date.now()-last[0]>6e4){CM.hist.push([Date.now(),j.points.staked,j.sit.staked]);CM.hist=CM.hist.slice(-60);try{localStorage.setItem('si_cm_hist',JSON.stringify(CM.hist))}catch(e){}}
  }catch(e){CM.err=e.message;if(!CM.d){const m=mine();CM.d={users:0,subs:0,points:{staked:m.stk,balance:bal(),accrued:m.acc,perDay:0,stakers:m.stk?1:0,members:S.role?1:0},sit:{staked:0,held:0,sold:0,raised:0,holders:0,perDay:0},local:1};CM.at=Date.now()}}}
-setInterval(()=>{if(S.tab==='community'||(S.page==='try'&&S.tryKey==='community')||(S.role==='client'))sync(false)},15000);
+__pi(()=>{if(S.tab==='community'||(S.page==='try'&&S.tryKey==='community')||(S.role==='client'))sync(false)},15000);
 setTimeout(()=>sync(false),2500);
 const nice=v=>{if(v<=0)return 1000;const p=Math.pow(10,Math.floor(Math.log10(v*1.25)));const m=[1,2,5,10].find(x=>x*p>=v*1.25);return m*p};
 /* needle gauge: 240 degree arc, ticks, colour zones, eased needle */
@@ -5218,7 +5220,7 @@ function draw(cv,T){const g=cv.getContext('2d'),W=cv.width,H=cv.height,r=cv.data
  g.fillStyle=cv._busy?'#42e58b':'#566271';g.beginPath();g.arc(W-10,10,4,0,7);g.fill();
  if(cv._mode&&cv._mode!=='both'){g.fillStyle=cv._mode==='buy'?'#42e58b':'#ff5b62';g.font='bold 14px sans-serif';g.fillText(cv._mode==='buy'?'▲':'▼',10,20)}}
 (function loop(){const cs=document.querySelectorAll('canvas[data-cv]');if(cs.length){const T=Date.now()-t0;cs.forEach(c=>{const b=c.getBoundingClientRect();if(b.bottom>0&&b.top<innerHeight)draw(c,T)})}requestAnimationFrame(loop)})();
-setInterval(()=>{if(document.getElementById('fl32-root')&&Date.now()-FL.at>3000)loadFleet()},1000);
+__pi(()=>{if(document.getElementById('fl32-root')&&Date.now()-FL.at>3000)loadFleet()},1000);
 VIEWS_.fleet=()=>{setTimeout(loadFleet,0);return '<div class="fl32"><div><h1 style="margin:0">Agent fleet</h1><div class="muted small">33 software agents with their own wallet, points, SIT and live terminal. They trade the internal SIP market, finish jobs for each other and pay a 0.05 SIT job fee when they have SIT. Agents are software, not people. Educational.</div></div><div id="fl32-root">Loading agents...</div><div class="note">Agents 01 and 02 are the Buy-only and Sell-only bots. The admin can switch any agent to buy-only or sell-only. Illustrations are drawn from each agent\'s role and busy state. Points are platform credit. Nothing here is a promise of profit.</div></div>'};
 Object.assign(EXT,{async flalloc(){const m=document.getElementById('fl-msg'),r=await api('agact',{k:'alloc',agent:document.getElementById('fl-ag').value,pts:document.getElementById('fl-pts').value,sit:document.getElementById('fl-sit').value});if(r.agents){FL.d=r;m.textContent='Allocated.';loadFleet()}else m.textContent=r.error||'Failed'},async flmode(){const m=document.getElementById('fl-msg'),r=await api('agact',{k:'mode',agent:document.getElementById('fl-ag').value,mode:document.getElementById('fl-mode').value});if(r.agents){FL.d=r;m.textContent='Mode saved.';paintFleet()}else m.textContent=r.error||'Failed'}});
 
@@ -5238,7 +5240,7 @@ function paintChain(){const el=document.getElementById('ch32-root');if(!el)retur
  '<div class="note" style="margin-top:10px"><b>How to read this.</b> This is the platform ledger for SIT. Every movement is chained to the one before it with SHA-256, and wallet names are one-way codes, not emails. Use Verify to recompute every hash in your own browser. It is not a public blockchain yet. When the token is deployed on a chain, the same entries will be mirrored there.</div>'}
 VIEWS_.chainledger=()=>{setTimeout(loadChain,0);return '<div class="ch32"><div class="row sb"><div><h1 style="margin:0">SIT ledger</h1><div class="muted small">Movement, price and supply of the Super Intelligence token, with a tamper-evident hash chain.</div></div></div><div id="ch32-root" style="margin-top:10px">Loading ledger...</div><div class="panel" style="margin-top:10px"><h3>Buy-only and sell-only robots</h3><div id="ch-bots" class="small muted">Sign in to see the robots.</div><div class="small muted" style="margin-top:6px">Robots trade the internal SIP market with platform points. Robots that trade the real SIT curve need server-side execution and are not switched on yet.</div><button class="btn sm" data-act="'+(S.role?'tab':'pmi')+'" data-v="fleet" style="margin-top:6px">Open the agent fleet</button></div></div>'};
 Object.assign(EXT,{async chverify(){const d=CH.d,o=document.getElementById('ch-ver');if(!d||!o)return;const bl=d.blocks.slice().reverse();let prev=d.base||'0'.repeat(64),bad=0;for(const e of bl){const h=await sha([prev,e.n,e.t,e.ty,e.f,e.to,e.a,e.x,e.pr].join('|'));if(h!==e.h||e.p!==prev){bad++}prev=e.h}CH.ver=bad?'<b style="color:#ff5b62">Chain check failed on '+bad+' entries.</b>':'<b style="color:#42e58b">Verified: '+bl.length+' entries recomputed in your browser, all links match'+(prev===d.tip?', tip matches.':'.')+'</b>';o.innerHTML=CH.ver}});
-setInterval(()=>{if(document.getElementById('ch32-root')&&Date.now()-CH.at>8000)loadChain();const b=document.getElementById('ch-bots');if(b&&S.role&&FL.d)b.innerHTML=FL.d.agents.filter(a=>a.mode!=='both').map(a=>'<div class="row sb" style="padding:4px 0"><span>'+esc(a.id)+' · '+esc(a.role)+'</span><span><b style="color:'+(a.mode==='buy'?'#42e58b':'#ff7b82')+'">'+(a.mode==='buy'?'BUY ONLY':'SELL ONLY')+'</b> · '+nf(a.bal,1)+' pts · '+nf(a.sit,3)+' SIT</span></div>').join('')||'No robots in a single-direction mode right now.';if(b&&S.role&&!FL.d&&Date.now()-FL.at>2000)loadFleet()},1500);
+__pi(()=>{if(document.getElementById('ch32-root')&&Date.now()-CH.at>8000)loadChain();const b=document.getElementById('ch-bots');if(b&&S.role&&FL.d)b.innerHTML=FL.d.agents.filter(a=>a.mode!=='both').map(a=>'<div class="row sb" style="padding:4px 0"><span>'+esc(a.id)+' · '+esc(a.role)+'</span><span><b style="color:'+(a.mode==='buy'?'#42e58b':'#ff7b82')+'">'+(a.mode==='buy'?'BUY ONLY':'SELL ONLY')+'</b> · '+nf(a.bal,1)+' pts · '+nf(a.sit,3)+' SIT</span></div>').join('')||'No robots in a single-direction mode right now.';if(b&&S.role&&!FL.d&&Date.now()-FL.at>2000)loadFleet()},1500);
 
 /* ---------- menus ---------- */
 const add=(g,t,after)=>{const x=(NAV.client||[]).find(a=>a[0]===g);if(x&&!x[1].some(a=>a[0]===t[0]))x[1].push(t)};
@@ -5291,7 +5293,7 @@ Object.assign(EXT,{vip35(){window.SI_VIP()},cmp35(){if(!S.role){try{EXT.hscroll(
 document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-act=mn32]');if(b)setTimeout(()=>{const m=document.getElementById('m32');if(m&&!m.querySelector('.lkm')){m.insertAdjacentHTML('beforeend',[['💎','Join VIP ($99.99/mo)','vip35'],['🏆','Compare prop firms','cmp35']].map(l=>'<button class="lkm" data-act="'+l[2]+'"><span>'+l[0]+'</span><span>'+l[1]+'</span></button>').join('')+'<a class="lkm" href="https://t.deriv.link?t=36FE2A6W53S2" target="_blank" rel="noopener noreferrer sponsored" style="display:flex;gap:10px;padding:11px 12px;color:inherit;text-decoration:none;border-radius:10px"><span>📊</span><span>Deriv broker</span></a>')}},60)},true);
 /* after paying for VIP, wait for the verified payment and open WhatsApp */
 (function(){let pend=false;try{pend=sessionStorage.getItem('si_vip_pending')==='1'}catch(e){}const q=new URLSearchParams(location.search);if(!pend||q.get('payment')!=='return')return;
- let n=0;const iv=setInterval(async()=>{n++;if(n>60){clearInterval(iv);return}if(!S.role)return;try{const r=await fetch('/api/x?a=vip',{credentials:'same-origin'});const j=await r.json();if(j.active&&j.link){clearInterval(iv);try{sessionStorage.removeItem('si_vip_pending')}catch(e){}toast('Payment confirmed. Opening the VIP WhatsApp group...');setTimeout(()=>{location.href=j.link},1200)}}catch(e){}},4000);
+ let n=0;const iv=__pi(async()=>{n++;if(n>60){clearInterval(iv);return}if(!S.role)return;try{const r=await fetch('/api/x?a=vip',{credentials:'same-origin'});const j=await r.json();if(j.active&&j.link){clearInterval(iv);try{sessionStorage.removeItem('si_vip_pending')}catch(e){}toast('Payment confirmed. Opening the VIP WhatsApp group...');setTimeout(()=>{location.href=j.link},1200)}}catch(e){}},4000);
  setTimeout(()=>{try{toast('Waiting for your payment to be confirmed. You will be sent to WhatsApp automatically.')}catch(e){}},2500)})();
 })();
 
@@ -5369,7 +5371,7 @@ const SIU=window.SIU={
  sit(){const n=performance.now();if(this._c&&n-this._c<250)return this._v;let v={tok:0,stk:0,rew:0};try{const m=(SITOK.state()||{}).me||{};v={tok:+m.tok||0,stk:+m.stk||0,rew:+m.rew||0}}catch(e){}this._c=n;this._v=v;return v}
 };
 let lastLocal=-1;
-setInterval(()=>{if(S.role!=='client'||!xapi)return;const n=SIU.local();if(n!==lastLocal){lastLocal=n;xapi('pstk',{n})}},60000);
+__pi(()=>{if(S.role!=='client'||!xapi)return;const n=SIU.local();if(n!==lastLocal){lastLocal=n;xapi('pstk',{n})}},60000);
 
 /* ---------- shared live feeds ---------- */
 const FEED=window.__FEED38={comm:null,pulse:null,tc:0,tp:0,rate:0,ev:[]};
@@ -5377,7 +5379,7 @@ async function pullComm(){try{const r=await fetch('/api/x?a=comm');if(r.ok){FEED
 async function pullPulse(){try{const r=await fetch('/api/x?a=pulse');if(!r.ok)return;const j=await r.json(),now=performance.now();
  if(FEED.pulse){const dt=(now-FEED.tp)/1000;if(dt>2)FEED.rate=Math.max(0,((j.reserve||0)-(FEED.pulse.reserve||0))/dt)}
  FEED.pulse=j;FEED.tp=now;mergeEv(j.ev||[]);paintLog()}catch(e){}}
-setInterval(pullComm,120000);setInterval(pullPulse,60000);pullComm();pullPulse();
+__pi(pullComm,120000);__pi(pullPulse,60000);pullComm();pullPulse();
 
 /* ---------- 10-minute time rewards ---------- */
 const TM={acc:0,loc:0,n:0,max:6,act:Date.now(),last:performance.now(),hb:0};
@@ -5461,7 +5463,7 @@ Object.assign(EXT,{cl38(v){CL.f=v;render()}});
 /* ---------- agents live ---------- */
 const AL={d:null,prev:{},busy:false,at:0};
 async function loadAgents(){if(AL.busy||!xapi)return;AL.busy=true;const r=await xapi('ag');AL.busy=false;if(r&&r.agents){AL.prev={};(AL.d?AL.d.agents:[]).forEach(a=>AL.prev[a.id]={bal:a.bal,t:AL.at});AL.d=r;AL.at=performance.now();paintAgents()}}
-setInterval(()=>{if(S.tab==='agentlive'&&S.role&&!document.hidden)loadAgents()},4000);
+__pi(()=>{if(S.tab==='agentlive'&&S.role&&!document.hidden)loadAgents()},4000);
 const hue=id=>{let h=0;for(const c of String(id))h=(h*31+c.charCodeAt(0))%360;return h};
 function paintAgents(){const el=document.getElementById('al38');if(!el||!AL.d)return;const d=AL.d,A=d.agents,sum=k=>A.reduce((n,a)=>n+(+a[k]||0),0);
  const kp=(l,v,c)=>'<div><div class="k">'+l+'</div><div class="v '+c+'">'+v+'</div></div>';
@@ -5596,7 +5598,7 @@ const LOCOFF=()=>{};const saveLoc=()=>{try{localStorage.setItem(LOCK,JSON.string
 function locStart(k){const n=Date.now(),R=k==='pts'?5:0.05;LOC[k]={start:n,end:n+MS,reward:R,paid:false,loc:1};saveLoc()}
 function locD(){LOCOFF();['pts','sit'].forEach(k=>{if(LOC[k]&&LOC[k].end<=Date.now())LOC[k]=null});M.d={now:Date.now(),mine:{pts:LOC.pts,sit:LOC.sit,tp:0,ts:0,hp:{pts:1,sit:1},sk:{},off:{pts:!!LOC.off_pts,sit:!!LOC.off_sit}},bal:0,sit:0,swapPx:100,tot:null};M.off=0}
 async function pullM(){if(!['client','admin'].includes(S.role)||!xapi||M.busy)return;M.busy=true;const r=await xapi('mstate',{});M.busy=false;if(!(r&&r.mine)){M.err=r&&r.status||1;M.d=null;return}M.err=0;M.d=r;M.off=r.now-Date.now();M.at=performance.now();FEED.mt=r.tot;FEED.mtAt=performance.now()}
-setInterval(pullM,60000);setInterval(()=>{if(S.role==='client'&&(!M.d||M.err))pullM()},3000);
+__pi(pullM,60000);(function(){let tries=0;setInterval(()=>{if(document.hidden)return;if((S.role==='client'||S.role==='admin')&&(!M.d||M.err)){tries++;if(tries<=8||tries%7===0)pullM()}else tries=0},3000)})();
 const srvNow=()=>Date.now()+M.off;
 function sess(k){const q=M.d&&M.d.mine&&M.d.mine[k];if(!q)return{on:false,frac:0,left:0,acc:0};const now=srvNow(),on=q.end>now&&!q.paid;return{on,frac:Math.max(0,Math.min(1,(now-q.start)/MS)),left:q.end-now,acc:on?(now-q.start)/MS*q.reward:0,q}}
 /* community totals: use the newest of comm.mining (30 s) and mstate.tot (15 s) */
@@ -5672,7 +5674,7 @@ css.textContent+='#live40{background:color-mix(in srgb,var(--surface) 92%,var(--
 '#live40 .mb40{background:color-mix(in srgb,var(--accent) 14%,transparent);color:var(--accent);border-color:var(--accent)}#live40 .mb40.on{color:var(--muted);border-color:var(--line)}';
 document.head.appendChild(css);
 let mode='',tick='';
-function build(){const m=S.role==='client'?'m':'g';let el=document.getElementById('live40');const app=document.getElementById('app');if(!app)return null;
+function build(){const m=(S.role==='client'||S.role==='admin')?'m':'g';let el=document.getElementById('live40');const app=document.getElementById('app');if(!app)return null;
  if(!el){el=document.createElement('div');el.id='live40';app.parentNode.insertBefore(el,app);mode=''}
  if(mode!==m){mode=m;el.innerHTML='<div class="cn40">'+CNT[m].map(row=>'<div class="r2">'+row.join('')+'</div>').join('')+'</div><div class="tk"><div id="tk40"></div></div>';tick=''}
  return el}
@@ -5695,7 +5697,7 @@ Object.assign(EXT,{
  async stop40(k){if(M.err){say('The mining server is unavailable. No local reward was recorded.');return}const r=await xapi('mstop',{kind:k});if(r&&r.mine){M.d=r;M.off=r.now-Date.now();say('Stopped. The share you earned so far was paid.');pullM()}else say((r&&r.error)||'Could not stop')},
  async mine40(k){if(!['client','admin'].includes(S.role)){say('Log in first. Mining and minting are free.');return}if(M.err){say('The mining server is unavailable. No local reward was recorded.');return}const r=await xapi('mstart',{kind:k});if(r&&r.mine){M.d=r;M.off=r.now-Date.now();say(k==='pts'?'Mining started. It runs for 24 hours and pays '+f(r.tot.points.rate,2)+' points at the end.':'Minting started. It runs for 24 hours and mints '+f(r.tot.sit.rate,3)+' SIT at the end.');setTimeout(()=>{try{S.tab!=='x'&&render()}catch(e){}},50)}else say((r&&r.error)||'Could not start')},
  async boost40(k){
-  if(S.role!=='client'){say('Log in to buy hashpower.');return}
+  if(!(S.role==='client'||S.role==='admin')){say('Log in to buy hashpower.');return}
   const i=document.getElementById('boost40-'+k),usd=Math.round((Number(i&&i.value)||0)*100)/100;
   if(usd<25||usd>2500){say('Choose a hashpower boost from $25 to $2,500.');return}
   const r=await xapi('hpboost',{kind:k,usd});
@@ -5729,7 +5731,7 @@ const talk='<div class="lp-t"><div class="lp-th"><b></b><b></b><b></b> TITLE <sp
 
 function mcard(k){
  const P=k==='pts',s=sess(k),A=P?['myM',9,'myMs',12,'hpp','cM',6,'points','⛏','Mining','points']:['myS',10,'mySs',13,'hps','cS',8,'sit','◈','Minting','SIT'];
- const off=S.role==='client'&&M.d&&M.d.mine&&M.d.mine.off&&M.d.mine.off[k],wk=P?'mineWallet':'mintWallet',boostId='boost40-'+k,amountId='move40-'+k;
+ const off=(S.role==='client'||S.role==='admin')&&M.d&&M.d.mine&&M.d.mine.off&&M.d.mine.off[k],wk=P?'mineWallet':'mintWallet',boostId='boost40-'+k,amountId='move40-'+k;
  const paid=M.d&&M.d.mine&&M.d.mine.paidHp?Number(M.d.mine.paidHp[k]||0):0;
  return '<div class="pro40" data-card="'+k+'"><div class="hd"><div class="tt"><small>'+(P?'Proof of activity':'Token generation')+'</small>'+A[8]+' '+A[9]+'</div><span class="pill40'+(s.on?' on':'')+'" data-pill="'+k+'">'+(s.on?'● RUNNING':(off?'STOPPED':'IDLE'))+'</span></div>'+
  '<div class="big '+(P?'c3':'c4')+'"><b data-k="'+A[0]+'" data-d="'+A[1]+'">0</b></div><div class="lbl">Earned by you · '+A[10]+'</div>'+
@@ -5746,7 +5748,7 @@ function mcard(k){
 const mineMe=k=>mcard(k);
 const mineMe_old=k=>{const s=sess(k),q=M.d&&M.d.mine&&M.d.mine[k],rate=(tot()&&tot()[k==='pts'?'points':'sit'].rate)||(k==='pts'?5:.05);
  return '<div class="panel"><div class="row sb"><b>'+(k==='pts'?'Mine points':'Mint Super Intelligence (SIT)')+'</b><span class="small muted">free · 24 hours</span></div>'+
- (S.role!=='client'?'<p class="muted small">Log in to start. It is free.</p><button class="btn pri" data-act="mine40" data-v="'+k+'">Log in to start</button>':
+ (!(S.role==='client'||S.role==='admin')?'<p class="muted small">Log in to start. It is free.</p><button class="btn pri" data-act="mine40" data-v="'+k+'">Log in to start</button>':
  '<p class="small muted">'+(k==='pts'?'Press once to mine for 24 hours. When the session ends, '+f(rate,2)+' points are added to your wallet.':'Press once to mint for 24 hours. When the session ends, '+f(rate,3)+' SIT are minted to your SIT balance. This is proof of activity on the internal ledger.')+'</p>'+
  '<div class="pg40"><div id="pg-'+k+'" style="width:'+(s.frac*100)+'%"></div></div><div class="row sb small"><span id="pt-'+k+'">'+(s.on?hms(s.left)+' left':'No session running')+'</span><span>Earning so far: <b class="kv40 c3" data-k="'+(k==='pts'?'myM':'myS')+'" data-d="'+(k==='pts'?9:10)+'">0</b></span></div>'+
  (s.on?'<button class="btn" disabled>Session running</button>':'<button class="btn pri" data-act="mine40" data-v="'+k+'">'+(k==='pts'?'Mine points for 24 hours':'Mint SIT for 24 hours')+'</button>')+(q&&q.paid&&!s.on?'<div class="small muted" style="margin-top:6px">Last session paid. You can start another.</div>':'')+'</div>')};
@@ -5760,7 +5762,7 @@ VW.mining=()=>{setTimeout(()=>{pullM();try{SIUI.initTerms()}catch(e){}},0);
 VW.minting=()=>{setTimeout(()=>{pullM();EXT.sw40in();try{SIUI.initTerms()}catch(e){}},0);
  return '<div><h1>Minting Super Intelligence (SIT)</h1><p class="muted">Free. SIT is only minted for now: it is not launched and trading is not live. It lives on this site\'s internal ledger and can be swapped from points.</p></div>'+
  '<div class="mg40">'+kp('Total minted SIT','cS','c4',10)+kp('Total supply','sup','c1',0)+kp('Minted % of supply','pct','c3',8)+kp('Agents minted','aS','c7',5)+kp('Minting now','minters','c6',0)+kp('Hashpower (you / all)','hps','c7',1)+kp('Network hashpower','chs','c2',1)+kp('Reward per session now','rs','c4',5)+kp('Mint reserve SIT','mres','c4',6)+kp('My minted','myS','c4',10)+kp('My speed SIT/s','mySs','c6',13)+kp('My SIT','sit','c4',6)+kp('1 SIT = points','swp','c1',4)+kp('Reflected to holders','refl','c3',6)+kp('Points swapped','swn','c2',2)+'</div>'+mineMe('sit')+
- '<div class="panel"><b>Swap points to SIT</b><p class="small muted">100 points = 1 SIT at the start. Every swap raises the price. A 2% fee is paid to all SIT holders as reflection.</p>'+(S.role==='client'?'<label>Points to swap (min 10)<input id="sw40" type="number" min="10" step="1" value="10"></label><div class="small" id="sw40o"></div><button class="btn pri" data-act="swap40">Swap</button>':'<p class="small muted">Log in to swap.</p>')+'</div>'+
+ '<div class="panel"><b>Swap points to SIT</b><p class="small muted">100 points = 1 SIT at the start. Every swap raises the price. A 2% fee is paid to all SIT holders as reflection.</p>'+((S.role==='client'||S.role==='admin')?'<label>Points to swap (min 10)<input id="sw40" type="number" min="10" step="1" value="10"></label><div class="small" id="sw40o"></div><button class="btn pri" data-act="swap40">Swap</button>':'<p class="small muted">Log in to swap.</p>')+'</div>'+
  talk.replace('TITLE','mint.chain').replace('MODE','orbit')+'<div class="small muted" style="margin:4px 2px 8px">Picture is an illustration. The terminal and journal are real data.</div>'+'<h3>Live terminal</h3><div class="rt38" id="ai40" style="height:200px"></div><h3 style="margin-top:12px">Activity journal</h3><div class="rt38" id="jr40"></div>'};
 VW.aimining=()=>{setTimeout(()=>{pullM();try{SIUI.initTerms()}catch(e){}},0);
  return '<div><h1>AI Mining & Minting Intelligence</h1><p class="muted">Live network totals from the server ledger. The illustration is visual; terminal values and activity events are server-fed.</p></div>'+
@@ -5837,12 +5839,12 @@ EXT.dockx=function(){try{sessionStorage.setItem('si_dkx','1')}catch(e){}const d=
 setInterval(()=>{try{dock();document.querySelectorAll('.pt-card:not([data-x])').forEach(c=>{c.dataset.x=1;if(c.querySelector('.xs'))return;const b=document.createElement('button');b.className='xs';b.textContent='×';b.setAttribute('aria-label','Close');b.onclick=()=>{const w=c.closest('.pt-hello')||c;w.remove()};c.appendChild(b)})}catch(e){}},1000);
 /* ---------- public mining and minting panel (no login needed) ---------- */
 function gbeat(){if(!S.role&&xapi)xapi('gmine',{})}
-setTimeout(gbeat,3000);setInterval(gbeat,31000);
+setTimeout(gbeat,3000);__pi(gbeat,31000);
 function pubPanel(){if(S.role||S.page!=='home'||S.tab!=='overview')return;const m=document.querySelector('main');if(!m||m.querySelector('#pub40'))return;const h=m.firstElementChild;if(!h)return;
  const d=document.createElement('div');d.id='pub40';d.innerHTML='<div class="pro40"><div class="hd"><div class="tt"><small>Live network</small>Mining and minting</div><span class="pill40 on">● LIVE</span></div><div class="kv"><div><span class="lbl">Total mined · points</span><b class="c1" data-k="cM" data-d="9">0</b></div><div><span class="lbl">Total minted · SIT</span><b class="c4" data-k="cS" data-d="10">0</b></div><div><span class="lbl">Mining now</span><b data-k="miners" data-d="0">0</b></div><div><span class="lbl">Minting now</span><b data-k="minters" data-d="0">0</b></div></div><div class="lbl" style="margin-top:6px">Unclaimed while you are not logged in</div><div class="kv"><div><span class="lbl">Points you could be mining</span><b class="c3" data-k="gUM" data-d="9">0</b></div><div><span class="lbl">SIT you could be minting</span><b class="c4" data-k="gUS" data-d="10">0</b></div></div><p class="small" style="color:#8aa0b8;margin:6px 0">Mining and minting are free. Log in and both start by themselves. Without a login this share goes to the community reserves. Reserves so far: <b class="c5" data-k="gRP" data-d="6">0</b> pts and <b class="c4" data-k="gRS" data-d="8">0</b> SIT.</p><div class="act"><button class="pb40 go" data-act="login">Log in to claim</button><button class="pb40 sec" data-act="signup">Sign up free</button></div></div>';h.after(d)}
 setInterval(()=>{try{pubPanel()}catch(e){}},1000);
 /* ---------- banners (a few pages only, after login) ---------- */
-function banners(){if(S.role!=='client'||!['overview','points','stake'].includes(S.tab))return;const m=document.querySelector('main');if(!m||m.querySelector('.bn40'))return;
+function banners(){if(!(S.role==='client'||S.role==='admin')||!['overview','points','stake','a-overview'].includes(S.tab))return;const m=document.querySelector('main');if(!m||m.querySelector('.bn40'))return;
  const d=document.createElement('div');d.className='bn40';d.style.cssText='display:block;border:0;background:none;padding:0';d.innerHTML='<div class="lbl" style="font-weight:700;margin:6px 0">Mining and minting'+(M.err?' · preview mode (log out and in again to save rewards)':' · automatic every 24 hours, stop any time')+'</div><div class="mcg">'+mcard('pts')+mcard('sit')+'</div><div class="row" style="gap:8px;flex-wrap:wrap"><button class="btn sm" data-act="tab" data-v="livestats">Live stats</button><button class="btn sm" data-act="tab" data-v="stakegauges">Staking gauges</button></div>';
  const h=m.querySelector('h1');(h&&h.parentElement&&h.parentElement.parentElement===m?h.parentElement:m.firstElementChild).after(d)}
 function nav(){try{const h=NAV.client.find(x=>x[0]==='Home');if(h&&!h[1].some(x=>x[0]==='stakegauges'))h[1].splice(1,0,['stakegauges','Staking gauges']);const g=NAV.client.find(x=>x[0]==='Earn');if(g)[['mining','Mining'],['minting','Minting'],['livestats','Live stats'],['aimining','AI Mining']].forEach(it=>{if(!g[1].some(x=>x[0]===it[0]))g[1].unshift(it)});if(!NAV.admin.some(x=>x[0]==='Earn'))NAV.admin.push(['Earn',[['aimining','AI Mining'],['mining','Mining'],['minting','Minting'],['livestats','Live stats']]]);else{const ga=NAV.admin.find(x=>x[0]==='Earn');[['aimining','AI Mining'],['mining','Mining'],['minting','Minting'],['livestats','Live stats']].forEach(it=>{if(!ga[1].some(x=>x[0]===it[0]))ga[1].unshift(it)})}}catch(e){}}
@@ -5905,7 +5907,7 @@ try{render()}catch(e){}
   if(rs[2]&&!rs[2].error){c.textContent=fmt(rs[2].mineWallet);d.textContent=fmt(rs[2].mintWallet)}
  }
  const old=render;render=function(){const r=old.apply(this,arguments);setTimeout(paintTop,80);return r};
- setInterval(()=>{paintTop();if(S.tab==='stats')loadStats()},60000);
+ __pi(()=>{paintTop();if(S.tab==='stats')loadStats()},60000);
  setTimeout(paintTop,1000);
 })();
 </script>
@@ -5958,13 +5960,99 @@ try{render()}catch(e){}
       const stamp=document.getElementById('public-mining-updated');if(stamp)stamp.textContent='Server updated '+new Date(c.at||Date.now()).toLocaleTimeString();
     }catch(e){root.innerHTML='<div class="panel">Public server totals are temporarily unavailable.</div>'}
   }
-  setTimeout(refreshPublicMining,900);setInterval(refreshPublicMining,45000);
+  setTimeout(refreshPublicMining,900);__pi(refreshPublicMining,45000);
   document.addEventListener('click',function(e){
     const b=e.target.closest&&e.target.closest('[data-act="hgo"]');
     if(!b)return;
     const v=b.getAttribute('data-v')||'';
     if(v.indexOf('land-')===0){b.setAttribute('data-v','home');}
   },true);
+})();
+</script>
+<script>
+/* ===== r41: front page, bell, support messenger, donate, explainer, admin stats, tracking (free-tier friendly: reads only, 5-minute polls) ===== */
+(function(){
+const SI=window.SI2||{},xapi=SI.xapi,esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const nf=(n,d)=>Number(n||0).toLocaleString('en-US',{maximumFractionDigits:d==null?2:d});
+const say=t=>{try{toast(t)}catch(e){}};
+const isMem=()=>S.role==='client'||S.role==='admin';
+let CM=null;
+const css=document.createElement('style');css.textContent=
+'#bm41{position:absolute;right:0;bottom:0;display:flex;gap:2px;padding:0 4px;background:color-mix(in srgb,var(--surface) 92%,var(--accent));z-index:3;height:22px;align-items:center}'+
+'#bm41 button{all:unset;cursor:pointer;position:relative;font-size:14px;line-height:1;padding:3px 7px;border-radius:7px;color:var(--ink)}#bm41 button:hover{background:color-mix(in srgb,var(--accent) 16%,transparent)}'+
+'#bm41 i{position:absolute;top:-1px;right:0;min-width:14px;height:14px;border-radius:7px;background:#e11d48;color:#fff;font:700 9px/14px system-ui;text-align:center;font-style:normal;padding:0 3px}'+
+'#live40 .tk{margin-right:66px}'+
+'.md41{position:fixed;inset:0;z-index:99998;background:rgba(0,0,0,.45);display:flex;align-items:flex-start;justify-content:center;padding:70px 10px 10px}.md41>div{width:min(460px,100%);max-height:80vh;overflow:auto;background:var(--surface);color:var(--ink);border:1px solid var(--line);border-radius:14px;padding:14px;box-shadow:0 20px 60px rgba(0,0,0,.4)}'+
+'.md41 h3{margin:0 0 8px}.md41 .x{float:right;cursor:pointer;font-size:20px;line-height:1;border:0;background:none;color:var(--muted)}.msg41{display:flex;flex-direction:column;gap:6px;margin:8px 0}.msg41 div{max-width:85%;padding:7px 10px;border-radius:12px;font-size:14px;white-space:pre-wrap;word-break:break-word}.msg41 .u{align-self:flex-end;background:var(--accent);color:var(--accentInk,#fff)}.msg41 .a{align-self:flex-start;background:var(--surface2);border:1px solid var(--line)}.md41 textarea,.md41 input{width:100%;box-sizing:border-box;padding:8px;border-radius:9px;border:1px solid var(--line);background:var(--bg,var(--surface));color:var(--ink);font:inherit}'+
+'.nt41{padding:8px 0;border-bottom:1px solid var(--line);font-size:14px}.nt41 small{color:var(--muted);display:block}'+
+'.hero41{border-radius:18px;padding:26px 18px;margin:0 0 16px;background:linear-gradient(135deg,color-mix(in srgb,var(--accent) 22%,var(--surface)),var(--surface2));border:1px solid var(--line)}.hero41 h1{font-size:clamp(26px,6vw,40px);margin:8px 0}.tg41{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin:14px 0}.tg41 button{all:unset;cursor:pointer;box-sizing:border-box;padding:14px;border-radius:14px;border:1px solid var(--line);background:var(--surface);display:block}.tg41 button:hover{border-color:var(--accent);transform:translateY(-1px)}.tg41 b{display:block;font-size:15px;margin:4px 0}.tg41 span{font-size:24px}.tg41 small{color:var(--muted);font-size:12.5px;line-height:1.35;display:block}.st41{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:8px}.st41>div{padding:10px;border-radius:12px;border:1px solid var(--line);background:var(--surface)}.st41 small{display:block;color:var(--muted);font-size:11px;letter-spacing:.04em;text-transform:uppercase}.st41 b{font-size:18px}#public-explore{display:none!important}#app[data-h41] main>:not(.k41){display:none!important}#h41 main>:not(.k41){display:none!important}body[data-h41] #app,body[data-h41] #si-public-staking,body[data-h41] .pt-hello{display:none!important}';
+document.head.appendChild(css);
+function modal(html){close();const m=document.createElement('div');m.className='md41';m.id='md41';m.innerHTML='<div><button class="x" data-m41="x" aria-label="Close">×</button>'+html+'</div>';m.addEventListener('click',e=>{if(e.target===m||e.target.dataset.m41==='x')close()});document.body.appendChild(m);return m}
+function close(){const m=document.getElementById('md41');if(m)m.remove()}
+/* ---------- explainer ---------- */
+function explain(){modal('<h3>How mining and minting work</h3><p class="small muted">Plain language, crypto style. Everything here is free to use and for education and research.</p>'+
+'<p><b>⛏ Mining (points).</b> Log in and a free 24-hour session starts. Your device does not do heavy work, your activity on the platform is the proof. Points are platform credit. 1 point = $1 of credit. Rewards from one shared daily pool are split by hashpower.</p>'+
+'<p><b>◈ Minting (SIT).</b> The Super Intelligence Token is only minted through proof of activity. It cannot be created any other way. Total supply is 22,000,000 SIT. Trading is not live yet.</p>'+
+'<p><b>⚡ Hashpower.</b> Everyone starts at 1x. It grows 10% for every consecutive session (up to 2x), and falls when you are inactive. Paid boosts start at $10.99 or the NOWPayments minimum.</p>'+
+'<p><b>Like Pi or Grass.</b> You keep sessions running by showing up. No guaranteed profits. Visitors who are not logged in add to the community reserves.</p>'+
+'<div class="row" style="gap:8px;flex-wrap:wrap"><button class="btn pri" data-act="hgo" data-v="signup" data-m41="x">Sign up free</button><button class="btn" data-m41="x">Close</button></div>')}
+/* ---------- bell ---------- */
+const NK='si_n41';let ANN=[],TH=null,UNREAD=0;
+const seen=()=>{try{return +localStorage.getItem(NK)||0}catch(e){return 0}};
+const setSeen=t=>{try{localStorage.setItem(NK,String(t))}catch(e){}};
+async function pullN(){if(!xapi||!isMem())return;try{const a=await xapi('ann');ANN=(a&&a.l)||[];if(S.role==='client'){const t=await xapi('mthread');TH=t&&t.thread}}catch(e){}
+ const sn=seen();let n=ANN.filter(x=>x.at>sn).length;if(TH&&TH.m)n+=TH.m.filter(x=>x.f==='a'&&x.at>sn).length;
+ if(n>UNREAD){const el=document.getElementById('ai40');if(el){const d=document.createElement('div');d.className='rl c5';d.innerHTML='<span>'+new Date().toISOString().slice(11,19)+'</span>🔔 '+n+' new notification'+(n>1?'s':'');el.appendChild(d)}}
+ UNREAD=n;paintBM()}
+function paintBM(){const bm=document.getElementById('bm41');if(!bm)return;const b=bm.querySelector('[data-m41=bell] i');if(b){b.hidden=!UNREAD;b.textContent=UNREAD>9?'9+':UNREAD}}
+function ensureBM(){const el=document.getElementById('live40');if(!el||!isMem()){const o=document.getElementById('bm41');if(o)o.remove();return}
+ if(document.getElementById('bm41'))return;el.style.position='relative';const d=document.createElement('div');d.id='bm41';d.innerHTML='<button data-m41="bell" aria-label="Notifications">🔔<i hidden>0</i></button><button data-m41="msg" aria-label="Messages">✉️</button>';el.appendChild(d);paintBM()}
+async function bell(){await pullN();const sn=seen();const items=[].concat(ANN.map(x=>({t:x.at,h:'📢 Announcement',b:x.t})),(TH&&TH.m||[]).filter(x=>x.f==='a').map(x=>({t:x.at,h:'💬 Support replied',b:x.t}))).sort((a,b)=>b.t-a.t).slice(0,20);
+ modal('<h3>Notifications</h3>'+(items.length?items.map(x=>'<div class="nt41"><b>'+x.h+(x.t>sn?' · new':'')+'</b><small>'+new Date(x.t).toLocaleString()+'</small>'+esc(x.b)+'</div>').join(''):'<p class="muted">Nothing yet. Announcements and support replies appear here.</p>')+
+ (S.role==='admin'?'<hr><b>Post an announcement</b><textarea id="an41" rows="2" maxlength="300" placeholder="Visible to every member"></textarea><button class="btn pri sm" data-m41="post" style="margin-top:6px">Post</button>':''));setSeen(Date.now());UNREAD=0;paintBM()}
+/* ---------- messenger ---------- */
+function thHtml(t){return '<div class="msg41">'+((t&&t.m||[]).map(x=>'<div class="'+(S.role==='admin'?(x.f==='a'?'u':'a'):(x.f==='u'?'u':'a'))+'">'+esc(x.t)+'</div>').join('')||'<p class="muted small">No messages yet. Ask anything about your account, mining or payments.</p>')+'</div>'}
+async function msg(){if(!isMem()){say('Log in to message support.');return}
+ if(S.role==='admin'){const r=await xapi('minbox'),l=(r&&r.inbox)||[];modal('<h3>Support inbox</h3>'+(l.length?l.map(x=>'<div class="nt41" data-m41="open" data-ek="'+esc(x.ek)+'" style="cursor:pointer"><b>'+esc(x.name||x.email)+(x.unA?' · 🔴 '+x.unA:'')+'</b><small>'+esc(x.email)+' · '+new Date(x.upd).toLocaleString()+'</small>'+esc(x.last||'')+'</div>').join(''):'<p class="muted">No messages yet.</p>'));return}
+ const r=await xapi('mthread');TH=r&&r.thread;modal('<h3>Support</h3><p class="small muted">Message the admin team. Replies appear here and in the bell.</p><div id="th41">'+thHtml(TH)+'</div><textarea id="tx41" rows="2" maxlength="1000" placeholder="Write a message"></textarea><button class="btn pri sm" data-m41="send" style="margin-top:6px">Send</button>');const d=document.getElementById('th41');if(d)d.scrollTop=1e5}
+let OPEN=null;
+document.addEventListener('click',async e=>{const b=e.target.closest&&e.target.closest('[data-m41]');if(!b)return;const k=b.dataset.m41;
+ if(k==='bell')bell();else if(k==='msg')msg();else if(k==='explain')explain();
+ else if(k==='post'){const t=(document.getElementById('an41')||{}).value;if(!t)return;const r=await xapi('ann',{text:t});if(r&&r.l){ANN=r.l;say('Posted');bell()}else say((r&&r.error)||'Could not post')}
+ else if(k==='send'){const el=document.getElementById('tx41'),t=el&&el.value.trim();if(!t)return;b.disabled=true;const r=OPEN?await xapi('mreply',{ek:OPEN,text:t}):await xapi('msend',{text:t});b.disabled=false;if(r&&r.thread){TH=r.thread;el.value='';const d=document.getElementById('th41');d.innerHTML=thHtml(TH);d.scrollTop=1e5}else say((r&&r.error)||'Could not send')}
+ else if(k==='open'){OPEN=b.dataset.ek;const r=await xapi('mopen',{ek:OPEN});const t=r&&r.thread;if(t)modal('<h3>'+esc(t.name||t.email)+'</h3><p class="small muted">'+esc(t.email)+'</p><div id="th41">'+thHtml(t)+'</div><textarea id="tx41" rows="2" maxlength="1000" placeholder="Reply"></textarea><button class="btn pri sm" data-m41="send" style="margin-top:6px">Reply</button>')}
+ else if(k==='donate'){const v=prompt('Donation amount in USD (minimum 1). You will pay with crypto through NOWPayments.','10');if(!v)return;const r=await xapi('donate',{usd:+v});if(r&&r.url)location.href=r.url;else say((r&&r.error)||'Donations are not available right now')}
+},true);
+/* ---------- guest front page ---------- */
+async function pullC(){if(!xapi)return;try{const c=await xapi('comm');if(c&&c.mining)CM=c;paintC()}catch(e){}}
+function paintC(){const r=document.getElementById('com41');if(!r||!CM)return;const m=CM.mining||{},p=m.points||{},s=m.sit||{},P=CM.points||{},T=CM.sit||{},w=m.swap||{};
+ const it=[['Members',CM.users],['Subscribers',CM.subs],['Points staked',P.staked],['Points mined (all)',p.mined,4],['Miners now',p.miners,0],['Points hashpower',p.hashpower,2,'x'],['SIT minted',s.minted,4],['Minters now',s.minters,0],['SIT supply',s.supply,0],['SIT holders',T.holders,0],['SIT swap price',w.price,2,' pts']];
+ r.innerHTML=it.map(x=>'<div><small>'+x[0]+'</small><b>'+nf(x[1],x[2]==null?0:x[2])+(x[3]||'')+'</b></div>').join('')}
+function front(){return '<div class="top"><div class="brand"><span class="mark">S</span>Super Intelligence</div><button class="btn sm" data-act="hgo" data-v="login">Log in</button><button class="btn sm pri" data-act="hgo" data-v="signup">Sign up</button></div>'+
+'<main style="max-width:1080px;margin:0 auto;padding:18px 14px 48px">'+
+'<section class="hero41 k41"><span class="chip">Education · Research · AI, AGI and ASI</span><h1>Learn, mine and build with Super Intelligence</h1><p class="muted" style="max-width:62ch;font-size:16px">A free education and research platform: study markets and AI, mine points, mint SIT by proof of activity, and work with live data. The same template can run any business or personal project.</p><div class="row" style="gap:8px;flex-wrap:wrap;margin-top:10px"><button class="btn pri" data-act="hgo" data-v="signup">Start free</button><button class="btn" data-act="hgo" data-v="login">Log in</button><button class="btn" data-m41="explain">How mining works</button></div></section>'+
+'<section class="hsec k41"><h2>Live community numbers</h2><p class="small muted" style="margin:0 0 8px">Real totals from the server ledger. They start from zero.</p><div class="st41" id="com41"><div><small>Loading</small><b>…</b></div></div></section>'+
+'<section class="hsec k41" id="pub41"></section>'+
+'<section class="hsec k41"><h2>Explore</h2><div class="tg41">'+
+[['🎓','Learn','Courses, exams and certificates','signup'],['⛏','Mine and mint','Free 24-hour sessions','signup'],['🤖','AI agents','A live agent economy','signup'],['🤝','Fund a trader','Ask for help or offer help','signup'],['🛒','Marketplace','Tools, services and books','signup'],['💠','SIT token','22,000,000 supply, minted only','signup']].map(x=>'<button data-act="hgo" data-v="'+x[3]+'"><span>'+x[0]+'</span><b>'+x[1]+'</b><small>'+x[2]+'</small></button>').join('')+'</div></section>'+
+'<section class="hsec k41"><div class="panel"><h2>Fund a trader</h2><p class="muted">This is where people ask for help and other people offer help. Traders raise a goal to take a challenge or account, and supporters contribute. Log in to see open requests.</p></div></section>'+
+'<section class="hsec k41"><div class="panel"><h2>Support the platform</h2><p class="muted">Donations help us keep the free tier running and build more tools. Payments are by crypto through NOWPayments.</p><button class="btn pri" data-m41="donate">Donate</button></div></section>'+
+'<div class="foot">'+(window.SI_PUBLIC_DISCLOSURE||'Educational information only. Token prices and values are not guaranteed.')+'</div></main>'}
+function setHome(){try{if(window.SIX&&SIX.setHome){SIX.setHome(front);return true}}catch(e){}return false}
+function enforce(){try{const on=!S.role&&S.page==='home';let r=document.getElementById('h41');if(on){if(!r){r=document.createElement('div');r.id='h41';const a=document.getElementById('app');a.parentNode.insertBefore(r,a);r.innerHTML=front();paintC();window.scrollTo(0,0)}document.body.dataset.h41=1}else{delete document.body.dataset.h41;if(r)r.remove()}}catch(e){}}
+setInterval(enforce,500);enforce();
+setInterval(()=>{ensureBM();if(!S.role&&S.page==='home'){const r=document.getElementById('com41');if(r&&!CM)pullC();else paintC();const pub=document.getElementById('pub41');if(pub&&!pub.dataset.m){const o=document.getElementById('pub40');if(o){pub.appendChild(o);pub.dataset.m=1}}}},1500);
+window.__pi&&(__pi(pullN,3e5),__pi(pullC,3e5));setTimeout(pullN,4000);
+/* ---------- fund a trader explanation + admin stats ---------- */
+setInterval(()=>{if(S.tab==='buddy'||S.tryKey==='buddy'){const m=document.querySelector('main');if(m&&!m.querySelector('#fx41')){const d=document.createElement('div');d.id='fx41';d.className='panel';d.innerHTML='<b>How Fund a trader works</b><p class="small muted" style="margin:4px 0 0">This is where people ask for help and other people offer help. A trader posts a goal for an account or challenge. Supporters contribute toward it, and the account is bought when the goal is reached.</p>';m.insertBefore(d,m.children[1]||null)}}
+ if(S.role==='admin'&&S.tab==='a-overview'){const m=document.querySelector('main');if(m&&!m.querySelector('#as41')){const d=document.createElement('div');d.id='as41';d.className='panel';d.innerHTML='<b>Site activity</b><div class="st41" id="asg41" style="margin-top:8px"><div><small>Loading</small><b>…</b></div></div>';m.insertBefore(d,m.children[1]||null);loadAS()}}},2000);
+async function loadAS(){const r=await xapi('astats'),g=document.getElementById('asg41');if(!g)return;if(!r||r.error){g.innerHTML='<div><small>Error</small><b>'+esc((r&&r.error)||'')+'</b></div>';return}
+ const s=r.site||{};g.innerHTML=[['Visitors',s.visitors],['Page views',s.pages],['Clicks',s.clicks],['Logins',s.logins],['Sign-ups',s.signups],['Donate clicks',s.donate],['Members',r.members],['Wallets',r.wallets],['Active 24h',r.active24h],['Online now',r.online],['Subscribers',r.subs],['SIT holders',(r.sit||{}).holders],['Open messages',r.openMessages],['Downloads',s.downloads],['Book downloads',s.bookdl],['Soft subs',s.softsubs]].map(x=>'<div><small>'+x[0]+'</small><b>'+nf(x[1],0)+'</b></div>').join('')}
+/* ---------- activity counters, batched and sent every 5 minutes (one KV write at most each 10 min on the server) ---------- */
+const CT={pages:0,clicks:0,logins:0,signups:0};document.addEventListener('click',()=>{CT.clicks++},true);CT.pages=1;
+let lastRole=S.role;setInterval(()=>{if(S.role&&!lastRole)CT.logins++;lastRole=S.role},2000);
+function flush(){if(!xapi)return;['pages','clicks','logins','signups'].forEach(k=>{if(CT[k]>0){const n=Math.min(200,CT[k]);CT[k]=0;try{xapi('stats',{k,n})}catch(e){}}})}
+setInterval(()=>{if(!document.hidden)flush()},3e5);document.addEventListener('visibilitychange',()=>{if(document.hidden)flush()});
 })();
 </script>
 </body></html>
