@@ -6741,4 +6741,42 @@ const st=document.createElement('style');st.textContent=`
 setInterval(()=>{try{if(document.getElementById('hs50'))paintHm()}catch(e){}},4000);
 })();
 </script>
+<script>
+/* r51: more Super Intelligence and site-guide facts, support/community menu items, referral registration, post-payment next steps */
+(function(){
+const add=[
+['Super Intelligence research asks three questions: what can systems do, how do we check it, and who decides how they are used?','Super Intelligence','hub'],
+['"Capability" and "alignment" are different things. A system can get much more capable without getting any better at doing what we intend.','Super Intelligence','hub'],
+['Many experts compare super intelligence to nuclear and biotech: powerful enough that safety testing and rules matter before, not after, a problem.','Super Intelligence'],
+['Today\'s best AI can pass hard exams yet still fail simple common-sense puzzles. Measuring "how smart" is harder than it sounds.','Super Intelligence'],
+['"Recursive self-improvement" is the idea of an AI improving the AI that builds it. So far this is a theory, not an observed event.','Super Intelligence','hub'],
+['Interpretability research tries to look inside neural networks to see why they give an answer. It is one of the main safety tools today.','Super Intelligence'],
+['Red teaming means hiring experts to attack an AI system on purpose to find weaknesses before the public does.','Super Intelligence'],
+['Optimists see super intelligence curing diseases and speeding up science. Sceptics warn about misuse, inequality and loss of control. Both views are in our Education hub.','Super Intelligence','hub'],
+['Compute, data and algorithms are the three ingredients of AI progress. Changing any one of them can move the whole field.','Super Intelligence'],
+['A "benchmark" is a standard test for AI. Once models score near the top, researchers build harder ones.','Super Intelligence'],
+['Your wallet shows two balances kept apart: platform points and SIT. Points are $1 = 1 point of platform credit and SIT lives on our internal ledger.','Platform','tab:points'],
+['The "Rogue AI" stories each end with questions to think about, and Read to earn only pays after you actually read them.','Platform','bl45'],
+['Prefer research to hype: the Signals, Fundamentals, Gauges and Analysis pages explain why, not just what.','Platform','tab:signals'],
+['You can compare brokers and prop firms in the marketplace. Some links are affiliate links, which we label.','Platform','tab:market'],
+['Questions about payments or access? Use "Send message to support" in the menu. Replies come back to the bell and the chat.','Platform','tab:support'],
+['After you subscribe to VIP or signals, you get a link to the member WhatsApp. If you use the auto-trader, add your MT5 details to see analytics.','Platform','tab:accounts'],
+['Our free community is for members. Sign in first and the join button opens the group.','Platform','community'],
+['New here? The Education hub is the best first stop: courses, quizzes, books and a plain-language guide to the token.','Platform','hub'],
+['AI business packages are scoped with you first. Nothing is built until you agree what is included.','Platform','biz']
+];
+function ready(){return window.__FACTS50&&window.__FACTS50.length}
+const t=setInterval(()=>{if(!ready())return;clearInterval(t);add.forEach(f=>{window.__FACTS50.push(f)})},200);
+/* menu items */
+document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-act=mn32]');if(!b)return;setTimeout(()=>{const m=document.getElementById('m32');if(!m||m.querySelector('.sp51'))return;
+ m.insertAdjacentHTML('beforeend','<button class="lkm sp51" data-m41="msg"><span>✉</span><span>Send message to support</span></button><button class="lkm sp51" data-go50="community"><span>💬</span><span>Join free WhatsApp community</span></button><button class="lkm sp51" data-h48="hub"><span>🎓</span><span>Education hub</span></button>')},90)},true);
+document.addEventListener('click',e=>{if(e.target.closest&&e.target.closest('.sp51')){const m=document.getElementById('m32');if(m)setTimeout(()=>m.remove(),50)}});
+/* referral: register the code the client sees so the server can credit sign-ups */
+const myRef=u=>{const n=u.email||u.name||'guest';return 'SI'+Math.abs(n.split('').reduce((h,c)=>(h*31+c.charCodeAt(0))|0,7)).toString(36).toUpperCase().slice(0,6)};
+let did='';setInterval(()=>{try{if(typeof S==='undefined'||!S.user||!S.role||S.role==='admin')return;const k=S.user.email||S.user.name;if(k&&did!==k){did=k;window.SI2.xapi('afself',{alt:myRef(S.user)})}}catch(e){}},3000);
+/* after payment: next steps */
+(function(){try{const q=new URLSearchParams(location.search);if(q.get('payment')!=='return')return;setTimeout(()=>{if(document.getElementById('pn51'))return;const d=document.createElement('div');d.id='pn51';d.style.cssText='position:fixed;inset:0;z-index:99999;background:rgba(0,0,0,.6);display:grid;place-items:center;padding:16px';
+ d.innerHTML='<div style="max-width:420px;width:100%;background:#0b1220;color:#e8eefc;border:1px solid rgba(255,255,255,.2);border-radius:18px;padding:18px;display:grid;gap:10px"><h3 style="margin:0">Thank you. What next?</h3><p style="margin:0;opacity:.8">Your payment is being confirmed. Access opens by itself within a few minutes. Meanwhile:</p><button class="btn pri" data-go50="community">💬 Join the WhatsApp community (VIP and AI signals)</button><button class="btn" data-go50="tab:mt5acc">🤖 Add MT5 details for the auto-trading robot</button><button class="btn" data-m41="msg">✉ Message support</button><button class="btn" id="pn51x">Close</button></div>';document.body.appendChild(d);d.addEventListener('click',e=>{if(e.target===d||e.target.id==='pn51x'||e.target.closest('[data-go50],[data-m41]'))d.remove()})},1800)}catch(e){}})();
+})();
+</script>
 </body></html>
