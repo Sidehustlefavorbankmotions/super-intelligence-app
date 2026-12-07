@@ -6408,7 +6408,7 @@ function showF(){document.querySelectorAll('.dyk48 .in').forEach(el=>{el.classLi
 setInterval(()=>{if(!document.hidden){fi=(fi+1)%FACTS.length;showF()}},12000);
 /* ---------- guest home layout ---------- */
 window.__il48=il;window.__initIL=initIL;window.__st48=st;
-const PLAN=['#menu42','.pm','@50fx','@50nw','@50bf','@50dk','@50hm','#ai42','#pub40','#bl45','@il1','.ai44','#sg46','@st1','#edu32','.mk45:not(.b)','@dyk1','#add41','.hero','@il2','#h-live','#h-counters','@st2','#cb46','#h-scan','#lk35','@il3','#h-instr','#h-fg','#tok42','#h-cot','.mk45.b','@dyk2','@il4','#h-pf','#h-copy','#vs46','#si-public-staking','#public-explore','.foot'];
+const PLAN=['#menu42','.pm','#h-cot','@50fx','@50nw','@50bf','@50dk','@50hm','#ai42','#pub40','#bl45','@il1','.ai44','#sg46','@st1','#edu32','.mk45:not(.b)','@dyk1','#add41','.hero','@il2','#h-live','#h-counters','@st2','#cb46','#h-scan','#lk35','@il3','#h-instr','#h-fg','#tok42','.mk45.b','@dyk2','@il4','#h-pf','#h-copy','#vs46','#si-public-staking','#public-explore','.foot'];
 function layout(){const m=document.querySelector('#app main');if(!m||S.role||S.page!=='home')return;const ids={'@il1':['net','il48a'],'@il2':['flow','il48b'],'@il3':['orbit','il48c'],'@il4':['human','il48d']};let o=0;
  PLAN.forEach(sel=>{o+=10;let el;if(sel[0]==='@'){const k=sel.slice(1);const id='x48'+k;el=document.getElementById(id);if(!el){el=k.slice(0,2)==='50'&&window.__mk50?window.__mk50(k,id):k[0]==='i'?il(ids[sel][0],id):k[0]==='s'?st(id):dyk(id);const prev=[...m.children].filter(c=>c.style.order&&Number(c.style.order)<o).pop();m.appendChild(el);if(k[0]==='d')showF();if(k[0]==='i')initIL(el)}}else el=m.querySelector(sel);if(el)el.style.order=o});
  [...m.children].forEach((c,i)=>{if(!c.style.order)c.style.order=String(500+i)});if(ST)document.querySelectorAll('.st48 b[data-k]').forEach(b=>odo(b,Number(ST[b.dataset.k])||0))}
@@ -6777,6 +6777,22 @@ let did='';setInterval(()=>{try{if(typeof S==='undefined'||!S.user||!S.role||S.r
 /* after payment: next steps */
 (function(){try{const q=new URLSearchParams(location.search);if(q.get('payment')!=='return')return;setTimeout(()=>{if(document.getElementById('pn51'))return;const d=document.createElement('div');d.id='pn51';d.style.cssText='position:fixed;inset:0;z-index:99999;background:rgba(0,0,0,.6);display:grid;place-items:center;padding:16px';
  d.innerHTML='<div style="max-width:420px;width:100%;background:#0b1220;color:#e8eefc;border:1px solid rgba(255,255,255,.2);border-radius:18px;padding:18px;display:grid;gap:10px"><h3 style="margin:0">Thank you. What next?</h3><p style="margin:0;opacity:.8">Your payment is being confirmed. Access opens by itself within a few minutes. Meanwhile:</p><button class="btn pri" data-go50="community">💬 Join the WhatsApp community (VIP and AI signals)</button><button class="btn" data-go50="tab:mt5acc">🤖 Add MT5 details for the auto-trading robot</button><button class="btn" data-m41="msg">✉ Message support</button><button class="btn" id="pn51x">Close</button></div>';document.body.appendChild(d);d.addEventListener('click',e=>{if(e.target===d||e.target.id==='pn51x'||e.target.closest('[data-go50],[data-m41]'))d.remove()})},1800)}catch(e){}})();
+})();
+</script>
+<script>
+/* r52: USD chips under wallet balances, hide token prices for guests, faster guest home */
+(function(){
+let SITP=0.01;(async()=>{try{const r=await window.SI2.xapi('hpquote');if(r&&r.price)SITP=Number(r.price)}catch(e){}})();
+const num=t=>Number(String(t||'').replace(/[^0-9.\-]/g,''))||0;
+const fm=n=>'≈ $'+n.toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:n<1?4:2});
+function chips(){try{if(typeof S==='undefined'||!S.role)return;[['si-top-points',1],['si-top-mine',1],['si-top-sit',0],['si-top-mint',0]].forEach(([id,isP])=>{const el=document.getElementById(id);if(!el||!el.parentElement)return;const v=num(el.textContent);let u=el.parentElement.querySelector('.u52');if(!u){u=document.createElement('small');u.className='u52';el.parentElement.appendChild(u)}const t=fm(v*(isP?1:SITP));if(u.textContent!==t)u.textContent=t;u.title=isP?'Points: $1 = 1 point of platform credit':'SIT valued at the current reference price. Not a market price.'})}catch(e){}}
+setInterval(chips,2000);
+/* guests: no price figures in the token block */
+function hide(){try{if(typeof S!=='undefined'&&S.role)return;document.querySelectorAll('#tok42, #tok42 *').forEach(n=>{[...n.childNodes].forEach(c=>{if(c.nodeType===3&&/\$\s?\d/.test(c.nodeValue))c.nodeValue=c.nodeValue.replace(/P\(s\)[^.]*\./g,'The price rules are shown after you sign in.').replace(/\$\s?\d[\d,]*(\.\d+)?/g,'(shown after sign-in)')})})}catch(e){}}
+setInterval(hide,2500);
+const st=document.createElement('style');st.textContent='.u52{display:block;font-size:10px;opacity:.75;line-height:1.1;white-space:nowrap}.si-top-wallet{flex-direction:column}'+
+'body:not(.role-in) #app main>.fx50~*:not(#menu42):not(.pm):not(.foot){content-visibility:auto;contain-intrinsic-size:auto 520px}';
+document.head.appendChild(st);
 })();
 </script>
 </body></html>
