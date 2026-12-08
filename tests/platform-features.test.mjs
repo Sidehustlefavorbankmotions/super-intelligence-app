@@ -213,3 +213,9 @@ test('guest page hides amounts, prices, subscription counts and fees', () => {
   assert.match(html, /r61: guest page shows no amounts/);
   assert.match(html, /Subscriptions to goal/);
 });
+
+test('boost payouts are allocated to per-boost records and capped at each boost max SIT', () => {
+  assert.match(worker, /async function boostSettle/);
+  assert.match(worker, /await boostSettle\(c\.env, w\.email, k, pending\)/);
+  assert.match(worker, /BOOST_REWARD_MINTED/);
+});

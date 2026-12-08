@@ -363,7 +363,8 @@ async function run0(a, c) {
     if (a === 'supplyadm' && !admin) return [403, { error: 'Admin only' }];
     const tk = await tkLoad(c.env || {}, store), issued = tkIssued(tk), held = tkTotalHeld(tk);
     const out = { maxSupply: SIT_SUPPLY, issued: pointRound(issued), remaining: pointRound(Math.max(0, SIT_SUPPLY - issued)), heldByMembers: pointRound(held), pendingBoostRewards: pointRound(Number(tk.boostPending) || 0), reserveFromMinting: pointRound(Number(tk.mintRes) || 0), agentPool: pointRound(Number(tk.mintAg) || 0), reflectionsMinted: pointRound(Number(tk.reflMinted) || 0), swapMinted: pointRound(Number(tk.sw && tk.sw.sit) || 0), allocation: ALLOC.map(x => ({ name: x[0], sit: x[1], pct: Math.round(x[1] / SIT_SUPPLY * 10000) / 100 })), internalReferencePrice: SIT_BOOST_PRICE_USD * (1 + (Number(tk.boostUsd) || 0) / BOOST_DEPTH), note: 'Internal ledger figures. SIT is not on a public blockchain yet. Internal reference price is not a market price.', at: Date.now() };
-    if (a === 'supplyadm') { out.dailyCeiling = EMIT_DAILY; out.enforcement = 'shadow (hard cap enforced; daily ceilings recorded and reported)';
+    if (a === 'supplyadm') { try { const db = await d1(c.env); if (db) { await db.prepare('CREATE TABLE IF NOT EXISTS si_boosts (id TEXT PRIMARY KEY, owner TEXT, kind TEXT, usd REAL, hashpower REAL, locked_price REAL, budget_usd REAL, max_sit REAL, minted REAL DEFAULT 0, status TEXT, payment TEXT, created INTEGER)').run(); out.boosts = ((await db.prepare('SELECT status, COUNT(*) n, COALESCE(SUM(usd),0) usd, COALESCE(SUM(max_sit),0) maxSit, COALESCE(SUM(minted),0) minted FROM si_boosts GROUP BY status').all()).results) || []; } } catch (e) { }
+      out.dailyCeiling = EMIT_DAILY; out.enforcement = 'shadow (hard cap enforced; daily ceilings recorded and reported)';
       try { if (c.env && c.env.DB) { await c.env.DB.prepare('CREATE TABLE IF NOT EXISTS si_emissions (id TEXT PRIMARY KEY, ts INTEGER, day TEXT, cat TEXT, who TEXT, sit REAL, pts REAL, ref TEXT)').run(); const r = await c.env.DB.prepare('SELECT day, cat, COUNT(*) n, SUM(sit) sit FROM si_emissions GROUP BY day, cat ORDER BY day DESC LIMIT 60').all(); out.byDay = (r && r.results) || []; const t = dayStr(), todayRows = out.byDay.filter(x => x.day === t); out.todayTotal = pointRound(todayRows.reduce((n, x) => n + (Number(x.sit) || 0), 0)); out.overDailyCeiling = out.todayTotal > 5; } } catch (x) { out.auditError = 'Audit table unavailable'; } }
     return [200, out];
   }
@@ -1188,7 +1189,7 @@ async function learnRun(a, c) {
           tk.boostPending = Math.max(0, (Number(tk.boostPending) || 0) - pending);
           tk.hashpowerMinted = pointRound((Number(tk.hashpowerMinted) || 0) + pending);
           tk.minted = pointRound((Number(tk.minted) || 0) + pending);
-          m.pendingTokens[k] = 0; m.pendingBoostUsd[k] = 0;
+          m.pendingTokens[k] = 0; m.pendingBoostUsd[k] = 0; await boostSettle(c.env, w.email, k, pending);
           tkEv(tk, now, 'hashpower_boost_mint', 'HASHPOWER', w.email, pending, pending * SIT_BOOST_PRICE_USD);
         }
         dirty = true;
@@ -1285,6 +1286,18 @@ async function learnRun(a, c) {
     return [200, { wallet: pubWal(r), email: r.email }];
   }
   return [400, { error: 'Unknown action' }];
+}
+
+async function boostSettle(env, email, kind, amount) { /* allocate minted SIT to this member's active boost records, oldest first, never above each boost's max SIT cap */
+  try {
+    const db = await d1(env); if (!db || !(amount > 0)) return;
+    const own = (await sha256hex(String(email).toLowerCase())).slice(0, 12);
+    const rows = ((await db.prepare("SELECT id,max_sit,minted FROM si_boosts WHERE owner=? AND kind=? AND status='active' ORDER BY created").bind(own, kind).all()).results) || [];
+    let left = amount; const st = [];
+    for (const r of rows) { if (left <= 1e-9) break; const room = Math.max(0, Number(r.max_sit) - Number(r.minted)), put = Math.min(room, left); left -= put; const done = Number(r.minted) + put >= Number(r.max_sit) - 1e-6;
+      st.push(db.prepare('UPDATE si_boosts SET minted=minted+?, status=? WHERE id=?').bind(put, done ? 'completed' : 'active', r.id)); await evLog(env, 'BOOST_REWARD_MINTED', r.id, done ? 'completed' : 'active', kind, { sit: put }); }
+    if (st.length) await db.batch(st);
+  } catch (e) { }
 }
 async function approveBoost(env, store, order, pid) {
   const tk = await tkLoad(env, store);
