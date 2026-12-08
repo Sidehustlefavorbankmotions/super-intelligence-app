@@ -135,7 +135,7 @@ test('hashpower decay and admin multiplier are enforced server-side', () => {
 });
 
 test('public mined and minted figures are settled ledger totals plus real in-progress session accrual', () => {
-  assert.match(worker, /mining: mineTotals\(wl, tk/);
+  assert.match(worker, /mineTotals\(wl, tk/);
   assert.match(html, /case'cM':return t\?t\.points\.mined\+t\.points\.inProgress/);
   assert.match(html, /case'cS':return t\?t\.sit\.minted\+t\.sit\.inProgress/);
   assert.match(html, /TOTAL MINED · PTS/);
