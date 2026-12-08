@@ -4616,8 +4616,8 @@ function paint(){const el=document.getElementById('sl');if(!el)return;
  h+='<div class="panel" style="margin-top:10px"><h3>Peer to peer with escrow</h3><div class="row" style="gap:6px;flex-wrap:wrap;align-items:end"><label>Sell SIT<input id="sl-pa" type="number" min="0"></label><label>For USD total<input id="sl-pu" type="number" min="0"></label><label>Note<input id="sl-pn" placeholder="how you want to be paid"></label><button class="btn sm pri" data-act="slpnew">Post offer (locks your SIT)</button></div>'+
  (m.p2p.length?m.p2p.slice().reverse().map(o=>{const me=m.me,sel=o.seller===me,buy=o.buyer===me;let a='';
   if(o.s==='open')a=sel?'<button class="btn sm" data-act="slpcancel" data-v="'+o.id+'">Cancel</button>':'<button class="btn sm pri" data-act="slptake" data-v="'+o.id+'">Take</button>';
-  else if(o.s==='taken'){if(buy)a='<input id="slh'+o.id+'" placeholder="payment reference" style="width:150px"> <button class="btn sm pri" data-act="slppaid" data-v="'+o.id+'">I have paid</button>';if(sel||adm())a+=' <button class="btn sm" data-act="slpcancel" data-v="'+o.id+'">Cancel</button>'}
-  else if(o.s==='paid'&&(sel||adm()))a='<button class="btn sm pri" data-act="slprel" data-v="'+o.id+'">Release SIT to buyer</button>'+(adm()?' <button class="btn sm" data-act="slpcancel" data-v="'+o.id+'">Refund seller</button>':'');
+  else if(o.s==='taken'){if(buy)a='<input id="slh'+o.id+'" placeholder="payment reference" style="width:150px"> <button class="btn sm pri" data-act="slppaid" data-v="'+o.id+'">I have paid</button> <button class="btn sm pri" data-act="slppay" data-v="'+o.id+'">Pay securely ($'+num(o.usd)+', 3% fee)</button>';if(sel||adm())a+=' <button class="btn sm" data-act="slpcancel" data-v="'+o.id+'">Cancel</button>'}
+  else if(o.s==='paying')a='<span class="small muted">Waiting for the NOWPayments confirmation. The SIT releases automatically.</span>';else if(o.s==='paid'&&(sel||adm()))a='<button class="btn sm pri" data-act="slprel" data-v="'+o.id+'">Release SIT to buyer</button>'+(adm()?' <button class="btn sm" data-act="slpcancel" data-v="'+o.id+'">Refund seller</button>':'');
   return '<div class="small" style="border-bottom:1px solid #223;padding:6px 0">#'+o.id+' · '+num(o.amt,2)+' SIT for $'+num(o.usd)+' · '+pill(o.s,o.s==='done'?'good':'warn')+' '+esc(o.note||'')+(sel?' (yours)':buy?' (you are buying)':'')+' '+a+'</div>'}).join(''):'<div class="small muted" style="margin-top:6px">No offers yet.</div>')+'</div>';
  if(adm()&&L.inbox){h+='<div class="panel" style="margin-top:10px"><h3>Admin: pending orders ('+L.inbox.orders.length+')</h3>'+(L.inbox.orders.map(o=>'<div class="small" style="border-bottom:1px solid #223;padding:6px 0">#'+esc(o.id)+' · '+esc(o.uid)+' · $'+num(o.usd)+' '+esc(o.chain)+' · tx '+esc(o.tx)+' <button class="btn sm pri" data-act="slok" data-v="'+o.id+'">Approve</button> <button class="btn sm" data-act="slno" data-v="'+o.id+'">Reject</button></div>').join('')||'<span class="small muted">None.</span>')+'<p class="small muted">Check each hash on the chain explorer before approving.</p></div>'+addrAdmin()}
  h+='<p class="small muted" style="margin-top:8px">Educational internal ledger. No return is promised. '+(L.err?'<b>'+esc(L.err)+'</b>':'')+'</p>';
@@ -4663,6 +4663,7 @@ Object.assign(EXT,{
  slpnew(){act({k:'p2p_new',amt:+g('sl-pa'),usd:+g('sl-pu'),note:g('sl-pn')},'Offer posted')},
  slok(v){act({k:'approve',id:v},'Approved')},slno(v){act({k:'reject',id:v},'Rejected')},
  slptake(v){act({k:'p2p_take',id:v},'Offer taken. Pay the seller, then mark as paid.')},
+ slppay(v){call({k:'p2p_pay',id:v}).then(r=>{if(r&&r.paymentUrl){toast('Opening secure checkout');location.href=r.paymentUrl}else toast('Could not open checkout')}).catch(e=>toast(e.message))},
  slppaid(v){act({k:'p2p_paid',id:v,proof:g('slh'+v)},'Marked as paid. The seller can release the SIT.')},
  slprel(v){act({k:'p2p_release',id:v},'Released')},slpcancel(v){act({k:'p2p_cancel',id:v},'Cancelled')}});
 ['client','admin'].forEach(role=>{const N=NAV[role]||[],gr=N.find(x=>x[0]==='Super Intelligence token');if(gr&&!gr[1].some(x=>x[0]==='sitlive'))gr[1].unshift(['sitlive','Live ledger (server)'])});
@@ -7008,6 +7009,18 @@ document.addEventListener('click',async e=>{const b=e.target.closest&&e.target.c
  b.disabled=true;let r;try{r=await X('hpboostpay',{usd,kind:k==='sit'?'sit':'pts',with:via})}catch(x){r={error:'Request failed'}}b.disabled=false;
  try{toast(r&&r.ok?'Boost active: +'+r.hashpowerAdded+'x hashpower. Paid '+r.cost+' '+r.unit+'.':((r&&r.error)||'Could not pay'))}catch(x){}
  if(r&&r.ok){try{window.render&&render()}catch(x){}}},true);
+})();
+</script>
+<script>
+/* r63: admin seller payout ledger. NOWPayments-confirmed exchange trades release SIT automatically and record what is owed to the seller. Custody is not enabled, so payouts are manual. */
+(function(){
+const X=window.SI2.xapi,VW=window.VIEWS||VIEWS;
+const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+VW.liab=()=>{setTimeout(ld,30);return '<h1>Seller payouts</h1><p class="muted">Amounts owed to sellers after NOWPayments-confirmed exchange trades (platform fee 3%). Custody is not enabled: send each payout yourself, then record the reference here.</p><div id="lb63">Loading…</div>'};
+async function ld(){const el=document.getElementById('lb63');if(!el)return;const r=await X('tok',{k:'liab'});if(!r||r.error){el.textContent=(r&&r.error)||'Could not load';return}
+ el.innerHTML=(r.rows||[]).map(x=>'<div class="tc50" style="margin:6px 0"><b>'+esc(x.seller)+'</b><small>Trade '+esc(x.offer)+' · paid by buyer $'+Number(x.usd).toFixed(2)+' · fee $'+Number(x.fee).toFixed(2)+' · <b>owed $'+Number(x.owed).toFixed(2)+'</b> · '+esc(x.status)+(x.ref?' · ref '+esc(x.ref):'')+'</small>'+(x.status==='owed'?'<button class="btn sm pri" data-lb63="'+esc(x.id)+'">Mark paid</button>':'')+'</div>').join('')||'<div class="small muted">No seller payouts owed.</div>'}
+document.addEventListener('click',async e=>{const b=e.target.closest&&e.target.closest('[data-lb63]');if(!b)return;const ref=prompt('Payout reference (bank or crypto transaction)');if(!ref)return;const r=await X('tok',{k:'liab_pay',id:b.dataset.lb63,ref});try{toast(r&&r.ok?'Marked paid':((r&&r.error)||'Failed'))}catch(_){}ld()});
+try{const g=window.NAV.admin.find(x=>x[0]==='Money')||window.NAV.admin[0];if(g&&!g[1].some(x=>x[0]==='liab'))g[1].push(['liab','Seller payouts'])}catch(e){}
 })();
 </script>
 </body></html>

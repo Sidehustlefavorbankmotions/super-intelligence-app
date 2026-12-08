@@ -226,3 +226,12 @@ test('hashpower can be paid from the SIT wallet or points with refund on failure
   assert.match(worker, /Hashpower boost refunded/);
   assert.match(html, /r62: pay for hashpower from the SIT wallet or points/);
 });
+
+test('exchange escrow: NOWPayments-verified release, seller liability ledger, manual payouts', () => {
+  assert.match(worker, /k === 'p2p_pay'/);
+  assert.match(worker, /async function escrowIpn/);
+  assert.match(worker, /INSERT OR IGNORE INTO si_liabilities/);
+  assert.match(worker, /k === 'liab_pay'/);
+  assert.match(html, /r63: admin seller payout ledger/);
+  assert.match(html, /data-act="slppay"/);
+});
