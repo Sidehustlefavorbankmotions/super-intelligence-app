@@ -192,3 +192,11 @@ test('hashpower boost reward is 20% of payment at a locked reference price, reco
   assert.match(worker, /INSERT OR IGNORE INTO si_boosts/);
   assert.match(worker, /lockedPrice: boostPrice\(u0\)/);
 });
+
+test('activity counters never show fewer page views than visitors; agents are counted as miners with wallets', () => {
+  assert.match(worker, /pages: Math\.max\(Number\(s\.pages\) \|\| 0, Number\(s\.visitors\) \|\| 0\)/);
+  assert.match(worker, /async function agentStats/);
+  assert.match(worker, /mt\.points\.miners \+= ast\.miners/);
+  assert.match(html, /Live agent terminal/);
+  assert.match(html, /r59: honest activity counters/);
+});

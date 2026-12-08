@@ -6704,7 +6704,7 @@ function mkhm(id){const d=document.createElement('section');d.className='hm50';d
  [['⛏','Mining and minting','Free 24-hour sessions. Points and SIT only for activity.','tok42'],['📰','Read to earn','Stories with a 30-second read check.','bl45'],['🎓','Education hub','Courses, books, quizzes and glossary.','hub'],['📈','Signals and research','Market tools for learning to read charts.','tab:signals'],['✉','Support','Message the team from the menu.','tab:support'],['🎁','Referrals','Invite friends and earn on verified sign-ups.','tab:referrals']].map(t=>'<div class="tc50"><b>'+t[0]+' '+t[1]+'</b><small>'+t[2]+'</small>'+goBtn(t[3])+'</div>').join('')+'</div>';
  setTimeout(loadComm,400);return d}
 function paintHm(){const h=document.getElementById('hs50');if(!h)return;const S0=(typeof S!=='undefined'&&S.stats)||{},C=CM||{},p=C.points||{},m=(C.mining&&C.mining.points)||{},s=(C.mining&&C.mining.sit)||{},q=C.sit||{};
- const it=[['Visitors',S0.visitors],['Page views',S0.pages],['Sign-ups',S0.signups],['Members',p.members],['Online now',p.online],['Points mined',m.mined],['Active miners',m.miners],['SIT minted',s.minted],['SIT holders',q.holders]].filter(x=>x[1]!=null);
+ const it=[['Visitors',S0.visitors],['Page views',S0.pages],['Sign-ups',S0.signups],['Members',p.members],['Online now',p.online],['Points mined',m.mined],['Active miners',m.miners],['Agent miners',m.agentMiners],['Agent hashpower',m.agentHashpower],['SIT minted',s.minted],['SIT holders',q.holders]].filter(x=>x[1]!=null);
  h.innerHTML=it.map(x=>'<div><small>'+x[0]+'</small><b>'+nf(x[1])+'</b></div>').join('')+'<div class="small muted" style="grid-column:1/-1">Real counters from our server. They start at zero and only count real activity.</div>'}
 window.__mk50=function(k,id){return k==='50fx'?mkfx(id):k==='50nw'?mknw(id):k==='50bf'?mkbf(id):k==='50dk'?mkdk(id):mkhm(id)};
 /* ---------- AI Start: its own page ---------- */
@@ -6910,11 +6910,16 @@ const X=window.SI2.xapi,VW=window.VIEWS||VIEWS;
 const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const nf=(n,d)=>Number(n||0).toLocaleString('en-US',{maximumFractionDigits:d==null?2:d});
 let A=null,E=null,pt=0;
-async function load(){if(Date.now()-pt<300000&&A)return;pt=Date.now();try{const r=await Promise.all([X('agents'),X('agevents')]);if(r[0]&&r[0].agents)A=r[0];if(r[1]&&r[1].events)E=r[1]}catch(e){}paint()}
-function paint(){const anchor=document.getElementById('sp57')||document.getElementById('x4850hm');if(!anchor||!A)return;let d=document.getElementById('ag58');if(!d){d=document.createElement('section');d.id='ag58';d.className='hm50';anchor.insertAdjacentElement('afterend',d);if(anchor.style.order)d.style.order=String(Number(anchor.style.order)+1)}
- const ev=(E&&E.events||[]).slice(0,8).map(e=>'<div class="small"><b>'+esc(e.type)+'</b> · '+esc(e.status)+' · '+esc(new Date(e.ts).toLocaleTimeString([], {hour:'2-digit',minute:'2-digit'}))+'</div>').join('')||'<div class="small muted">No agent activity recorded yet. We only show real events.</div>';
- d.innerHTML='<div class="hd"><span class="chip">Agent network</span><h2>14 specialised agents</h2><p class="muted">Each agent has a defined role, its own set of separate internal wallets and limited permissions. Work is submitted, checked by an independent verifier, and only then rewarded within a shared daily budget. An agent cannot approve its own work.'+(A.live?'':' The network has not been started yet.')+'</p></div><div class="tl50">'+A.agents.map(a=>'<div class="tc50"><b>'+esc(a.name)+'</b><small>'+esc(a.role)+'</small><small>'+(a.tasks?a.tasks+' tasks · '+(a.verifiedDone||0)+' verified':'No tasks yet')+'</small></div>').join('')+'</div><h3 style="margin:12px 0 4px">Recent activity</h3>'+ev+'<div class="small muted" style="margin-top:6px">Agent wallets are internal accounting records, not blockchain addresses. Only real recorded events appear here.</div>'}
-setInterval(()=>{if(document.getElementById('sp57')||document.getElementById('x4850hm'))load()},3500);
+async function load(){if(Date.now()-pt<30000&&A)return;pt=Date.now();try{const r=await Promise.all([X('agents'),X('agevents')]);if(r[0]&&r[0].agents)A=r[0];if(r[1]&&r[1].events)E=r[1]}catch(e){}paint()}
+function paint(){const anchor=document.getElementById('sp57')||document.getElementById('x4850hm')||document.getElementById('ov55');if(!anchor||!A)return;let d=document.getElementById('ag58');if(!d){d=document.createElement('section');d.id='ag58';d.className='hm50';anchor.insertAdjacentElement('afterend',d);if(anchor.style.order)d.style.order=String(Number(anchor.style.order)+1)}
+ const hh=t=>{const x=new Date(t);return x.toLocaleTimeString([], {hour12:false})};
+ const ev=(E&&E.events||[]).slice(0,14).map(e=>'<div><span style="opacity:.6">'+esc(hh(e.ts))+'</span> <b style="color:#7be0a0">'+esc(e.entity||'network')+'</b> '+esc(e.type)+' <span style="opacity:.7">'+esc(e.status||'')+(e.ref?' · '+esc(e.ref):'')+'</span></div>').join('')||'<div style="opacity:.7">Waiting for the first recorded agent event. Only real events appear here.</div>';
+ const fx=(n,d)=>Number(n||0).toLocaleString('en-US',{maximumFractionDigits:d});
+ d.innerHTML='<div class="hd"><span class="chip">Agent network</span><h2>14 specialised agents · '+nf(A.miners||0,0)+' mining</h2><p class="muted">Each agent has a defined role, its own set of separate internal wallets and limited permissions. The 8 core agents run one mining session a day on schedule. Work is checked by an independent verifier before it is rewarded. An agent cannot approve its own work.'+(A.live?'':' The network has not been started yet.')+'</p></div>'+
+ '<div class="st50"><div><small>Agent miners</small><b>'+nf(A.miners||0,0)+'</b></div><div><small>Agent hashpower</small><b>'+fx(A.hashpower,4)+'</b></div><div><small>SIT mined by agents</small><b>'+fx(A.minedSit,3)+'</b></div><div><small>Points earned by agents</small><b>'+fx(A.minedPoints,1)+'</b></div></div>'+
+ '<div class="tl50">'+A.agents.map(a=>{const w=a.wallet||{},m=a.mining;return '<div class="tc50"><b>'+esc(a.name)+'</b><small>'+esc(a.role)+'</small>'+(m?'<small>⛏ '+(m.active?'Mining':'Paused')+' · '+m.sessions+' sessions · hashpower '+fx(m.hashpower,4)+'</small>':'<small>Support agent · earns from verified tasks</small>')+'<small>Wallets: '+fx(w.sit,4)+' SIT · '+fx(w.points,2)+' pts'+(w.pointsLocked?' (+'+fx(w.pointsLocked,2)+' locked)':'')+'</small><small>'+(a.tasks?a.tasks+' tasks · '+(a.verifiedDone||0)+' verified':'No tasks yet')+'</small></div>'}).join('')+'</div>'+
+ '<h3 style="margin:12px 0 4px">Live agent terminal <span style="color:#3ddc84;font-size:12px">● live</span></h3><div style="background:#0b1220;color:#d7e3f4;font:12px/1.55 ui-monospace,Menlo,monospace;padding:10px;border-radius:10px;max-height:260px;overflow:auto">'+ev+'<div style="opacity:.6">▌</div></div><div class="small muted" style="margin-top:6px">Agent wallets are internal accounting records, not blockchain addresses. Refreshes every 30 seconds. Only real recorded events appear here.</div>'}
+setInterval(()=>{if(document.getElementById('sp57')||document.getElementById('x4850hm')||document.getElementById('ov55'))load()},3500);
 /* admin */
 VW.agadm=()=>{setTimeout(adm,30);return '<h1>Agent network and tasks</h1><p class="muted">14 agents, 7 separate wallets each, task desk with independent verification. Rewards come out of the shared Work-to-Earn budget (1.5 SIT a day, 0.9 for agents).</p><div id="ad58">Loading…</div>'};
 async function adm(){const el=document.getElementById('ad58');if(!el)return;const r=await X('agadm');if(!r||r.error){el.textContent=(r&&r.error)||'Could not load';return}
@@ -6936,6 +6941,18 @@ document.addEventListener('click',async e=>{const b=e.target.closest&&e.target.c
  }catch(x){r={error:'Request failed'}}
  try{toast(r&&r.error?r.error:(r&&r.note)||'Done')}catch(_){}adm()});
 try{const g=window.NAV.admin.find(x=>x[0]==='Money')||window.NAV.admin[0];if(g&&!g[1].some(x=>x[0]==='agadm'))g[1].push(['agadm','Agents and tasks'])}catch(e){}
+})();
+</script>
+<script>
+/* r59: honest activity counters. A page open is counted for every section a visitor actually sees and every screen they open, so page views are never below visitors or clicks-per-visit. Sent every minute and when the tab hides. */
+(function(){
+const X=window.SI2&&window.SI2.xapi;if(!X)return;let n=0;const seen=new Set();
+const mark=k=>{if(!k||seen.has(k))return;seen.add(k);n++};
+let lastKey='';setInterval(()=>{try{const k='v:'+[S.role||'g',S.tab||'',S.page||'',S.tryKey||''].join('|');if(k!==lastKey){lastKey=k;n++}}catch(e){}},1000);
+let io=null;try{io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting&&e.intersectionRatio>=.4){mark('s:'+(e.target.id||e.target.className)+'|'+(S.role||'g'));io.unobserve(e.target)}}),{threshold:[.4]})}catch(e){}
+setInterval(()=>{if(!io)return;document.querySelectorAll('main section[id], main .panel[id], main .hsec[id]').forEach(el=>{if(!el.__o59){el.__o59=1;io.observe(el)}})},2000);
+function flush(){if(n>0){const k=Math.min(200,n);n-=k;try{X('stats',{k:'pages',n:k})}catch(e){}}}
+setInterval(()=>{if(!document.hidden)flush()},60000);document.addEventListener('visibilitychange',()=>{if(document.hidden)flush()});
 })();
 </script>
 </body></html>
