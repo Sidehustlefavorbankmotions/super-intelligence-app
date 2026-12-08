@@ -6659,6 +6659,7 @@ async function loadNews(t,force){let c=null;try{c=JSON.parse(localStorage.getIte
  let r=null;try{r=await window.SI2.xapi('newsx&t='+t)}catch(e){}
  if(r&&r.items&&r.items.length){r.at=Date.now();NEWS[t]=r;try{localStorage.setItem('nw50_'+t,JSON.stringify(r))}catch(e){}return r}
  if(c){NEWS[t]=c;return c}NEWS[t]={items:[],error:(r&&r.error)||'Source unavailable right now',at:Date.now()};return NEWS[t]}
+window.__loadNews50=loadNews;window.__NEWS50=NEWS;window.__rel50=rel;
 function newsHtml(t){const n=NEWS[t];if(!n)return '<div class="small muted">Collecting…</div>';if(!n.items.length)return '<div class="small muted">'+esc(n.error||'Source unavailable right now')+'. We show nothing rather than made-up headlines. Try again later.</div>';
  return n.items.slice(0,8).map(i=>'<a class="ni50" target="_blank" rel="noopener noreferrer" href="'+esc(i.url)+'"><b>'+esc(i.title)+'</b><small>'+esc(i.src||'')+(i.at?' · '+esc(rel(i.at)):'')+'</small></a>').join('')+'<div class="small muted" style="margin-top:6px">Source: '+esc(n.source||'public API')+'. Headlines open the publisher\'s site. Updated about every 8 hours. Not advice.</div>'}
 /* ---------- fx50: fun fact + collecting terminal ---------- */
@@ -6861,4 +6862,26 @@ function build(){try{if(typeof S==='undefined'||S.role!=='client'||S.tab!=='over
 setInterval(build,1500);
 })();
 </script>
+<script>
+/* r56: opening a course, module or exam now scrolls to it (it was rendered far below the course list) */
+(function(){
+const st=document.createElement('style');st.textContent='#lx-root{scroll-margin-top:150px}.lx-here{scroll-margin-top:150px}';document.head.appendChild(st);
+document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('main [data-v]');if(!b)return;const v=b.dataset.v||'';if(!/^(c\d+|m\d+|courses|tests|daily|certs|exam.*|quiz.*|back)$/.test(v)&&!/All courses/.test(b.textContent||''))return;
+ setTimeout(()=>{try{const r=document.getElementById('lx-root');if(!r)return;const back=[...r.querySelectorAll('button')].find(x=>/All courses/.test(x.textContent));const t=back?(back.closest('.panel')||back.parentElement):r;t.classList.add('lx-here');t.scrollIntoView({behavior:'smooth',block:'start'})}catch(_){}},450);setTimeout(()=>{try{const r=document.getElementById('lx-root');const bk=r&&[...r.querySelectorAll('button')].find(x=>/All courses/.test(x.textContent));if(bk&&bk.getBoundingClientRect().top<0)(bk.closest('.panel')||bk.parentElement).scrollIntoView({behavior:'smooth',block:'start'})}catch(_){}},1500)},true);
+})();
+</script>
+<script>
+/* r56b: breaking news, AI news and financial news shown as blog cards under Latest stories */
+(function(){
+const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const T={geo:['🌍','Breaking · Geopolitics','#fb923c'],mkt:['📈','Financial markets','#34d399'],ai:['🤖','AI news','#38bdf8']};let busy=false,done='';
+async function paint(){if(busy||!window.__loadNews50)return;const sec=document.getElementById('bl45');if(!sec)return;if(sec.querySelector('.bn56')&&done&&Date.now()-Number(done)<30*60000)return;busy=true;
+ try{const rs=await Promise.all(['geo','mkt','ai'].map(t=>window.__loadNews50(t)));let h='';rs.forEach((r,i)=>{const t=['geo','mkt','ai'][i],m=T[t];(r.items||[]).slice(0,2).forEach(it=>{h+='<a class="nc56" target="_blank" rel="noopener noreferrer" href="'+esc(it.url)+'" style="--c:'+m[2]+'"><span class="k">'+m[0]+' '+m[1]+'</span><b>'+esc(it.title)+'</b><small>'+esc(it.src||'')+(it.at?' · '+esc(window.__rel50(it.at)):'')+' · Read at source ↗</small></a>'})});
+  let w=sec.querySelector('.bn56');if(!w){w=document.createElement('div');w.className='bn56';sec.appendChild(w)}
+  w.innerHTML='<div class="hd"><h3 style="margin:0">Latest breaking news</h3><div class="small muted">Live headlines from public sources: geopolitics, financial markets and AI. They open the publisher\'s page. Updated about every 8 hours. Not advice.</div></div>'+(h?'<div class="bg56">'+h+'</div>':'<div class="small muted">Sources are unavailable right now. We show nothing rather than made-up headlines.</div>');done=String(Date.now())}catch(e){}busy=false}
+setInterval(paint,2500);
+const st=document.createElement('style');st.textContent='.bn56{margin-top:14px;display:grid;gap:8px}.bg56{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:10px}.nc56{display:grid;gap:5px;padding:12px;border-radius:14px;border:1px solid var(--line);border-top:3px solid var(--c);background:var(--surface);color:var(--ink);text-decoration:none}.nc56 .k{font-size:11px;color:var(--c);font-weight:600}.nc56 b{font-size:14px;line-height:1.35}.nc56 small{opacity:.65}';document.head.appendChild(st);
+})();
+</script>
+
 </body></html>
