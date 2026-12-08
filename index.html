@@ -6408,7 +6408,7 @@ function showF(){document.querySelectorAll('.dyk48 .in').forEach(el=>{el.classLi
 setInterval(()=>{if(!document.hidden){fi=(fi+1)%FACTS.length;showF()}},12000);
 /* ---------- guest home layout ---------- */
 window.__il48=il;window.__initIL=initIL;window.__st48=st;
-const PLAN=['#menu42','.pm','#h-cot','@50fx','@50nw','@50bf','@50dk','@50hm','#ai42','#pub40','#bl45','@il1','.ai44','#sg46','@st1','#edu32','.mk45:not(.b)','@dyk1','#add41','.hero','@il2','#h-live','#h-counters','@st2','#cb46','#h-scan','#lk35','@il3','#h-instr','#h-fg','#tok42','.mk45.b','@dyk2','@il4','#h-pf','#h-copy','#vs46','#si-public-staking','#public-explore','.foot'];
+const PLAN=['#menu42','.pm','@50ft','@50nw','@50fx','@50bf','@50dk','@50hm','#ai42','#pub40','#bl45','@il1','.ai44','#sg46','@st1','#edu32','.mk45:not(.b)','@dyk1','#add41','.hero','@il2','#h-live','#h-counters','@st2','#cb46','#h-scan','#lk35','@il3','#h-instr','#h-fg','#tok42','#h-cot','.mk45.b','@dyk2','@il4','#h-pf','#h-copy','#vs46','#si-public-staking','#public-explore','.foot'];
 function layout(){const m=document.querySelector('#app main');if(!m||S.role||S.page!=='home')return;const ids={'@il1':['net','il48a'],'@il2':['flow','il48b'],'@il3':['orbit','il48c'],'@il4':['human','il48d']};let o=0;
  PLAN.forEach(sel=>{o+=10;let el;if(sel[0]==='@'){const k=sel.slice(1);const id='x48'+k;el=document.getElementById(id);if(!el){el=k.slice(0,2)==='50'&&window.__mk50?window.__mk50(k,id):k[0]==='i'?il(ids[sel][0],id):k[0]==='s'?st(id):dyk(id);const prev=[...m.children].filter(c=>c.style.order&&Number(c.style.order)<o).pop();m.appendChild(el);if(k[0]==='d')showF();if(k[0]==='i')initIL(el)}}else el=m.querySelector(sel);if(el)el.style.order=o});
  [...m.children].forEach((c,i)=>{if(!c.style.order)c.style.order=String(500+i)});if(ST)document.querySelectorAll('.st48 b[data-k]').forEach(b=>odo(b,Number(ST[b.dataset.k])||0))}
@@ -6650,7 +6650,7 @@ document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest
 /* ---------- helpers ---------- */
 const ORD=[];let seed0=Math.floor(Date.now()/864e5);
 function shuffled(a,s){const r=a.slice();let x=s*9301+49297;for(let i=r.length-1;i>0;i--){x=(x*9301+49297)%233280;const j=Math.floor(x/233280*(i+1));[r[i],r[j]]=[r[j],r[i]]}return r}
-const ALL=shuffled(F,seed0);
+const ALL=(function(){const P=shuffled(F.filter(f=>f[1]==='Platform'||f[1]==='Super Intelligence'),seed0),O=shuffled(F.filter(f=>f[1]!=='Platform'&&f[1]!=='Super Intelligence'),seed0+3),r=[];let i=0,j=0;while(i<P.length||j<O.length){if(i<P.length)r.push(P[i++]);if(j<O.length)r.push(O[j++]);if(j<O.length)r.push(O[j++])}return r})();window.__ALL50=ALL;
 const CATCOL={AI:'#38bdf8',AGI:'#a78bfa',ASI:'#f472b6','Super Intelligence':'#f5b942',Markets:'#34d399',Geopolitics:'#fb923c',Crypto:'#fbbf24',Blockchain:'#22d3ee',Quantum:'#818cf8',Random:'#94a3b8',Platform:'#4ade80'};
 const NEWS={geo:null,mkt:null,ai:null};const TT={geo:'Geopolitics',mkt:'Global markets',ai:'AI news'};
 function rel(ts){if(!ts)return '';const m=Math.max(0,(Date.now()-new Date(ts).getTime())/6e4);return m<60?Math.round(m)+' min ago':m<1440?Math.round(m/60)+' h ago':Math.round(m/1440)+' d ago'}
@@ -6766,7 +6766,7 @@ const add=[
 ['AI business packages are scoped with you first. Nothing is built until you agree what is included.','Platform','biz']
 ];
 function ready(){return window.__FACTS50&&window.__FACTS50.length}
-const t=setInterval(()=>{if(!ready())return;clearInterval(t);add.forEach(f=>{window.__FACTS50.push(f)})},200);
+const t=setInterval(()=>{if(!ready())return;clearInterval(t);add.forEach(f=>{window.__FACTS50.push(f);if(window.__ALL50)window.__ALL50.splice(1+Math.floor(Math.random()*8),0,f)})},200);
 /* menu items */
 document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-act=mn32]');if(!b)return;setTimeout(()=>{const m=document.getElementById('m32');if(!m||m.querySelector('.sp51'))return;
  m.insertAdjacentHTML('beforeend','<button class="lkm sp51" data-m41="msg"><span>✉</span><span>Send message to support</span></button><button class="lkm sp51" data-go50="community"><span>💬</span><span>Join free WhatsApp community</span></button><button class="lkm sp51" data-h48="hub"><span>🎓</span><span>Education hub</span></button>')},90)},true);
@@ -6803,12 +6803,62 @@ const fm=(n,d)=>Number(n||0).toLocaleString('en-US',{minimumFractionDigits:d,max
 const usd=n=>'≈ $'+Number(n||0).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:n<1?4:2});
 async function pull(){if(busy||typeof S==='undefined'||!S.role||S.role==='admin'&&false)return;busy=true;try{const r=await Promise.all([X('mstate',{}),X('tok',{k:'me'}),X('hpquote')]);const m=r[0]||{};if(!m.error){D.mw=Number(m.mineWallet)||0;D.nw=Number(m.mintWallet)||0}if(r[1]&&r[1].tok!=null)D.sit=Number(r[1].tok)||0;if(r[2]&&r[2].price)P=Number(r[2].price);last=Date.now()}catch(e){}busy=false;paint()}
 function paint(){if(typeof S==='undefined'||!S.role)return;const top=document.querySelector('.top');if(!top)return;let w=document.getElementById('wl53');
- if(!w){w=document.createElement('div');w.id='wl53';top.insertAdjacentElement('afterend',w)}
+ if(!w){w=document.createElement('div');w.id='wl53';top.appendChild(w)}else if(w.parentElement!==top)top.appendChild(w);
  const c=[['⛏','Mining wallet',fm(D.mw,2)+' pts',usd(D.mw),'wallet'],['◈','Minting wallet',fm(D.nw,6)+' SIT',usd(D.nw*P),'wallet'],['SIT','SIT wallet',fm(D.sit,6)+' SIT',usd(D.sit*P),'wallet']];
  const h=c.map(x=>'<button class="wc53" data-act="tab" data-v="'+x[4]+'"><span>'+x[0]+' '+x[1]+'</span><b>'+x[2]+'</b><small>'+x[3]+'</small></button>').join('')+'<span class="wn53">Points $1 = 1. SIT at reference price $'+P+'. Not a market price.</span>';
  if(w.dataset.h!==h){w.dataset.h=h;w.innerHTML=h}}
 setInterval(()=>{if(typeof S==='undefined'||!S.role)return;if(!document.getElementById('wl53'))paint();if(!document.hidden&&Date.now()-last>90000)pull()},1500);
-const st=document.createElement('style');st.textContent='#wl53{display:flex;gap:6px;flex-wrap:wrap;padding:6px 8px;margin:4px 0}.wc53{display:grid;gap:1px;text-align:left;border:1px solid var(--line);background:var(--surface);color:var(--ink);border-radius:10px;padding:6px 10px;cursor:pointer;min-width:0;flex:1 1 140px}.wc53 span{font-size:11px;opacity:.7}.wc53 b{font-size:14px;color:var(--gold,#b8860b);font-variant-numeric:tabular-nums}.wc53 small{font-size:11px;opacity:.75}.wn53{flex-basis:100%;font-size:10.5px;opacity:.65}';document.head.appendChild(st);
+const st=document.createElement('style');st.textContent='#wl53{display:flex;gap:6px;flex-wrap:wrap;padding:4px 0;margin:2px 0;flex-basis:100%;width:100%}.wc53{display:grid;gap:0;text-align:left;border:1px solid var(--line);background:var(--surface);color:var(--ink);border-radius:10px;padding:6px 10px;cursor:pointer;min-width:0;flex:1 1 140px}.wc53 span{font-size:11px;opacity:.7}.wc53 b{font-size:14px;color:var(--gold,#b8860b);font-variant-numeric:tabular-nums}.wc53 small{font-size:11px;opacity:.75}.wn53{flex-basis:100%;font-size:10.5px;opacity:.65}';document.head.appendChild(st);
+})();
+</script>
+<script>
+/* r54: features strip first, platform-first facts, layout (template) button, blog breakers */
+(function(){
+const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const FT=[['⛏','Mining and minting','Free 24-hour sessions. Points and SIT only for real activity.','tok42'],['📰','Read to earn','Stories with a 30-second read check.','bl45'],['🎓','Education hub','Courses, books, quizzes, glossary, certificates.','hub'],['🤖','AI business packages','Personal and business AI integration.','biz'],['📈','Signals and research','Tools for learning to read markets.','tab:signals'],['🛒','Marketplace','Prop firms, software, services, books.','tab:market'],['🎁','Referrals','Earn points for verified sign-ups.','tab:referrals'],['✉','Support','Message the team from the menu.','tab:support'],['💬','Free community','WhatsApp group for members.','community'],['🧾','MT5 accounts','Connect an account and see analytics.','tab:accounts']];
+function goBtn(k){const L={tok42:'See how it works',bl45:'Open stories',hub:'Open hub',biz:'View packages',community:'Join',"tab:signals":'Open',"tab:market":'Open',"tab:referrals":'My link',"tab:support":'Message us',"tab:accounts":'Open'};
+ if(k==='hub')return '<button class="btn sm pri" data-h48="hub">'+L[k]+'</button>';if(k==='biz')return '<button class="btn sm pri" data-biz45="1">'+L[k]+'</button>';return '<button class="btn sm pri" data-go50="'+k+'">'+(L[k]||'Open')+'</button>'}
+const old=window.__mk50;
+window.__mk50=function(k,id){if(k!=='50ft')return old(k,id);const d=document.createElement('section');d.className='ft54';d.id=id;
+ d.innerHTML='<div class="hd"><span class="chip">Platform features</span><h2>Everything you can do here</h2><div class="small muted">Tap any card to jump straight to it. Education only. Not financial advice.</div></div><div class="gr54">'+FT.map(t=>'<div class="tc54"><b>'+t[0]+' '+esc(t[1])+'</b><small>'+esc(t[2])+'</small>'+goBtn(t[3])+'</div>').join('')+'</div>';return d};
+/* platform facts first on the home terminal */
+const t=setInterval(()=>{if(!window.__FACTS50||window.__FACTS50.length<140)return;clearInterval(t);
+ const F=window.__FACTS50,P=F.filter(f=>f[1]==='Platform'),S=F.filter(f=>f[1]==='Super Intelligence');window.__PLAT54=P;window.__SI54=S},400);
+/* layout button */
+const TPL=[['','Classic'],['bold','Bold'],['compact','Compact'],['glass','Glass'],['sharp','Sharp'],['editorial','Editorial'],['neon','Neon'],['soft','Soft'],['mono','Mono']];
+function cur(){return document.documentElement.dataset.tpl||''}
+function set(v){const r=document.documentElement;if(v)r.dataset.tpl=v;else delete r.dataset.tpl;try{localStorage.setItem('si_tpl',v)}catch(e){}}
+function btn(){if(document.getElementById('tp54'))return;const b=document.createElement('button');b.id='tp54';b.type='button';b.setAttribute('aria-label','Change website layout');b.textContent='🎨 Layout';document.body.appendChild(b)}
+document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('#tp54');if(!b)return;const i=TPL.findIndex(x=>x[0]===cur());const n=TPL[(i+1)%TPL.length];set(n[0]);b.textContent='🎨 '+n[1];try{toast('Layout: '+n[1])}catch(_){}});
+setTimeout(()=>{btn();const b=document.getElementById('tp54');const x=TPL.find(y=>y[0]===cur());if(b&&x)b.textContent='🎨 '+x[1]},800);
+/* blog breakers: a platform did-you-know card after every third story */
+function brk(){const g=document.querySelector('.bg45');if(!g||!window.__PLAT54)return;const kids=[...g.children].filter(c=>!c.classList.contains('bk54'));if(g.dataset.n54===String(kids.length))return;g.dataset.n54=String(kids.length);g.querySelectorAll('.bk54').forEach(x=>x.remove());
+ const pool=window.__PLAT54.concat(window.__SI54||[]);let j=3;kids.forEach((c,i)=>{if((i+1)%3===0){const f=pool[(Math.floor(Date.now()/864e5)+j++)%pool.length];const d=document.createElement('div');d.className='bk54';d.innerHTML='<div class="k">💡 Did you know · '+esc(f[1])+'</div><p>'+esc(f[0])+'</p>'+(f[2]?goBtn(f[2]):'');c.insertAdjacentElement('afterend',d)}})}
+setInterval(brk,2000);
+const st=document.createElement('style');st.textContent=`
+.ft54{color:#e8eefc;margin:14px 0;padding:16px;border-radius:20px;border:1px solid rgba(255,255,255,.12);background:linear-gradient(160deg,rgba(14,24,48,.88),rgba(8,12,24,.88))}.ft54 .hd{display:grid;gap:6px;margin-bottom:10px}.ft54 h2{margin:0;font-size:clamp(20px,4.4vw,28px)}.ft54 .chip,.ft54 .muted{color:#c5d2ee}
+.gr54{display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(210px,1fr))}.tc54{padding:12px;border-radius:14px;border:1px solid rgba(255,255,255,.14);background:rgba(255,255,255,.05);display:grid;gap:6px;align-content:start}.tc54 small{opacity:.75}
+.hm50 .tl50{display:none}
+.bk54{grid-column:1/-1;padding:14px;border-radius:16px;border:1px dashed var(--accent);background:color-mix(in srgb,var(--accent) 10%,var(--surface));display:grid;gap:6px;justify-items:start}.bk54 .k{font-size:12px;opacity:.75}.bk54 p{margin:0}
+#tp54{position:fixed;right:10px;bottom:46px;z-index:60;border:1px solid var(--line);background:var(--surface);color:var(--ink);border-radius:999px;padding:8px 12px;font-size:12px;box-shadow:0 6px 18px -8px rgba(0,0,0,.5);cursor:pointer}
+:root[data-tpl=editorial] body,:root[data-tpl=editorial] h1,:root[data-tpl=editorial] h2,:root[data-tpl=editorial] h3{font-family:Georgia,'Times New Roman',serif}:root[data-tpl=editorial] .card,:root[data-tpl=editorial] .panel{border-radius:2px;box-shadow:none;border:1px solid var(--line);background:var(--surface)}:root[data-tpl=editorial] .btn{border-radius:2px;text-transform:uppercase;letter-spacing:.06em;font-size:12px}
+:root[data-tpl=neon] .card,:root[data-tpl=neon] .panel{box-shadow:0 0 0 1px var(--accent),0 0 20px -6px var(--accent)}:root[data-tpl=neon] .btn{box-shadow:0 0 12px -3px var(--accent)}
+:root[data-tpl=soft] .card,:root[data-tpl=soft] .panel{border-radius:28px;border:0;box-shadow:0 14px 34px -16px rgba(0,0,0,.4)}:root[data-tpl=soft] .btn{border-radius:999px}
+:root[data-tpl=mono] body,:root[data-tpl=mono] .btn,:root[data-tpl=mono] h1,:root[data-tpl=mono] h2,:root[data-tpl=mono] h3{font-family:ui-monospace,Menlo,Consolas,monospace}:root[data-tpl=mono] .card,:root[data-tpl=mono] .panel{border-radius:4px;border:1px solid var(--line)}
+.wc53{flex:1 1 96px!important;padding:4px 8px!important}.wc53 b{font-size:12.5px!important}`;document.head.appendChild(st);
+})();
+</script>
+<script>
+/* r55: members get their own landing sections on Overview, and a separate AI Start item in the menu */
+(function(){
+const VW=window.VIEWS||VIEWS;
+try{const g=window.NAV.client.find(x=>x[0]==='Home');if(g&&!g[1].some(x=>x[0]==='aistart'))g[1].unshift(['aistart','🤖 AI Start'])}catch(e){}
+VW.aistart=()=>{setTimeout(()=>{try{S.tab='overview';render();(window.__aiStart50||function(){})()}catch(e){}},30);return '<p class="muted">Opening AI Start…</p>'};
+document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-act=tab][data-v=aistart]');if(!b)return;e.preventDefault();e.stopPropagation();(window.__aiStart50||function(){})()},true);
+function build(){try{if(typeof S==='undefined'||S.role!=='client'||S.tab!=='overview'||S.page!=='home')return;const m=document.querySelector('main');if(!m||m.querySelector('#x4850ft')||!window.__mk50)return;
+ const w=document.createElement('div');w.id='ov55';['50ft','50nw','50fx','50bf','50dk'].forEach(k=>{w.appendChild(window.__mk50(k,'x48'+k))});m.insertBefore(w,m.firstChild);
+ w.querySelectorAll('.il48').forEach(e=>{try{window.__initIL(e)}catch(_){}})}catch(e){}}
+setInterval(build,1500);
 })();
 </script>
 </body></html>
