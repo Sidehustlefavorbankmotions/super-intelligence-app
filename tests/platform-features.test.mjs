@@ -177,3 +177,11 @@ test('token page states the approved 22,000,000 supply and no unverified listing
   assert.doesNotMatch(crypto, /100,000,000 SIT/);
   assert.doesNotMatch(crypto, /Listing target/);
 });
+
+test('automatic agent mining is idempotent, capped, configurable and scheduled', () => {
+  assert.match(worker, /async function agentMine/);
+  assert.match(worker, /INSERT OR IGNORE INTO si_agent_sessions/);
+  assert.match(worker, /agCfgClean/);
+  assert.match(worker, /agentMine\(env, kvStore\(env\)\)/);
+  assert.match(worker, /issued \+ sit > SIT_SUPPLY/);
+});
