@@ -879,8 +879,13 @@ async function learnRun(a, c) {
       try { await recordPointsFee(c, fee, 'member_spend', -p); } catch (e) { }
       return [200, { balance: w.bal, fee }];
     }
+    /* Security: a browser must not award itself arbitrary points. Only known one-off study labels are accepted, each once, at a server-fixed value. */
+    const RULES = [[/^Welcome bonus$/, 50], [/^Completed course: .{1,60}$/, 50], [/^Passed module: .{1,80}$/, 20], [/^Read chapter .{1,60}$/, 5]];
+    const rule = RULES.find(r => r[0].test(why));
     const today = dayStr(); if (w.earn.day !== today) w.earn = { day: today, n: 0 };
-    const room = Math.max(0, 400 - w.earn.n), give = Math.min(p, room); if (give > 0) { w.earn.n += give; ledger(w, why, give); await saveWal(c, w); }
+    w.earnSeen = w.earnSeen || {}; const seenKey = why.slice(0, 80);
+    if (!rule || w.earnSeen[seenKey]) return [200, { balance: w.bal, credited: 0, note: 'Points are only paid once for each verified study milestone.' }];
+    const room = Math.max(0, 150 - w.earn.n), give = Math.min(rule[1], room); if (give > 0) { w.earn.n += give; w.earnSeen[seenKey] = Date.now(); ledger(w, why, give); await saveWal(c, w); }
     return [200, { balance: w.bal, credited: give }];
   }
   if (a === 'pstk') { const n = Math.max(0, Math.min(20000, Number(body.n) || 0)); const nv = Math.round(n * 1000) / 1000; if (Math.abs(nv - (w.pstk || 0)) < 0.005 || Date.now() - (w.pstkAt || 0) < 600e3) return [200, { ok: true, pstk: w.pstk || 0, wrote: false }]; w.pstk = nv; w.pstkAt = Date.now(); await saveWal(c, w); return [200, { ok: true, pstk: w.pstk }]; }
