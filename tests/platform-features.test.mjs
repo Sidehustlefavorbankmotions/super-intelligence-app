@@ -185,3 +185,10 @@ test('automatic agent mining is idempotent, capped, configurable and scheduled',
   assert.match(worker, /agentMine\(env, kvStore\(env\)\)/);
   assert.match(worker, /issued \+ sit > SIT_SUPPLY/);
 });
+
+test('hashpower boost reward is 20% of payment at a locked reference price, recorded per boost', () => {
+  assert.match(worker, /BOOST_REWARD_PCT = 0\.2/);
+  assert.match(worker, /usd \* BOOST_REWARD_PCT \/ boostPrice\(u0\)/);
+  assert.match(worker, /INSERT OR IGNORE INTO si_boosts/);
+  assert.match(worker, /lockedPrice: boostPrice\(u0\)/);
+});
