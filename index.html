@@ -6190,14 +6190,20 @@ async function open(id){if(!isMem()){gate();return}const r=await xapi('bread',{i
  o.innerHTML='<div class="bar"><i></i></div><div class="top"><button class="btn sm" data-rdx="1">← Back</button><div class="row" style="gap:6px"><button class="btn sm" data-sh45="'+esc(p.id)+'">Share</button></div></div><article><span class="chip">'+esc(p.cat||'Story')+'</span><h1>'+esc(p.title)+'</h1><div class="meta">'+new Date(p.at).toLocaleDateString(undefined,{year:'numeric',month:'long',day:'numeric'})+' · '+(p.demo?'Demo story':'Super Intelligence')+'</div><div class="hero" style="background-image:url(&quot;'+esc(p.img)+'&quot;)"></div>'+(p.sum||[]).map(s=>'<p class="lead">'+esc(s)+'</p>').join('')+(p.vid?embed(p.vid):'')+'<div class="bodyx">'+clean(p.body)+'</div>'+(btns?'<div class="bt">'+btns+'</div>':'')+'<div id="end45" style="height:1px"></div><p class="small muted" id="st45">Keep reading to earn +'+RW.points+' pts and +'+RW.sit+' SIT.</p></article>';
  document.body.appendChild(o);document.body.style.overflow='hidden';RD={id:p.id,t:r.t,sig:r.sig,start:Date.now(),done:false,at:false};
  const bar=o.querySelector('.bar i');o.addEventListener('scroll',()=>{const h=o.scrollHeight-o.clientHeight;bar.style.width=(h>0?Math.min(100,o.scrollTop/h*100):100)+'%';const e=document.getElementById('end45');if(e&&e.getBoundingClientRect().top<o.clientHeight+10)RD&&(RD.at=true);tryClaim()});setTimeout(()=>o.dispatchEvent(new Event('scroll')),400);RD.iv=setInterval(tryClaim,1000)}
-async function tryClaim(){if(!RD||RD.done||RD.busy)return;const st=document.getElementById('st45');const left=Math.ceil(RW.secs-(Date.now()-RD.start)/1000);
- if(!RD.at){return}if(left>0){if(st)st.textContent='Almost there: '+left+' s to go.';return}RD.busy=true;
+const TIERS=[[30,2,.01],[60,5,.05],[120,10,.1],[300,20,.2]];
+function tierNow(sec){let t=null;TIERS.forEach(x=>{if(sec>=x[0])t=x});return t}
+async function doClaim(){if(!RD||RD.done||RD.busy)return;RD.busy=true;const st=document.getElementById('st45');
  const r=await xapi('bclaim',{id:RD.id,t:RD.t,sig:RD.sig,scrolled:true});if(!RD)return;RD.busy=false;
- if(r&&r.ok){RD.done=true;const d=document.createElement('div');d.className='done';d.textContent='🎉 You earned +'+r.points+' points and +'+r.sit+' SIT ('+r.today+'/'+r.limit+' today)';document.getElementById('rd45').appendChild(d);setTimeout(()=>d.remove(),6000);if(st)st.textContent='Reward paid.';load()}
+ if(r&&r.ok){RD.done=true;const d=document.createElement('div');d.className='done';d.textContent='🎉 You earned +'+r.points+' points and +'+r.sit+' SIT for '+r.secs+' s of reading ('+r.today+'/'+r.limit+' today)';document.getElementById('rd45').appendChild(d);setTimeout(()=>d.remove(),6000);if(st)st.textContent='Reward paid.';load()}
  else if(r&&r.already){RD.done=true;if(st)st.textContent='You already earned from this story.'}
  else if(r&&r.wait){}else{RD.done=true;if(st)st.textContent=(r&&(r.reason||r.error))||'No reward this time.'}}
+function tryClaim(){if(!RD||RD.done||RD.busy)return;const st=document.getElementById('st45');const sec=Math.floor((Date.now()-RD.start)/1000);
+ if(!RD.at){if(st)st.textContent='Keep reading to the end. Reading time earns more: 1 min = 5 pts, 2 min = 10 pts, 5 min = 20 pts (plus SIT).';return}
+ const cur=tierNow(sec),nx=TIERS.find(x=>sec<x[0]);if(!cur){if(st)st.textContent='Almost there: '+(TIERS[0][0]-sec)+' s to the first reward.';return}
+ if(sec>=TIERS[TIERS.length-1][0]){doClaim();return}
+ if(st){st.innerHTML='Earning now: <b>+'+cur[1]+' pts + '+cur[2]+' SIT</b>'+(nx?' · next tier in '+(nx[0]-sec)+' s (+'+nx[1]+' pts + '+nx[2]+' SIT)':'')+' <button class="btn sm pri" id="cl45">Claim now</button>';const cb=document.getElementById('cl45');if(cb)cb.onclick=doClaim}}
 function close(){if(RD&&RD.iv)clearInterval(RD.iv);RD=null;const o=document.getElementById('rd45');if(o)o.remove();document.body.style.overflow=''}
-function gate(){const m=document.createElement('div');m.className='md41';m.id='md41';m.innerHTML='<div><button class="x" data-m41="x">×</button><h3>Log in to read</h3><p>Create a free account or log in to open the full story. Read to the end and earn <b>'+RW.points+' points</b> and <b>'+RW.sit+' SIT</b> per story.</p><div class="row" style="gap:8px"><button class="btn pri" data-act="hgo" data-v="signup" data-m41="x">Sign up free</button><button class="btn" data-act="hgo" data-v="login" data-m41="x">Log in</button></div></div>';m.addEventListener('click',e=>{if(e.target===m||(e.target.dataset&&e.target.dataset.m41==='x'))m.remove()});document.body.appendChild(m)}
+function gate(){const m=document.createElement('div');m.className='md41';m.id='md41';m.innerHTML='<div><button class="x" data-m41="x">×</button><h3>Log in to read</h3><p>Create a free account or log in to open the full story. Read to the end and earn up to <b>20 points</b> and <b>0.20 SIT</b> per story: the longer you read, the more you earn.</p><div class="row" style="gap:8px"><button class="btn pri" data-act="hgo" data-v="signup" data-m41="x">Sign up free</button><button class="btn" data-act="hgo" data-v="login" data-m41="x">Log in</button></div></div>';m.addEventListener('click',e=>{if(e.target===m||(e.target.dataset&&e.target.dataset.m41==='x'))m.remove()});document.body.appendChild(m)}
 async function share(id){const p=POSTS.find(x=>x.id===id)||{title:'Super Intelligence'},url=location.origin+'/#story='+id;try{if(navigator.share){await navigator.share({title:p.title,text:p.title,url});return}}catch(e){return}try{await navigator.clipboard.writeText(url);say('Link copied')}catch(e){prompt('Copy this link',url)}}
 /* ---------- admin editor ---------- */
 function modal(h){const o=document.getElementById('md41');if(o)o.remove();const m=document.createElement('div');m.className='md41 ed45';m.id='md41';m.innerHTML='<div><button class="x" data-m41="x">×</button>'+h+'</div>';m.addEventListener('click',e=>{if(e.target===m||(e.target.dataset&&e.target.dataset.m41==='x'))m.remove()});document.body.appendChild(m);return m}
@@ -6878,7 +6884,7 @@ const T={geo:['🌍','Breaking · Geopolitics','#fb923c'],mkt:['📈','Financial
 async function paint(){if(busy||!window.__loadNews50)return;const sec=document.getElementById('bl45');if(!sec)return;if(sec.querySelector('.bn56')&&done&&Date.now()-Number(done)<30*60000)return;busy=true;
  try{const rs=await Promise.all(['geo','mkt','ai'].map(t=>window.__loadNews50(t)));let h='';rs.forEach((r,i)=>{const t=['geo','mkt','ai'][i],m=T[t];(r.items||[]).slice(0,2).forEach(it=>{h+='<a class="nc56" target="_blank" rel="noopener noreferrer" href="'+esc(it.url)+'" style="--c:'+m[2]+'"><span class="k">'+m[0]+' '+m[1]+'</span><b>'+esc(it.title)+'</b><small>'+esc(it.src||'')+(it.at?' · '+esc(window.__rel50(it.at)):'')+' · Read at source ↗</small></a>'})});
   let w=sec.querySelector('.bn56');if(!w){w=document.createElement('div');w.className='bn56';sec.appendChild(w)}
-  w.innerHTML='<div class="hd"><h3 style="margin:0">Latest breaking news</h3><div class="small muted">Live headlines from public sources: geopolitics, financial markets and AI. They open the publisher\'s page. Updated about every 8 hours. Not advice.</div></div>'+(h?'<div class="bg56">'+h+'</div>':'<div class="small muted">Sources are unavailable right now. We show nothing rather than made-up headlines.</div>');done=String(Date.now())}catch(e){}busy=false}
+  w.innerHTML='<div class="hd"><h3 style="margin:0">Latest breaking news</h3><div class="small muted">Live headlines from public sources: geopolitics, financial markets and AI. They open the publisher\'s page: read for a minute or more, come back and claim points and SIT. Updated about every 8 hours. Not advice.</div></div>'+(h?'<div class="bg56">'+h+'</div>':'<div class="small muted">Sources are unavailable right now. We show nothing rather than made-up headlines.</div>');done=String(Date.now())}catch(e){}busy=false}
 setInterval(paint,2500);
 const st=document.createElement('style');st.textContent='.bn56{margin-top:14px;display:grid;gap:8px}.bg56{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:10px}.nc56{display:grid;gap:5px;padding:12px;border-radius:14px;border:1px solid var(--line);border-top:3px solid var(--c);background:var(--surface);color:var(--ink);text-decoration:none}.nc56 .k{font-size:11px;color:var(--c);font-weight:600}.nc56 b{font-size:14px;line-height:1.35}.nc56 small{opacity:.65}';document.head.appendChild(st);
 })();
@@ -6953,6 +6959,27 @@ let io=null;try{io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecti
 setInterval(()=>{if(!io)return;document.querySelectorAll('main section[id], main .panel[id], main .hsec[id]').forEach(el=>{if(!el.__o59){el.__o59=1;io.observe(el)}})},2000);
 function flush(){if(n>0){const k=Math.min(200,n);n-=k;try{X('stats',{k:'pages',n:k})}catch(e){}}}
 setInterval(()=>{if(!document.hidden)flush()},60000);document.addEventListener('visibilitychange',()=>{if(document.hidden)flush()});
+})();
+</script>
+<script>
+/* r60: read to earn on articles and news. Opening a headline starts a signed reading session; when the reader comes back after at least 30 seconds they can claim the tier that matches the time spent (1 min = 5 pts, 2 min = 10 pts, 5 min = 20 pts, plus SIT). One reward per article, daily caps apply. */
+(function(){
+const X=window.SI2&&window.SI2.xapi;if(!X)return;let cur=null;
+const hash=s=>{let h=5381;for(let i=0;i<s.length;i++)h=((h<<5)+h+s.charCodeAt(i))>>>0;return h.toString(36)};
+const say=t=>{try{toast(t)}catch(e){}};
+const st=document.createElement('style');st.textContent='#rt60{position:fixed;left:12px;right:12px;bottom:70px;z-index:60;background:#0b1220;color:#e8eefc;border:1px solid #2b3b5c;border-radius:14px;padding:10px 12px;display:flex;gap:10px;align-items:center;justify-content:space-between;font-size:13px;box-shadow:0 8px 30px #0006}#rt60 .btn{white-space:nowrap}';document.head.appendChild(st);
+function bar(h){let d=document.getElementById('rt60');if(!d){d=document.createElement('div');d.id='rt60';document.body.appendChild(d)}d.innerHTML=h;return d}
+function hide(){const d=document.getElementById('rt60');if(d)d.remove()}
+document.addEventListener('click',async e=>{const a=e.target.closest&&e.target.closest('a.nc56, a[data-read60]');if(!a)return;
+ const isMem=!!(window.S&&S.role);if(!isMem){return}
+ const url=a.getAttribute('href')||'';if(!url)return;const id='news:'+hash(url);
+ let r;try{r=await X('rstart',{id})}catch(x){return}if(!r||!r.sig)return;cur={id,t:r.t,sig:r.sig,left:0,done:false}},true);
+document.addEventListener('visibilitychange',()=>{if(!cur||cur.done)return;if(document.hidden){cur.left=Date.now();return}
+ const away=Math.floor((Date.now()-(cur.t))/1000);if(away<30){cur=null;return}
+ const T=[[30,2,.01],[60,5,.05],[120,10,.1],[300,20,.2]].filter(x=>away>=x[0]).pop();
+ const d=bar('<span>📖 You read for about <b>'+Math.min(away,300)+' s</b>. Earn <b>+'+T[1]+' pts + '+T[2]+' SIT</b>.</span><span><button class="btn sm pri" id="rc60">Claim</button> <button class="btn sm" id="rx60">Skip</button></span>');
+ d.querySelector('#rx60').onclick=()=>{cur=null;hide()};
+ d.querySelector('#rc60').onclick=async()=>{const c=cur;cur=null;hide();const r=await X('bclaim',{id:c.id,t:c.t,sig:c.sig,scrolled:true});if(r&&r.ok)say('🎉 +'+r.points+' points and +'+r.sit+' SIT earned for reading');else if(r&&r.already)say('You already earned from this article');else say((r&&(r.reason||r.error))||'No reward this time')}});
 })();
 </script>
 </body></html>
