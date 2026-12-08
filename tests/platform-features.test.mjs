@@ -235,3 +235,10 @@ test('exchange escrow: NOWPayments-verified release, seller liability ledger, ma
   assert.match(html, /r63: admin seller payout ledger/);
   assert.match(html, /data-act="slppay"/);
 });
+
+test('P2P lists only already-minted available SIT, including agent-mined SIT from sell wallets', () => {
+  assert.match(worker, /k === 'p2p_agent'/);
+  assert.match(worker, /already-minted SIT/);
+  assert.match(html, /Only SIT that is already minted and sitting in an available balance/);
+  assert.match(html, /Agent-mined/);
+});
