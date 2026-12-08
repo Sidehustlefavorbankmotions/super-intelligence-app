@@ -6903,4 +6903,36 @@ VW.supplyadm=()=>{setTimeout(async()=>{const el=document.getElementById('sa57');
 try{const g=window.NAV.admin.find(x=>x[0]==='Money')||window.NAV.admin[0];if(g&&!g[1].some(x=>x[0]==='supplyadm'))g[1].push(['supplyadm','Supply and emissions'])}catch(e){}
 })();
 </script>
+<script>
+/* r58: public agent network panel with event feed; admin agents, wallets and task desk */
+(function(){
+const X=window.SI2.xapi,VW=window.VIEWS||VIEWS;
+const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const nf=(n,d)=>Number(n||0).toLocaleString('en-US',{maximumFractionDigits:d==null?2:d});
+let A=null,E=null,pt=0;
+async function load(){if(Date.now()-pt<300000&&A)return;pt=Date.now();try{const r=await Promise.all([X('agents'),X('agevents')]);if(r[0]&&r[0].agents)A=r[0];if(r[1]&&r[1].events)E=r[1]}catch(e){}paint()}
+function paint(){const anchor=document.getElementById('sp57')||document.getElementById('x4850hm');if(!anchor||!A)return;let d=document.getElementById('ag58');if(!d){d=document.createElement('section');d.id='ag58';d.className='hm50';anchor.insertAdjacentElement('afterend',d);if(anchor.style.order)d.style.order=String(Number(anchor.style.order)+1)}
+ const ev=(E&&E.events||[]).slice(0,8).map(e=>'<div class="small"><b>'+esc(e.type)+'</b> · '+esc(e.status)+' · '+esc(new Date(e.ts).toLocaleTimeString([], {hour:'2-digit',minute:'2-digit'}))+'</div>').join('')||'<div class="small muted">No agent activity recorded yet. We only show real events.</div>';
+ d.innerHTML='<div class="hd"><span class="chip">Agent network</span><h2>14 specialised agents</h2><p class="muted">Each agent has a defined role, its own set of separate internal wallets and limited permissions. Work is submitted, checked by an independent verifier, and only then rewarded within a shared daily budget. An agent cannot approve its own work.'+(A.live?'':' The network has not been started yet.')+'</p></div><div class="tl50">'+A.agents.map(a=>'<div class="tc50"><b>'+esc(a.name)+'</b><small>'+esc(a.role)+'</small><small>'+(a.tasks?a.tasks+' tasks · '+(a.verifiedDone||0)+' verified':'No tasks yet')+'</small></div>').join('')+'</div><h3 style="margin:12px 0 4px">Recent activity</h3>'+ev+'<div class="small muted" style="margin-top:6px">Agent wallets are internal accounting records, not blockchain addresses. Only real recorded events appear here.</div>'}
+setInterval(()=>{if(document.getElementById('sp57')||document.getElementById('x4850hm'))load()},3500);
+/* admin */
+VW.agadm=()=>{setTimeout(adm,30);return '<h1>Agent network and tasks</h1><p class="muted">14 agents, 7 separate wallets each, task desk with independent verification. Rewards come out of the shared Work-to-Earn budget (1.5 SIT a day, 0.9 for agents).</p><div id="ad58">Loading…</div>'};
+async function adm(){const el=document.getElementById('ad58');if(!el)return;const r=await X('agadm');if(!r||r.error){el.textContent=(r&&r.error)||'Could not load';return}
+ const W={};(r.wallets||[]).forEach(w=>{(W[w.agent]=W[w.agent]||[]).push(w)});
+ const ag=(r.agents||[]);
+ el.innerHTML=(ag.length?'':'<button class="btn pri" data-ag58="seed">Create the 14 agents and wallets</button>')+
+ '<h3>New task</h3><div class="row" style="gap:6px;flex-wrap:wrap"><select id="tc58"><option>website</option><option>education</option><option>research</option><option>content</option><option>community</option><option>security</option><option>member</option></select><select id="tt58"><option>micro</option><option selected>standard</option><option>advanced</option><option>major</option></select></div><input id="td58" placeholder="What must be done (10+ characters)" style="width:100%;margin:6px 0"><input id="tr58" placeholder="Completion criteria (10+ characters)" style="width:100%;margin-bottom:6px"><button class="btn pri" data-ag58="create">Create task</button>'+
+ '<h3 style="margin-top:14px">Tasks</h3>'+((r.tasks||[]).map(t=>'<div class="tc50" style="margin:6px 0"><b>'+esc(t.descr)+'</b><small>'+esc(t.cat)+' · '+esc(t.tier)+' · '+t.bsit+' SIT + '+t.bpts+' pts · '+esc(t.status)+(t.assignee?' · '+esc(t.assignee):'')+(t.rstatus==='paid'?' · paid':'')+'</small><div class="row" style="gap:6px;flex-wrap:wrap">'+(t.status==='open'?'<button class="btn sm" data-ag58="assign" data-id="'+t.id+'">Assign</button>':'')+(t.status==='assigned'?'<button class="btn sm" data-ag58="submit" data-id="'+t.id+'">Submit work</button>':'')+(t.status==='submitted'?'<button class="btn sm pri" data-ag58="approve" data-id="'+t.id+'">Approve</button><button class="btn sm" data-ag58="reject" data-id="'+t.id+'">Reject</button>':'')+'</div></div>').join('')||'<div class="small muted">No tasks yet.</div>')+
+ '<h3 style="margin-top:14px">Agents and wallets</h3>'+ag.map(a=>'<details class="tc50" style="margin:6px 0"><summary><b>'+esc(a.id)+' · '+esc(a.name)+'</b> <small>'+esc(a.status)+(a.perms?' · can verify':'')+'</small></summary><div class="small">'+(W[a.id]||[]).map(w=>esc(w.asset)+': '+nf(w.avail,4)+' avail, '+nf(w.pending,4)+' pending, '+nf(w.locked,4)+' locked (in '+nf(w.inn,4)+' / out '+nf(w.out,4)+')').join('<br>')+'</div></details>').join('')+'<p class="small muted">'+esc(r.note||'')+'</p>'}
+document.addEventListener('click',async e=>{const b=e.target.closest&&e.target.closest('[data-ag58]');if(!b)return;const k=b.dataset.ag58,id=b.dataset.id;let r;
+ try{if(k==='seed')r=await X('agseed',{});
+ else if(k==='create')r=await X('tkcreate',{cat:document.getElementById('tc58').value,tier:document.getElementById('tt58').value,descr:document.getElementById('td58').value,criteria:document.getElementById('tr58').value});
+ else if(k==='assign'){const a=prompt('Assign to which agent? (a01 to a14)','a05');if(!a)return;r=await X('tkassign',{id,agent:a.trim()})}
+ else if(k==='submit'){const o=prompt('Paste the work output (40+ characters)');if(!o)return;const ev=prompt('Evidence link or note (optional)')||'';r=await X('tksubmit',{id,output:o,evidence:ev})}
+ else if(k==='approve'||k==='reject'){const by=prompt('Verified by: admin, or a verifier agent (a02, a06, a08, a09, a14)','admin');if(!by)return;r=await X('tkverify',{id,by:by.trim(),verdict:k==='approve'?'approve':'reject',score:k==='approve'?80:20})}
+ }catch(x){r={error:'Request failed'}}
+ try{toast(r&&r.error?r.error:(r&&r.note)||'Done')}catch(_){}adm()});
+try{const g=window.NAV.admin.find(x=>x[0]==='Money')||window.NAV.admin[0];if(g&&!g[1].some(x=>x[0]==='agadm'))g[1].push(['agadm','Agents and tasks'])}catch(e){}
+})();
+</script>
 </body></html>
