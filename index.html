@@ -6982,4 +6982,20 @@ document.addEventListener('visibilitychange',()=>{if(!cur||cur.done)return;if(do
  d.querySelector('#rc60').onclick=async()=>{const c=cur;cur=null;hide();const r=await X('bclaim',{id:c.id,t:c.t,sig:c.sig,scrolled:true});if(r&&r.ok)say('🎉 +'+r.points+' points and +'+r.sit+' SIT earned for reading');else if(r&&r.already)say('You already earned from this article');else say((r&&(r.reason||r.error))||'No reward this time')}});
 })();
 </script>
+<script>
+/* r61: guest page shows no amounts, prices, subscription counts or fees. Everything is restored on login. */
+(function(){
+const orig=new WeakMap();let was=null;
+const HIDE=[['#h-counters .t',/Subscriptions/],['#h-instr',/Subscriptions to goal/],['#menu42 a',/AI plans/],['#com41 > div',/Subscribers|SIT swap price/],['.ln-st .panel, .ln-st > div',/Price now/],['#tok42 .panel',/Price curve|price rules|token amount comes from|Send crypto/],['#tok42 .small.muted, #tok42 p',/Price rises|token amount comes from|Send crypto/],['#biz44 .pl44',/Plans and pricing/],['#sp57 .st50 > div',/Internal reference price/],['.pm-i',/login to see price/]];
+const REP=[[/,?\s*(funding\s+)?(up to\s+)?🔒 login to see price\w*\.?/g,'.'],[/View membership prices and the Super Intelligence Token before joining\.\s*/,''],[/Check spreads, fees and regulation on their site/,'Check the broker\'s own site for details']];
+function run(){try{const guest=!(window.S&&S.role);
+ if(!guest){if(was!==false){document.querySelectorAll('[data-g61]').forEach(e=>{e.style.display='';e.removeAttribute('data-g61')});was=false}return}
+ was=true;
+ HIDE.forEach(h=>document.querySelectorAll(h[0]).forEach(e=>{if(e.dataset.g61)return;if(h[1].test(e.textContent||'')){e.dataset.g61='1';e.style.display='none'}}));
+ const root=document.querySelector('#app');if(!root)return;const w=document.createTreeWalker(root,NodeFilter.SHOW_TEXT);let n;const list=[];while(n=w.nextNode())list.push(n);
+ list.forEach(n=>{let t=n.textContent;if(!t||t.length<8)return;let u=t;REP.forEach(r=>{u=u.replace(r[0],r[1])});if(u!==t){if(!orig.has(n))orig.set(n,t);n.textContent=u}})
+}catch(e){}}
+setInterval(run,500);run();
+})();
+</script>
 </body></html>

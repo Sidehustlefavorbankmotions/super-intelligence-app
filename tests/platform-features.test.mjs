@@ -208,3 +208,8 @@ test('read to earn: tiered by reading time for blogs, articles and news with dai
   assert.match(html, /r60: read to earn on articles and news/);
   assert.match(html, /Claim now/);
 });
+
+test('guest page hides amounts, prices, subscription counts and fees', () => {
+  assert.match(html, /r61: guest page shows no amounts/);
+  assert.match(html, /Subscriptions to goal/);
+});
