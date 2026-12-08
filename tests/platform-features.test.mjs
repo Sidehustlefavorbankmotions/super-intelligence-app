@@ -242,3 +242,12 @@ test('P2P lists only already-minted available SIT, including agent-mined SIT fro
   assert.match(html, /Only SIT that is already minted and sitting in an available balance/);
   assert.match(html, /Agent-mined/);
 });
+
+test('exchange disputes with admin resolution, stale-offer expiry and admin treasury ledgers', () => {
+  assert.match(worker, /k === 'p2p_dispute'/);
+  assert.match(worker, /k === 'p2p_resolve'/);
+  assert.match(worker, /si_treasury/);
+  assert.match(worker, /now - \(o\.tk \|\| now\) > 864e5/);
+  assert.match(html, /r64: admin treasury ledgers/);
+  assert.match(html, /data-act="slpdsp"/);
+});

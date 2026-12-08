@@ -4618,6 +4618,8 @@ function paint(){const el=document.getElementById('sl');if(!el)return;
   if(o.s==='open')a=sel?'<button class="btn sm" data-act="slpcancel" data-v="'+o.id+'">Cancel</button>':'<button class="btn sm pri" data-act="slptake" data-v="'+o.id+'">Take</button>';
   else if(o.s==='taken'){if(buy)a='<input id="slh'+o.id+'" placeholder="payment reference" style="width:150px"> <button class="btn sm pri" data-act="slppaid" data-v="'+o.id+'">I have paid</button> <button class="btn sm pri" data-act="slppay" data-v="'+o.id+'">Pay securely ($'+num(o.usd)+', 3% fee)</button>';if(sel||adm())a+=' <button class="btn sm" data-act="slpcancel" data-v="'+o.id+'">Cancel</button>'}
   else if(o.s==='paying')a='<span class="small muted">Waiting for the NOWPayments confirmation. The SIT releases automatically.</span>';else if(o.s==='paid'&&(sel||adm()))a='<button class="btn sm pri" data-act="slprel" data-v="'+o.id+'">Release SIT to buyer</button>'+(adm()?' <button class="btn sm" data-act="slpcancel" data-v="'+o.id+'">Refund seller</button>':'');
+  if((sel||buy)&&['taken','paid','paying'].includes(o.s))a+=' <button class="btn sm" data-act="slpdsp" data-v="'+o.id+'">Dispute</button>';
+  if(o.s==='disputed')a='<span class="small muted">Disputed: '+esc((o.dsp&&o.dsp.why)||'')+'</span>'+(adm()?' <button class="btn sm pri" data-act="slpres" data-v="'+o.id+'|buyer">Release to buyer</button> <button class="btn sm" data-act="slpres" data-v="'+o.id+'|seller">Refund seller</button>':'');
   return '<div class="small" style="border-bottom:1px solid #223;padding:6px 0">#'+o.id+' · '+num(o.amt,2)+' SIT for $'+num(o.usd)+' · '+pill(o.s,o.s==='done'?'good':'warn')+' '+(o.src==='agent'?pill('Agent-mined','good')+' ':'')+esc(o.note||'')+(sel?' (yours)':buy?' (you are buying)':'')+' '+a+'</div>'}).join(''):'<div class="small muted" style="margin-top:6px">No offers yet.</div>')+'</div>';
  if(adm()&&L.inbox){h+='<div class="panel" style="margin-top:10px"><h3>Admin: pending orders ('+L.inbox.orders.length+')</h3>'+(L.inbox.orders.map(o=>'<div class="small" style="border-bottom:1px solid #223;padding:6px 0">#'+esc(o.id)+' · '+esc(o.uid)+' · $'+num(o.usd)+' '+esc(o.chain)+' · tx '+esc(o.tx)+' <button class="btn sm pri" data-act="slok" data-v="'+o.id+'">Approve</button> <button class="btn sm" data-act="slno" data-v="'+o.id+'">Reject</button></div>').join('')||'<span class="small muted">None.</span>')+'<p class="small muted">Check each hash on the chain explorer before approving.</p></div>'+addrAdmin()}
  h+='<p class="small muted" style="margin-top:8px">Educational internal ledger. No return is promised. '+(L.err?'<b>'+esc(L.err)+'</b>':'')+'</p>';
@@ -4663,6 +4665,8 @@ Object.assign(EXT,{
  slpnew(){act({k:'p2p_new',amt:+g('sl-pa'),usd:+g('sl-pu'),note:g('sl-pn')},'Offer posted')},
  slok(v){act({k:'approve',id:v},'Approved')},slno(v){act({k:'reject',id:v},'Rejected')},
  slptake(v){act({k:'p2p_take',id:v},'Offer taken. Pay the seller, then mark as paid.')},
+ slpdsp(v){const r=prompt('Describe the problem (10+ characters)');if(!r)return;act({k:'p2p_dispute',id:v,reason:r},'Dispute raised. An admin will review it. The SIT stays locked.')},
+ slpres(v){const p=v.split('|');const n=prompt('Note for the record (optional)')||'';act({k:'p2p_resolve',id:p[0],to:p[1],note:n},'Dispute resolved')},
  slppay(v){call({k:'p2p_pay',id:v}).then(r=>{if(r&&r.paymentUrl){toast('Opening secure checkout');location.href=r.paymentUrl}else toast('Could not open checkout')}).catch(e=>toast(e.message))},
  slppaid(v){act({k:'p2p_paid',id:v,proof:g('slh'+v)},'Marked as paid. The seller can release the SIT.')},
  slprel(v){act({k:'p2p_release',id:v},'Released')},slpcancel(v){act({k:'p2p_cancel',id:v},'Cancelled')}});
@@ -7022,6 +7026,23 @@ async function ld(){const el=document.getElementById('lb63');if(!el)return;const
  el.innerHTML=(r.rows||[]).map(x=>'<div class="tc50" style="margin:6px 0"><b>'+esc(x.seller)+'</b><small>Trade '+esc(x.offer)+' · paid by buyer $'+Number(x.usd).toFixed(2)+' · fee $'+Number(x.fee).toFixed(2)+' · <b>owed $'+Number(x.owed).toFixed(2)+'</b> · '+esc(x.status)+(x.ref?' · ref '+esc(x.ref):'')+'</small>'+(x.status==='owed'?'<button class="btn sm pri" data-lb63="'+esc(x.id)+'">Mark paid</button>':'')+'</div>').join('')||'<div class="small muted">No seller payouts owed.</div>'}
 document.addEventListener('click',async e=>{const b=e.target.closest&&e.target.closest('[data-lb63]');if(!b)return;const ref=prompt('Payout reference (bank or crypto transaction)');if(!ref)return;const r=await X('tok',{k:'liab_pay',id:b.dataset.lb63,ref});try{toast(r&&r.ok?'Marked paid':((r&&r.error)||'Failed'))}catch(_){}ld()});
 try{const g=window.NAV.admin.find(x=>x[0]==='Money')||window.NAV.admin[0];if(g&&!g[1].some(x=>x[0]==='liab'))g[1].push(['liab','Seller payouts'])}catch(e){}
+})();
+</script>
+<script>
+/* r64: admin treasury ledgers (buyback, liquidity, reflections, marketing, reserve) with tax pools, boost receipts and exchange fees */
+(function(){
+const X=window.SI2.xapi,VW=window.VIEWS||VIEWS;
+const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const nf=(n,d)=>Number(n||0).toLocaleString('en-US',{maximumFractionDigits:d==null?2:d});
+VW.treasury=()=>{setTimeout(ld,30);return '<h1>Treasury ledgers</h1><p class="muted">Where transaction taxes, hashpower payments and exchange fees sit, and a record of every buyback, liquidity move and payout. Internal accounting only. Custody is not enabled.</p><div id="tr64">Loading…</div>'};
+async function ld(){const el=document.getElementById('tr64');if(!el)return;const r=await X('tok',{k:'treasury'});if(!r||r.error){el.textContent=(r&&r.error)||'Could not load';return}
+ const p=r.pools||{},L=r.ledgers||[],sum=(l,d,a)=>L.filter(x=>x.ledger===l&&x.dir===d&&x.asset===a).reduce((n,x)=>n+x.amt,0);
+ const row=(n,sitIn,note)=>'<div class="tc50"><b>'+n+'</b><small>'+note+'</small></div>';
+ el.innerHTML='<div class="st50"><div><small>Reflection pool (SIT)</small><b>'+nf(p.refl,4)+'</b></div><div><small>Liquidity pool (SIT)</small><b>'+nf(p.liq,4)+'</b></div><div><small>Marketing pool (SIT)</small><b>'+nf(p.mkt,4)+'</b></div><div><small>Agent buyback pool (SIT)</small><b>'+nf(p.agent,4)+'</b></div><div><small>SIT paid for boosts</small><b>'+nf(r.boostSitIn,2)+'</b></div><div><small>Points paid for boosts</small><b>'+nf(r.boostPtsIn,0)+'</b></div><div><small>Exchange fees earned (USD)</small><b>'+nf(r.exchangeFeesUsd,2)+'</b></div><div><small>Owed to sellers (USD)</small><b>'+nf(r.sellerOwedUsd,2)+'</b></div></div>'+
+ '<h3 style="margin-top:12px">Record an entry</h3><div class="row" style="gap:6px;flex-wrap:wrap"><select id="tl64"><option>buyback</option><option>liquidity</option><option>reflections</option><option>marketing</option><option>reserve</option></select><select id="td64"><option value="in">In</option><option value="out">Out</option></select><select id="ta64"><option value="sit">SIT</option><option value="usd">USD</option></select><input id="tm64" type="number" step="any" placeholder="Amount"></div><input id="tn64" placeholder="Note or transaction reference" style="width:100%;margin:6px 0"><button class="btn pri" data-tr64="add">Save entry</button>'+
+ '<h3 style="margin-top:12px">Recent entries</h3>'+((r.recent||[]).map(x=>'<div class="small" style="border-bottom:1px solid var(--line);padding:5px 0">'+esc(new Date(x.ts).toLocaleString())+' · <b>'+esc(x.ledger)+'</b> · '+esc(x.dir)+' '+nf(x.amt,4)+' '+esc(x.asset)+' · '+esc(x.note)+'</div>').join('')||'<div class="small muted">No entries yet.</div>')+'<p class="small muted">'+esc(r.note||'')+'</p>'}
+document.addEventListener('click',async e=>{const b=e.target.closest&&e.target.closest('[data-tr64]');if(!b)return;const g=i=>document.getElementById(i).value;const r=await X('tok',{k:'treasury_add',ledger:g('tl64'),dir:g('td64'),asset:g('ta64'),amt:Number(g('tm64')),note:g('tn64')});try{toast(r&&r.ok?'Saved':((r&&r.error)||'Failed'))}catch(_){}ld()});
+try{const g=window.NAV.admin.find(x=>x[0]==='Money')||window.NAV.admin[0];if(g&&!g[1].some(x=>x[0]==='treasury'))g[1].push(['treasury','Treasury ledgers'])}catch(e){}
 })();
 </script>
 </body></html>
