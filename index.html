@@ -6884,4 +6884,23 @@ const st=document.createElement('style');st.textContent='.bn56{margin-top:14px;d
 })();
 </script>
 
+<script>
+/* r57: public live token supply panel and admin supply and emissions report (internal ledger figures) */
+(function(){
+const X=window.SI2.xapi,VW=window.VIEWS||VIEWS;
+const nf=(n,d)=>Number(n||0).toLocaleString('en-US',{maximumFractionDigits:d==null?2:d});
+const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let P=null,pt=0;
+async function load(){if(Date.now()-pt<300000&&P)return;pt=Date.now();try{const r=await X('supply');if(r&&r.maxSupply)P=r}catch(e){}paint()}
+function paint(){const h=document.getElementById('x4850hm');if(!h||!P)return;let d=document.getElementById('sp57');if(!d){d=document.createElement('section');d.id='sp57';d.className='hm50';h.insertAdjacentElement('afterend',d);d.style.order=h.style.order?String(Number(h.style.order)+1):'';}
+ const a=P.allocation||[];d.innerHTML='<div class="hd"><span class="chip">Live token supply</span><h2>SIT supply, from our ledger</h2><p class="muted">Internal ledger figures. SIT is not on a public blockchain yet and has no public market price. Planned network: Solana, after 31 December 2026 and only once the contract, liquidity and security checks are done.</p></div><div class="st50"><div><small>Maximum supply</small><b>'+nf(P.maxSupply,0)+'</b></div><div><small>Issued so far</small><b>'+nf(P.issued)+'</b></div><div><small>Remaining mint capacity</small><b>'+nf(P.remaining)+'</b></div><div><small>Held by members</small><b>'+nf(P.heldByMembers)+'</b></div><div><small>Boost rewards pending</small><b>'+nf(P.pendingBoostRewards)+'</b></div><div><small>Internal reference price</small><b>$'+nf(P.internalReferencePrice,4)+'</b></div></div><div class="small muted" style="margin:6px 0">Proposed allocation of the 22,000,000 maximum. A reserved token is not an issued token.</div><div class="tl50">'+a.map(x=>'<div class="tc50"><b>'+esc(x.name)+'</b><small>'+nf(x.sit,0)+' SIT · '+x.pct+'%</small></div>').join('')+'</div>'}
+setInterval(()=>{if(document.getElementById('x4850hm'))load()},3000);
+/* admin view */
+VW.supplyadm=()=>{setTimeout(async()=>{const el=document.getElementById('sa57');if(!el)return;const r=await X('supplyadm');if(!r||r.error){el.textContent=(r&&r.error)||'Could not load';return}
+ const by=(r.byDay||[]).map(x=>'<tr><td>'+esc(x.day)+'</td><td>'+esc(x.cat)+'</td><td>'+x.n+'</td><td>'+nf(x.sit,4)+'</td></tr>').join('');
+ el.innerHTML='<div class="st50"><div><small>Max supply</small><b>'+nf(r.maxSupply,0)+'</b></div><div><small>Issued</small><b>'+nf(r.issued)+'</b></div><div><small>Remaining</small><b>'+nf(r.remaining)+'</b></div><div><small>Held by members</small><b>'+nf(r.heldByMembers)+'</b></div><div><small>Reserve from minting</small><b>'+nf(r.reserveFromMinting)+'</b></div><div><small>Agent pool</small><b>'+nf(r.agentPool)+'</b></div><div><small>Reflections minted</small><b>'+nf(r.reflectionsMinted)+'</b></div><div><small>Minted by swaps</small><b>'+nf(r.swapMinted)+'</b></div><div><small>Today (audit)</small><b>'+nf(r.todayTotal||0,4)+'</b></div></div><p class="small muted">Enforcement: '+esc(r.enforcement||'')+'. Daily ceiling 5 SIT: mining '+r.dailyCeiling.mining+', engagement '+r.dailyCeiling.engagement+', work '+r.dailyCeiling.work+', referral '+r.dailyCeiling.referral+', reserve '+r.dailyCeiling.reserve+'.'+(r.overDailyCeiling?' <b style="color:#c0392b">Today is over the ceiling.</b>':'')+'</p><div class="tw"><table><thead><tr><th>Day</th><th>Category</th><th>Events</th><th>SIT</th></tr></thead><tbody>'+(by||'<tr><td colspan=4>No audited emissions yet.</td></tr>')+'</tbody></table></div>'},30);
+ return '<h1>Supply and emissions</h1><p class="muted">One report for every SIT that enters circulation. Figures come from the internal ledger and the emission audit table.</p><div id="sa57">Loading…</div>'};
+try{const g=window.NAV.admin.find(x=>x[0]==='Money')||window.NAV.admin[0];if(g&&!g[1].some(x=>x[0]==='supplyadm'))g[1].push(['supplyadm','Supply and emissions'])}catch(e){}
+})();
+</script>
 </body></html>

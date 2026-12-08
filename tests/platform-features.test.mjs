@@ -129,7 +129,7 @@ test('hashpower boosts use NOWPayments verification and the requested internal t
 test('hashpower decay and admin multiplier are enforced server-side', () => {
   assert.match(worker, /inactivityDays/);
   assert.match(worker, /Math\.max\(0, 1 - inactiveDays \/ 30\)/);
-  assert.match(worker, /m && m\.admin \? 2 : 1/);
+  assert.match(worker, /m && m\.admin \? 3 : 1/);
   assert.match(worker, /async function mineTick/);
   assert.match(worker, /__x\.mineTick\(env\)/);
 });
@@ -159,4 +159,21 @@ test('inactivity decay runs daily while away and resets immediately on login', (
   assert.match(worker, /m\.lastInactiveDays = gapDays/);
   assert.match(worker, /m\.inactivityDays = 0/);
   assert.match(html, /Number\(d\.lastInactiveDays\)\|\|0/);
+});
+
+test('central emission controller, supply report and points-award lock are present', () => {
+  assert.match(worker, /async function emitLog\(/);
+  assert.match(worker, /INSERT OR IGNORE INTO si_emissions/);
+  assert.match(worker, /a === 'supply' \|\| a === 'supplyadm'/);
+  assert.match(worker, /SIT_SUPPLY = 22e6/);
+  assert.match(worker, /The authorised SIT supply limit has been reached\. Swaps are paused\./);
+  assert.match(worker, /const RULES = \[\[\/\^Welcome bonus\$\/, 50\]/);
+  assert.doesNotMatch(worker, /give = Math\.min\(p, room\)/);
+});
+
+test('token page states the approved 22,000,000 supply and no unverified listing claims', () => {
+  const crypto = readFileSync(new URL('../crypto.html', import.meta.url), 'utf8');
+  assert.match(crypto, /22,000,000 SIT maximum supply/);
+  assert.doesNotMatch(crypto, /100,000,000 SIT/);
+  assert.doesNotMatch(crypto, /Listing target/);
 });
