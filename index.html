@@ -6350,9 +6350,9 @@ let Q=null,qt=0;async function quote(){if(Q&&Date.now()-qt<3e5)return Q;try{cons
 const toks=(usd,q)=>usd*(q.rewardPct||0.2)/q.price;
 function boost(){document.querySelectorAll('.boost40:not([data-s47])').forEach(async b=>{b.dataset.s47='1';const inp=b.querySelector('input[type=number]');if(!inp)return;const id=inp.id,k=id.replace('boost40-','');const q=await quote();
  const mk=document.createElement('div');mk.className='bo47';mk.innerHTML='<b>Boost your '+(k==='pts'?'mining':'minting')+' hashpower</b><p>Drag to choose how much to add. Hashpower raises your share of every session. The numbers below update as you drag. Pay with '+esc(q.pay)+' through NOWPayments.</p><div class="amt" data-o="amt"></div><input type="range" min="0" max="1000" value="0" data-o="rng" aria-label="Boost amount"><div class="g"><div><small>Hashpower added</small><b data-o="hp"></b></div><div><small>SIT queued</small><b data-o="sit"></b></div><div><small>Price now</small><b data-o="p0"></b></div><div><small>Price after your boost</small><b data-o="p1"></b></div></div><p>How it works: hashpower is +1.00x for each '+nf(q.perPower)+' of boost. SIT follows a price curve, so each purchase lifts the price for the next buyer: price = 0.01 × (1 + total bought ÷ 50,000). Tokens settle after your next session ends or is stopped. Education and community participation only, not an investment.</p>';
- b.replaceChildren(mk);const hid=document.createElement('input');hid.type='hidden';hid.id=id;mk.appendChild(hid);const btn=document.createElement('button');btn.className='pb40 go';btn.dataset.act='boost40';btn.dataset.v=k;btn.textContent='Pay with USDT (TRC20) and activate';mk.appendChild(btn);
+ b.replaceChildren(mk);const hid=document.createElement('input');hid.type='hidden';hid.id=id;mk.appendChild(hid);const btn=document.createElement('button');btn.className='pb40 go';btn.dataset.act='boost40';btn.dataset.v=k;btn.textContent='Pay with USDT (TRC20) and activate';const wb=document.createElement('div');wb.className='row';wb.style.cssText='gap:6px;flex-wrap:wrap;margin:8px 0';wb.innerHTML='<button class="btn" data-w62="sit">Pay with SIT wallet <small data-c62="sit"></small></button><button class="btn" data-w62="pts">Pay with points <small data-c62="pts"></small></button>';mk.appendChild(wb);mk.appendChild(btn);
  const g=o=>mk.querySelector('[data-o='+o+']'),rng=g('rng');const lo=q.min,hi=q.max;
- const upd=()=>{const usd=Math.round(lo*Math.pow(hi/lo,rng.value/1000)*100)/100,t=toks(usd,q),p1=q.p0*(1+(q.u0+usd)/q.depth);hid.value=usd;g('amt').textContent='$'+nf(usd);g('hp').textContent='+'+nf(usd/q.perPower,2)+'x';g('sit').textContent=nf(t,2)+' SIT';g('p0').textContent='$'+nf(q.price,5);g('p1').textContent='$'+nf(p1,5)};
+ const upd=()=>{const usd=Math.round(lo*Math.pow(hi/lo,rng.value/1000)*100)/100,t=toks(usd,q),p1=q.p0*(1+(q.u0+usd)/q.depth);hid.value=usd;g('amt').textContent='$'+nf(usd);g('hp').textContent='+'+nf(usd/q.perPower,2)+'x';g('sit').textContent=nf(t,2)+' SIT';g('p0').textContent='$'+nf(q.price,5);g('p1').textContent='$'+nf(p1,5);const cs=usd/q.price;mk.querySelectorAll('[data-c62]').forEach(e=>{e.textContent='('+nf(e.dataset.c62==='sit'?cs:cs*(q.ptsPerSit||100),e.dataset.c62==='sit'?2:0)+(e.dataset.c62==='sit'?' SIT':' pts')+')'})};
  rng.addEventListener('input',upd);upd()})}
 /* ---------- live top wallets: settled balance plus what you are earning right now ---------- */
 function liveTop(){if(!S.role)return;const num=k=>{const e=document.querySelector('#live40 [data-k="'+k+'"]');return e?Number((e.textContent||'0').replace(/,/g,''))||0:0};
@@ -6996,6 +6996,18 @@ function run(){try{const guest=!(window.S&&S.role);
  list.forEach(n=>{let t=n.textContent;if(!t||t.length<8)return;let u=t;REP.forEach(r=>{u=u.replace(r[0],r[1])});if(u!==t){if(!orig.has(n))orig.set(n,t);n.textContent=u}})
 }catch(e){}}
 setInterval(run,500);run();
+})();
+</script>
+<script>
+/* r62: pay for hashpower from the SIT wallet or points first (USDT through NOWPayments stays available) */
+(function(){const X=window.SI2&&window.SI2.xapi;if(!X)return;
+document.addEventListener('click',async e=>{const b=e.target.closest&&e.target.closest('[data-w62]');if(!b)return;e.preventDefault();e.stopPropagation();
+ const box=b.closest('.bo47')||document,inp=box.querySelector('input[type=hidden]'),usd=Number(inp&&inp.value)||0,k=(inp&&inp.id||'').replace('boost40-','')||'pts',via=b.dataset.w62;
+ if(!(usd>=10.99)){try{toast('Drag the slider to choose an amount first')}catch(x){}return}
+ if(!confirm('Pay for this hashpower boost with your '+(via==='sit'?'SIT wallet':'points')+'? The amount is deducted now.'))return;
+ b.disabled=true;let r;try{r=await X('hpboostpay',{usd,kind:k==='sit'?'sit':'pts',with:via})}catch(x){r={error:'Request failed'}}b.disabled=false;
+ try{toast(r&&r.ok?'Boost active: +'+r.hashpowerAdded+'x hashpower. Paid '+r.cost+' '+r.unit+'.':((r&&r.error)||'Could not pay'))}catch(x){}
+ if(r&&r.ok){try{window.render&&render()}catch(x){}}},true);
 })();
 </script>
 </body></html>

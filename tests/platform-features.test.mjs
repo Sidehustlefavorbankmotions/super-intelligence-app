@@ -219,3 +219,10 @@ test('boost payouts are allocated to per-boost records and capped at each boost 
   assert.match(worker, /await boostSettle\(c\.env, w\.email, k, pending\)/);
   assert.match(worker, /BOOST_REWARD_MINTED/);
 });
+
+test('hashpower can be paid from the SIT wallet or points with refund on failure', () => {
+  assert.match(worker, /a === 'hpboostpay'/);
+  assert.match(worker, /costSit \* 100/);
+  assert.match(worker, /Hashpower boost refunded/);
+  assert.match(html, /r62: pay for hashpower from the SIT wallet or points/);
+});
