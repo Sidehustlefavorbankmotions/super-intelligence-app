@@ -7057,4 +7057,20 @@ document.addEventListener('click',async e=>{const b=e.target.closest&&e.target.c
  if(r&&r.ok){D.rs=0;D.rp=0;try{window.render&&render()}catch(x){}}},true);
 })();
 </script>
+<script>
+/* r66: compliance switches. Direct presale, exchange (P2P and escrow), points-to-SIT swap and paid hashpower boosts are paused by default until the legal review is done. Admin can switch each one on in Admin > Compliance switches. */
+(function(){
+const X=window.SI2.xapi,VW=window.VIEWS||VIEWS;let F={presale:false,exchange:false,swap:false,boosts:false},got=0;
+const LABEL={presale:'Direct SIT presale (buy SIT with crypto)',exchange:'Exchange: peer to peer offers and escrow',swap:'Points to SIT swap',boosts:'Paid hashpower boosts'};
+const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+async function pull(){try{const r=await X('flags');if(r&&r.flags){F=r.flags;got=1}}catch(e){}}
+const RULES=[['presale',/Buy with crypto|Buy SIT|Presale|Auto-pay with crypto/i],['exchange',/Peer to peer with escrow/i],['swap',/Swap points|Convert to SIT|Points to SIT/i],['boosts',/Hashpower boost|Boost your hashpower|Pay with SIT wallet/i]];
+function sweep(){if(!got)return;document.querySelectorAll('main .panel, main .card, #wl53 ~ * .panel').forEach(p=>{if(p.dataset.f66==='1'||p.querySelector('[data-f66]'))return;const h=p.querySelector('h2,h3');if(!h)return;const t=h.textContent||'';RULES.forEach(r=>{if(!F[r[0]]&&r[1].test(t)){p.dataset.f66='1';p.innerHTML='<h3>'+esc(t)+'</h3><p class="small muted">Paused while we complete our legal and compliance review. Nothing is lost: your balances stay safe.</p>'}})})}
+setInterval(sweep,1500);pull();setInterval(pull,60000);
+VW.compliance=()=>{setTimeout(ld,30);return '<h1>Compliance switches</h1><p class="muted">These features are off by default until your lawyer has reviewed them. Switching one on makes it available to every member. Changes apply within a minute.</p><div id="cp66">Loading…</div>'};
+async function ld(){const el=document.getElementById('cp66');if(!el)return;await pull();el.innerHTML=Object.keys(LABEL).map(k=>'<label class="tc50" style="display:flex;gap:10px;align-items:center;margin:6px 0"><input type="checkbox" data-cp66="'+k+'"'+(F[k]?' checked':'')+'><span><b>'+esc(LABEL[k])+'</b><br><small>'+(F[k]?'On: members can use it':'Paused')+'</small></span></label>').join('')}
+document.addEventListener('change',async e=>{const b=e.target.closest&&e.target.closest('[data-cp66]');if(!b)return;const k=b.dataset.cp66,on=b.checked;if(on&&!confirm('Switch on: '+LABEL[k]+'? Only do this after legal advice.')){b.checked=false;return}const o={};o[k]=on;const r=await X('flags',o);try{toast(r&&r.ok?'Saved':((r&&r.error)||'Failed'))}catch(_){}pull().then(ld)});
+try{const g=window.NAV.admin.find(x=>x[0]==='Money')||window.NAV.admin[0];if(g&&!g[1].some(x=>x[0]==='compliance'))g[1].push(['compliance','Compliance switches'])}catch(e){}
+})();
+</script>
 </body></html>
