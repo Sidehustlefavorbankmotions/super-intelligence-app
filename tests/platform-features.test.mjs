@@ -58,7 +58,7 @@ test('signup rewards are recorded once in both ledgers', () => {
   assert.match(worker, /signupBonusGranted/);
   assert.match(worker, /amount = 1111\.11, unlockAt = now \+ 365 \* 864e5/);
   assert.match(worker, /kind: 'signup_bonus_locked'/);
-  assert.match(worker, /u\.tok \+= 111\.11111/);
+  assert.match(worker, /u\.tok \+= amt; u\.signupBonusGranted = true/);
   assert.match(worker, /signupBonusGranted/);
 });
 
@@ -292,4 +292,13 @@ test('white paper has a version and a changelog entry for the latest version', a
   const wp = await readFile(new URL('../whitepaper.html', import.meta.url), 'utf8');
   const j = JSON.parse(wp.match(/id="wp-data">\s*([\s\S]*?)\s*<\/script>/)[1]);
   assert.equal(j.changes[0].v, j.version);
+});
+
+test('director spec: individual daily ceilings enforced server-side, signup bonus counted as issued supply and fails closed', () => {
+  assert.match(worker, /LIM_DEF = \{ freePts: 100, freeSit: 1, plantPts: 1000, plantSit: 1, premUsd: 10, premAbsSit: 25/);
+  assert.match(worker, /mineCeil\(LM, m, k, q\.end/);
+  assert.match(worker, /a === 'limits'/);
+  assert.match(worker, /const tkBonus = tk => Math\.max\(Number\(tk\.bonusMinted\)/);
+  assert.match(worker, /tkBonus\(tk\) \+ \(Number\(tk\.minted\)/);
+  assert.match(worker, /__x\.tkIssued\(state\) \+ amt \* 1\.2 > __x\.SIT_SUPPLY/);
 });
