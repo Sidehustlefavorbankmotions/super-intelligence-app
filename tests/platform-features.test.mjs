@@ -251,3 +251,12 @@ test('exchange disputes with admin resolution, stale-offer expiry and admin trea
   assert.match(html, /r64: admin treasury ledgers/);
   assert.match(html, /data-act="slpdsp"/);
 });
+
+test('reflection wallet: SIT and points reflections to all holders, claimable, admin can distribute', () => {
+  assert.match(worker, /u\.reflPts = \(Number\(u\.reflPts\) \|\| 0\) \+ rp/);
+  assert.match(worker, /function tkReflectPoints/);
+  assert.match(worker, /a === 'reflclaim'/);
+  assert.match(worker, /k === 'refl_fund'/);
+  assert.match(html, /r65: reflection wallet/);
+  assert.match(html, /Reflection wallet/);
+});
