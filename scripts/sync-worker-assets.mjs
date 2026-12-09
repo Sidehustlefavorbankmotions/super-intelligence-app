@@ -55,11 +55,18 @@ if (!Array.isArray(assets['/index.html']) || assets['/index.html'].length !== 2)
   throw new Error('The embedded /index.html asset is missing or has an unexpected format.');
 }
 
-if (assets['/index.html'][1] === homepage) {
-  process.stdout.write('Cloudflare Worker homepage asset is already in sync.\n');
+// Every page the Worker serves is embedded from its own file, so the live site cannot drift from the repo.
+const pages = [['/index.html', 'index.html'], ['/crypto.html', 'crypto.html'], ['/legal.html', 'legal.html'], ['/whitepaper.html', 'whitepaper.html']];
+let changed = [];
+for (const [route, file] of pages) {
+  let text;
+  try { text = await readFile(resolve(file), 'utf8'); } catch (e) { continue; }
+  if (!assets[route] || assets[route][1] !== text) { assets[route] = ['text/html; charset=utf-8', text]; changed.push(route); }
+}
+if (!changed.length) {
+  process.stdout.write('Cloudflare Worker page assets are already in sync.\n');
 } else {
-  assets['/index.html'][1] = homepage;
   const updated = worker.slice(0, objectStart) + JSON.stringify(assets) + worker.slice(objectEnd + 1);
   await writeFile(workerPath, updated, 'utf8');
-  process.stdout.write('Synced root index.html into cf/worker-with-site.js.\n');
+  process.stdout.write('Synced into cf/worker-with-site.js: ' + changed.join(', ') + '\n');
 }

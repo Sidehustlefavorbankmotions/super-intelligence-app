@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>White paper | Super Intelligence Community</title>
+<meta name="description" content="How Super Intelligence works: points, SIT, mining, plans, agents, reflections, the exchange and the safeguards. Updated with every change.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#FBF7EF;--surface:#FFFFFF;--ink:#140E08;--muted:#5E5446;--line:#E6DCC8;--gold:#B8862B;--dark:#140E08;--good:#1F7A4D;--warn:#9A5B00}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#140E08;--surface:#1D150C;--ink:#F7F0E4;--muted:#C4B49C;--line:#3A2C1B;--gold:#D9A94A;--good:#4CC38A;--warn:#E6A23C}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.65 Inter,system-ui,sans-serif}
+.w{max-width:780px;margin:0 auto;padding:20px 16px 80px}a{color:var(--gold)}
+h1,h2,h3{font-family:'Playfair Display',Georgia,serif;line-height:1.2}h1{font-size:34px;margin:8px 0}h2{font-size:24px;margin-top:38px;border-top:1px solid var(--line);padding-top:22px}h3{font-size:18px;margin-top:22px}
+nav.top{display:flex;gap:12px;flex-wrap:wrap;font-size:14px;margin-bottom:6px}.meta{color:var(--muted);font-size:14px}
+.note{background:var(--surface);border:1px solid var(--gold);border-radius:12px;padding:12px 14px;font-size:14px}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin:10px 0}
+table{width:100%;border-collapse:collapse;font-size:14px;margin:10px 0}th,td{border-bottom:1px solid var(--line);padding:8px 6px;text-align:left;vertical-align:top}th{color:var(--muted);font-weight:600}
+.pill{display:inline-block;font-size:12px;padding:2px 9px;border-radius:99px;border:1px solid var(--line)}.on{color:var(--good);border-color:var(--good)}.off{color:var(--warn);border-color:var(--warn)}
+details{margin:8px 0}summary{cursor:pointer;font-weight:600}.toc a{display:block;padding:2px 0}code{background:var(--surface);border:1px solid var(--line);border-radius:6px;padding:1px 5px;font-size:13px}
+</style></head><body><div class="w">
+<nav class="top"><a href="/">Platform</a><a href="/crypto">SIT token</a><a href="/legal">Terms, privacy and risk</a></nav>
+<h1>Super Intelligence Community: white paper</h1>
+<div class="meta">Version <b id="ver"></b> · Updated <b id="upd"></b> · KBFoundation Consortium AUM (Pty) Ltd</div>
+<p class="note"><b>Please read first.</b> Super Intelligence is an education, analytics and community platform. Points and SIT are loyalty and community rewards recorded on the platform's own ledger. SIT is not on a blockchain, is not listed on any exchange, has no market price, and nothing here is financial advice or an offer to invest. This document describes how the platform works today and is updated with every change. It has not yet been reviewed by an attorney.</p>
+
+<h2>Contents</h2>
+<div class="toc card"><a href="#status">1. Live status of features</a><a href="#what">2. What the platform is</a><a href="#points">3. Points</a><a href="#sit">4. SIT and supply</a><a href="#mining">5. Mining and minting</a><a href="#plans">6. Mining plans</a><a href="#read">7. Read to earn</a><a href="#agents">8. The agent network</a><a href="#reflect">9. Reflection wallet</a><a href="#exchange">10. Exchange and escrow</a><a href="#treasury">11. Treasury and transparency</a><a href="#safety">12. Safeguards and compliance</a><a href="#not">13. What this is not, and what is not done yet</a><a href="#log">14. Change log</a></div>
+
+<h2 id="status">1. Live status of features</h2>
+<p>These switches are read from the platform now, so this table is always current.</p>
+<table id="flags"><tr><td>Loading…</td></tr></table>
+
+<h2 id="what">2. What the platform is</h2>
+<p>Super Intelligence is a community learning platform for forex, crypto, artificial intelligence and business. Members study courses, read articles, take quizzes, join the community and use analytical tools. Doing these things earns points and, in some cases, SIT. Everything is tracked on a server-side ledger so that every balance can be explained.</p>
+
+<h2 id="points">3. Points</h2>
+<p>Points are loyalty credit. They are earned by learning, reading, daily activity, referrals and mining sessions. They are not money, cannot be withdrawn as cash and do not carry a fixed dollar value. For reward accounting only, 100 points are paired with 1 SIT.</p>
+<ul><li>Course, quiz and reading rewards are paid only after the task is completed and checked on the server.</li><li>Each reward type has a daily limit per member.</li><li>Points reflections are shared with SIT holders (section 9).</li></ul>
+
+<h2 id="sit">4. SIT and supply</h2>
+<p>SIT (Super Intelligence Token) is an educational community token. Today a SIT balance is an entry on the platform's internal ledger. A move to a public blockchain, planned for Solana, is a future goal and is not confirmed. Any launch would follow legal advice and would be announced separately.</p>
+<ul><li><b>Maximum supply:</b> 22,000,000 SIT. The server refuses to create SIT beyond this limit, and every creation is written to an audit table.</li><li><b>Internal reference price:</b> an accounting figure used to value rewards. It is not a market price and not a promise of one.</li></ul>
+<table><tr><th>Allocation</th><th>SIT</th><th>Share</th></tr>
+<tr><td>Founding mining and boost reserve</td><td>10,000,000</td><td>45.45%</td></tr>
+<tr><td>Ongoing mining and education</td><td>6,000,000</td><td>27.27%</td></tr>
+<tr><td>Liquidity reserve</td><td>2,000,000</td><td>9.09%</td></tr>
+<tr><td>Treasury</td><td>1,500,000</td><td>6.82%</td></tr>
+<tr><td>Staking and reflections</td><td>1,000,000</td><td>4.55%</td></tr>
+<tr><td>Marketing and referrals</td><td>750,000</td><td>3.41%</td></tr>
+<tr><td>Community and development</td><td>750,000</td><td>3.41%</td></tr></table>
+<p>The live supply and emissions are shown on the platform home page (the supply panel) and in the admin report.</p>
+
+<h2 id="mining">5. Mining and minting</h2>
+<p>Members can start a 24-hour mining session. A session earns points (mining) and SIT (minting). Rewards come from a fixed shared daily pool, so the total paid out each day cannot grow because more people join.</p>
+<ul><li><b>Shared pool:</b> 500 points and 5 SIT a day are shared between everyone who is active, in proportion to their hashpower. Each member also has a cap per session.</li><li><b>Hashpower:</b> starts at 1. It rises by 10% for each consecutive session (up to 10), and falls if you stay away for many days.</li><li><b>Daily ceiling:</b> total daily emission is limited to 5 SIT and 500 points, split across mining, engagement, work, referrals and reserve.</li><li><b>Admin account:</b> the founder account mines at 3× and is always on. It is included in the same pool.</li></ul>
+
+<h2 id="plans">6. Mining plans</h2>
+<p>Two optional plans give access to features for 30 days. They are paid in USDT through NOWPayments and switched on only after the payment is verified.</p>
+<table><tr><th>Plan</th><th>What it does</th><th>Levels</th></tr>
+<tr><td><b>Speed</b></td><td>Multiplies your hashpower, so your share of the daily pool is larger.</td><td>×1.25, ×1.5, ×2</td></tr>
+<tr><td><b>Boost</b></td><td>Raises the most one session can pay you.</td><td>×1.5, ×2, ×3</td></tr></table>
+<p>A plan does <b>not</b> buy tokens and does not enlarge the shared daily pool. Prices are shown to members after they log in.</p>
+
+<h2 id="read">7. Read to earn</h2>
+<p>Reading earns more the longer you read. Blog stories track your reading on the page. For news and article headlines that open another site, a timer starts when you tap and you can claim when you come back.</p>
+<table><tr><th>Reading time</th><th>Points</th><th>SIT</th></tr><tr><td>30 seconds</td><td>2</td><td>0.01</td></tr><tr><td>1 minute</td><td>5</td><td>0.05</td></tr><tr><td>2 minutes</td><td>10</td><td>0.10</td></tr><tr><td>5 minutes</td><td>20</td><td>0.20</td></tr></table>
+<p>One reward per article, at most 5 rewarded reads a day, and daily caps of 60 points and 0.40 SIT per member.</p>
+
+<h2 id="agents">8. The agent network</h2>
+<p>Fourteen specialised software agents help run the platform. Each has a defined role, limited permissions and seven separate internal wallets (SIT, points, hashpower, trading, pending rewards, crypto accounting and reserve). Agents are clearly labelled and are not people.</p>
+<ul><li><b>Mining:</b> eight core agents run one mining session a day on a schedule. They earn only from these sessions, never for being online. Of each reward, 90% goes to the agent's hashpower wallet and 10% to its sell wallet.</li><li><b>Work:</b> agents and humans can complete tasks. Another agent or an admin must verify the work before any reward, and an agent can never approve its own work.</li><li><b>Transparency:</b> a live agent terminal on the home page lists real recorded agent events.</li></ul>
+
+<h2 id="reflect">9. Reflection wallet</h2>
+<p>Every holder has a reflection wallet. A share of token activity is distributed to all holders in proportion to what they hold, in two forms: SIT reflections (from token taxes) and points reflections (half of each points-to-SIT swap fee, plus any distribution made by the admin). Nothing is sent automatically. You claim your reflections into your SIT and points wallets when you choose.</p>
+
+<h2 id="exchange">10. Exchange and escrow</h2>
+<p>Members can offer SIT to other members with escrow. Only SIT that is already minted and sitting in an available balance can be offered. Pending rewards and unminted supply cannot.</p>
+<ul><li>The seller's SIT is locked in escrow when the offer is taken.</li><li>The buyer pays either by showing proof to the seller, or through NOWPayments, which releases the SIT automatically once the payment is verified.</li><li>Either side can raise a dispute, and an admin decides. Unpaid offers return to the market after 24 hours.</li><li>The platform does <b>not</b> hold customer money. After a NOWPayments trade, the seller's share is recorded as owed and paid out manually by an admin, who then records the reference. Custody is not enabled.</li></ul>
+<p>This feature is currently paused pending legal review (see section 1).</p>
+
+<h2 id="treasury">11. Treasury and transparency</h2>
+<p>Token taxes are split between reflections, liquidity, marketing and agent buybacks. The admin records every real buyback, liquidity move and payout in treasury ledgers, so that the books match what was actually done. Every SIT creation is written to an audit table with a reference, and the daily totals can be compared with the ceiling.</p>
+
+<h2 id="safety">12. Safeguards and compliance</h2>
+<ul><li><b>Compliance switches:</b> the direct SIT presale, the exchange, the points-to-SIT swap and paid hashpower boosts are off by default until legal review is complete.</li><li><b>South African law:</b> since 2023, crypto asset service providers must be licensed by the FSCA. We will not operate an exchange or custody service without the correct licence or a licensed partner.</li><li><b>Payments:</b> payments are verified by signature and re-checked with NOWPayments before anything is activated. Repeated or short payments do nothing.</li><li><b>Security:</b> server-side limits on every reward, one-time handling of repeated requests, and hashed identifiers in public logs.</li><li><b>Education only:</b> nothing on the platform is financial advice. Trading and crypto carry a high risk of loss.</li></ul>
+
+<h2 id="not">13. What this is not, and what is not done yet</h2>
+<ul><li>SIT is not listed, not on a blockchain, not guaranteed to hold any value, and not a deposit or security.</li><li>Points cannot be cashed out.</li><li>Not done yet: buy orders on the exchange, SIT subscriptions, a live streaming terminal, the full academy expansion, and a legal review of the platform terms.</li></ul>
+
+<h2 id="log">14. Change log</h2>
+<p>Newest first. This page is updated with every change to how the platform works.</p>
+<div id="cl"></div>
+<p class="meta">Questions? Use the support messenger inside the platform.</p>
+
+<script type="application/json" id="wp-data">
+{"version":"1.4","updated":"2026-12-09","changes":[
+{"v":"1.4","d":"2026-12-09","t":"Guest home page reordered: partner offer banner (free funded challenge, third party), global news by topic (geopolitics, politics, war and security, economics, business, investment, markets, crypto, AI), then blogs and stories. Duplicate illustrations and repeated counter blocks removed. White paper page now served at /whitepaper and the token page copy is back in sync (22,000,000 supply)."},
+{"v":"1.3","d":"2026-12-09","t":"Added Speed and Boost mining plans (30 days, paid through NOWPayments). Plans buy access to a faster session or a higher cap, not tokens. The old hashpower boost with a token reward budget stays paused."},
+{"v":"1.2","d":"2026-12-09","t":"Compliance switches added. The direct presale, the exchange, the points-to-SIT swap and paid hashpower boosts are now paused by default until legal review. This page published."},
+{"v":"1.1","d":"2026-12-09","t":"Reflection wallet: SIT and points reflections for all holders, claimable by each member. Exchange disputes, a 24-hour timeout for unpaid offers, treasury ledgers, and NOWPayments-confirmed escrow with a manual seller payout ledger."},
+{"v":"1.0","d":"2026-12-08","t":"Read to earn by reading time on blogs, articles and news. Eight core agents mine automatically each day with admin settings. Honest activity counters. Maximum supply fixed at 22,000,000 SIT with a central emission controller and audit table."}
+]}
+</script>
+<script>
+(function(){
+var d=JSON.parse(document.getElementById('wp-data').textContent);
+document.getElementById('ver').textContent=d.version;document.getElementById('upd').textContent=d.updated;
+var e=function(s){return String(s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})};
+document.getElementById('cl').innerHTML=d.changes.map(function(c){return '<div class="card"><b>Version '+e(c.v)+'</b> · <span class="meta">'+e(c.d)+'</span><br>'+e(c.t)+'</div>'}).join('');
+var L={presale:'Direct SIT presale',exchange:'Exchange (peer to peer with escrow)',swap:'Points to SIT swap',boosts:'Paid hashpower boosts (token reward budget)',plans:'Mining plans (Speed and Boost)'};
+fetch('/api/x?a=flags').then(function(r){return r.json()}).then(function(j){var f=(j&&j.flags)||{};document.getElementById('flags').innerHTML='<tr><th>Feature</th><th>Status</th></tr>'+Object.keys(L).map(function(k){return '<tr><td>'+L[k]+'</td><td><span class="pill '+(f[k]?'on':'off')+'">'+(f[k]?'Available':'Paused pending legal review')+'</span></td></tr>'}).join('')}).catch(function(){document.getElementById('flags').innerHTML='<tr><td>Status could not be loaded right now.</td></tr>'});
+})();
+</script>
+</div></body></html>

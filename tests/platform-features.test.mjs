@@ -276,3 +276,20 @@ test('mining plans: Speed multiplies hashpower, Boost raises the session cap, pa
   assert.match(worker, /__x\.planIpn/);
   assert.match(html, /r67: Mining plans/);
 });
+
+test('guest home: partner offer banner first, then categorised global news, then blogs; white paper page served and embedded', () => {
+  assert.match(html, /r68: guest page top/);
+  assert.match(html, /WEB724/);
+  assert.match(html, /const PLAN=\['#pr68','#menu42','@50nw','#bl45'/);
+  assert.match(worker, /'pol', 'war', 'eco', 'biz', 'inv', 'mkt', 'cry', 'ai'/);
+  assert.match(worker, /whitepaper\|white-paper/);
+  assert.match(worker, /"\/whitepaper\.html"/);
+  assert.match(worker, /22,000,000/);
+});
+
+test('white paper has a version and a changelog entry for the latest version', async () => {
+  const { readFile } = await import('node:fs/promises');
+  const wp = await readFile(new URL('../whitepaper.html', import.meta.url), 'utf8');
+  const j = JSON.parse(wp.match(/id="wp-data">\s*([\s\S]*?)\s*<\/script>/)[1]);
+  assert.equal(j.changes[0].v, j.version);
+});
