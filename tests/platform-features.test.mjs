@@ -262,7 +262,7 @@ test('reflection wallet: SIT and points reflections to all holders, claimable, a
 });
 
 test('presale, exchange, swap and paid boosts are paused by default behind admin compliance switches', () => {
-  assert.match(worker, /SI_FLAGS_DEF = \{ presale: false, exchange: false, swap: false, boosts: false \}/);
+  assert.match(worker, /SI_FLAGS_DEF = \{ presale: false, exchange: false, swap: false, boosts: false, plans: true \}/);
   assert.match(worker, /paused while we complete our legal and compliance review/);
   assert.match(worker, /a === 'flags'/);
   assert.match(html, /r66: compliance switches/);
