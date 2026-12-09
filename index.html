@@ -7061,7 +7061,7 @@ document.addEventListener('click',async e=>{const b=e.target.closest&&e.target.c
 /* r66: compliance switches. Direct presale, exchange (P2P and escrow), points-to-SIT swap and paid hashpower boosts are paused by default until the legal review is done. Admin can switch each one on in Admin > Compliance switches. */
 (function(){
 const X=window.SI2.xapi,VW=window.VIEWS||VIEWS;let F={presale:false,exchange:false,swap:false,boosts:false},got=0;
-const LABEL={presale:'Direct SIT presale (buy SIT with crypto)',exchange:'Exchange: peer to peer offers and escrow',swap:'Points to SIT swap',boosts:'Paid hashpower boosts'};
+const LABEL={plans:'Mining plans (Speed and Boost)',presale:'Direct SIT presale (buy SIT with crypto)',exchange:'Exchange: peer to peer offers and escrow',swap:'Points to SIT swap',boosts:'Paid hashpower boosts'};
 const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 async function pull(){try{const r=await X('flags');if(r&&r.flags){F=r.flags;got=1}}catch(e){}}
 const RULES=[['presale',/Buy with crypto|Buy SIT|Presale|Auto-pay with crypto/i],['exchange',/Peer to peer with escrow/i],['swap',/Swap points|Convert to SIT|Points to SIT/i],['boosts',/Hashpower boost|Boost your hashpower|Pay with SIT wallet/i]];
@@ -7071,6 +7071,22 @@ VW.compliance=()=>{setTimeout(ld,30);return '<h1>Compliance switches</h1><p clas
 async function ld(){const el=document.getElementById('cp66');if(!el)return;await pull();el.innerHTML=Object.keys(LABEL).map(k=>'<label class="tc50" style="display:flex;gap:10px;align-items:center;margin:6px 0"><input type="checkbox" data-cp66="'+k+'"'+(F[k]?' checked':'')+'><span><b>'+esc(LABEL[k])+'</b><br><small>'+(F[k]?'On: members can use it':'Paused')+'</small></span></label>').join('')}
 document.addEventListener('change',async e=>{const b=e.target.closest&&e.target.closest('[data-cp66]');if(!b)return;const k=b.dataset.cp66,on=b.checked;if(on&&!confirm('Switch on: '+LABEL[k]+'? Only do this after legal advice.')){b.checked=false;return}const o={};o[k]=on;const r=await X('flags',o);try{toast(r&&r.ok?'Saved':((r&&r.error)||'Failed'))}catch(_){}pull().then(ld)});
 try{const g=window.NAV.admin.find(x=>x[0]==='Money')||window.NAV.admin[0];if(g&&!g[1].some(x=>x[0]==='compliance'))g[1].push(['compliance','Compliance switches'])}catch(e){}
+})();
+</script>
+<script>
+/* r67: Mining plans. Speed (faster sessions) and Boost (higher daily cap) are fixed-price 30-day plans paid through NOWPayments. They buy access to features, not tokens: rewards always come from the shared daily pool. */
+(function(){
+const X=window.SI2.xapi,VW=window.VIEWS||VIEWS;
+const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+VW.miningplans=()=>{setTimeout(ld,30);return '<h1>⚡ Mining plans</h1><p class="muted">Two ways to get more from mining and minting. Plans last 30 days and are paid in USDT through NOWPayments. They unlock a faster session or a higher daily cap. They do not buy tokens, and everyone still shares the same fixed daily pool.</p><div id="mp67">Loading…</div>'};
+async function ld(){const el=document.getElementById('mp67');if(!el)return;let r;try{r=await X('plans',{})}catch(e){r=null}
+ if(!r||r.error){el.textContent=(r&&r.error)||'Could not load the plans';return}
+ if(!r.enabled){el.innerHTML='<div class="tc50">Plans are paused right now.</div>';return}
+ const when=t=>new Date(t).toLocaleDateString(undefined,{day:'numeric',month:'short',year:'numeric'});
+ el.innerHTML=['speed','boost'].map(k=>{const P=r.catalog[k],a=r.active[k];return '<div class="panel" style="margin:10px 0"><h3>'+esc(P.label)+(a?' <span class="chip">Active: level '+a.lvl+' until '+when(a.until)+'</span>':'')+'</h3><p class="small muted">'+esc(P.what)+'</p><div class="row" style="gap:8px;flex-wrap:wrap">'+[1,2,3].map(l=>'<button class="btn'+(a&&a.lvl===l?' pri':'')+'" data-mp67="'+k+'|'+l+'">Level '+l+' · ×'+P[l].mult+'<br><small>$'+P[l].usd+' for '+r.days+' days</small></button>').join('')+'</div></div>'}).join('')+'<p class="small muted">'+esc(r.note)+' Buying the same level again adds '+r.days+' days. Payments are confirmed automatically after NOWPayments verifies them.</p>'}
+document.addEventListener('click',async e=>{const b=e.target.closest&&e.target.closest('[data-mp67]');if(!b)return;const p=b.dataset.mp67.split('|');if(!confirm('Pay $ for '+p[0]+' level '+p[1]+' (30 days) with USDT through NOWPayments?'.replace('$ ','')))return;b.disabled=true;let r;try{r=await X('planbuy',{plan:p[0],lvl:Number(p[1])})}catch(x){r={error:'Request failed'}}b.disabled=false;
+ if(r&&r.paymentUrl){try{toast('Opening secure checkout')}catch(_){}location.href=r.paymentUrl}else{try{toast((r&&r.error)||'Could not start checkout')}catch(_){}}});
+try{const g=window.NAV.client.find(x=>x[0]==='Home');if(g&&!g[1].some(x=>x[0]==='miningplans'))g[1].push(['miningplans','⚡ Mining plans'])}catch(e){}
 })();
 </script>
 </body></html>

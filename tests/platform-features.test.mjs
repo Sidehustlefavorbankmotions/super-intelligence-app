@@ -267,3 +267,12 @@ test('presale, exchange, swap and paid boosts are paused by default behind admin
   assert.match(worker, /a === 'flags'/);
   assert.match(html, /r66: compliance switches/);
 });
+
+test('mining plans: Speed multiplies hashpower, Boost raises the session cap, paid only via verified NOWPayments, rewards stay within the shared pool', () => {
+  assert.match(worker, /PLANS = \{ speed:/);
+  assert.match(worker, /planMult\(m, 'speed'\)/);
+  assert.match(worker, /planMult\(m, 'boost', q\.start\)/);
+  assert.match(worker, /async function planIpn/);
+  assert.match(worker, /__x\.planIpn/);
+  assert.match(html, /r67: Mining plans/);
+});
