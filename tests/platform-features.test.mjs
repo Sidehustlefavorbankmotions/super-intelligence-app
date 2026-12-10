@@ -58,7 +58,7 @@ test('signup rewards are recorded once in both ledgers', () => {
   assert.match(worker, /signupBonusGranted/);
   assert.match(worker, /amount = 1111\.11, unlockAt = now \+ 365 \* 864e5/);
   assert.match(worker, /kind: 'signup_bonus_locked'/);
-  assert.match(worker, /u\.tok \+= amt; u\.signupBonusGranted = true/);
+  assert.match(worker, /u\.gen = \{ total: amt, mined: 0/);
   assert.match(worker, /signupBonusGranted/);
 });
 
@@ -298,7 +298,17 @@ test('director spec: individual daily ceilings enforced server-side, signup bonu
   assert.match(worker, /LIM_DEF = \{ freePts: 100, freeSit: 1, plantPts: 1000, plantSit: 1, premUsd: 10, premAbsSit: 25/);
   assert.match(worker, /mineCeil\(LM, m, k, q\.end/);
   assert.match(worker, /a === 'limits'/);
-  assert.match(worker, /const tkBonus = tk => Math\.max\(Number\(tk\.bonusMinted\)/);
+  assert.match(worker, /const tkBonus = tk => tkLegacyBonus\(tk\) \+ tkGenMined\(tk\)/);
   assert.match(worker, /tkBonus\(tk\) \+ \(Number\(tk\.minted\)/);
-  assert.match(worker, /__x\.tkIssued\(state\) \+ amt \* 1\.2 > __x\.SIT_SUPPLY/);
+  assert.match(worker, /__x\.tkIssued\(state\) \+ __x\.tkCommitted\(state\) \+ amt \* 1\.2 > __x\.SIT_SUPPLY/);
+});
+
+test('free signup SIT is a mining allotment: mined over time, locked until vetting, with circulation figures', () => {
+  assert.match(worker, /function genAccrue\(tk, u, hp, dd, now, email\)/);
+  assert.match(worker, /GEN_DAILY = SIGNUP_SIT \/ 365, GEN_MAXMULT = 3/);
+  assert.match(worker, /u\.gen = \{ total: amt, mined: 0/);
+  assert.match(worker, /a === 'vetlist' \|\| a === 'vet'/);
+  assert.match(worker, /const circulation = \{ available: sm\('tok'\)/);
+  assert.match(worker, /await __x\.getWal\(ctx, e, name\)/);
+  assert.match(html, /r69: free allotment mined over time/);
 });

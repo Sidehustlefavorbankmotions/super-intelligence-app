@@ -7093,4 +7093,31 @@ try{const g=window.NAV.client.find(x=>x[0]==='Home');if(g&&!g[1].some(x=>x[0]===
 /* r68: guest page top. Global news by topic, then blogs and stories. Duplicate illustrations and repeated counter blocks were removed from the guest layout. The partner offer banner was removed until a verified link exists. */
 (function(){var st=document.createElement('style');st.textContent='.bn56{display:none!important}';document.head.appendChild(st)})();
 </script>
+<script>
+/* r69: free allotment mined over time and locked until vetting; available circulation tiles; admin vetting desk */
+(function(){
+const X=(a,b)=>window.SI2&&SI2.xapi?SI2.xapi(a,b):Promise.resolve(null);
+const nf=(n,d)=>n==null?'-':Number(n).toLocaleString('en-US',{maximumFractionDigits:d==null?2:d});
+const esc=v=>String(v==null?'':v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const st=document.createElement('style');st.textContent='#gn69 .bar{height:8px;border-radius:99px;background:var(--surface2);overflow:hidden;margin:8px 0}#gn69 .bar i{display:block;height:100%;background:var(--accent)}#circ69{margin-top:10px}';document.head.appendChild(st);
+let G=null,gt=0,busy=false;
+async function pull(){if(busy||Date.now()-gt<15000)return;busy=true;gt=Date.now();try{const r=await X('mstate',{});if(r&&r.mine)G=r.mine}catch(e){}busy=false}
+function panel(){try{if(!window.S||!S.role||(S.tab!=='mining'&&S.tab!=='wallet'))return;const m=document.querySelector('#app main');if(!m)return;pull();
+ let d=document.getElementById('gn69');if(!G||(!G.gen&&!(G.locked>0)))return;
+ if(!d){d=document.createElement('div');d.id='gn69';d.className='panel';const f=m.querySelector('.panel')||m.firstChild;m.insertBefore(d,f?f.nextSibling:null)}
+ const g=G.gen,pct=g?Math.min(100,100*g.mined/g.total):100;
+ d.innerHTML='<b>Free SIT allotment: mined over time, locked until vetting</b><div class="bar"><i style="width:'+pct.toFixed(1)+'%"></i></div><div class="st41"><div><small>Mined so far</small><b>'+(g?nf(g.mined,4)+' / '+nf(g.total,2):'-')+'</b></div><div><small>Locked until vetting</small><b>'+nf(G.locked,4)+'</b></div><div><small>Mining speed</small><b>'+(g?nf(g.perDay,3)+' SIT/day ('+nf(g.mult,2)+'×)':'-')+'</b></div><div><small>Status</small><b>'+(G.vetted?'Vetted':'Awaiting vetting')+'</b></div></div><p class="small muted" style="margin:8px 0 0">No SIT exists until it is mined. Your free allotment is released a little each day that you complete a SIT mining session. More hashpower or a Speed plan mines it faster (up to 3×). What you mine stays locked until you are vetted by the team, then moves to your wallet.</p>'}catch(e){}}
+async function circ(){try{const h=document.getElementById('sp57');if(!h||document.getElementById('circ69'))return;const r=await X('supply');const c=r&&r.circulation;if(!c)return;
+ const d=document.createElement('div');d.id='circ69';d.className='st50';d.innerHTML='<div><small>Available now (mined, unlocked)</small><b>'+nf(c.available)+'</b></div><div><small>Mined, waiting in miner wallets</small><b>'+nf(c.minedWaiting)+'</b></div><div><small>Locked until vetting</small><b>'+nf(c.lockedUntilVetting)+'</b></div><div><small>Free allotments still to be mined</small><b>'+nf(c.genesisUnmined,0)+'</b></div>';h.appendChild(d);const p=document.createElement('p');p.className='small muted';p.textContent=c.note;h.appendChild(p)}catch(e){}}
+setInterval(()=>{panel();circ()},1500);
+setInterval(()=>{const e=document.getElementById('circ69');if(e){e.remove();const q=e.nextSibling;if(q&&q.tagName==='P')q.remove()}},120000);
+/* admin vetting desk */
+const VW=window.VIEWS||window.VW||VIEWS;
+VW.vetting=()=>{setTimeout(async()=>{const el=document.getElementById('vt69');if(!el)return;const r=await X('vetlist');if(!r||r.error){el.textContent=(r&&r.error)||'Could not load';return}
+ el.innerHTML='<div class="st41"><div><small>Locked until vetting</small><b>'+nf(r.totalLocked,4)+'</b></div><div><small>Allotments not yet mined</small><b>'+nf(r.committed,2)+'</b></div></div><table style="width:100%;margin-top:8px"><tr><th align="left">Member</th><th align="right">Locked</th><th align="right">Mined</th><th></th></tr>'+(r.rows||[]).map(x=>'<tr><td>'+esc(x.email)+(x.legacy?' <small class="muted">(old bonus)</small>':'')+'</td><td align="right">'+nf(x.locked,4)+'</td><td align="right">'+nf(x.mined,4)+' / '+nf(x.total,2)+'</td><td align="right">'+(x.vetted?'<span class="chip">Vetted</span>':'<button class="btn sm pri" data-vet69="'+esc(x.email)+'">Vet and release</button>')+'</td></tr>').join('')+'</table>'},0);
+ return '<h1>Vetting</h1><p class="muted">Members mine a free SIT allotment over time. It stays locked until you vet the member. Vetting releases their locked SIT to their wallet and sends future mined allotment straight to it.</p><div id="vt69">Loading…</div>'};
+document.addEventListener('click',async e=>{const b=e.target.closest&&e.target.closest('[data-vet69]');if(!b)return;if(!confirm('Vet '+b.dataset.vet69+' and release their locked SIT?'))return;b.disabled=true;const r=await X('vet',{email:b.dataset.vet69});if(r&&r.ok){b.outerHTML='<span class="chip">Vetted</span>'}else{b.disabled=false;alert((r&&r.error)||'Failed')}});
+try{const g=window.NAV.admin.find(x=>x[0]==='Money')||window.NAV.admin[0];if(g&&!g[1].some(x=>x[0]==='vetting'))g[1].push(['vetting','Vetting and locked SIT'])}catch(e){}
+})();
+</script>
 </body></html>
