@@ -6433,7 +6433,7 @@ function showF(){document.querySelectorAll('.dyk48 .in').forEach(el=>{el.classLi
 setInterval(()=>{if(!document.hidden){fi=(fi+1)%FACTS.length;showF()}},12000);
 /* ---------- guest home layout ---------- */
 window.__il48=il;window.__initIL=initIL;window.__st48=st;
-const PLAN=['#vid76','#menu42','#sig76','#mkev76','@50nw','#bl45','.pm','#ed49','@50ft','@50hm','#sp57','#ag58','#ai42','#pub40','@il1','.ai44','#sg46','#trf77','#edu32','.mk45:not(.b)','#add41','.hero','#h-live','#h-counters','#cb46','#h-scan','#lk35','@il3','#h-instr','#h-fg','#tok42','#h-cot','.mk45.b','@il4','#h-pf','#h-copy','#vs46','#si-public-staking','#public-explore','@50fx','@50bf','@50dk','@dyk1','.foot'];window.__PLAN76=PLAN;
+const PLAN=['#ag77','#vid76','#menu42','#sig76','#mkev76','@50nw','#bl45','.pm','#ed49','@50ft','@50hm','#sp57','#ag58','#ai42','#pub40','@il1','.ai44','#sg46','#trf77','#edu32','.mk45:not(.b)','#add41','.hero','#h-live','#h-counters','#cb46','#h-scan','#lk35','@il3','#h-instr','#h-fg','#tok42','#h-cot','.mk45.b','@il4','#h-pf','#h-copy','#vs46','#si-public-staking','#public-explore','@50fx','@50bf','@50dk','@dyk1','.foot'];window.__PLAN76=PLAN;
 function layout(){const m=document.querySelector('#app main');if(!m||S.role||S.page!=='home')return;const ids={'@il1':['net','il48a'],'@il2':['flow','il48b'],'@il3':['orbit','il48c'],'@il4':['human','il48d']};let o=0;
  if(window.__ens76)__ens76(m);(window.lay76?lay76(PLAN):PLAN).forEach(sel=>{o+=10;let el;if(sel[0]==='@'){const k=sel.slice(1);const id='x48'+k;el=document.getElementById(id);if(!el){el=k.slice(0,2)==='50'&&window.__mk50?window.__mk50(k,id):k[0]==='i'?il(ids[sel][0],id):k[0]==='s'?st(id):dyk(id);const prev=[...m.children].filter(c=>c.style.order&&Number(c.style.order)<o).pop();m.appendChild(el);if(k[0]==='d')showF();if(k[0]==='i')initIL(el)}}else el=m.querySelector(sel);if(el)el.style.order=o});
  [...m.children].forEach((c,i)=>{if(!c.style.order)c.style.order=String(500+i)});if(ST)document.querySelectorAll('.st48 b[data-k]').forEach(b=>odo(b,Number(ST[b.dataset.k])||0))}
@@ -7332,7 +7332,7 @@ function mkEv(){var d=document.createElement('section');d.id='mkev76';d.classNam
 function mkCs(c){var d=document.createElement('section');d.className='cs76';d.setAttribute('data-cs76',c.id);d.innerHTML='<h2>'+e76(c.title)+'</h2>'+(c.img?'<img alt="" src="'+e76(c.img)+'">':'')+'<p>'+e76(c.text)+'</p>'+(c.link&&c.btn?'<a class="btn pri" href="'+e76(c.link)+'">'+e76(c.btn)+'</a>':'');return d}
 window.lay76=function(P){var L=window.__LAY76,res=(L.order||[]).filter(function(x){return P.indexOf(x)>-1||/^\[data-cs76=/.test(x)});P.forEach(function(x){if(res.indexOf(x)<0)res.push(x)});(L.custom||[]).forEach(function(c){var x='[data-cs76="'+c.id+'"]';if(res.indexOf(x)<0)res.push(x)});return res.filter(function(x){return(L.hidden||[]).indexOf(x)<0})};
 window.__ens76=function(m){var L=window.__LAY76;
- if(!document.getElementById('vid76'))m.appendChild(mkVid());else{var f=document.querySelector('#vid76 iframe'),id=vidId();if(f&&f.src.indexOf(id)<0){f.src='https://www.youtube-nocookie.com/embed/'+id+'?rel=0'}}
+ if(!document.getElementById('ag77')&&window.__mkAg77)m.appendChild(window.__mkAg77());if(!document.getElementById('vid76'))m.appendChild(mkVid());else{var f=document.querySelector('#vid76 iframe'),id=vidId();if(f&&f.src.indexOf(id)<0){f.src='https://www.youtube-nocookie.com/embed/'+id+'?rel=0'}}
  if(!document.getElementById('sig76')&&window.__mkSig76)m.appendChild(window.__mkSig76());if(!document.getElementById('trf77')&&window.TRF77)m.appendChild(window.TRF77.build('full'));if(!document.getElementById('mkev76'))m.appendChild(mkEv());
  (L.custom||[]).forEach(function(c){var q='[data-cs76="'+c.id+'"]',o=m.querySelector(q),n=mkCs(c);if(o){if(o.innerHTML!==n.innerHTML)o.innerHTML=n.innerHTML}else m.appendChild(n)});
  var all=[];try{all=window.__PLAN76.concat((L.custom||[]).map(function(c){return'[data-cs76="'+c.id+'"]'}))}catch(e){}
@@ -7347,7 +7347,7 @@ pullLay();setInterval(pullLay,120000);setInterval(paintEv,600000);
 /* ===== r77: admin "Site layout": reorder / hide home-page sections, add custom sections, set the featured video, edit the market-events calendar ===== */
 (function(){
 var VW=window.VIEWS||VIEWS,SI=window.SI2||{};
-var LAB={'#sig76':'Published signal card','#vid76':'Featured video','#menu42':'Quick menu','#mkev76':'Market events (FOMC, CPI)','@50nw':'Global news','#bl45':'Blogs','.pm':'Partner panel','#ed49':'Editorial','@50ft':'Featured ticker','@50hm':'Home strip','#sp57':'Spotlight','#ag58':'AI agents','#ai42':'AI strip','#pub40':'Published signal','@il1':'AI network illustration','.ai44':'AI terminal','#sg46':'Signals','#trf77':'Website analytics (visits, clicks, time)','#edu32':'Education','.mk45:not(.b)':'Markets','#add41':'Add-ons','.hero':'Hero','#h-live':'Live counters','#h-counters':'Counters','#cb46':'Crypto board','#h-scan':'Scanner','#lk35':'Links','@il3':'Orbit illustration','#h-instr':'Instruments','#h-fg':'Fear and greed','#tok42':'Token','#h-cot':'COT','.mk45.b':'Markets (lower)','@il4':'Human illustration','#h-pf':'Prop firms','#h-copy':'Copy trading','#vs46':'Compare','#si-public-staking':'Public staking','#public-explore':'Explore','@50fx':'FX strip','@50bf':'Featured story','@50dk':'Did you know','@dyk1':'Tips','.foot':'Footer'};
+var LAB={'#ag77':'AI agents, AGI and ASI illustration','#sig76':'Published signal card','#vid76':'Featured video','#menu42':'Quick menu','#mkev76':'Market events (FOMC, CPI)','@50nw':'Global news','#bl45':'Blogs','.pm':'Partner panel','#ed49':'Editorial','@50ft':'Featured ticker','@50hm':'Home strip','#sp57':'Spotlight','#ag58':'AI agents','#ai42':'AI strip','#pub40':'Published signal','@il1':'AI network illustration','.ai44':'AI terminal','#sg46':'Signals','#trf77':'Website analytics (visits, clicks, time)','#edu32':'Education','.mk45:not(.b)':'Markets','#add41':'Add-ons','.hero':'Hero','#h-live':'Live counters','#h-counters':'Counters','#cb46':'Crypto board','#h-scan':'Scanner','#lk35':'Links','@il3':'Orbit illustration','#h-instr':'Instruments','#h-fg':'Fear and greed','#tok42':'Token','#h-cot':'COT','.mk45.b':'Markets (lower)','@il4':'Human illustration','#h-pf':'Prop firms','#h-copy':'Copy trading','#vs46':'Compare','#si-public-staking':'Public staking','#public-explore':'Explore','@50fx':'FX strip','@50bf':'Featured story','@50dk':'Did you know','@dyk1':'Tips','.foot':'Footer'};
 var L={order:[],hidden:[],custom:[],video:''},EV=[],RC={pct:'',meeting:'',source:'',updated:''},esc=function(x){return String(x==null?'':x).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})};
 function items(){var P=(window.__PLAN76||[]).slice(),o=(L.order||[]).filter(function(x){return P.indexOf(x)>-1||/^\[data-cs76=/.test(x)});P.forEach(function(x){if(o.indexOf(x)<0)o.push(x)});L.custom.forEach(function(c){var q='[data-cs76="'+c.id+'"]';if(o.indexOf(q)<0)o.push(q)});return o.filter(function(x){return!/^\[data-cs76=/.test(x)||L.custom.some(function(c){return'[data-cs76="'+c.id+'"]'===x})})}
 function nameOf(x){var m=x.match(/data-cs76="([^"]+)"/);if(m){var c=L.custom.find(function(c){return c.id===m[1]});return'Custom: '+(c?c.title:m[1])}return LAB[x]||x}
@@ -7485,6 +7485,49 @@ setInterval(function(){if(document.visibilityState==='visible')P.secs+=5;try{var
 document.addEventListener('click',function(){P.clicks++},true);
 function flush(){if(skip())return;var b={v:seen?0:1,views:P.views,clicks:P.clicks,secs:P.secs};if(!(b.v+b.views+b.clicks+b.secs))return;if(!seen){seen=true;try{sessionStorage.setItem('trf77','1')}catch(e){}}P={views:0,clicks:0,secs:0};try{fetch('/api/x?a=traffic',{method:'POST',keepalive:true,headers:{'content-type':'application/json'},body:JSON.stringify(b)})}catch(e){}}
 setTimeout(flush,2500);setInterval(flush,30000);document.addEventListener('visibilitychange',function(){if(document.visibilityState==='hidden')flush()});window.addEventListener('pagehide',flush);
+})();
+</script>
+
+<style>
+.ag77{margin:0 0 12px;padding:14px;border-radius:18px;color:#E8F1FF;background:radial-gradient(120% 90% at 50% 0%,#14264a 0%,#0a1224 60%,#070b16 100%);border:1px solid #23355f;overflow:hidden}
+.ag77 h1{margin:0 0 2px;font-size:1.25rem;color:#fff}.ag77 .sub{font-size:.8rem;opacity:.8;margin-bottom:6px}
+.ag77 svg{width:100%;height:auto;display:block}.ag77 .node{fill:#0f1b38;stroke:#3a5bb0;stroke-width:1.5}.ag77 .nt{fill:#dbe8ff;font:600 10px system-ui,sans-serif;text-anchor:middle}.ag77 .ns{fill:#8fb0ff;font:9px system-ui,sans-serif;text-anchor:middle}
+.ag77 .core{fill:url(#cg77);stroke:#9ad;stroke-width:1.5}.ag77 .link{stroke:#3a5bb0;stroke-width:1;fill:none;opacity:.7}.ag77 .ag{fill:#1F9D6B;animation:ap77 2.4s ease-in-out infinite}
+@keyframes ap77{50%{fill:#7CF5C2;r:7}}.ag77 .halo{animation:ha77 3s ease-in-out infinite;transform-origin:180px 38px}@keyframes ha77{50%{transform:scale(1.08);opacity:.6}}
+.ag77 .vb{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0}.ag77 .vb span{padding:3px 10px;border-radius:999px;font-size:.72rem;border:1px solid #2f4a8a;opacity:.55;transition:.3s}.ag77 .vb .on{opacity:1;background:#1F9D6B33;border-color:#1F9D6B;color:#9ff0cf}
+.ag77 .term{font:11px/1.55 ui-monospace,Menlo,monospace;background:#04070f;border:1px solid #1d2b4f;border-radius:10px;padding:8px 10px;height:132px;overflow:hidden;color:#8CF0C0}
+.ag77 .term .h{color:#7aa2ff}.ag77 .term .w{color:#f1c40f}.ag77 .cap{font-size:.68rem;opacity:.65;margin-top:6px}
+</style>
+<script>
+/* ===== r80: opening illustration: AI agents, AGI and ASI exchange information and feed Super Intelligence; live terminal from the real agent event feed ===== */
+(function(){
+var VERBS=['Researching','Analysing','Thinking','Sending information'],vi=0,evs=[],qi=0,lines=[],tm=null,seen={};
+var e=function(x){return String(x==null?'':x).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})};
+function svg(){var ag='',links='',pk='',xs=[];for(var i=0;i<8;i++){var x=30+i*43,y=262+(i%2)*10;xs.push([x,y]);ag+='<circle class="ag" cx="'+x+'" cy="'+y+'" r="5.5" style="animation-delay:'+(i*.3)+'s"/>'}
+ for(var i=0;i<7;i++)links+='<path class="link" d="M'+xs[i][0]+' '+xs[i][1]+' Q'+((xs[i][0]+xs[i+1][0])/2)+' '+(xs[i][1]-18)+' '+xs[i+1][0]+' '+xs[i+1][1]+'"/>';
+ for(var i=0;i<8;i++)links+='<path class="link" d="M'+xs[i][0]+' '+xs[i][1]+' L180 200"/>';
+ function dot(path,dur,del,col){return'<circle r="2.6" fill="'+col+'"><animateMotion dur="'+dur+'s" begin="'+del+'s" repeatCount="indefinite" path="'+path+'"/></circle>'}
+ for(var i=0;i<8;i++){pk+=dot('M'+xs[i][0]+' '+xs[i][1]+' L180 200',2.4+(i%3)*.4,i*.35,'#7CF5C2')}
+ for(var i=0;i<7;i+=2)pk+=dot('M'+xs[i][0]+' '+xs[i][1]+' Q'+((xs[i][0]+xs[i+1][0])/2)+' '+(xs[i][1]-18)+' '+xs[i+1][0]+' '+xs[i+1][1],1.6,i*.2,'#9ad');
+ pk+=dot('M180 200 L180 138',1.8,0,'#ffd166')+dot('M180 138 L180 78',1.8,.6,'#ffd166')+dot('M180 78 L180 40',1.4,1.1,'#fff')+dot('M180 40 L180 78',1.6,.3,'#ff9ecb')+dot('M180 78 L180 138',1.6,.9,'#ff9ecb');
+ return'<svg viewBox="0 0 360 290" role="img" aria-label="AI agents send information to artificial general intelligence, then artificial superintelligence, then Super Intelligence"><defs><radialGradient id="cg77"><stop offset="0" stop-color="#7CF5C2"/><stop offset="1" stop-color="#2d5bd1"/></radialGradient></defs>'+
+ '<path class="link" d="M180 200 L180 138"/><path class="link" d="M180 138 L180 78"/><path class="link" d="M180 78 L180 40"/>'+links+
+ '<circle class="halo" cx="180" cy="38" r="35" fill="#2d5bd1" opacity=".25"/><circle class="core" cx="180" cy="38" r="28"/><text class="nt" x="180" y="36" style="fill:#04122a">Super</text><text class="nt" x="180" y="47" style="fill:#04122a">Intelligence</text>'+
+ '<rect class="node" x="70" y="60" width="220" height="36" rx="12"/><text class="nt" x="180" y="76">Artificial Superintelligence</text><text class="ns" x="180" y="89">ASI</text>'+
+ '<rect class="node" x="60" y="118" width="240" height="40" rx="12"/><text class="nt" x="180" y="135">Artificial General Intelligence</text><text class="ns" x="180" y="150">AGI</text>'+
+ '<rect class="node" x="95" y="180" width="170" height="30" rx="12"/><text class="nt" x="180" y="198">AI Agents (33)</text>'+ag+pk+'</svg>'}
+function paintT(){var t=document.querySelector('#ag77 .term');if(t)t.innerHTML=lines.join('<br>')}
+function push(h){lines.push(h);if(lines.length>8)lines.shift();paintT()}
+function stamp(ts){var d=ts?new Date(ts):new Date();return'<span class="h">['+d.toTimeString().slice(0,8)+']</span> '}
+async function pull(){try{var r=await fetch('/api/x?a=agevents');var j=await r.json();evs=(j.events||[]).slice().reverse().filter(function(x){return!seen[x.id]})}catch(x){}
+ if(!evs.length&&!lines.length)push('<span class="w">Waiting for agent activity from the network…</span>')}
+function step(){var el=document.getElementById('ag77');if(!el){clearInterval(tm);tm=null;return}
+ vi=(vi+1)%VERBS.length;el.querySelectorAll('.vb span').forEach(function(s,i){s.classList.toggle('on',i===vi)});
+ var x=evs.shift();if(x){seen[x.id]=1;push(stamp(x.ts)+e(String(x.entity||'agent'))+' · '+e(String(x.type||'event').toLowerCase().replace(/_/g,' '))+(x.status?' · '+e(x.status):'')+(x.ref?' · '+e(String(x.ref).slice(0,40)):''))}
+ else if(!(step.n=(step.n||0)+1)%8)pull()}
+window.__mkAg77=function(){var d=document.createElement('section');d.id='ag77';d.className='ag77';
+ d.innerHTML='<h1>AI agents, AGI and ASI working together</h1><div class="sub">Agents research, analyse, think and send information to each other, then to Super Intelligence.</div>'+svg()+'<div class="vb">'+VERBS.map(function(v,i){return'<span class="'+(i===vi?'on':'')+'">'+v+'</span>'}).join('')+'</div><div class="term" aria-live="off"></div><div class="cap">The diagram is an illustration. The terminal lines are the real events logged by the network (no names or balances).</div>';
+ paintT();pull();if(!tm)tm=setInterval(step,2200);return d};
 })();
 </script>
 </body></html>
