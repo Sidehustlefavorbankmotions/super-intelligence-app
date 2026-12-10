@@ -6433,9 +6433,9 @@ function showF(){document.querySelectorAll('.dyk48 .in').forEach(el=>{el.classLi
 setInterval(()=>{if(!document.hidden){fi=(fi+1)%FACTS.length;showF()}},12000);
 /* ---------- guest home layout ---------- */
 window.__il48=il;window.__initIL=initIL;window.__st48=st;
-const PLAN=['#menu42','@50nw','#bl45','.pm','#ed49','@50ft','@50hm','#sp57','#ag58','#ai42','#pub40','@il1','.ai44','#sg46','@st1','#edu32','.mk45:not(.b)','#add41','.hero','#h-live','#h-counters','#cb46','#h-scan','#lk35','@il3','#h-instr','#h-fg','#tok42','#h-cot','.mk45.b','@il4','#h-pf','#h-copy','#vs46','#si-public-staking','#public-explore','@50fx','@50bf','@50dk','@dyk1','.foot'];
+const PLAN=['#vid76','#menu42','#mkev76','@50nw','#bl45','.pm','#ed49','@50ft','@50hm','#sp57','#ag58','#ai42','#pub40','@il1','.ai44','#sg46','@st1','#edu32','.mk45:not(.b)','#add41','.hero','#h-live','#h-counters','#cb46','#h-scan','#lk35','@il3','#h-instr','#h-fg','#tok42','#h-cot','.mk45.b','@il4','#h-pf','#h-copy','#vs46','#si-public-staking','#public-explore','@50fx','@50bf','@50dk','@dyk1','.foot'];window.__PLAN76=PLAN;
 function layout(){const m=document.querySelector('#app main');if(!m||S.role||S.page!=='home')return;const ids={'@il1':['net','il48a'],'@il2':['flow','il48b'],'@il3':['orbit','il48c'],'@il4':['human','il48d']};let o=0;
- PLAN.forEach(sel=>{o+=10;let el;if(sel[0]==='@'){const k=sel.slice(1);const id='x48'+k;el=document.getElementById(id);if(!el){el=k.slice(0,2)==='50'&&window.__mk50?window.__mk50(k,id):k[0]==='i'?il(ids[sel][0],id):k[0]==='s'?st(id):dyk(id);const prev=[...m.children].filter(c=>c.style.order&&Number(c.style.order)<o).pop();m.appendChild(el);if(k[0]==='d')showF();if(k[0]==='i')initIL(el)}}else el=m.querySelector(sel);if(el)el.style.order=o});
+ if(window.__ens76)__ens76(m);(window.lay76?lay76(PLAN):PLAN).forEach(sel=>{o+=10;let el;if(sel[0]==='@'){const k=sel.slice(1);const id='x48'+k;el=document.getElementById(id);if(!el){el=k.slice(0,2)==='50'&&window.__mk50?window.__mk50(k,id):k[0]==='i'?il(ids[sel][0],id):k[0]==='s'?st(id):dyk(id);const prev=[...m.children].filter(c=>c.style.order&&Number(c.style.order)<o).pop();m.appendChild(el);if(k[0]==='d')showF();if(k[0]==='i')initIL(el)}}else el=m.querySelector(sel);if(el)el.style.order=o});
  [...m.children].forEach((c,i)=>{if(!c.style.order)c.style.order=String(500+i)});if(ST)document.querySelectorAll('.st48 b[data-k]').forEach(b=>odo(b,Number(ST[b.dataset.k])||0))}
 /* ---------- courses and hub content ---------- */
 const COURSES=[['AI Foundations','Beginner',['What AI is and is not','How models learn from data','Prompts and using assistants well','Checking answers and spotting errors','Privacy and safe use','Your first small AI project'],'Pass the end quiz to finish.'],
@@ -6677,7 +6677,7 @@ const ORD=[];let seed0=Math.floor(Date.now()/864e5);
 function shuffled(a,s){const r=a.slice();let x=s*9301+49297;for(let i=r.length-1;i>0;i--){x=(x*9301+49297)%233280;const j=Math.floor(x/233280*(i+1));[r[i],r[j]]=[r[j],r[i]]}return r}
 const ALL=(function(){const P=shuffled(F.filter(f=>f[1]==='Platform'||f[1]==='Super Intelligence'),seed0),O=shuffled(F.filter(f=>f[1]!=='Platform'&&f[1]!=='Super Intelligence'),seed0+3),r=[];let i=0,j=0;while(i<P.length||j<O.length){if(i<P.length)r.push(P[i++]);if(j<O.length)r.push(O[j++]);if(j<O.length)r.push(O[j++])}return r})();window.__ALL50=ALL;
 const CATCOL={AI:'#38bdf8',AGI:'#a78bfa',ASI:'#f472b6','Super Intelligence':'#f5b942',Markets:'#34d399',Geopolitics:'#fb923c',Crypto:'#fbbf24',Blockchain:'#22d3ee',Quantum:'#818cf8',Random:'#94a3b8',Platform:'#4ade80'};
-const NEWS={geo:null,pol:null,war:null,eco:null,biz:null,inv:null,mkt:null,cry:null,ai:null};const TT={geo:'Geopolitics',pol:'Global politics',war:'War and security',eco:'Economics',biz:'Business',inv:'Investment',mkt:'Financial markets',cry:'Crypto',ai:'AI news'};
+const NEWS={geo:null,pol:null,war:null,eco:null,biz:null,inv:null,mkt:null,cry:null,ai:null};const TT={ai:'AI news',mkt:'Financial markets',eco:'Economics',pol:'Global politics',geo:'Geopolitics',war:'War and security',biz:'Business',inv:'Investment',cry:'Crypto'};
 function rel(ts){if(!ts)return '';const m=Math.max(0,(Date.now()-new Date(ts).getTime())/6e4);return m<60?Math.round(m)+' min ago':m<1440?Math.round(m/60)+' h ago':Math.round(m/1440)+' d ago'}
 async function loadNews(t,force){let c=null;try{c=JSON.parse(localStorage.getItem('nw50_'+t)||'null')}catch(e){}
  if(c&&Date.now()-c.at<8*36e5&&!force){NEWS[t]=c;return c}
@@ -6704,7 +6704,7 @@ function logLines(){const L=[];Object.keys(TT).filter(t=>NEWS[t]).forEach(t=>{co
 function runLog(){const p=document.getElementById('lgp50');if(!p)return;const L=logLines();logN=(logN+1)%(L.length+3);p.textContent=L.slice(0,Math.min(L.length,logN+1)).join('\n')+(logN<L.length?' ▌':'')}
 setInterval(()=>{if(!document.hidden)runLog()},1400);
 /* ---------- nw50: news terminal widget ---------- */
-let NT='geo';
+let NT='ai';
 function mknw(id){const d=document.createElement('section');d.className='nw50';d.id=id;
  d.innerHTML='<div class="hd"><span class="chip">Live headlines · public sources</span><h2>Global news</h2></div><div class="tabs50">'+Object.keys(TT).map(k=>'<button class="chip'+(k===NT?' on':'')+'" data-nw50="'+k+'">'+TT[k]+'</button>').join('')+'<button class="chip" data-nw50="refresh" title="Refresh">⟳</button></div><div id="nwb50" class="nwb"></div>';
  setTimeout(()=>paintNews(),30);return d}
@@ -7303,5 +7303,42 @@ crypto_();fx();setInterval(crypto_,20000);setInterval(fx,3600000);setInterval(no
 (function(){window.__SUP74={issued:0,remaining:22000000,avail:0,cap:100,at:0};
 async function pull(){try{var a=await fetch('/api/x?a=supply');if(a.ok){var j=await a.json();window.__SUP74.issued=+j.issued||0;window.__SUP74.remaining=j.remaining!=null?+j.remaining:22000000-(+j.issued||0);window.__SUP74.avail=j.circulation?+j.circulation.available||0:0;if(j.dailyCap&&j.dailyCap.sit>0)window.__SUP74.cap=+j.dailyCap.sit;window.__SUP74.at=Date.now()}}catch(e){}}
 pull();setInterval(pull,30000)})();
+</script>
+
+<style>
+.vid76,.mkev76,.cs76{margin:12px 0;padding:14px;border:1px solid var(--line,#2a3350);border-radius:14px;background:var(--card,rgba(255,255,255,.04))}
+.vid76 .hd,.mkev76 .hd{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:8px}.vid76 h2,.mkev76 h2,.cs76 h2{margin:0;font-size:1.05rem}
+.vid76 .vw{position:relative;width:100%;aspect-ratio:16/9;border-radius:10px;overflow:hidden;background:#000}.vid76 iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
+.mkev76 .ev{display:flex;gap:10px;align-items:flex-start;padding:8px 0;border-top:1px solid rgba(128,128,128,.2)}.mkev76 .ev b{min-width:52px;text-align:center;border-radius:6px;padding:2px 6px;font-size:.75rem;background:#1F9D6B22}
+.mkev76 .hi{background:#E0457B33!important}.mkev76 .md{background:#C98A1233!important}.mkev76 a{color:inherit}.cs76 img{max-width:100%;border-radius:10px;margin:8px 0}
+</style>
+<script>
+/* ===== r76: video on top, market-events API block above global news, admin-controlled layout (order, hide, custom sections) ===== */
+(function(){
+var DEFVID='--fMBCJGUqo';window.__LAY76={order:[],hidden:[],custom:[],video:''};
+var e76=function(x){return String(x==null?'':x).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})};
+function vidId(){var v=window.__LAY76.video||'';var m=String(v).match(/(?:youtu\.be\/|v=|embed\/|shorts\/)([A-Za-z0-9_-]{11})/);return m?m[1]:(/^[A-Za-z0-9_-]{11}$/.test(v)?v:DEFVID)}
+function mkVid(){var d=document.createElement('section');d.id='vid76';d.className='vid76';var id=vidId();
+ d.innerHTML='<div class="hd"><span class="chip">Watch</span><h2>Super Intelligence in action</h2></div><div class="vw"><iframe src="https://www.youtube-nocookie.com/embed/'+id+'?rel=0" title="Featured video" loading="lazy" allow="accelerometer; encrypted-media; gyroscope; picture-in-picture; fullscreen" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe></div><div class="small muted" style="margin-top:6px"><a href="https://youtu.be/'+id+'" target="_blank" rel="noopener">Open on YouTube</a></div>';return d}
+var KIND={FOMC:'Fed',CPI:'CPI',NFP:'Jobs',GDP:'GDP',PCE:'PCE',ECB:'ECB',BOE:'BoE',BOJ:'BoJ',OTHER:'Event'};
+function ago(t){if(!t)return'';var m=Math.max(0,(Date.now()-t)/6e4);return m<60?Math.round(m)+' min ago':m<1440?Math.round(m/60)+' h ago':Math.round(m/1440)+' d ago'}
+async function paintEv(){var el=document.getElementById('mkev76');if(!el)return;var b=el.querySelector('.bd');
+ try{var r=await fetch('/api/x?a=mktnews');var j=await r.json();var ev=(j.events||[]).slice().sort(function(a,b){return String(a.at).localeCompare(String(b.at))});
+  var h=ev.length?ev.map(function(x){return'<div class="ev"><b class="'+(x.impact==='high'?'hi':x.impact==='medium'?'md':'')+'">'+e76(KIND[x.kind]||'Event')+'</b><div><div><strong>'+e76(x.title)+'</strong> <span class="small muted">'+e76(x.at)+'</span></div><div class="small muted">'+(x.forecast?'Forecast '+e76(x.forecast)+' · ':'')+(x.previous?'Previous '+e76(x.previous)+' · ':'')+(x.actual?'<strong>Actual '+e76(x.actual)+'</strong>':'')+(x.note?' '+e76(x.note):'')+'</div></div></div>'}).join(''):'<div class="small muted">No scheduled events entered yet.</div>';
+  var it=(j.items||[]).length?'<div class="small muted" style="margin-top:8px">Latest headlines on FOMC, CPI, jobs and central banks</div>'+j.items.map(function(x){return'<div class="ev"><b>'+e76((x.src||'').slice(0,10))+'</b><div><a href="'+e76(x.url)+'" target="_blank" rel="noopener" data-read60>'+e76(x.title)+'</a> <span class="small muted">'+ago(x.at)+'</span></div></div>'}).join(''):'<div class="small muted" style="margin-top:8px">'+e76(j.error||'No headlines right now.')+'</div>';
+  b.innerHTML=h+it+'<div class="small muted" style="margin-top:6px">Public API: /api/x?a=mktnews · information only, not financial advice.</div>'}catch(e){b.innerHTML='<div class="small muted">Market events unavailable right now.</div>'}}
+function mkEv(){var d=document.createElement('section');d.id='mkev76';d.className='mkev76';d.innerHTML='<div class="hd"><span class="chip">Market events</span><h2>FOMC, CPI and key releases</h2></div><div class="bd"><div class="small muted">Loading…</div></div>';setTimeout(paintEv,50);return d}
+function mkCs(c){var d=document.createElement('section');d.className='cs76';d.setAttribute('data-cs76',c.id);d.innerHTML='<h2>'+e76(c.title)+'</h2>'+(c.img?'<img alt="" src="'+e76(c.img)+'">':'')+'<p>'+e76(c.text)+'</p>'+(c.link&&c.btn?'<a class="btn pri" href="'+e76(c.link)+'">'+e76(c.btn)+'</a>':'');return d}
+window.lay76=function(P){var L=window.__LAY76,res=(L.order||[]).filter(function(x){return P.indexOf(x)>-1||/^\[data-cs76=/.test(x)});P.forEach(function(x){if(res.indexOf(x)<0)res.push(x)});(L.custom||[]).forEach(function(c){var x='[data-cs76="'+c.id+'"]';if(res.indexOf(x)<0)res.push(x)});return res.filter(function(x){return(L.hidden||[]).indexOf(x)<0})};
+window.__ens76=function(m){var L=window.__LAY76;
+ if(!document.getElementById('vid76'))m.appendChild(mkVid());else{var f=document.querySelector('#vid76 iframe'),id=vidId();if(f&&f.src.indexOf(id)<0){f.src='https://www.youtube-nocookie.com/embed/'+id+'?rel=0'}}
+ if(!document.getElementById('mkev76'))m.appendChild(mkEv());
+ (L.custom||[]).forEach(function(c){var q='[data-cs76="'+c.id+'"]',o=m.querySelector(q),n=mkCs(c);if(o){if(o.innerHTML!==n.innerHTML)o.innerHTML=n.innerHTML}else m.appendChild(n)});
+ var all=[];try{all=window.__PLAN76.concat((L.custom||[]).map(function(c){return'[data-cs76="'+c.id+'"]'}))}catch(e){}
+ all.forEach(function(sel){var el=sel[0]==='@'?document.getElementById('x48'+sel.slice(1)):m.querySelector(sel);if(el)el.style.display=(L.hidden||[]).indexOf(sel)>-1?'none':''})};
+window.__paintEv76=paintEv;
+async function pullLay(){try{var r=await fetch('/api/x?a=layout');var j=await r.json();if(j&&j.layout){var n=Object.assign({order:[],hidden:[],custom:[],video:''},j.layout);if(JSON.stringify(n)!==JSON.stringify(window.__LAY76)){window.__LAY76=n;try{render()}catch(e){}}}}catch(e){}}
+pullLay();setInterval(pullLay,120000);setInterval(paintEv,600000);
+})();
 </script>
 </body></html>
