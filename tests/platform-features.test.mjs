@@ -312,3 +312,10 @@ test('free signup SIT is a mining allotment: mined over time, locked until vetti
   assert.match(worker, /await __x\.getWal\(ctx, e, name\)/);
   assert.match(html, /r69: free allotment mined over time/);
 });
+
+test('popups and wallet chips no longer block content', () => {
+  assert.match(html, /r70: wallet chips no longer ride in the sticky menu/);
+  assert.match(html, /mn\.insertBefore\(w,mn\.firstChild\)/);
+  assert.doesNotMatch(html, /w=document\.createElement\('div'\);w\.id='wl53';top\.appendChild\(w\)/);
+  assert.match(html, /const AUTO=\[\['\.ec40w',6000/);
+});

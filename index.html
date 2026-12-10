@@ -6814,8 +6814,9 @@ const X=window.SI2.xapi;let D={mw:0,nw:0,sit:0,rs:0,rp:0},P=0.01,last=0,busy=fal
 const fm=(n,d)=>Number(n||0).toLocaleString('en-US',{minimumFractionDigits:d,maximumFractionDigits:d});
 const usd=n=>'≈ $'+Number(n||0).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:n<1?4:2});
 async function pull(){if(busy||typeof S==='undefined'||!S.role||S.role==='admin'&&false)return;busy=true;try{const r=await Promise.all([X('mstate',{}),X('tok',{k:'me'}),X('hpquote')]);const m=r[0]||{};if(!m.error){D.mw=Number(m.mineWallet)||0;D.nw=Number(m.mintWallet)||0}if(r[1]&&r[1].tok!=null){D.sit=Number(r[1].tok)||0;D.rs=Number(r[1].refl)||0;D.rp=Number(r[1].reflPts)||0}window.__refl65=D;if(r[2]&&r[2].price)P=Number(r[2].price);last=Date.now()}catch(e){}busy=false;paint()}
-function paint(){if(typeof S==='undefined'||!S.role)return;const top=document.querySelector('.top');if(!top)return;let w=document.getElementById('wl53');
- if(!w){w=document.createElement('div');w.id='wl53';top.appendChild(w)}else if(w.parentElement!==top)top.appendChild(w);
+function paint(){if(typeof S==='undefined'||!S.role)return;const top=document.querySelector('.top');if(!top)return;let w=document.getElementById('wl53');const mn=document.querySelector('#app main');if(!mn)return; /* r70: wallet chips live in the page flow, not in the sticky header, so they scroll away and never cover content */
+ if(!w){w=document.createElement('div');w.id='wl53'}
+ if(w.parentElement!==mn||mn.firstChild!==w)mn.insertBefore(w,mn.firstChild);
  const c=[['⛏','Mining wallet',fm(D.mw,2)+' pts','= '+fm(D.mw/100,4)+' SIT ref.','wallet'],['◈','Minting wallet',fm(D.nw,6)+' SIT',usd(D.nw*P),'wallet'],['SIT','SIT wallet',fm(D.sit,6)+' SIT',usd(D.sit*P),'wallet'],['♻','Reflection wallet',fm(D.rs,6)+' SIT','+ '+fm(D.rp,2)+' pts · tap to claim','r65']];
  const h=c.map(x=>'<button class="wc53" '+(x[4]==='r65'?'data-r65="1"':'data-act="tab" data-v="'+x[4]+'"')+'><span>'+x[0]+' '+x[1]+'</span><b>'+x[2]+'</b><small>'+x[3]+'</small></button>').join('')+'<span class="wn53">Points are loyalty credit, not cash. SIT USD values use the internal reference price $'+P+', not a market price.</span>';
  if(w.dataset.h!==h){w.dataset.h=h;w.innerHTML=h}}
@@ -7118,6 +7119,21 @@ VW.vetting=()=>{setTimeout(async()=>{const el=document.getElementById('vt69');if
  return '<h1>Vetting</h1><p class="muted">Members mine a free SIT allotment over time. It stays locked until you vet the member. Vetting releases their locked SIT to their wallet and sends future mined allotment straight to it.</p><div id="vt69">Loading…</div>'};
 document.addEventListener('click',async e=>{const b=e.target.closest&&e.target.closest('[data-vet69]');if(!b)return;if(!confirm('Vet '+b.dataset.vet69+' and release their locked SIT?'))return;b.disabled=true;const r=await X('vet',{email:b.dataset.vet69});if(r&&r.ok){b.outerHTML='<span class="chip">Vetted</span>'}else{b.disabled=false;alert((r&&r.error)||'Failed')}});
 try{const g=window.NAV.admin.find(x=>x[0]==='Money')||window.NAV.admin[0];if(g&&!g[1].some(x=>x[0]==='vetting'))g[1].push(['vetting','Vetting and locked SIT'])}catch(e){}
+})();
+</script>
+<script>
+/* r70: wallet chips no longer ride in the sticky menu; popups sit above everything, fit the screen, close with Escape or a tap outside; fixed bottom docks never hide the end of a page */
+(function(){
+const st=document.createElement('style');st.textContent='#wl53{position:static!important;order:-100;flex-wrap:nowrap!important;overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch;gap:6px;padding:2px 0 6px;margin:0 0 6px}#wl53::-webkit-scrollbar{display:none}#wl53 .wc53{flex:0 0 auto!important;min-width:128px}.top{max-height:none}'
++'.md41,.modal,.pp40{z-index:100000!important;overscroll-behavior:contain}.md41>div,.modal>*,.pp40>div{max-height:calc(100dvh - 96px)!important;overflow:auto;overscroll-behavior:contain}.md41{padding-top:max(70px,env(safe-area-inset-top,0px))!important}.pp40>div{max-height:calc(100dvh - 32px)!important}'
++'#app main{padding-bottom:max(110px,calc(env(safe-area-inset-bottom,0px) + 100px))}';st.textContent+='.ec40w{left:auto!important;right:8px!important;width:min(290px,calc(100vw - 16px));gap:4px!important}.ec40{padding:6px 34px 6px 10px!important;border-radius:12px!important;box-shadow:0 4px 14px rgba(0,0,0,.35)!important}.ec40 .h{font-size:12px}.ec40 .n{font-size:12px!important;margin-top:1px!important}.ec40 .x{width:24px!important;height:24px!important;line-height:24px!important;top:4px!important}#dock40{max-width:200px}#dock40 .dk{padding:4px 26px 4px 8px!important}.pt-hello{bottom:84px!important;right:8px!important;max-width:240px!important}#tp54{padding:0!important;width:34px;height:34px;border-radius:50%!important;font-size:0!important;opacity:.8;display:grid;place-items:center}#tp54::before{content:"\\1F3A8";font-size:16px}';
+document.head.appendChild(st);
+/* transient popups dismiss themselves so they never sit on top of content */
+const AUTO=[['.ec40w',6000,'[data-act=ec40x]'],['#dock40',9000,'.x'],['.pt-hello',12000,'#ptsOk,.xs']];
+setInterval(()=>{document.querySelectorAll('.pt-hello').forEach((n,i)=>{n.style.display=i?'none':''});AUTO.forEach(([sel,ms,btn])=>{const n=document.querySelector(sel);if(!n||n.dataset.r70)return;n.dataset.r70='1';setTimeout(()=>{try{const bs=[...n.querySelectorAll(btn)];if(bs.length)bs.forEach(b=>b.click());if(document.body.contains(n)&&n.classList)n.remove()}catch(e){}},ms)})},700);
+function closeIn(o){const b=[...o.querySelectorAll('button,a,[role=button]')].find(x=>/^(×|✕|x|close|cancel|dismiss|done|not now|later)$/i.test((x.textContent||x.getAttribute('aria-label')||'').trim())||x.matches('[data-close],.close,.x'));if(b){b.click();return true}return false}
+document.addEventListener('keydown',e=>{if(e.key!=='Escape')return;const o=[...document.querySelectorAll('.md41,.modal,.pp40,.sk39')].pop();if(o&&!closeIn(o)&&o.classList.contains('md41'))o.remove()});
+document.addEventListener('click',e=>{const o=e.target;if(o&&o.classList&&(o.classList.contains('md41')||o.classList.contains('modal'))&&e.target===o){if(!closeIn(o))o.remove()}});
 })();
 </script>
 </body></html>
