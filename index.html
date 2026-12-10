@@ -6933,7 +6933,7 @@ function paint(){const anchor=document.getElementById('sp57')||document.getEleme
  '<h3 style="margin:12px 0 4px">Live agent terminal <span style="color:#3ddc84;font-size:12px">● live</span></h3><div style="background:#0b1220;color:#d7e3f4;font:12px/1.55 ui-monospace,Menlo,monospace;padding:10px;border-radius:10px;max-height:260px;overflow:auto">'+ev+'<div style="opacity:.6">▌</div></div><div class="small muted" style="margin-top:6px">Agent wallets are internal accounting records, not blockchain addresses. Refreshes every 30 seconds. Only real recorded events appear here.</div>'}
 setInterval(()=>{if(document.getElementById('sp57')||document.getElementById('x4850hm')||document.getElementById('ov55'))load()},3500);
 /* admin */
-VW.agadm=()=>{setTimeout(adm,30);return '<h1>Agent network and tasks</h1><p class="muted">14 agents, 7 separate wallets each, task desk with independent verification. Rewards come out of the shared Work-to-Earn budget (1.5 SIT a day, 0.9 for agents).</p><div id="ad58">Loading…</div>'};
+VW.agadm=()=>{setTimeout(adm,30);return '<h1>Agent network and tasks</h1><p class="muted">33 agents, 7 separate wallets each, task desk with independent verification. Rewards come out of the shared Work-to-Earn budget (1.5 SIT a day, 0.9 for agents).</p><div id="ad58">Loading…</div>'};
 async function adm(){const el=document.getElementById('ad58');if(!el)return;const r=await X('agadm');if(!r||r.error){el.textContent=(r&&r.error)||'Could not load';return}
  const W={};(r.wallets||[]).forEach(w=>{(W[w.agent]=W[w.agent]||[]).push(w)});
  const ag=(r.agents||[]);const cr=await X('agcfg'),C=(cr&&cr.cfg)||{},core=(cr&&cr.core)||[];
