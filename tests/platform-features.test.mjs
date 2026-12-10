@@ -319,3 +319,12 @@ test('popups and wallet chips no longer block content', () => {
   assert.doesNotMatch(html, /w=document\.createElement\('div'\);w\.id='wl53';top\.appendChild\(w\)/);
   assert.match(html, /const AUTO=\[\['\.ec40w',6000/);
 });
+
+test('wallet pills, site assistant, admin messages, robot accounts and refunds exist', () => {
+  assert.match(html, /r71: wallet pills sit beside the points pill/);
+  assert.match(html, /r72: floating site assistant/);
+  assert.match(html, /r73: admin messages/);
+  assert.match(worker, /const PF_ACTS = \{ inbox: 1, inboxread: 1, pfme: 1, wdreq: 1, msgsend: 1/);
+  assert.match(worker, /a === 'wdpay'/);
+  assert.doesNotMatch(html, /window\.S&&S\.role/);
+});
