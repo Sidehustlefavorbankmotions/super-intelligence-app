@@ -280,7 +280,7 @@ test('mining plans: Speed multiplies hashpower, Boost raises the session cap, pa
 test('guest home: partner offer banner first, then categorised global news, then blogs; white paper page served and embedded', () => {
   assert.match(html, /r68: guest page top/);
   assert.doesNotMatch(html, /WEB724/);
-  assert.match(html, /const PLAN=\['#ag77','#vid76','#menu42','#sig76','#mkev76','@50nw','#bl45'/);
+  assert.match(html, /const PLAN=\['#ag77','#vid76','#menu42','#sig76','@50nw','#bl45'/);
   assert.match(worker, /'pol', 'war', 'eco', 'biz', 'inv', 'mkt', 'cry', 'ai'/);
   assert.match(worker, /whitepaper\|white-paper/);
   assert.match(worker, /"\/whitepaper\.html"/);
