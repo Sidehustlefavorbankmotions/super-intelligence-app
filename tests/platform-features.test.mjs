@@ -202,7 +202,7 @@ test('activity counters never show fewer page views than visitors; agents are co
 });
 
 test('read to earn: tiered by reading time for blogs, articles and news with daily caps', () => {
-  assert.match(worker, /READ_TIERS = \[\[30, 2, 0\.01\], \[60, 5, 0\.05\], \[120, 10, 0\.1\], \[300, 20, 0\.2\]\]/);
+  assert.match(worker, /READ_TIERS = \[\[30, 3, 0\.05\], \[60, 8, 0\.25\], \[120, 15, 0\.6\], \[300, 30, 1\.5\]\]/);
   assert.match(worker, /a === 'rstart'/);
   assert.match(worker, /BLOG_DAY_PTS/);
   assert.match(html, /r60: read to earn on articles and news/);
