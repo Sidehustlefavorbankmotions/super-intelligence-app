@@ -261,8 +261,8 @@ test('reflection wallet: SIT and points reflections to all holders, claimable, a
   assert.match(html, /Reflection wallet/);
 });
 
-test('presale, exchange, swap and paid boosts are paused by default behind admin compliance switches', () => {
-  assert.match(worker, /SI_FLAGS_DEF = \{ presale: false, exchange: false, swap: false, boosts: false, plans: true \}/);
+test('presale is on by default (owner decision); exchange, swap and paid boosts stay paused behind admin compliance switches', () => {
+  assert.match(worker, /SI_FLAGS_DEF = \{ presale: true, exchange: false, swap: false, boosts: false, plans: true \}/);
   assert.match(worker, /paused while we complete our legal and compliance review/);
   assert.match(worker, /a === 'flags'/);
   assert.match(html, /r66: compliance switches/);
@@ -280,7 +280,7 @@ test('mining plans: Speed multiplies hashpower, Boost raises the session cap, pa
 test('guest home: partner offer banner first, then categorised global news, then blogs; white paper page served and embedded', () => {
   assert.match(html, /r68: guest page top/);
   assert.doesNotMatch(html, /WEB724/);
-  assert.match(html, /const PLAN=\['#vid76','#ag77','#menu42','#sig76','@50nw','#bl45'/);
+  assert.match(html, /const PLAN=\['#vid76','#trf77','#ag77','#menu42','#sig76','@50nw','#bl45'/);
   assert.match(worker, /'pol', 'war', 'eco', 'biz', 'inv', 'mkt', 'cry', 'ai'/);
   assert.match(worker, /whitepaper\|white-paper/);
   assert.match(worker, /"\/whitepaper\.html"/);
