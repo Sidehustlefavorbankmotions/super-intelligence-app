@@ -334,3 +334,10 @@ test('audit: simulated agent tasks never create points or SIT; only agentMine do
   assert.doesNotMatch(worker, /s\.minted = \(s\.minted \|\| 0\) \+ ms/);
   assert.match(worker, /ref: 'agentmine:' \+ ag \+ ':' \+ day/);
 });
+
+test('auto-staking: credits land in the staking wallet and yield is capped by the 1M allocation', () => {
+  assert.match(worker, /function tkCredit\(u, x\)/);
+  assert.match(worker, /const STK_POOL = 1000000/);
+  assert.match(worker, /stkPaid/);
+  assert.match(worker, /function tkPull\(u, a\)/);
+});

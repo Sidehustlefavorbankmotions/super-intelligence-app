@@ -131,7 +131,8 @@ button.tk-i{cursor:pointer}
 .pnav{display:flex;gap:4px;overflow-x:auto;padding:8px 0 0;scrollbar-width:thin}
 canvas.term{width:100%;height:280px;display:block;background:var(--surface);border:1px solid var(--line);border-radius:10px}
 @media (prefers-reduced-motion:reduce){.tk-track{animation:none}.tk-view{overflow-x:auto}}
-</style></head><body><div id="app"></div><div class="modal" id="modal" hidden><div class="sheet" id="sheet" role="dialog" aria-modal="true"></div></div><div class="toast" id="toast" hidden></div><script>
+</style><style id="vs97">#vs46{order:21!important}#trf77{display:none!important}</style>
+</head><body><div id="app"></div><div class="modal" id="modal" hidden><div class="sheet" id="sheet" role="dialog" aria-modal="true"></div></div><div class="toast" id="toast" hidden></div><script>
 window.__pi=function(f,ms){return setInterval(function(){if(!document.hidden)f()},Math.max(ms,3e5))};
 
 /* live-server detection: when the real worker answers /api/config, stop mocking /api */
@@ -6356,9 +6357,9 @@ function sg(){const isG=!S.role&&S.page==='home',isM=S.role&&S.tab==='overview',
  if(el.dataset.h!==html){el.dataset.h=html;el.innerHTML=html}}
 /* ---------- verified platform numbers ---------- */
 let ST=null;async function vs(){const r=await xapi('stats');if(r&&r.stats){ST=r.stats;ST.__t=Date.now()}}
-function vsDraw(){const m=document.querySelector('#app main');let el=document.getElementById('vs46');if(!m||S.role||S.page!=='home'||!ST){if(el&&(S.role||S.page!=='home'))el.remove();return}
- const s=ST,html='<h2>Platform analytics</h2><p class="small muted">Real counters kept by our server, starting from zero. Updated '+new Date(s.__t).toLocaleTimeString()+'. Sign in to see more.</p><div class="vs46">'+[['Visitors',s.visitors],['Page views',s.pages],['Clicks',s.clicks]].map(x=>'<div><small>'+x[0]+'</small><b>'+nf(x[1])+'</b></div>').join('')+'</div>';
- if(!el){el=document.createElement('section');el.id='vs46';m.appendChild(el)}if(el.dataset.h!==html){el.dataset.h=html;el.innerHTML=html}}
+function vsDraw(){const m=document.querySelector('#app main');let el=document.getElementById('vs46');if(!m||S.page!=='home'||!ST){if(el&&S.page!=='home')el.remove();return}
+ const s=ST,html='<h2>Platform analytics</h2><p class="small muted">Real counters kept by our server, starting from zero. Updated '+new Date(s.__t).toLocaleTimeString()+'.'+(S.role?'':' Sign in to see more.')+'</p><div class="vs46">'+[['Visitors',s.visitors],['Page views',s.pages],['Clicks',s.clicks]].map(x=>'<div><small>'+x[0]+'</small><b>'+nf(x[1])+'</b></div>').join('')+'</div>';
+ if(!el){el=document.createElement('section');el.id='vs46';var vd=document.getElementById('vid76');if(vd&&vd.parentNode===m)vd.after(el);else m.appendChild(el)}if(el.dataset.h!==html){el.dataset.h=html;el.innerHTML=html}}
 setInterval(()=>{brokers();sg();vsDraw();words(document.getElementById('app')||document.body)},2000);
 (window.__pi||setInterval)(vs,3e5);setTimeout(vs,2000);
 })();
@@ -7826,7 +7827,7 @@ setInterval(function(){if(document.hidden)return;if(document.getElementById('lqt
 setInterval(function(){if(document.hidden)return;var host=document.getElementById('lqp84')||document.getElementById('lqa87')||document.getElementById('lqm87');if(host&&host===HOST)(ADM?pullAdm():pull()).then(function(){if(ST&&ST.cfg&&document.body.contains(host)){var t=document.getElementById('lqt87'),sc=t?t.scrollTop:0;host.innerHTML=shell(ST);term();}})},20000);
 /* public card on home */
 function card(st){return'<div class="lq-h"><span class="lq-t">AI LIQUIDITY AGENTS</span><span class="lq-s">'+(st.cfg.on?'MINTING LIVE':'PAUSED')+'</span></div><h3>Liquidity wallet, minted in real time</h3><div class="lq-n"><b data-lqn>'+f(live(),9)+'</b> <span>of '+f(st.target)+' SIT planned</span></div><div class="lq-b"><i style="width:'+Math.min(100,st.pct)+'%"></i></div><div class="lq-g"><div><small>Agents online</small><b>'+f((st.roster||[]).filter(function(a){return a.online}).length,0)+'</b></div><div><small>Activity</small><b>'+Math.round(st.activity.idx*100)+'%</b></div><div><small>Speed</small><b>'+f(st.perHour,1)+'/h</b></div><div><small>Hashpower</small><b>'+f(st.effHashpower,1)+'</b></div></div><div class="row"><button class="btn pri" data-lqopen="1">Open liquidity dashboard</button></div><p class="small muted">Planned reserve minted by internal server agents under the 22,000,000 SIT cap. Minting speed follows real site activity. Not a launch, listing, price or custody claim.</p>'}
-window.__mkLiq84=function(){var d=document.createElement('section');d.id='liq84';d.className='liq84 panel';d.innerHTML='<div class="small muted">Loading…</div>';var paint=function(){if(ST&&ST.cfg)d.innerHTML=card(ST)};pull().then(paint);d.__t=setInterval(function(){if(!document.body.contains(d)){clearInterval(d.__t);return}pull().then(paint)},30000);return d};
+window.__mkLiq84=function(){var d=document.createElement('section');d.id='liq84';d.className='liq84 panel';d.innerHTML='<div class="small muted">Loading…</div>';setTimeout(function(){try{mount(d,false)}catch(x){pull().then(function(){if(ST&&ST.cfg)d.innerHTML=card(ST)})}},30);return d};
 VW.liquidity=function(){setTimeout(function(){var h=document.getElementById('lqp84');if(h)mount(h,false)},30);return'<h1>Liquidity minting dashboard</h1><p class="muted">Everyone who mines, learns and uses the platform contributes to the liquidity wallet. The agents turn that activity into hashpower.</p><div id="lqp84" class="panel"></div>'};
 VW['a-liq']=function(){setTimeout(function(){var h=document.getElementById('lqa87');if(h)adminMount(h)},30);return'<h1>Liquidity agents</h1><p class="muted">Edit the settings, add, edit, pause or remove agents. All minting goes through the 22,000,000 SIT cap and the audit table.</p><div id="lqa87" class="panel"></div>'};
 function fld(k,l,v,t){return'<label class="lq-f">'+l+'<input data-lq="'+k+'" value="'+e(v)+'" '+(t||'type="number" step="any" min="0"')+'></label>'}
@@ -7976,8 +7977,8 @@ function html(){var s=SUP||{},st=s.staking||{},lq=s.liquidity||{},me=ME;
  var h='<div class="lq-h"><span class="lq-t">STAKING</span><span class="lq-s">LIVE LEDGER</span></div><h3>Staking wallet and SIT ledger</h3>'+
  '<p class="small muted">SIT credited to you from the liquidity wallet goes straight into your staking wallet and earns '+f((st.apyDaily||0.0012)*100,2)+'% a day. Staking is also one of the activities that sets how fast the agents mint.</p>'+
  '<div class="lq-g"><div><small>Total SIT minted</small><b>'+f(s.issued,2)+'</b></div><div><small>Max supply</small><b>'+f(s.maxSupply,0)+'</b></div><div><small>Liquidity wallet minted</small><b>'+f(lq.minted,2)+'</b></div><div><small>Liquidity available</small><b>'+f(lq.available,2)+'</b></div><div><small>Pending wallet</small><b>'+f(lq.pending,2)+'</b></div><div><small>Staked by everyone</small><b>'+f(st.staked,2)+'</b></div></div>';
- if(me){h+='<h3>My wallets</h3><div class="lq-g"><div><small>Staking wallet</small><b>'+f(me.stk,4)+'</b></div><div><small>SIT wallet (withdrawn)</small><b>'+f(me.tok,4)+'</b></div><div><small>Pending (waiting to be minted)</small><b>'+f(me.pendingSit,4)+'</b></div><div><small>Staking rewards so far</small><b>'+f(me.pending,6)+'</b></div></div>'+
-  '<label class="lq-f">Amount of SIT<input id="sk90a" type="number" min="0" step="any" value="'+(me.stk>0?me.stk:'')+'"></label><div class="row"><button class="btn pri" data-sk90="unstake">Withdraw to my SIT wallet</button><button class="btn" data-sk90="stake">Stake from my SIT wallet</button><button class="btn" data-sk90="claim">Claim rewards</button></div><div class="small" id="sk90m" style="color:#E5484D"></div><p class="small muted">Withdraw moves SIT from staking to your SIT wallet on the ledger. Sending SIT to an outside blockchain wallet opens after the launch, planned for 28 December 2026 and subject to legal review.</p>'}
+ if(me){h+='<h3>My wallets</h3><div class="lq-g"><div><small>Staking wallet (all idle SIT)</small><b>'+f(me.stk,4)+'</b></div><div><small>SIT wallet (withdrawn, ready to use)</small><b>'+f(me.tok,4)+'</b></div><div><small>Pending (waiting to be minted)</small><b>'+f(me.pendingSit,4)+'</b></div><div><small>Staking rewards so far</small><b>'+f(me.pending,6)+'</b></div></div>'+
+  '<label class="lq-f">Amount of SIT<input id="sk90a" type="number" min="0" step="any" value="'+(me.stk>0?me.stk:'')+'"></label><div class="row"><button class="btn pri" data-sk90="unstake">Withdraw to my SIT wallet</button><button class="btn" data-sk90="stake">Stake from my SIT wallet</button><button class="btn" data-sk90="claim">Claim rewards</button></div><div class="small" id="sk90m" style="color:#E5484D"></div><p class="small muted">All SIT you receive is staked automatically until you use it. Withdraw moves it to your SIT wallet at once, and sending or selling pulls from staking when needed. Sending SIT to an outside blockchain wallet opens after the launch, planned for 28 December 2026 and subject to legal review.</p>'}
  else h+='<div class="row"><button class="btn pri" data-sk90="login">Sign in to see my staking wallet</button></div>';
  return h}
 window.__mkStk90=function(){var d=document.createElement('section');d.id='stk90';d.className='ps88 panel';d.innerHTML='<div class="small muted">Loading…</div>';var paint=function(){if(document.activeElement&&document.activeElement.id==='sk90a')return;d.innerHTML=html()};pull().then(paint);d.__t=setInterval(function(){if(!document.body.contains(d)){clearInterval(d.__t);return}if(document.hidden)return;pull().then(paint)},30000);d.__p=function(){pull().then(paint)};return d};
@@ -8089,13 +8090,14 @@ setInterval(function(){var l=document.getElementById('live40');if(l&&!document.g
 /* r94 scroll boxes: long home sections become fixed-height scrollers */
 (function(){try{
 var st=document.createElement('style');st.textContent='.sb94{max-height:520px;overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;position:relative;scrollbar-width:thin}.sb94::-webkit-scrollbar{width:6px}.sb94::-webkit-scrollbar-thumb{background:var(--line);border-radius:6px}.sbh94{position:sticky;bottom:0;display:block;text-align:center;font-size:11px;color:var(--muted);padding:6px 0 2px;background:linear-gradient(transparent,var(--surface,#111) 60%);pointer-events:none;margin-top:-26px;height:26px}.sb94.end94 .sbh94{display:none}';document.head.appendChild(st);
-var SKIP=/^(vid76|menu42|live40|cs93|sk93|shr89|ps88|yt91)$/;
+var SKIP=/^(vid76|menu42|live40|cs93|sk93|shr89|ps88|yt91|x4850nw|bl45)$/;
 function fit(){var m=document.querySelector('#app main');if(!m||(window.S&&S.page!=='home'))return;
 [].forEach.call(m.children,function(c){if(!c.id&&!c.className)return;if(SKIP.test(c.id||'')||/^(SCRIPT|STYLE|FORM)$/.test(c.tagName))return;
 if(c.classList.contains('sb94')){return}
 if(c.querySelector('input,textarea,select'))return;
 if(c.scrollHeight>600&&c.offsetHeight>0){c.classList.add('sb94');var h=document.createElement('span');h.className='sbh94';h.textContent='Scroll for more \u2195';c.appendChild(h);c.addEventListener('scroll',function(){c.classList.toggle('end94',c.scrollTop+c.clientHeight>=c.scrollHeight-8)},{passive:true})}})}
-setInterval(fit,2500);setTimeout(fit,1200);
+setInterval(fit,2500);setTimeout(fit,1200);function lists(){['nwb50'].forEach(function(id){var g=document.getElementById(id);if(!g)return;var k=[].slice.call(g.children).filter(function(c){return c.offsetHeight>0});var sig=k.length+':'+(k[0]?k[0].textContent.slice(0,30):'');if(g.__sig===sig)return;g.__sig=sig;if(k.length<=3){g.style.maxHeight='';g.style.overflowY='';g.classList.remove('sl94');return}var h=k[3].offsetTop-k[0].offsetTop-6;if(h<120)return;g.style.cssText+=';max-height:'+Math.round(h)+'px;overflow-y:auto;overscroll-behavior:contain';g.classList.add('sl94');g.scrollTop=0;if(!g.nextSibling||!g.nextSibling.classList||!g.nextSibling.classList.contains('slh94')){var t=document.createElement('div');t.className='small muted slh94';t.style.textAlign='center';t.textContent='Showing the top 3. Scroll the list for more \u2195';g.after(t)}})}
+setInterval(lists,2000);
 }catch(e){}})();
 </script>
 <script>
@@ -8151,6 +8153,23 @@ if(a==='px'){setv(F(pn,'entry'),q.p);return}
 if(a==='lv'){var en=Number((F(pn,'entry')||{}).value)||q.p,k=key((F(pn,'pair')||{}).value),sell=(F(pn,'dir')||{}).value==='sell',r=en*rpct(k),dp=dec(en),sg=sell?-1:1,rr=function(v){return +v.toFixed(dp)};
 setv(F(pn,'entry'),rr(en));setv(F(pn,'sl'),rr(en-sg*r));setv(F(pn,'tp'),rr(en+sg*r));setv(F(pn,'tp2'),rr(en+sg*r*2));setv(F(pn,'tp3'),rr(en+sg*r*3));setv(F(pn,'tp4'),rr(en+sg*r*4));for(var i=0;i<4;i++)setv(F(pn,'lt',i),rr(en+sg*r*(5+i*2)));var rn=pn.querySelector('.rn97');if(rn)rn.textContent='Levels set from entry. Check them, then Publish.'}});
 setInterval(scan,1500);
+}catch(e){}})();
+</script>
+<script>
+/* r98 AI, AGI and ASI illustration strip on each home section (education, not a promise of any result) */
+(function(){try{
+var st=document.createElement('style');st.textContent='.ill97{display:flex;align-items:center;gap:10px;margin:0 0 10px;padding:6px 10px;border-radius:12px;border:1px solid rgba(139,92,246,.28);background:linear-gradient(90deg,rgba(139,92,246,.10),rgba(56,189,248,.08));color:var(--accent,#7c3aed);font-size:11px;letter-spacing:.06em;text-transform:uppercase}.ill97 svg{flex:0 0 120px;width:120px;height:36px}.ill97 b{display:block;font-size:12px;color:inherit}.ill97 small{display:block;opacity:.75;text-transform:none;letter-spacing:0;font-size:11px;color:var(--muted,#667)}.ill97 .p{animation:il97 5s ease-in-out infinite}.ill97 .p2{animation-delay:1.6s}.ill97 .p3{animation-delay:3.2s}@keyframes il97{0%,100%{opacity:.35}50%{opacity:1}}@media (prefers-reduced-motion:reduce){.ill97 .p{animation:none}}';document.head.appendChild(st);
+var T=[
+['AI','Narrow intelligence','<svg viewBox="0 0 120 36" fill="none" stroke="currentColor" stroke-width="1.2"><g opacity=".55"><path d="M14 8L48 6M14 8L48 18M14 18L48 6M14 18L48 18M14 18L48 30M14 28L48 18M14 28L48 30M48 6L84 12M48 18L84 12M48 18L84 24M48 30L84 24M84 12L108 18M84 24L108 18"/></g><g fill="currentColor"><circle class="p" cx="14" cy="8" r="3"/><circle class="p p2" cx="14" cy="18" r="3"/><circle class="p p3" cx="14" cy="28" r="3"/><circle class="p" cx="48" cy="6" r="3"/><circle class="p p2" cx="48" cy="18" r="3"/><circle class="p p3" cx="48" cy="30" r="3"/><circle class="p" cx="84" cy="12" r="3"/><circle class="p p2" cx="84" cy="24" r="3"/><circle class="p p3" cx="108" cy="18" r="4"/></g></svg>'],
+['AGI','General intelligence','<svg viewBox="0 0 120 36" fill="none" stroke="currentColor" stroke-width="1.2"><ellipse cx="60" cy="18" rx="50" ry="14" opacity=".4"/><ellipse cx="60" cy="18" rx="34" ry="9" opacity=".55"/><ellipse cx="60" cy="18" rx="18" ry="5" opacity=".7"/><g fill="currentColor"><circle class="p" cx="60" cy="18" r="4"/><circle class="p p2" cx="110" cy="18" r="2.6"/><circle class="p p3" cx="26" cy="18" r="2.6"/><circle class="p" cx="60" cy="9" r="2.2"/><circle class="p p2" cx="60" cy="27" r="2.2"/></g></svg>'],
+['ASI','Super intelligence','<svg viewBox="0 0 120 36" fill="none" stroke="currentColor" stroke-width="1.2"><g opacity=".5"><path d="M60 18L8 18M60 18L112 18M60 18L24 4M60 18L96 4M60 18L24 32M60 18L96 32M60 18L60 1M60 18L60 35"/></g><g fill="currentColor"><circle class="p" cx="60" cy="18" r="6"/><circle class="p p2" cx="8" cy="18" r="2"/><circle class="p p3" cx="112" cy="18" r="2"/><circle class="p" cx="24" cy="4" r="2"/><circle class="p p2" cx="96" cy="4" r="2"/><circle class="p p3" cx="24" cy="32" r="2"/><circle class="p" cx="96" cy="32" r="2"/></g></svg>']];
+var SK=/^(vid76|menu42|live40|cs93|sk93|shr89|pm|foot|sec|hsec|public-explore)$/;
+function run(){var m=document.querySelector('#app main');if(!m||(window.S&&S.page!=='home'))return;var n=0;
+[].slice.call(m.children).sort(function(a,b){return (parseInt(getComputedStyle(a).order)||0)-(parseInt(getComputedStyle(b).order)||0)}).forEach(function(c){
+if(c.tagName==='SCRIPT'||c.tagName==='STYLE'||SK.test(c.id||'')||c.classList.contains('pm')||c.offsetHeight<180)return;
+if(c.querySelector(':scope > .ill97'))return;if(c.querySelector('input,textarea,select')&&c.id!=='liq84'&&c.id!=='stk90')return;
+var t=T[n%3];n++;var d=document.createElement('div');d.className='ill97';d.setAttribute('aria-hidden','true');d.innerHTML=t[2]+'<div><b>'+t[0]+'</b><small>'+t[1]+'. Educational illustration.</small></div>';c.insertBefore(d,c.firstChild)})}
+setInterval(run,3000);setTimeout(run,2000);
 }catch(e){}})();
 </script>
 </body></html>
