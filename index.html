@@ -8114,4 +8114,17 @@ bar.appendChild(b);navigator.serviceWorker.ready.then(function(reg){return reg.p
 (window.__pi||setInterval)(add,3000);setTimeout(add,1500);
 }catch(e){}})();
 </script>
+<script>
+/* r96 admin: on-chain readiness (read only) */
+(function(){try{
+var e=function(t){return String(t==null?'':t).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})},nf=function(n){return Number(n||0).toLocaleString(undefined,{maximumFractionDigits:4})};
+var SI2=window.SI2||{},V=window.VIEWS||VIEWS;
+V['a-chain']=function(){setTimeout(load,30);return'<h1>On-chain readiness</h1><p class="muted">Read only. Nothing is minted or sent from this page. The token launch is planned for 28 December 2026, a target subject to legal review.</p><div id="oc96">Loading...</div>'};
+var D=null;
+async function load(){var h=document.getElementById('oc96');if(!h)return;var r=await SI2.xapi('snapshot').catch(function(){return null});if(!r||r.error){h.textContent='Admin only';return}D=r;
+var t=r.totals;h.innerHTML='<div class="g g2"><div class="panel"><small>Max supply</small><b>'+nf(r.supply)+' SIT</b></div><div class="panel"><small>Issued (ledger)</small><b>'+nf(r.issued)+'</b></div><div class="panel"><small>Headroom</small><b>'+nf(r.headroom)+'</b></div><div class="panel"><small>Within cap</small><b>'+(r.withinCap?'Yes':'NO - stop')+'</b></div><div class="panel"><small>Holders with a balance</small><b>'+r.holders+'</b></div><div class="panel"><small>Pending (not yet minted)</small><b>'+nf(t.pending)+'</b></div></div><div class="g g2"><div class="panel"><small>Available</small><b>'+nf(t.available)+'</b></div><div class="panel"><small>Staked and locked</small><b>'+nf(t.staked)+'</b></div></div><button class="btn pri" id="oc96d">Download snapshot (CSV)</button><h3>Before any real launch</h3><ol class="small"><li>Lawyer review of the token, the presale and the listing wording (FSCA and CASP position in South Africa).</li><li>Independent security audit of the token program and the claim program.</li><li>Collect wallet addresses with a signed message, never a seed phrase.</li><li>Test on devnet, then a small mainnet dry run with the snapshot.</li><li>Mint only up to the 22,000,000 cap, and only what the snapshot shows. Pending balances are minted when the liquidity wallet allows.</li><li>Publish the mint address and the supply proof, then enable claims.</li></ol>';
+h.querySelector('#oc96d').onclick=function(){var rows=[['email','available','staked','minted','pending']].concat((D.rows||[]).map(function(x){return[x.email,x.available,x.staked,x.minted,x.pending]}));var csv=rows.map(function(x){return x.map(function(c){c=String(c).replace(/"/g,'""');if(/^[=+\-@]/.test(c))c="'"+c;return'"'+c+'"'}).join(',')}).join('\n');var a=document.createElement('a');a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv'}));a.download='sit-snapshot.csv';a.click()}}
+var g=window.NAV.admin.find(function(x){return x[0]==='Money'})||window.NAV.admin[0];if(g&&!g[1].some(function(x){return x[0]==='a-chain'}))g[1].push(['a-chain','On-chain readiness']);
+}catch(x){}})();
+</script>
 </body></html>
