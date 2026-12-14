@@ -328,3 +328,9 @@ test('wallet pills, site assistant, admin messages, robot accounts and refunds e
   assert.match(worker, /a === 'wdpay'/);
   assert.doesNotMatch(html, /window\.S&&S\.role/);
 });
+
+test('audit: simulated agent tasks never create points or SIT; only agentMine does', () => {
+  assert.doesNotMatch(worker, /ms = 0\.004/);
+  assert.doesNotMatch(worker, /s\.minted = \(s\.minted \|\| 0\) \+ ms/);
+  assert.match(worker, /ref: 'agentmine:' \+ ag \+ ':' \+ day/);
+});
