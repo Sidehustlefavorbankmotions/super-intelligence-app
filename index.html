@@ -8095,7 +8095,7 @@ function fit(){var m=document.querySelector('#app main');if(!m||(window.S&&S.pag
 if(c.classList.contains('sb94')){return}
 if(c.querySelector('input,textarea,select'))return;
 if(c.scrollHeight>600&&c.offsetHeight>0){c.classList.add('sb94');var h=document.createElement('span');h.className='sbh94';h.textContent='Scroll for more \u2195';c.appendChild(h);c.addEventListener('scroll',function(){c.classList.toggle('end94',c.scrollTop+c.clientHeight>=c.scrollHeight-8)},{passive:true})}})}
-(window.__pi||setInterval)(fit,2500);setTimeout(fit,1200);
+setInterval(fit,2500);setTimeout(fit,1200);
 }catch(e){}})();
 </script>
 <script>
@@ -8103,15 +8103,15 @@ if(c.scrollHeight>600&&c.offsetHeight>0){c.classList.add('sb94');var h=document.
 (function(){try{
 if(!('serviceWorker' in navigator)||!('PushManager' in window)||!/^https:$/.test(location.protocol))return;
 function u8(b){b=b.replace(/-/g,'+').replace(/_/g,'/');var r=atob(b+'==='.slice((b.length+3)%4)),o=new Uint8Array(r.length);for(var i=0;i<r.length;i++)o[i]=r.charCodeAt(i);return o}
-function add(){if(document.getElementById('pn95'))return;var bar=document.getElementById('shr89');if(!bar)return;
-fetch('/api/x?a=pushkey').then(function(r){return r.json()}).then(function(j){if(!j.key||document.getElementById('pn95'))return;
+var KEY=null;function add(){if(document.getElementById('pn95'))return;var bar=document.getElementById('shr89');if(!bar||KEY==='none')return;
+(KEY?Promise.resolve({key:KEY}):fetch('/api/x?a=pushkey').then(function(r){return r.json()})).then(function(j){if(!j.key){KEY='none';return}KEY=j.key;if(document.getElementById('pn95'))return;
 var b=document.createElement('button');b.id='pn95';b.className='btn';b.textContent='\uD83D\uDD14 Get notifications';
 b.onclick=async function(){try{var reg=await navigator.serviceWorker.ready;var ex=await reg.pushManager.getSubscription();if(ex){await fetch('/api/x?a=pushunsub',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({endpoint:ex.endpoint})});await ex.unsubscribe();b.textContent='\uD83D\uDD14 Get notifications';return}
 var perm=await Notification.requestPermission();if(perm!=='granted'){b.textContent='Notifications blocked in browser';return}
 var sub=await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:u8(j.key)});var o=sub.toJSON();
 var r=await fetch('/api/x?a=pushsub',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({endpoint:o.endpoint,keys:o.keys})});b.textContent=r.ok?'\uD83D\uDD14 Notifications on (tap to turn off)':'Could not save, try again'}catch(e){b.textContent='Not available on this browser'}};
 bar.appendChild(b);navigator.serviceWorker.ready.then(function(reg){return reg.pushManager.getSubscription()}).then(function(s){if(s)b.textContent='\uD83D\uDD14 Notifications on (tap to turn off)'}).catch(function(){})}).catch(function(){})}
-(window.__pi||setInterval)(add,3000);setTimeout(add,1500);
+setInterval(add,3000);setTimeout(add,1500);
 }catch(e){}})();
 </script>
 <script>
@@ -8126,5 +8126,31 @@ var t=r.totals;h.innerHTML='<div class="g g2"><div class="panel"><small>Max supp
 h.querySelector('#oc96d').onclick=function(){var rows=[['email','available','staked','minted','pending']].concat((D.rows||[]).map(function(x){return[x.email,x.available,x.staked,x.minted,x.pending]}));var csv=rows.map(function(x){return x.map(function(c){c=String(c).replace(/"/g,'""');if(/^[=+\-@]/.test(c))c="'"+c;return'"'+c+'"'}).join(',')}).join('\n');var a=document.createElement('a');a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv'}));a.download='sit-snapshot.csv';a.click()}}
 var g=window.NAV.admin.find(function(x){return x[0]==='Money'})||window.NAV.admin[0];if(g&&!g[1].some(function(x){return x[0]==='a-chain'}))g[1].push(['a-chain','On-chain readiness']);
 }catch(x){}})();
+</script>
+<script>
+/* r97 signal editor helpers: delayed market price, use as entry, auto levels, tracker status */
+(function(){try{
+var SI2=window.SI2||{};
+function key(p){return String(p||'').toUpperCase().replace(/[^A-Z0-9]/g,'')}
+function rpct(k){if(/^(XAU|GOLD)/.test(k))return .0035;if(/^(XAG|SILVER)/.test(k))return .006;if(/^(NAS|US100|USTEC|NDX|US30|US500|SPX|DOW)/.test(k))return .005;if(/^(BTC|ETH)/.test(k))return .01;if(/^[A-Z]{6}$/.test(k))return .0015;return .005}
+function dec(v){return v>=1000?2:v>=100?3:v>=10?4:5}
+async function quote(p){try{var k=key(p);var r=await fetch('/api/x?a=sigquote&p='+encodeURIComponent(k));var j=await r.json();return(j.q||{})[k]||null}catch(e){return null}}
+function setv(el,v){if(!el)return;el.value=v;el.dispatchEvent(new Event('input',{bubbles:true}));el.dispatchEvent(new Event('change',{bubbles:true}))}
+function F(root,f,k){return root.querySelector('[data-sf="'+f+'"]'+(k!=null?'[data-k="'+k+'"]':''))}
+async function bar(pn){if(pn.querySelector('.sx97'))return;var pr=F(pn,'pair');if(!pr)return;var d=document.createElement('div');d.className='sx97 small';d.style.cssText='margin:6px 0;display:flex;gap:6px;flex-wrap:wrap;align-items:center';
+d.innerHTML='<span class="muted">Market price (delayed): <b class="px97">...</b></span><button class="btn sm" data-sx97="px">Use as entry</button><button class="btn sm" data-sx97="lv">Auto levels</button><span class="muted rn97"></span>';pn.insertBefore(d,pn.firstChild);refresh(pn)}
+async function refresh(pn){var pr=F(pn,'pair');if(!pr)return;var q=await quote(pr.value),b=pn.querySelector('.px97');if(!b)return;b.textContent=q?q.p.toLocaleString(undefined,{maximumFractionDigits:5})+' ('+(q.src||'delayed')+' '+(q.tm||'')+')':'not available for this pair name';pn.__q=q}
+function scan(){var h=document.getElementById('sa76');if(!h)return;h.querySelectorAll(':scope > .panel').forEach(bar);ctl()}
+async function ctl(){var h=document.getElementById('sa76');if(!h||document.getElementById('tk97'))return;var r=await SI2.xapi('sigtrk').catch(function(){return null});if(!r)return;var d=document.createElement('div');d.id='tk97';d.className='panel small';d.style.margin='8px 0';
+d.innerHTML='<b>Automatic target and stop tracking: '+(r.on?'ON':'OFF')+'</b><div class="muted">Every 5 minutes the delayed price is compared with each running signal. A target or stop counts only after two checks agree, and every change goes to the journal.</div><button class="btn sm" data-sx97="tog">'+(r.on?'Turn off':'Turn on')+'</button> <button class="btn sm" data-sx97="run">Check now</button><div class="muted" id="tkm97">'+((r.log||[]).slice(0,4).map(function(x){return new Date(x[0]).toISOString().slice(5,16).replace('T',' ')+' '+x[1]+' '+x[2]}).join('<br>'))+'</div>';h.parentNode.insertBefore(d,h)}
+document.addEventListener('click',async function(ev){var b=ev.target.closest&&ev.target.closest('[data-sx97]');if(!b)return;var a=b.dataset.sx97;
+if(a==='tog'||a==='run'){var cur=/ON/.test((document.querySelector('#tk97 b')||{}).textContent||'');var r=await SI2.xapi('sigtrk',a==='tog'?{on:!cur}:{run:true}).catch(function(){return null});var m=document.getElementById('tkm97');if(a==='run'&&m)m.textContent=r?('Checked '+((r.checked||[]).join(', ')||'nothing open')+'. Changed: '+(r.changed||0)):'Could not run';if(a==='tog'){var o=document.getElementById('tk97');if(o)o.remove();ctl()}return}
+var pn=b.closest('.panel');if(!pn)return;var q=pn.__q||await quote((F(pn,'pair')||{}).value);
+if(!q){var rn=pn.querySelector('.rn97');if(rn)rn.textContent='No price for this pair name. Use XAUUSD, NAS100, BTCUSD, EURUSD...';return}
+if(a==='px'){setv(F(pn,'entry'),q.p);return}
+if(a==='lv'){var en=Number((F(pn,'entry')||{}).value)||q.p,k=key((F(pn,'pair')||{}).value),sell=(F(pn,'dir')||{}).value==='sell',r=en*rpct(k),dp=dec(en),sg=sell?-1:1,rr=function(v){return +v.toFixed(dp)};
+setv(F(pn,'entry'),rr(en));setv(F(pn,'sl'),rr(en-sg*r));setv(F(pn,'tp'),rr(en+sg*r));setv(F(pn,'tp2'),rr(en+sg*r*2));setv(F(pn,'tp3'),rr(en+sg*r*3));setv(F(pn,'tp4'),rr(en+sg*r*4));for(var i=0;i<4;i++)setv(F(pn,'lt',i),rr(en+sg*r*(5+i*2)));var rn=pn.querySelector('.rn97');if(rn)rn.textContent='Levels set from entry. Check them, then Publish.'}});
+setInterval(scan,1500);
+}catch(e){}})();
 </script>
 </body></html>
