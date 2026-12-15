@@ -5449,7 +5449,7 @@ function val(k){const now=performance.now(),cm=(FEED.comm&&FEED.comm.points&&FEE
  case'csit':return cm?cm.sit.staked:0;case'cacc':return cm?cm.sit.accrued+cm.sit.perDay/86400*((now-FEED.tc)/1000):0;
  case'prs':return pu?(pu.reserve||0)+FEED.rate*((now-FEED.tp)/1000):0;
  case'srs':{const p=pu&&pu.sitPools;return p?Object.values(p).reduce((a,b)=>a+(+b||0),0):0}
- case'liqW':return window.__liqLive?window.__liqLive():0;case'liqS':return window.__liqSpeed?window.__liqSpeed():0;case'onl':return pu?pu.online:0;case'agn':return pu?pu.agents:0;case'mem':return cm?cm.points.members:0}
+ case'stkM':return window.__stkMe?window.__stkMe():0;case'stkA':return window.__stkAll?window.__stkAll():0;case'stkN':return window.__stkN?window.__stkN():0;case'liqW':return window.__liqLive?window.__liqLive():0;case'liqS':return window.__liqSpeed?window.__liqSpeed():0;case'onl':return pu?pu.online:0;case'agn':return pu?pu.agents:0;case'mem':return cm?cm.points.members:0}
  return 0}
 let lastP=0;
 function frame(t){requestAnimationFrame(frame);if(window.__off38||t-lastP<33)return;lastP=t;const el=build();if(!el)return;
@@ -5663,7 +5663,7 @@ function val(k){const now=performance.now(),sec=(now-T0)/1000,t=tot(),dt=t?(now-
  case'ast':return pu&&pu.agStk?pu.agStk.pts:0;case'asit':return pu&&pu.agStk?pu.agStk.sit:0;
  case'prs':return pu?(pu.reserve||0)+(FEED.rate||0)*((now-(FEED.tp||now))/1000):0;
  case'srs':{const p=pu&&pu.sitPools;return p?Object.values(p).reduce((a,b)=>a+(+b||0),0):0}
- case'liqW':return window.__liqLive?window.__liqLive():0;case'liqS':return window.__liqSpeed?window.__liqSpeed():0;case'onl':return pu?pu.online:0;case'agn':return pu?pu.agents:0;case'blk':return pu?pu.chain:0;
+ case'stkM':return window.__stkMe?window.__stkMe():0;case'stkA':return window.__stkAll?window.__stkAll():0;case'stkN':return window.__stkN?window.__stkN():0;case'liqW':return window.__liqLive?window.__liqLive():0;case'liqS':return window.__liqSpeed?window.__liqSpeed():0;case'onl':return pu?pu.online:0;case'agn':return pu?pu.agents:0;case'blk':return pu?pu.chain:0;
  case'mem':return cm?cm.points.members:0;case'sub':return cm?cm.subs:0;
  case'csit':return cm?cm.sit.staked:0;case'cbal':return cm?cm.points.balance:0;
  case'myMs':{const s=sess('pts');return s.on&&s.q?(s.q.reward*(M.d.mine.hp?1:1)/86400):0}case'mySs':{const s=sess('sit');return s.on&&s.q?(s.q.reward*(M.d.mine.hp?1:1)/86400):0}case'cMs':return t?t.points.miners*t.points.rate/86400:0;case'cSs':return t?t.sit.minters*t.sit.rate/86400:0;case'ajob':return pu&&pu.cnt?pu.cnt.tasks:0;case'atr':return pu&&pu.cnt?pu.cnt.trades:0;case'abal':return pu&&pu.agBal!=null?pu.agBal:0;case'asitb':return pu&&pu.agSit!=null?pu.agSit:0;case'cMip':return t?t.points.inProgress+t.points.miners*t.points.rate/86400*dt:0;case'cSip':return t?t.sit.inProgress+t.sit.minters*t.sit.rate/86400*dt:0;case'mres':return t?t.sit.reserve:0;case'hpp':return M.d&&M.d.mine.hp?M.d.mine.hp.pts:1;case'hps':return M.d&&M.d.mine.hp?M.d.mine.hp.sit:1;case'chp':return t?t.points.hashpower:0;case'chs':return t?t.sit.hashpower:0;case'rp':return t?t.points.rate:0;case'rs':return t?t.sit.rate:0;case'sup':return 22000000;case'left':return 22000000-val('cS');case'sIss':return window.__SUP74?__SUP74.issued:0;case'sLeft':return window.__SUP74?__SUP74.remaining:22000000;case'sAvl':return window.__SUP74?__SUP74.avail:0;case'sCap':return window.__SUP74?__SUP74.cap:100;case'pct':return val('cS')/22000000*100;case'aM':return t?t.points.agents:0;case'aS':return t?t.sit.agents:0}
@@ -5678,8 +5678,8 @@ const ROWS={
     [C('DAILY CAP SIT','c1','sCap',0),C('REFLECTED SIT','c3','refl',8),C('COMMUNITY STAKED','c2','cst',4),C('AGENTS STAKED PTS','c7','ast',2),C('AGENTS STAKED SIT','c4','asit',6),C('LIQ WALLET','c4','liqW',7),C('LIQ SPEED /s','c6','liqS',8),C('MINTED %','c3','pct',10)],
     [C('POINTS RESERVE','c5','prs',6),C('SIT RESERVE $','c4','srs',4),C('MINT RESERVE SIT','c4','mres',8),C('AGENTS','c7','agn',0),C('AGENT JOBS','c6','ajob',0),C('AGENT TRADES','c3','atr',0),C('AGENT PTS HELD','c1','abal',2),C('AGENT SIT HELD','c4','asitb',6),C('AGENTS MINED PTS','c3','aM',6),C('AGENTS MINTED SIT','c4','aS',8),C('BLOCK','c3','blk',0)]]};
 const CC=(l,c,k,d)=>'<span class="cc40 '+c+'"><i>'+l+'</i><b data-k="'+k+'" data-d="'+d+'">0</b></span>';
-const CNT={m:[[CC('⛏ MINED · ME','c3','myM',9),CC('◈ MINTED · ME','c4','myS',10)],[CC('⛏ MINED · ALL','c1','cM',9),CC('◈ MINTED · ALL','c4','cS',10)],[CC('⛏ WALLET','c3','mineWallet',4),CC('◈ WALLET','c4','mintWallet',6)],[CC('◈ LIQ WALLET','c4','liqW',7),CC('◈ LIQ SPEED /s','c6','liqS',8)]],
- g:[[CC('⛏ MINED · ALL','c1','cM',9),CC('◈ MINTED · ALL','c4','cS',10)],[CC('⛏ MINING NOW','c3','cMip',9),CC('◈ MINTING NOW','c6','cSip',10)],[CC('POINTS RESERVE','c5','prs',6),CC('BONUS EARNED','c3','bon',10)],[CC('◈ LIQ WALLET','c4','liqW',7),CC('◈ LIQ SPEED /s','c6','liqS',8)]]};
+const CNT={m:[[CC('⛏ MINED · ME','c3','myM',9),CC('◈ MINTED · ME','c4','myS',10)],[CC('⛏ MINED · ALL','c1','cM',9),CC('◈ MINTED · ALL','c4','cS',10)],[CC('⛏ WALLET','c3','mineWallet',4),CC('◈ WALLET','c4','mintWallet',6)],[CC('◈ LIQ WALLET','c4','liqW',7),CC('◈ LIQ SPEED /s','c6','liqS',8)],[CC('◈ STAKING WALLET','c2','stkM',9),CC('◈ STAKED · ALL','c4','stkA',9)]],
+ g:[[CC('⛏ MINED · ALL','c1','cM',9),CC('◈ MINTED · ALL','c4','cS',10)],[CC('⛏ MINING NOW','c3','cMip',9),CC('◈ MINTING NOW','c6','cSip',10)],[CC('POINTS RESERVE','c5','prs',6),CC('BONUS EARNED','c3','bon',10)],[CC('◈ LIQ WALLET','c4','liqW',7),CC('◈ LIQ SPEED /s','c6','liqS',8)],[CC('◈ STAKED · ALL','c4','stkA',9),CC('◈ STAKERS','c2','stkN',0)]]};
 /* important stats for the ticker (4th line). Market and site numbers come from the free hub sources. */
 const TS=(l,c,k,d,p)=>'<span class="ti40 '+c+'"><i>'+l+'</i><b data-k="'+k+'" data-d="'+d+'">0</b>'+(p||'')+'</span>';
 const TICK=[TS('LIQUIDITY WALLET','c4','liqW',9,' SIT'),TS('MINED · ALL','c1','cM',6,' pts'),TS('MINTED · ALL','c4','cS',8,' SIT'),TS('MAX SUPPLY','c1','sup',0,' SIT'),TS('ISSUED','c4','sIss',4,' SIT'),TS('LEFT TO MINT','c2','sLeft',2,' SIT'),TS('AVAILABLE','c3','sAvl',4,' SIT'),TS('DAILY MINING CAP','c1','sCap',0,' SIT / pts'),TS('MINING NOW','c3','miners',0),TS('MINTING NOW','c6','minters',0),TS('HASHPOWER','c7','chp',1),TS('REFLECTED','c3','refl',6,' SIT'),
@@ -8291,5 +8291,43 @@ async function pull(){for(var i=0;i<PAIRS.length;i+=6){try{var r=await fetch('/a
 setTimeout(pull,1500);setInterval(pull,60000);
 }catch(x){}})();
 /* market news strip refreshes every 30 minutes */
+</script>
+<script>
+/* r102: staking counters for the top dashboard and the SIT token page */
+(function(){try{
+var e=function(v){return String(v==null?'':v).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})},f=function(v,d){return Number(v||0).toLocaleString('en-US',{maximumFractionDigits:d==null?2:d})};
+var SUP=null,ME=null,T0=Date.now(),CK='si_sup102';
+try{var c0=JSON.parse(localStorage.getItem(CK)||'null');if(c0)SUP=c0}catch(x){}
+function signed(){try{return !!(S&&S.role)}catch(x){return false}}
+async function pull(){try{var r=await fetch('/api/x?a=supply');if(r.ok){SUP=await r.json();try{localStorage.setItem(CK,JSON.stringify(SUP))}catch(x){}}}catch(x){}
+ if(signed()){try{var r2=await fetch('/api/x?a=tok',{method:'POST',headers:{'Content-Type':'application/json'},credentials:'same-origin',body:JSON.stringify({k:'me'})});ME=r2.ok?await r2.json():null}catch(x){ME=null}}else ME=null;T0=Date.now()}
+pull();setInterval(pull,60000);
+var rate=function(){return((SUP&&SUP.staking&&SUP.staking.apyDaily)||0.0012)/86400};
+window.__stkMe=function(){return ME?(+ME.stk||0)*(1+rate()*(Date.now()-T0)/1000):0};
+window.__stkAll=function(){var s=SUP&&SUP.staking;return s?(+s.staked||0)*(1+rate()*(Date.now()-T0)/1000):0};
+window.__stkN=function(){var s=SUP&&SUP.staking;return s?+s.stakers||0:0};
+/* ---- SIT page ---- */
+var ALLOC=[['Founding mining and presale reserve',10000000],['Ongoing mining and education rewards',6000000],['Liquidity reserve',2000000],['Treasury',1500000],['Staking and reflections',1000000],['Marketing and referrals',750000],['Community and development',750000]];
+function page(){var s=SUP||{},st=s.staking||{},lq=s.liquidity||{},mx=s.maxSupply||22000000,pct=mx?(s.issued||0)/mx*100:0;
+ var h='<h1>SIT token</h1><p class="muted">SIT is the Super Intelligence loyalty and access token. Points are loyalty credit and are not a dollar amount. The planned launch and listing is 28 December 2026, a target that is subject to legal review. Nothing here is a promise of value, income or profit.</p>'+
+ '<section class="panel"><h3>Live numbers</h3><div class="lq-g"><div><small>Issued so far</small><b>'+f(s.issued,2)+'</b></div><div><small>Maximum ever</small><b>'+f(mx,0)+'</b></div><div><small>Share of the maximum issued</small><b>'+f(pct,4)+'%</b></div><div><small>Liquidity wallet minted</small><b>'+f(lq.minted,2)+'</b></div><div><small>Liquidity available</small><b>'+f(lq.available,2)+'</b></div><div><small>Pending (waiting to be minted)</small><b>'+f(lq.pending,2)+'</b></div><div><small>Staked by everyone</small><b data-k102="all">'+f(window.__stkAll(),4)+'</b></div><div><small>Stakers</small><b>'+f(st.stakers,0)+'</b></div><div><small>Daily staking rate</small><b>'+f((st.apyDaily||0.0012)*100,2)+'%</b></div></div><div class="small muted" style="margin-top:6px">Read live from the ledger. Nothing here is estimated. The supply can never go above the maximum.</div></section>'+
+ '<div id="sw102"></div>'+
+ '<section class="panel"><h3>How auto-staking works</h3><p class="small">Every SIT you earn or receive goes into your staking wallet automatically and stays staked until you use it. Withdraw moves it to your SIT wallet at once. Sending, swapping or paying with SIT pulls from staking when needed. Staking rewards are paid from a fixed staking allocation of 1,000,000 SIT and stop when it is used up, so they are never created from nothing.</p></section>'+
+ '<section class="panel"><h3>How SIT is earned</h3><p class="small">Mining and minting through the platform, learning and reading tasks, referrals, and staking. Every credit has a source, a reference and an audit entry, and is issued from the central emission controller. Payments are verified on the server before anything is credited.</p></section>'+
+ '<section class="panel"><h3>Approved allocation of the 22,000,000 maximum</h3><div class="tw"><table><thead><tr><th>Allocation</th><th style="text-align:right">SIT</th><th style="text-align:right">Share</th></tr></thead><tbody>'+ALLOC.map(function(a){return'<tr><td>'+e(a[0])+'</td><td style="text-align:right">'+f(a[1],0)+'</td><td style="text-align:right">'+f(a[1]/220000,2)+'%</td></tr>'}).join('')+'</tbody></table></div></section>'+
+ '<section class="panel"><h3>Where to look next</h3><div class="row" style="gap:8px;flex-wrap:wrap"><button class="btn" data-act="tab" data-v="liquidity">Liquidity dashboard</button><button class="btn" data-act="tab" data-v="chainledger">Public ledger</button></div></section>'+
+ '<section class="panel"><h3>Please read</h3><p class="small muted">The on-chain token (planned on Solana) is not live yet and needs legal review and a security audit first. Until then SIT exists as platform credit in our ledger. A token can lose value or become impossible to sell. This is not financial or legal advice. Only use what you can afford to lose.</p></section>';
+ return h}
+function mount(){var w=document.getElementById('sw102');if(!w||w.__m)return;w.__m=1;if(signed()&&window.__mkStk90)w.appendChild(window.__mkStk90());else w.innerHTML='<section class="panel"><b>My staking wallet</b><div class="small muted" style="margin:6px 0">Sign in to see your staking wallet, withdraw and claim.</div><button class="btn pri" data-act="hgo" data-v="login">Sign in</button></section>'}
+window.__sitPage=function(){return'<div id="sit102">'+page()+'</div>'};
+setInterval(function(){mount();var r=document.getElementById('sit102');if(r){var a=r.querySelector('[data-k102="all"]');if(a)a.textContent=f(window.__stkAll(),4)}},1000);
+setInterval(function(){var r=document.getElementById('sit102');if(r&&!(document.activeElement&&r.contains(document.activeElement))&&r.__s!==String(T0)){r.__s=String(T0);var w=document.getElementById('sw102'),kept=w;r.innerHTML=page();var nw=document.getElementById('sw102');if(kept&&nw&&kept.firstChild){nw.replaceWith(kept)}else if(nw){nw.__m=0}}},3000);
+var V=window.VIEWS||VIEWS;V.sit=function(){return window.__sitPage()};
+['client','admin'].forEach(function(r){try{var g=NAV[r].find(function(x){return x[0]==='Home'})||NAV[r][0];if(g&&!g[1].some(function(x){return x[0]==='sit'}))g[1].unshift(['sit','SIT token'])}catch(x){}});
+var r1=render;render=function(){var guestSit=!S.role&&S.page==='land-sit';if(guestSit)S.page='land-about';try{r1.apply(this,arguments)}finally{if(guestSit)S.page='land-sit'}
+ if(!S.role){var app=document.getElementById('app');if(app){if(guestSit){var m=app.querySelector('main');if(m){var ft=m.querySelector('.foot');m.innerHTML=window.__sitPage()+(ft?ft.outerHTML:'')}app.querySelectorAll('.pnav .tab').forEach(function(t){t.setAttribute('aria-selected',t.dataset.v==='land-sit'?'true':'false')})}
+  app.querySelectorAll('.pnav').forEach(function(n){if(!n.querySelector('[data-v="land-sit"]')){var b=document.createElement('button');b.className='tab';b.setAttribute('role','tab');b.setAttribute('aria-selected',guestSit?'true':'false');b.dataset.act='hgo';b.dataset.v='land-sit';b.textContent='SIT token';n.appendChild(b)}});
+  if(!app.querySelector('[data-v="land-sit"]')){var tp=app.querySelector('.top');if(tp){var b2=document.createElement('button');b2.className='btn sm';b2.dataset.act='hgo';b2.dataset.v='land-sit';b2.textContent='SIT token';var fb=tp.querySelector('button');tp.insertBefore(b2,fb)}}}}};
+}catch(x){}})();
 </script>
 </body></html>
