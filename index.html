@@ -9243,4 +9243,32 @@ function apply(){
 var r0=render;render=function(){var x=r0.apply(this,arguments);setTimeout(apply,0);setTimeout(apply,1200);return x};
 setInterval(apply,2500);setTimeout(apply,600);
 })();</script>
+<script>(function(){
+/* r121 Top 5 signals + summary at the top of each signal page (members) */
+var PG={aisig:1,tech:1,signals:1,scanner2:1,mscan:1,scanner:1,outlook:1};
+var D=null,P=null,at=0,busy=0;
+var st=document.createElement('style');st.textContent='#app main>#t5121{order:-90000!important}#t5121{margin:0 0 14px;padding:14px;border:1px solid var(--line,#8886);border-radius:16px;background:var(--surface,transparent)}#t5121>:not(h3):not(.sm):not(.rw):not(button){display:none!important}#t5121 h3{margin:0 0 4px;font-size:16px}#t5121 .sm{font-size:12.5px;opacity:.8;margin:2px 0 10px;line-height:1.45}#t5121 .rw{display:grid;grid-template-columns:22px 1fr auto;gap:8px;align-items:center;padding:9px 0;border-top:1px solid var(--line,#8884)}#t5121 .rk{font-weight:700;opacity:.55}#t5121 .nm{font-weight:650}#t5121 .nm small{display:block;font-weight:400;opacity:.7;font-size:11.5px;margin-top:2px}#t5121 .pl{font-size:11px;padding:3px 9px;border-radius:999px;font-weight:700;letter-spacing:.03em;white-space:nowrap}#t5121 .bar{height:4px;border-radius:4px;background:var(--line,#8883);margin-top:5px;overflow:hidden}#t5121 .bar i{display:block;height:100%}#t5121 button{margin-top:10px;border:1px solid var(--line,#8886);background:transparent;color:inherit;border-radius:999px;padding:8px 14px;font:inherit;font-size:12.5px;cursor:pointer}';document.head.appendChild(st);
+function esc(x){return String(x==null?'':x).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
+function fm(n){n=Number(n);if(!isFinite(n))return'-';var a=Math.abs(n);return n.toLocaleString('en-US',{maximumFractionDigits:a>=1000?0:a>=10?2:4})}
+function html(){
+ var rows=((D&&D.rows)||[]).filter(function(x){return x&&!x.error&&isFinite(x.score)});
+ if(!rows.length)return'<h3>Top 5 signals now</h3><div class="sm">The scan has no data yet. It refreshes every few minutes.</div>';
+ var b=0,s=0,nu=0;rows.forEach(function(x){if(x.bias==='buy')b++;else if(x.bias==='sell')s++;else nu++});
+ var top=rows.slice().sort(function(a,c){return Math.abs(c.score)-Math.abs(a.score)||(c.plan?1:0)-(a.plan?1:0)}).slice(0,5);
+ var run=0,tp=0;((P&&P.signals)||[]).forEach(function(g){if(g.status==='running'){run++;if(g.tpsHit>0)tp++}});
+ var t=top[0],td=t.plan?t.plan.dir:t.bias;
+ var sum='Scanned <b>'+rows.length+'</b> markets (daily): <b>'+b+'</b> lean buy, <b>'+s+'</b> lean sell, <b>'+nu+'</b> neutral. Strongest now: <b>'+esc(t.sym)+'</b> ('+esc(td==='buy'?'buy':td==='sell'?'sell':'neutral')+', score '+Math.round(t.score)+').'+(P?' Published calls: <b>'+run+'</b> running'+(tp?', <b>'+tp+'</b> with a target already hit':'')+'.':'');
+ return'<h3>Top 5 signals now</h3><div class="sm">'+sum+'</div>'+top.map(function(x,i){var d=x.plan?x.plan.dir:x.bias,up=d==='buy',dn=d==='sell',c=up?'#1F9D6B':dn?'#E5484D':'#8a8f98',w=Math.min(100,Math.abs(x.score));
+  var pl=x.plan?'Entry '+fm(x.plan.entry)+' · Stop '+fm(x.plan.sl)+' · TP1 '+fm(x.plan.tp1):'No clean entry yet. Wait for a setup.';
+  return'<div class="rw"><div class="rk">'+(i+1)+'</div><div class="nm">'+esc(x.sym)+' <span class="muted small">at '+fm(x.price)+'</span><small>'+pl+'</small><div class="bar"><i style="width:'+w+'%;background:'+c+'"></i></div></div><span class="pl" style="color:'+c+';border:1px solid '+c+'">'+(up?'BUY':dn?'SELL':'NEUTRAL')+' '+Math.round(x.score)+'</span></div>'}).join('')+'<div class="sm" style="margin:8px 0 0">Rule-based scan of delayed data, not financial advice. A higher score means more of the 28 strategies agree, not a guaranteed result.</div><button type="button" data-t5121="tech">Open AI technical</button>'}
+function paint(){var m=document.querySelector('#app main'),el=document.getElementById('t5121');
+ if(typeof S==='undefined'||!S.role||!PG[S.tab]||!m){if(el)el.remove();return}
+ if(!el){el=document.createElement('section');el.id='t5121';m.insertBefore(el,m.firstChild);el.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('[data-t5121]');if(b){S.tab=b.getAttribute('data-t5121');render()}})}
+ else if(el.parentNode!==m){m.insertBefore(el,m.firstChild)}
+ var h=html();if(el.__h!==h){el.innerHTML=h;el.__h=h}}
+function load(){if(typeof S==='undefined'||!S.role||!PG[S.tab])return;if(D&&Date.now()-at<3e5){paint();return}if(busy)return;busy=1;
+ Promise.all([fetch('/api/x?a=techscan&tf=1d',{credentials:'same-origin'}).then(function(r){return r.ok?r.json():null}).catch(function(){return null}),fetch('/api/x?a=sigpub',{credentials:'same-origin'}).then(function(r){return r.ok?r.json():null}).catch(function(){return null})]).then(function(a){busy=0;if(a[0]&&a[0].rows){D=a[0];at=Date.now()}if(a[1]&&a[1].signals)P=a[1];paint()})}
+var r0=render;render=function(){var x=r0.apply(this,arguments);setTimeout(function(){paint();load()},0);return x};
+setInterval(function(){paint();load()},4000);
+})();</script>
 </body></html>
