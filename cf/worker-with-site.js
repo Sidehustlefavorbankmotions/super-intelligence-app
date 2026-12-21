@@ -1407,14 +1407,26 @@ async function mkRun(env, store, force) {
   let posted = { posted: 0 }; try { posted = await mkPost(env, store, db); } catch (e) { console.log('MKPOST ERR', e && e.message); posted = { posted: 0, err: true }; }
   return { ok: true, drafted: done, posted };
 }
+/* Candle catch-up: the spot check can miss a target that price touched and then left between two checks. This walks the hourly candles after the signal opened (first full hour only), stop first if one candle touches both, and returns the targets touched. Delayed Yahoo data; no change is made without a journal open time. */
+async function sigCatch(g, openedAt, T, force) {
+  globalThis.__sigCU = globalThis.__sigCU || {}; const now = Date.now(), m = globalThis.__sigCU[g.id]; if (!force && m && now - m < 25 * 60e3) return null;
+  const y = SIGYH[SIGSYM[String(g.pair || '').toUpperCase()]]; if (!y || !(openedAt > 0) || !(g.entry > 0)) return null; globalThis.__sigCU[g.id] = now;
+  let cd; try { cd = (await techCandles('SIG:' + y, '1h', [y])).d; } catch (e) { return null; } if (!cd || !cd.t) return null;
+  const sell = g.dir === 'sell', t0 = Math.ceil(openedAt / 36e5) * 36e5; let hits = Math.max(0, Math.min(4, Math.round(g.tpsHit) || 0)), stop = false, slLvl = 0, tpPx = 0, from = hits;
+  for (let i = 0; i < cd.t.length; i++) { const ct = cd.t[i] * 1000; if (ct < t0) continue; const hi = cd.h[i], lo = cd.l[i]; slLvl = g.be && hits > 0 ? g.entry : g.sl;
+    if (slLvl > 0 && (sell ? hi >= slLvl : lo <= slLvl)) { stop = true; break; }
+    while (hits < 4 && T[hits] > 0 && (sell ? lo <= T[hits] : hi >= T[hits])) { tpPx = sell ? lo : hi; hits++; } }
+  return { hits, from, stop, slLvl, tpPx, src: 'hourly candles (delayed)' };
+}
 /* Signal tracker: compares the delayed price with each running signal. A target or stop counts only after two checks (about 5 minutes apart) agree, so one bad quote cannot change a signal. Every change goes to the journal. */
 async function sigAuto(env, store, force) {
   const cfg = (await store.get('sigtrk.json')) || {}; if (cfg.on === false && !force) return { skipped: 'off' };
   if (!force && globalThis.__sigNone && Date.now() - globalThis.__sigNone < 30 * 60e3) return { skipped: 'no open signals' };
-  const rec = (await store.get('sigpub.json')) || { signals: [] }, list = rec.signals || [], pend = cfg.pend || {}, log = cfg.log || [], now = Date.now(); let changed = 0; const checked = []; globalThis.__sigNone = list.some(g => g.status === 'running' || g.status === 'waiting') ? 0 : now;
+  const jr0 = (await store.get('sigjournal.json')) || { e: {} }; const rec = (await store.get('sigpub.json')) || { signals: [] }, list = rec.signals || [], pend = cfg.pend || {}, log = cfg.log || [], now = Date.now(); let changed = 0; const checked = []; globalThis.__sigNone = list.some(g => g.status === 'running' || g.status === 'waiting') ? 0 : now;
   for (const g of list) {
     if (g.status !== 'running' && g.status !== 'waiting') continue; const sym = SIGSYM[String(g.pair || '').toUpperCase()]; if (!sym || !(g.entry > 0)) continue; const q = await sigPrice(sym); if (!q) continue; const px = q.p, sell = g.dir === 'sell', T = [g.tp, g.tp2, g.tp3, g.tp4].map(Number), beat = (lvl, up) => (sell ? (up ? px <= lvl : px >= lvl) : (up ? px >= lvl : px <= lvl)); checked.push(g.pair + ' ' + px);
     if (g.status === 'waiting') { const hit = (g.orderType === 'limit' ? (sell ? px >= g.entry : px <= g.entry) : g.orderType === 'stop' ? (sell ? px <= g.entry : px >= g.entry) : true); const k = g.id + ':run'; if (hit) { if ((pend[k] || 0) >= 1) { g.status = 'running'; delete pend[k]; changed++; log.unshift([now, g.pair, 'entry reached at ' + px + ' (' + q.src + ' delayed)']); } else pend[k] = 1; } else delete pend[k]; continue; }
+    { const cu = await sigCatch(g, ((jr0.e || {})[g.id] || {}).openedAt, T, force); if (cu && (cu.stop || cu.hits > cu.from)) { g.tpsHit = cu.hits; if (cu.stop) { g.status = cu.hits > 0 ? 'closed' : 'loss'; g.closePx = cu.slLvl; } else if (cu.hits >= 4 || !(T[cu.hits] > 0)) { g.status = 'win'; g.closePx = T[cu.hits - 1]; } changed++; log.unshift([now, g.pair, (cu.hits > cu.from ? 'TP' + cu.hits + ' touched' : 'stop touched') + (cu.stop ? ' then stopped at ' + cu.slLvl : '') + ' (' + cu.src + ')']); continue; } }
     let hits = Math.max(0, Math.min(4, Math.round(g.tpsHit) || 0)), want = hits; for (let i = hits; i < 4; i++) { if (T[i] > 0 && beat(T[i], true)) want = i + 1; else break; }
     const slLvl = g.be && hits > 0 ? g.entry : g.sl, stop = slLvl > 0 && beat(slLvl, false);
     const k = g.id + ':' + (stop && want === hits ? 'sl' : 'tp' + want);
