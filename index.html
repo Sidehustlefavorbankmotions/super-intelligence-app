@@ -2880,8 +2880,8 @@ grid:['Circuit board view: every agent sits on a fixed square.','Messages only t
 orbit:['Core agent at the centre, evidence satellites in three rings.','Inner ring: live prices. Middle ring: news. Outer ring: slow research.','Dashed spokes show which satellite is reporting to the core right now.','Faster orbit means fresher data.'],
 pulse:['Radar sweeping. Blips are items needing attention.','A blip flashes when the sweep passes it, then fades.','Rings expand from an alert and wake the agents they reach.','Red means urgent, amber means watch, green means cleared.']};
 function mk(canvas,talk,mode){
- const g=canvas.getContext('2d');canvas.style.background={swarm:'#051114',flow:'#120a02',grid:'#0b0716',orbit:'#03100a',pulse:'#120507'}[mode]||'#051114';let W=0,H=0,dp=Math.min(devicePixelRatio||1,2),vis=true,t=0,lines=[],lt=0,li=0;
- function size(){const r=canvas.getBoundingClientRect();W=r.width||300;H=r.height||280;canvas.width=W*dp;canvas.height=H*dp;g.setTransform(dp,0,0,dp,0,0);init()}
+ const g=canvas.getContext('2d');canvas.style.background={swarm:'#051114',flow:'#120a02',grid:'#0b0716',orbit:'#03100a',pulse:'#120507'}[mode]||'#051114';let W=0,H=0,dp=Math.min(devicePixelRatio||1,2),vis=false,t=0,lines=[],lt=0,li=0;
+ function size(){if(!vis&&!W)return;const r=canvas.getBoundingClientRect();if(W&&(r.width||300)===W&&(r.height||280)===H)return;W=r.width||300;H=r.height||280;canvas.width=W*dp;canvas.height=H*dp;g.setTransform(dp,0,0,dp,0,0);init()}
  let N=[],X={};
  function init(){N=[];X={};
   if(mode==='swarm'){for(let i=0;i<36;i++)N.push({x:R(0,W),y:R(0,H),a:R(0,TAU),s:R(.6,1.1)})}
@@ -2926,7 +2926,7 @@ function mk(canvas,talk,mode){
    X.rg=X.rg.filter(r=>{r.r+=1.2;g.strokeStyle=r.c;g.globalAlpha=Math.max(0,1-r.r/70);g.lineWidth=1.6;g.beginPath();g.arc(r.x,r.y,r.r,0,TAU);g.stroke();g.globalAlpha=1;return r.r<70})}
  }
  function loop(){if(!canvas.isConnected)return;if(vis){t+=.016;frame();say()}requestAnimationFrame(loop)}
- new ResizeObserver(size).observe(canvas);new IntersectionObserver(e=>{vis=e[0].isIntersecting}).observe(canvas);size();
+ new ResizeObserver(size).observe(canvas);new IntersectionObserver(e=>{vis=e[0].isIntersecting;if(vis&&!W)size()}).observe(canvas);size();
  if(RM){for(let i=0;i<60;i++){t+=.05;frame()}say();return}
  requestAnimationFrame(loop)}
 window.SIT=mk;
@@ -2938,9 +2938,9 @@ const css=document.createElement('style');css.textContent='.lp-t[data-m]{}';docu
 const VIEWS_=window.VIEWS||VIEWS,TAU=Math.PI*2,R=(a,b)=>a+Math.random()*(b-a);
 const RM=matchMedia('(prefers-reduced-motion:reduce)').matches;
 /* parametric agent terminal: cfg {hue,shape,pat,n,speed,script} */
-function SIRB(canvas,talk,cfg){const g=canvas.getContext('2d');let W=0,H=0,t=0,vis=true,IN=[],DT=[],A=[],dp=Math.min(devicePixelRatio||1,2),li=0,lt=0,lines=[];const hue=cfg.hue||170,n=cfg.n||20,sp=cfg.speed||1,pat=cfg.pat||'web';
+function SIRB(canvas,talk,cfg){const g=canvas.getContext('2d');let W=0,H=0,t=0,vis=RM,IN=[],DT=[],A=[],dp=Math.min(devicePixelRatio||1,2),li=0,lt=0,lines=[];const hue=cfg.hue||170,n=cfg.n||20,sp=cfg.speed||1,pat=cfg.pat||'web';
  const col=(a,l)=>'hsla('+hue+',90%,'+(l||62)+'%,'+a+')',col2=(a)=>'hsla('+((hue+150)%360)+',90%,62%,'+a+')';
- function size(){const r=canvas.getBoundingClientRect();W=r.width||300;H=r.height||200;canvas.width=W*dp;canvas.height=H*dp;g.setTransform(dp,0,0,dp,0,0);IN=[];DT=[];for(let k=0;k<14;k++)DT.push({x:Math.random()*W,y:Math.random()*H,vx:R(-.3,.3),vy:R(-.3,.3)});A=[];for(let i=0;i<n;i++)A.push({i,x:Math.random()*W,y:Math.random()*H,vx:R(-1,1),vy:R(-1,1),p:Math.random()*TAU,l:i%5,h:null})}
+ function size(){if(!vis&&!A.length)return;const r=canvas.getBoundingClientRect();if(A.length&&(r.width||300)===W&&(r.height||200)===H)return;W=r.width||300;H=r.height||200;canvas.width=W*dp;canvas.height=H*dp;g.setTransform(dp,0,0,dp,0,0);IN=[];DT=[];for(let k=0;k<14;k++)DT.push({x:Math.random()*W,y:Math.random()*H,vx:R(-.3,.3),vy:R(-.3,.3)});A=[];for(let i=0;i<n;i++)A.push({i,x:Math.random()*W,y:Math.random()*H,vx:R(-1,1),vy:R(-1,1),p:Math.random()*TAU,l:i%5,h:null})}
  function shp(x,y,r,f){g.fillStyle=f;g.beginPath();if(cfg.shape==='diamond'){g.moveTo(x,y-r);g.lineTo(x+r,y);g.lineTo(x,y+r);g.lineTo(x-r,y)}else if(cfg.shape==='tri'){g.moveTo(x,y-r);g.lineTo(x+r,y+r*.8);g.lineTo(x-r,y+r*.8)}else if(cfg.shape==='square'){g.rect(x-r*.8,y-r*.8,r*1.6,r*1.6)}else g.arc(x,y,r,0,TAU);g.closePath();g.fill()}
  function say(){if(!talk||!cfg.script)return;if(t-lt<4&&li)return;lt=t;lines.push(cfg.script[li%cfg.script.length]);li++;lines=lines.slice(-4);talk.innerHTML=lines.map((l,i)=>'<span class="ln"><span class="p">&gt;</span> '+l+(i===lines.length-1?'<span class="d"> ▌</span>':'')+'</span>').join('')}
  function frame(){g.fillStyle='rgba(6,10,14,.25)';g.fillRect(0,0,W,H);const cx=W/2,cy=H/2;
@@ -2973,7 +2973,7 @@ function SIRB(canvas,talk,cfg){const g=canvas.getContext('2d');let W=0,H=0,t=0,v
   A.forEach((a,k)=>{if(pat==='snake'&&cfg.rainbow)shp(a.x,a.y,Math.max(2.4,7-k*.18),'hsl('+((t*60+k*14)%360)+',90%,62%)');else shp(a.x,a.y,pat==='snake'?Math.max(2,6-k*.15):3.2,k%7===0?col2(1):col(1,70))});
   if(pat==='burst'||pat==='spiral'){const gl=g.createRadialGradient(cx,cy,1,cx,cy,22);gl.addColorStop(0,col(.9,80));gl.addColorStop(1,col(0));g.fillStyle=gl;g.beginPath();g.arc(cx,cy,22,0,TAU);g.fill()}}
  function loop(){if(!canvas.isConnected)return;if(vis){t+=.016;frame();say()}requestAnimationFrame(loop)}
- new ResizeObserver(size).observe(canvas);new IntersectionObserver(e=>{vis=e[0].isIntersecting}).observe(canvas);size();if(RM){for(let i=0;i<80;i++){t+=.05;frame()}say();return}requestAnimationFrame(loop)}
+ new ResizeObserver(size).observe(canvas);new IntersectionObserver(e=>{vis=e[0].isIntersecting;if(vis&&!A.length)size()}).observe(canvas);size();if(RM){for(let i=0;i<80;i++){t+=.05;frame()}say();return}requestAnimationFrame(loop)}
 window.SIRB=SIRB;
 const LAYERS=[['FVG','FVG'],['OB','OB'],['BOS','BOS'],['CHOCH','CHOCH'],['Trend','TREND'],['Breakout','BREAK'],['CRT','CRT'],['Liquidity','LIQ'],['OrderFlow','FLOW'],['PD','P/D'],['Sweep','SWEEP'],['VWAP','VWAP'],['VolumeProfile','V-PROF'],['Bookmap','BOOKMAP'],['MA8','8 MA'],['MA200','200 MA'],['Footprint','FOOTPRINT'],['OpeningRange','OPEN RNG'],['ATR','ATR']];
 const INS={'XAUUSD':[2337.2,.9,2],'BTCUSD':[67250,95,1],'US100':[18420,22,1],'US500':[5480,6,1],'XAGUSD':[29.4,.08,3],'DXY':[104.6,.06,3],'EURUSD':[1.0840,.0007,5],'ETHUSD':[3480,14,1],'USOIL':[78.2,.22,2]};
@@ -5326,7 +5326,7 @@ document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest
  fixAff();
  const css=document.createElement('style');css.textContent='#live36{display:flex;gap:12px;align-items:center;flex-wrap:wrap;font:11px/1.2 ui-monospace,Menlo,Consolas,monospace;padding:4px 12px;background:rgba(0,0,0,.35);border-bottom:1px solid rgba(255,255,255,.08);position:sticky;top:0;z-index:50;overflow-x:auto;white-space:nowrap}#live36 b{color:#f5d38a;font-weight:600}#live36 .dot{color:#34d399;animation:bl36 1.4s infinite}#live36 a{color:inherit;text-decoration:none;cursor:pointer}@keyframes bl36{50%{opacity:.25}}';document.head.appendChild(css);
  const T0=Date.now();let base={pts:0,stk:0,tok:0,tst:0,h:0,guest:null};
- const f=(n,d)=>Number(n||0).toLocaleString('en-US',{minimumFractionDigits:d,maximumFractionDigits:d});
+ const f=(()=>{const FM={};return(n,d)=>{const k=FM[d]||(FM[d]=new Intl.NumberFormat('en-US',{minimumFractionDigits:d,maximumFractionDigits:d}));return k.format(Number(n||0))}})();
  function read(){try{const p=S.points||{};base.pts=+p.bal||0;base.stk=+(p.staked||p.stk||0)||0}catch(e){}
   try{const m=(SITOK.state()||{}).me||{};base.tok=+m.tok||0;base.tst=+m.stk||0}catch(e){}}
  async function guest(){try{const r=await fetch('/api/x?a=comm');const j=await r.json();base.guest=j;base.h=(j.chain&&j.chain.height)||j.height||0}catch(e){}}
@@ -5378,7 +5378,7 @@ document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest
 'use strict';
 const SI=window.SI2||{},VW=window.VIEWS||VIEWS,xapi=SI.xapi;
 window.__strip38=1;
-const f=(n,d)=>Number(n||0).toLocaleString('en-US',{minimumFractionDigits:d,maximumFractionDigits:d});
+const f=(()=>{const FM={};return(n,d)=>{const k=FM[d]||(FM[d]=new Intl.NumberFormat('en-US',{minimumFractionDigits:d,maximumFractionDigits:d}));return k.format(Number(n||0))}})();
 const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const say=t=>{try{toast(t)}catch(e){}};
 const persist=()=>{try{localStorage.setItem('si_pts_v2',JSON.stringify(SIPTS()))}catch(e){}};
@@ -5625,7 +5625,7 @@ const th=EXT.theme;EXT.theme=function(){th&&th.apply(this,arguments);try{localSt
 const SI=window.SI2||{},VW=window.VIEWS||VIEWS,xapi=SI.xapi,FEED=window.__FEED38||{comm:null,pulse:null,ev:[]},SIU=window.SIU;
 window.__off38=1;
 const MS=864e5;
-const f=(n,d)=>Number(n||0).toLocaleString('en-US',{minimumFractionDigits:d,maximumFractionDigits:d});
+const f=(()=>{const FM={};return(n,d)=>{const k=FM[d]||(FM[d]=new Intl.NumberFormat('en-US',{minimumFractionDigits:d,maximumFractionDigits:d}));return k.format(Number(n||0))}})();
 const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const say=t=>{try{toast(t)}catch(e){}};
 const hms=ms=>{const s=Math.max(0,Math.ceil(ms/1000));return String(Math.floor(s/3600)).padStart(2,'0')+':'+String(Math.floor(s/60)%60).padStart(2,'0')+':'+String(s%60).padStart(2,'0')};
@@ -6305,7 +6305,7 @@ document.head.appendChild(css);
 /* ---------- ticker: scrolls on every screen, keeps position when text updates ---------- */
 let tx=null,tl=0,tc=null,hov=false;
 document.addEventListener('mouseover',e=>{hov=!!(e.target.closest&&e.target.closest('#live40 .tk'))});
-(function mq(t){requestAnimationFrame(mq);const el=document.getElementById('tk40');if(!el)return;const box=el.parentElement,w=el.scrollWidth,bw=box.clientWidth,dt=Math.min(.1,(t-tl)/1000);tl=t;if(el!==tc||tx===null){tc=el;tx=bw}if(document.hidden||hov)return;tx-=70*dt;if(tx<-w)tx=bw;el.style.transform='translateX('+tx+'px)'})(0);
+(function mq(t){requestAnimationFrame(mq);const el=document.getElementById('tk40');if(!el)return;const box=el.parentElement,C=mq.c||(mq.c={t:-1e9,el:null,w:0,bw:0});if(C.el!==el||t-C.t>1000){C.el=el;C.t=t;C.w=el.scrollWidth;C.bw=box.clientWidth}const w=C.w,bw=C.bw,dt=Math.min(.1,(t-tl)/1000);tl=t;if(el!==tc||tx===null){tc=el;tx=bw}if(document.hidden||hov)return;tx-=70*dt;if(tx<-w)tx=bw;el.style.transform='translateX('+tx+'px)'})(0);
 /* ---------- Headway in broker tables ---------- */
 function brokers(){document.querySelectorAll('table').forEach(t=>{const th=[...t.querySelectorAll('thead th')].map(x=>x.textContent.trim());if(th[0]!=='Broker')return;if(t.dataset.hw)return;const tb=t.querySelector('tbody');if(!tb)return;t.dataset.hw='1';
  if(!/Headway/.test(tb.textContent)){const r=document.createElement('tr');const n=th.length;const cells=['<td><b>Headway</b> <span class="pill gold">Recommended</span></td>'];for(let i=1;i<n-1;i++)cells.push('<td>'+(i===1?'-':'See Headway')+'</td>');cells.push('<td><a class="btn sm" href="'+HW+'" target="_blank" rel="noopener noreferrer sponsored">Open account</a></td>');r.innerHTML=cells.join('');tb.insertBefore(r,tb.firstChild)}})
