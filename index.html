@@ -3383,7 +3383,7 @@ const head=(t,s,r='')=>'<div class="row sb"><div><h1>'+t+'</h1><p class="muted" 
 const pill=(t,c='')=>'<span class="pill '+c+'">'+t+'</span>';
 const fld=(l,n,v='',t='text',x='')=>'<label>'+l+'<input name="'+n+'" type="'+t+'" value="'+String(v).replace(/"/g,'&quot;')+'" '+x+'></label>';
 /* ---------- skin (white and gold) ---------- */
-try{const s=localStorage.getItem('si_skin');if(s)document.documentElement.dataset.skin=s}catch(e){}
+try{const s=localStorage.getItem('si_skin');if(s===null)document.documentElement.dataset.skin='pro';else if(s)document.documentElement.dataset.skin=s}catch(e){document.documentElement.dataset.skin='pro'}
 Object.assign(EXT,{skin(){const r=document.documentElement,n=r.dataset.skin==='gold'?'':'gold';if(n)r.dataset.skin=n;else delete r.dataset.skin;try{localStorage.setItem('si_skin',n)}catch(e){}toast(n?'White and gold theme on':'Original theme on')}});
 /* ---------- calm terminal engine: no spinning, slow unpredictable drift and smoke ---------- */
 const STY=['smoke','drift','ribbons','chart','tide','smoke'];
@@ -5574,7 +5574,7 @@ const SK=window.__SK=[
 ['royal2','Royal Teal Gold','Deep teal with gold accents.',['#EAF6F5','#FFFFFF','#D3EBE8','#06292B','#46787A','#B8DAD6','#0F766E','#FFFFFF','#B8860B','#0E7490'],['#031516','#082325','#0F3437','#DDF6F3','#82BDBA','#155355','#2DD4BF','#02231F','#EAB308','#22D3EE']],
 
 ['obsidian','Obsidian Gold','Black glass with polished gold. Luxury.',['#F5F1E6', '#FFFFFF', '#EBE3CC', '#14110A', '#6B5F40', '#DCD0AE', '#B8892B', '#FFFFFF', '#8A6A1F', '#E5B84B'],['#050505', '#0E0D0A', '#17150F', '#F4EBD2', '#A89A74', '#2C2616', '#E8B93F', '#1A1200', '#F5D27A', '#FFD76A']],
-['platinum','Platinum','Cool silver and white with a gold touch.',['#F4F6F8', '#FFFFFF', '#E6EAEE', '#12161B', '#5E6A76', '#D5DBE1', '#475569', '#FFFFFF', '#8A7440', '#94A3B8'],['#0A0C0F', '#12161B', '#1B2128', '#EEF2F6', '#9AA6B3', '#2A323B', '#CBD5E1', '#0B0E12', '#E5D9A8', '#E2E8F0']],
+['pro','Professional','Calm graphite and navy with one teal accent. No glow. Built for long sessions.',['#F3F5F8','#FFFFFF','#E9EDF2','#0F1B2D','#5B6778','#D9DFE7','#0B6E6A','#FFFFFF','#8A6D2F','#2563EB'],['#0A0E14','#111822','#182130','#E6EBF2','#8A97A8','#222C3A','#2DB5A5','#04201D','#C9A961','#5B9BD5']], ['platinum','Platinum','Cool silver and white with a gold touch.',['#F4F6F8', '#FFFFFF', '#E6EAEE', '#12161B', '#5E6A76', '#D5DBE1', '#475569', '#FFFFFF', '#8A7440', '#94A3B8'],['#0A0C0F', '#12161B', '#1B2128', '#EEF2F6', '#9AA6B3', '#2A323B', '#CBD5E1', '#0B0E12', '#E5D9A8', '#E2E8F0']],
 ['ruby','Ruby','Deep ruby red, bold and rich.',['#FBEFF1', '#FFFFFF', '#F5DADF', '#2A0A10', '#8A4A55', '#EBC3CB', '#B3123C', '#FFFFFF', '#A8741A', '#E11D48'],['#12040A', '#200812', '#310E1B', '#FFE9EE', '#D39AA8', '#561B2F', '#F43F5E', '#2B0610', '#F5C16C', '#FB7185']],
 ['sapphire','Sapphire','Rich blue with bright highlights.',['#EDF3FF', '#FFFFFF', '#DCE8FF', '#0A1A3D', '#4C6393', '#C3D5F7', '#1D4ED8', '#FFFFFF', '#A8741A', '#3B82F6'],['#040A1C', '#0A1530', '#112145', '#E6EEFF', '#97ABD6', '#1D3366', '#60A5FA', '#06143A', '#F5C16C', '#93C5FD']],
 ['jade','Jade','Deep green stone with soft gold.',['#EAF7F0', '#FFFFFF', '#D4EFE0', '#06281A', '#44745B', '#B6E0C9', '#047857', '#FFFFFF', '#A8741A', '#10B981'],['#03120B', '#08211A', '#0F3326', '#DDF8EA', '#86C4A4', '#17503A', '#34D399', '#022417', '#E5C46B', '#6EE7B7']],
@@ -9370,4 +9370,23 @@ var V=window.VIEWS||VIEWS;Object.keys(FAM).forEach(function(f){V[f]=function(){s
 document.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('[data-t123]');if(b){S.tab=b.getAttribute('data-t123');render()}});
 try{['client','admin'].forEach(function(x){var g=NAV[x].find(function(y){return y[0]==='Home'})||NAV[x][0];if(!g)return;var ix=g[1].findIndex(function(y){return y[0]==='allsig'});if(ix<0)ix=g[1].findIndex(function(y){return y[0]==='aisig'});[['sentsig','Sentiment signals'],['instsig','Institutional signals'],['fedsig','Fed signals']].forEach(function(p,i){if(!g[1].some(function(y){return y[0]===p[0]}))g[1].splice((ix>=0?ix+1:g[1].length)+i,0,p)})})}catch(z){}
 }catch(x){console.error('r123',x)}})();</script>
+<style id="pro124">
+/* r124 Professional look: calm, no glow, one accent, sans-serif headings */
+:root[data-skin="pro"] *{text-shadow:none!important}
+:root[data-skin="pro"] body,:root[data-skin="pro"] button,:root[data-skin="pro"] input,:root[data-skin="pro"] select,:root[data-skin="pro"] textarea{font-family:Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",Arial,sans-serif}
+:root[data-skin="pro"] h1,:root[data-skin="pro"] h2,:root[data-skin="pro"] h3,:root[data-skin="pro"] h4,:root[data-skin="pro"] .brandname,:root[data-skin="pro"] .btn,:root[data-skin="pro"] .tag,:root[data-skin="pro"] .tabs button,:root[data-skin="pro"] nav button{font-family:Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",Arial,sans-serif!important;letter-spacing:0!important;text-transform:none}
+:root[data-skin="pro"] h1{font-weight:700;letter-spacing:-.01em!important}
+:root[data-skin="pro"] .panel,:root[data-skin="pro"] .card,:root[data-skin="pro"] .sg,:root[data-skin="pro"] section{box-shadow:none!important}
+:root[data-skin="pro"] .panel,:root[data-skin="pro"] .card{border-color:var(--line)!important;border-radius:12px}
+:root[data-skin="pro"] [class*="glow"],:root[data-skin="pro"] .glow{box-shadow:none!important;filter:none!important}
+:root[data-skin="pro"] #live40,:root[data-skin="pro"] .live,:root[data-skin="pro"] .terminal{box-shadow:none!important;background-image:none!important;border-color:var(--line)!important}
+:root[data-skin="pro"] .btn.pri,:root[data-skin="pro"] .mark{background-image:none!important;background:var(--accent)!important;color:var(--accent-ink)!important;box-shadow:none!important}
+:root[data-skin="pro"] #live40{background:var(--surface)!important;border:1px solid var(--line)!important;border-radius:12px;color:var(--ink)!important}
+:root[data-skin="pro"] #live40 button,:root[data-skin="pro"] #live40 .chip,:root[data-skin="pro"] #live40 a{background:transparent!important;border:1px solid var(--line)!important;color:var(--ink)!important;font-family:Inter,system-ui,sans-serif!important;box-shadow:none!important}
+:root[data-skin="pro"] #live40 *{text-shadow:none!important}
+:root[data-skin="pro"] #qn120 button{background:linear-gradient(var(--surface),var(--surface)) padding-box,linear-gradient(135deg,var(--accent),var(--accent2)) border-box!important;box-shadow:none!important}
+:root[data-skin="pro"] #qn120 svg{color:var(--accent)}
+:root[data-skin="pro"] ::selection{background:var(--accent);color:var(--accent-ink)}
+:root[data-skin="pro"] *{scrollbar-color:var(--line) transparent}
+</style>
 </body></html>
