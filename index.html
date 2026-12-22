@@ -9518,7 +9518,7 @@ document.addEventListener('input',function(ev){var t=ev.target;if(!t)return;if(t
 <script>(function(){try{
 /* r127 menu strip: Home line, then a sideways-scrolling row of all Home pages; slides by itself after 3 seconds of no touch */
 var st=document.createElement('style');st.textContent='#mn127{margin:6px 0 10px}#mn127 .hl{font-weight:800;font-size:13px;letter-spacing:.04em;text-transform:uppercase;opacity:.75;margin:0 0 4px}#mn127 .rw{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;padding:2px 0 4px;-webkit-overflow-scrolling:touch}#mn127 .rw::-webkit-scrollbar{display:none}#mn127 button{flex:0 0 auto;border:1px solid var(--line,#8886);background:transparent;color:inherit;border-radius:999px;padding:8px 14px;font:inherit;font-size:13px;white-space:nowrap;cursor:pointer}#mn127 button.on{background:var(--accent,#0b6e6a);color:var(--accent-ink,#fff);border-color:transparent}';document.head.appendChild(st);
-var idle=Date.now(),dir=1,raf=0,PR=['overview','aisig','tech','fundai','board','scalpsig','intrasig','swingsig','allsig','rescenter','sentsig','instsig','fedsig','kb'];
+var idle=Date.now(),dir=1,raf=0,PR=['overview','aisig','tech','fundai','board','scalpsig','intrasig','swingsig','allsig','rescenter','lboard','sentsig','instsig','fedsig','kb'];
 function items(){var g=(NAV.client.find(function(y){return y[0]==='Home'})||NAV.client[0])[1],a=[];PR.forEach(function(k){var t=g.find(function(y){return y[0]===k});if(t)a.push(t)});g.forEach(function(t){if(PR.indexOf(t[0])<0)a.push(t)});return a}
 function strip(){var g=items();return'<div id="mn127"><div class="hl">Home</div><div class="rw">'+g.map(function(t){return'<button type="button" data-t127="'+t[0]+'" class="'+(S.tab===t[0]?'on':'')+'">'+t[1]+'</button>'}).join('')+'</div></div>'}
 function loop(){var r=document.querySelector('#mn127 .rw');if(r&&Date.now()-idle>3000&&r.scrollWidth>r.clientWidth+4){r.scrollLeft+=dir*.6;if(r.scrollLeft+r.clientWidth>=r.scrollWidth-1)dir=-1;else if(r.scrollLeft<=0)dir=1}raf=requestAnimationFrame(loop)}
@@ -9610,7 +9610,7 @@ var V=window.VIEWS||VIEWS;V.bots=function(){setTimeout(function(){load()},30);re
 document.addEventListener('click',function(e){var g=e.target.closest&&e.target.closest('[data-g129]');if(g){S.tab=g.getAttribute('data-g129');render();window.scrollTo(0,0);return}var b=e.target.closest&&e.target.closest('[data-b129]');if(b){Z.bt=b.getAttribute('data-b129');render();return}var f=e.target.closest&&e.target.closest('[data-f129]');if(f){Z.f=f.getAttribute('data-f129');render()}});
 setInterval(function(){if(typeof S!=='undefined'&&(S.tab==='bots'||S.tab==='jrnl'))load(true)},60000);
 try{['client','admin'].forEach(function(x){var g=NAV[x].find(function(y){return y[0]==='Home'})||NAV[x][0];if(!g)return;var has=function(i){return g[1].some(function(y){return y[0]===i})},ix=g[1].findIndex(function(y){return y[0]==='rescenter'});ix=ix>=0?ix+1:g[1].length;[['bots','Trading robots (paper)'],['jrnl','Journal · all activity']].forEach(function(p){if(!has(p[0])){g[1].splice(ix,0,p);ix++}})})}catch(z){}
-window.__bots129=function(){return{run:run,BOTS:BOTS,Z:Z}};
+window.__bots129=function(){return{run:run,BOTS:BOTS,Z:Z,calls:calls,rr:rr}};
 }catch(x){console.error('r129',x)}})();</script>
 
 <script>(function(){try{
@@ -9745,5 +9745,43 @@ setTimeout(ensure,300);setInterval(ensure,1500);setInterval(function(){document.
 setInterval(function(){if(document.getElementById('hm132'))load()},30000);
 window.__home132=function(){return{Z:Z,nextSig:nextSig}};
 }catch(x){console.error('r132',x)}})();</script>
+
+
+<script>(function(){try{
+/* r133 Strategy and signal leaderboard: ratings, win rates, TP1-TP4 hit rates, profit, best signals */
+var G='#1F9D6B',R='#E5484D',A='#d9a441',Z={sort:'net',view:'strat',at:0,busy:0};
+function esc(x){return String(x==null?'':x).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
+function jget(q){return fetch('/api/x?a='+q,{credentials:'same-origin'}).then(function(r){return r.ok?r.json():null}).catch(function(){return null})}
+function B(){return window.__bots129&&window.__bots129()}
+function load(f){var b=B();if(!b||Z.busy||(!f&&Date.now()-Z.at<6e4))return;Z.busy=1;Promise.all([jget('board28'),jget('sigjournal'),jget('sigpub'),jget('tbsignals')]).then(function(a){var z=b.Z;if(a[0])z.B=a[0];if(a[1])z.J=a[1];if(a[2])z.P=a[2];if(a[3])z.T=a[3];Z.busy=0;Z.at=Date.now();if(S.tab==='lboard')render()}).catch(function(){Z.busy=0})}
+function done(c){return c.status==='win'||c.status==='loss'||c.status==='closed'}
+function stats(L,b){var o={n:L.length,cl:0,won:0,lost:0,run:0,net:0,gw:0,gl:0,tp:[0,0,0,0],open:0,best:null,st:0,bs:0,opened:0};L.sort(function(x,y){return(x.ct||x.t)-(y.ct||y.t)}).forEach(function(c){var h=(c.plan&&c.plan.hits)||0,r=b.rr(c),d=done(c);if(c.status==='waiting')return;o.opened++;for(var i=0;i<4;i++)if(h>i)o.tp[i]++;var w=h>0||(c.src==='Time based'&&c.status==='win')||(r!=null&&d&&r>0);if(c.status==='running')o.run++;if(d){o.cl++;if(w){o.won++;o.st++;if(o.st>o.bs)o.bs=o.st}else{o.lost++;o.st=0}}if(r!=null){if(d){o.net+=r;if(r>0)o.gw+=r;else o.gl-=r}else o.open+=r;if(!o.best||r>o.best.r)o.best={r:r,c:c}}});
+ o.wr=o.cl?Math.round(100*o.won/o.cl):null;o.pf=o.gl>0?o.gw/o.gl:(o.gw>0?9.99:null);o.avg=o.cl?o.net/o.cl:null;o.tpr=o.tp.map(function(v){return o.opened?Math.round(100*v/o.opened):0});
+ var wr=o.wr==null?0:o.wr/100,pf=o.pf==null?0:Math.min(o.pf,3)/3,t1=o.tpr[0]/100,sm=Math.min(o.cl,10)/10;o.rate=Math.round(((wr*.4+pf*.3+t1*.3)*5*(.5+.5*sm))*10)/10;return o}
+function stars(v){var n=Math.round(v),s='';for(var i=0;i<5;i++)s+=i<n?'★':'☆';return'<span style="color:'+A+';letter-spacing:1px">'+s+'</span> <small>'+v.toFixed(1)+'</small>'}
+function sg(n,d){return(n>=0?'+':'')+Number(n).toFixed(d==null?2:d)}
+var WHY={'Time based':'The time based agents fade the move made inside a one-hour New York window back to the window open (a liquidity run and return), risking half the distance for a 1:2 reward.','Scalping':'The scalping agents read M15 structure, momentum and liquidity sweeps and take short, tight targets.','Intraday':'The intraday agents use H1 trend, premium and discount zones and session timing, holding for hours.','Swing':'The swing automated trading agents use H4 to monthly trend, higher time frame order blocks and fundamentals, holding for days to weeks.','Team published':'Team calls are published by the desk after a manual review of the AI analysis.'};
+function rows(b){var C=b.calls(),by={},mk={};C.forEach(function(c){(by[c.src]=by[c.src]||[]).push(c);(mk[c.pair]=mk[c.pair]||[]).push(c)});var S1=Object.keys(by).map(function(k){var s=stats(by[k],b);s.k=k;return s}),S2=Object.keys(mk).map(function(k){var s=stats(mk[k],b);s.k=k;return s});return{C:C,S1:S1,S2:S2,all:stats(C.slice(),b)}}
+function srt(L){var k=Z.sort,f={net:function(x){return x.net},wr:function(x){return x.wr==null?-1:x.wr},tp1:function(x){return x.tpr[0]},rate:function(x){return x.rate},won:function(x){return x.won}}[k];return L.slice().sort(function(a,b){return f(b)-f(a)})}
+function bar(v,col){return'<div class="b133"><i style="width:'+Math.max(2,v)+'%;background:'+col+'"></i></div>'}
+function tr(x,i,tag){var med=['🥇','🥈','🥉'][i]||(i+1);return'<tr><td>'+med+'</td><td><b>'+esc(x.k)+'</b>'+(tag?'<br><small>'+esc(WHY[x.k]?'':'')+'</small>':'')+'</td><td>'+stars(x.rate)+'</td><td>'+x.cl+'/'+x.n+'</td><td style="color:'+(x.wr>=50?G:R)+'">'+(x.wr==null?'-':x.wr+'%')+'</td><td>'+x.tpr[0]+'%</td><td>'+x.tpr[1]+'%</td><td>'+x.tpr[2]+'%</td><td>'+x.tpr[3]+'%</td><td style="color:'+(x.net>=0?G:R)+'">'+sg(x.net)+'R</td><td>'+(x.pf==null?'-':x.pf.toFixed(2))+'</td><td>'+x.bs+'</td></tr>'}
+function page(){var b=B();if(!b)return'<div class="x7 a122"><h1>Leaderboard</h1><div class="nt">Loading...</div></div>';var z=b.Z;if(!z.B&&!z.T&&!z.J)return'<div class="x7 a122"><h1>Leaderboard</h1><div class="nt">Loading the results...</div></div>';
+ var d=rows(b),L=Z.view==='strat'?d.S1:d.S2,top=srt(L),best=d.C.map(function(c){return{c:c,r:b.rr(c)}}).filter(function(x){return x.r!=null&&x.r>0&&done(x.c)}).sort(function(x,y){return y.r-x.r}).slice(0,10),a=d.all;
+ var th=function(k,t){return'<th data-s133="'+k+'" style="cursor:pointer">'+t+(Z.sort===k?' ▼':'')+'</th>'};
+ return'<div class="x7 a122 b133w"><h1>Strategy leaderboard</h1><div class="nt">Every strategy and market ranked on the same measures, from the same signals. The star rating blends win rate (40%), profit factor (30%) and TP1 hit rate (30%) and is held back until a strategy has about 10 closed calls. Results are paper results from delayed data, they describe the past and are not a promise.</div>'
+ +'<div class="kt"><div><b>'+a.n+'</b><small>Signals</small></div><div><b>'+a.cl+'</b><small>Closed</small></div><div><b style="color:'+G+'">'+a.won+'</b><small>Won (TP hit)</small></div><div><b>'+(a.wr==null?'-':a.wr+'%')+'</b><small>Win rate</small></div><div><b style="color:'+(a.net>=0?G:R)+'">'+sg(a.net)+'R</b><small>Net result</small></div><div><b>'+(a.pf==null?'-':a.pf.toFixed(2))+'</b><small>Profit factor</small></div></div>'
+ +'<div class="tb"><button type="button" data-v133="strat" class="'+(Z.view==='strat'?'on':'')+'">By strategy</button><button type="button" data-v133="mkt" class="'+(Z.view==='mkt'?'on':'')+'">By market</button></div>'
+ +'<div style="overflow-x:auto"><table><tr><th>#</th><th>'+(Z.view==='strat'?'Strategy':'Market')+'</th>'+th('rate','Rating')+'<th>Closed</th>'+th('wr','Win rate')+th('tp1','TP1')+'<th>TP2</th><th>TP3</th><th>TP4</th>'+th('net','Net')+'<th>PF</th><th>Streak</th></tr>'+(top.length?top.map(function(x,i){return tr(x,i)}).join(''):'<tr><td colspan="12">No closed calls yet.</td></tr>')+'</table></div>'
+ +(Z.view==='strat'?'<h3>How each strategy thinks</h3>'+top.map(function(x){return'<div class="nt"><b>'+esc(x.k)+':</b> '+esc(WHY[x.k]||'')+'</div>'}).join(''):'')
+ +'<h3>Target hit rates</h3>'+top.slice(0,8).map(function(x){return'<div class="nt"><b>'+esc(x.k)+'</b></div>'+['TP1','TP2','TP3','TP4'].map(function(t,i){return'<div class="r133"><span>'+t+'</span>'+bar(x.tpr[i],G)+'<span>'+x.tpr[i]+'%</span></div>'}).join('')}).join('')
+ +'<h3>Most winning signals</h3>'+(best.length?best.map(function(x,i){var c=x.c;return'<div class="jl"><b>'+(i+1)+'.</b> <span class="'+(c.dir==='buy'?'db':'ds')+'">'+(c.dir==='buy'?'▲ BUY':'▼ SELL')+'</span> <b>'+esc(c.pair)+'</b> · '+esc(c.src)+' '+esc(c.tf)+' · <b style="color:'+G+'">'+sg(x.r)+'R</b> · CLOSED IN PROFIT'+(c.plan&&c.plan.hits?' (TP'+c.plan.hits+' HIT)':'')+' · WON</div>'}).join(''):'<div class="nt">No winning closed signal yet.</div>')
+ +'<p><button class="btn" data-g133="rescenter">Results center</button> <button class="btn ghost" data-g133="bots">Trading robots</button> <button class="btn ghost" data-g133="jrnl">Journal</button></p></div>'}
+var st=document.createElement('style');st.textContent='.x7.b133w~.ill97,.b133w .ill97,.ill97:has(+.b133w){display:none}.b133w .b133{flex:1;height:8px;border-radius:4px;background:#8a8f9833;overflow:hidden}.b133w .b133 i{display:block;height:100%}.b133w .r133{display:flex;gap:8px;align-items:center;font-size:12px}.b133w .r133 span{width:34px}';document.head.appendChild(st);
+var V=window.VIEWS||VIEWS;V.lboard=function(){setTimeout(function(){load()},30);return page()};
+document.addEventListener('click',function(e){var t=e.target,g=t.closest&&t.closest('[data-g133]');if(g){S.tab=g.getAttribute('data-g133');render();window.scrollTo(0,0);return}var s=t.closest&&t.closest('[data-s133]');if(s){Z.sort=s.getAttribute('data-s133');render();return}var v=t.closest&&t.closest('[data-v133]');if(v){Z.view=v.getAttribute('data-v133');render()}});
+setInterval(function(){if(typeof S!=='undefined'&&S.tab==='lboard')load(true)},60000);
+try{['client','admin'].forEach(function(x){var g=NAV[x].find(function(y){return y[0]==='Home'})||NAV[x][0];if(!g)return;if(g[1].some(function(y){return y[0]==='lboard'}))return;var ix=g[1].findIndex(function(y){return y[0]==='rescenter'});ix=ix>=0?ix+1:g[1].length;g[1].splice(ix,0,['lboard','Strategy leaderboard'])})}catch(z){}
+window.__lb133=function(){return{Z:Z,rows:rows,stats:stats}};
+}catch(x){console.error('r133',x)}})();</script>
 
 </body></html>
