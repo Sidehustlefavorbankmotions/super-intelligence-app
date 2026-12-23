@@ -10408,7 +10408,7 @@ async function scan(){
    rows.forEach(function(r){
     if(r.dir==='buy'||r.dir==='sell'){
      const exists=ST.shared.some(function(g){return g.id==='s28-'+r.id+'-'+ST.sym+'-'+ST.tf+'-'+barTime});
-     if(!exists)r.signal=createSignal(r,raw,barTime);
+     if(!exists)r.signal=createSignal(r,Object.assign({},raw,{a:bars}),barTime);
      else r.published=true;
     }
    });
@@ -10477,7 +10477,7 @@ if(!window.__s28Timer){
   }
  },60000);
 }
-setTimeout(function(){if(document.getElementById('s28root')){loadShared(false);scan()}},100);
+setTimeout(function(){if(document.getElementById('s28root')){loadShared(false).then(function(){scan()})}},100);
 window.SI28={strategies:STRATS,scan:scan,state:ST};
 })();
 </script>
