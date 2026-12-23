@@ -9843,4 +9843,42 @@ var r4=render;render=function(){var pg=!S.role&&S.page==='land-faq'?'land-faq':n
 try{['client','admin'].forEach(function(x){var g=NAV[x].find(function(y){return y[0]==='Account'})||NAV[x][NAV[x].length-1];if(g&&!g[1].some(function(y){return y[0]==='faq'}))g[1].push(['faq','FAQ and how to use'])})}catch(z){}
 }catch(x){console.error('r134',x)}})();</script>
 
+<script>(function(){try{
+/* r135 MT5 connect and robot plug: account, risk acknowledgement, robot plug with caps, link status, admin switch */
+var Z={d:null,busy:0,msg:'',at:0};
+function esc(x){return String(x==null?'':x).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
+function post(a,b){return fetch('/api/x?a='+a,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(b||{}),credentials:'same-origin'}).then(function(r){return r.json().catch(function(){return{}}).then(function(j){if(!r.ok)throw new Error(j.error||'Request failed');return j})})}
+function get(a){return fetch('/api/x?a='+a,{credentials:'same-origin'}).then(function(r){return r.ok?r.json():null}).catch(function(){return null})}
+function load(f){if(!S.role||Z.busy||(!f&&Date.now()-Z.at<3000))return;Z.busy=1;Z.at=Date.now();Promise.all([get('mt5conn'),get('mt5')]).then(function(a){Z.d=a[0];Z.raw=(a[1]&&a[1].accts)||[];Z.busy=0;if(S.tab==='mtlink')render()})}
+function light(a){var c=a.status==='plugged'?(a.link==='connected'?'#1F9D6B':'#d9a441'):'#8a8f98';return'<i class="pl135" style="background:'+c+'"></i>'}
+var NM={'awaiting-service':'Waiting for the connection service','ready':'Ready to link','linking':'Linking','connected':'Connected'};
+function card(a){var d=Z.d,rb=(d.robots||[]),h='<div class="c135"><div class="r135">'+light(a)+'<b>'+esc(a.label||('Account '+a.login))+'</b><span>'+esc(a.login)+' · '+esc(a.server)+'</span><em>'+esc(NM[a.link]||a.link)+'</em></div>';
+ if(!a.ack)h+='<div class="k135"><b>Risk statement</b><p>Automated trading can lose money quickly. Results are not guaranteed. I understand the robot opens and closes trades on my account without asking me, I start on a demo account, and I can unplug it at any time. I am responsible for my own account.</p><button class="btn" data-a135="ack" data-id="'+esc(a.id)+'">I understand, continue</button></div>';
+ else if(a.status!=='plugged'){h+='<div class="k135"><b>Plug a robot</b><label>Robot<select id="rb135">'+rb.map(function(x){return'<option>'+esc(x)+'</option>'}).join('')+'</select></label><div class="g135"><label>Risk per trade %<input id="rk135" type="number" step="0.1" min="0.1" max="0.5" value="0.5"></label><label>Daily loss stop %<input id="dl135" type="number" step="0.5" min="0.5" max="2" value="2"></label><label>Breaker %<input id="br135" type="number" step="1" min="2" max="10" value="10"></label></div><label>Mode<select id="md135"><option value="demo">Demo account first (recommended)</option>'+(d.exec?'<option value="real">Real account</option>':'')+'</select></label><button class="btn" data-a135="plug" data-id="'+esc(a.id)+'">Plug robot in</button></div>'}
+ else h+='<div class="k135"><b>Robot plugged: '+esc(a.robot)+'</b><p>Mode '+esc(a.mode)+'. Risk '+a.risk+'% a trade, daily stop '+a.daily+'%, breaker '+a.breaker+'%.</p><button class="btn sm" data-a135="unplug" data-id="'+esc(a.id)+'">Unplug</button></div>';
+ return h+'</div>'}
+function page(){var d=Z.d;if(!S.role)return'<div class="x7 mt135"><h1>Connect MT5</h1><div class="nt">Sign in to connect your account.</div></div>';
+ if(!d)return'<div class="x7 mt135"><h1>Connect MT5</h1><div class="nt">Loading</div></div>';
+ var h='<div class="x7 mt135"><h1>Connect MT5 and plug a robot</h1><div class="nt">Super Intelligence is independent data analysis, research and education. Automated trading is optional and carries risk. We never ask for your trading password: you give the account number, the broker server and the read-only investor password to the connection service.</div>';
+ h+='<div class="st135"><span>'+(d.paid?'Subscription active':'Locked until your payment is confirmed')+'</span><span>Auto-execution '+(d.exec?'ON':'OFF')+(d.kill?' (kill switch)':'')+'</span><span>Connection service '+(d.live?'online':'not yet connected')+'</span></div>';
+ if(!d.paid)h+='<div class="k135"><b>Pick a robot plan</b><p>After the payment page confirms, this page unlocks by itself.</p><button class="btn" data-act="go" data-v="plans">See plans</button></div>';
+ else{h+=(d.accts||[]).map(card).join('')||'<div class="nt">No account yet. Add one below.</div>';
+  h+='<div class="k135"><b>Add an MT5 account</b><div class="g135"><label>Login<input id="lg135" inputmode="numeric"></label><label>Broker server<input id="sv135" placeholder="Broker-Server"></label><label>Name<input id="lb135" placeholder="My account"></label></div><button class="btn" data-a135="add">Save account</button></div>'}
+ if(S.role==='admin')h+='<div class="k135"><b>Admin controls</b><button class="btn sm" data-a135="exec">'+(d.exec?'Switch auto-execution OFF':'Switch auto-execution ON')+'</button> <button class="btn sm" data-a135="kill">'+(d.kill?'Release kill switch':'KILL SWITCH: stop all robots')+'</button></div>';
+ if(Z.msg)h+='<div class="nt" style="color:#d9a441">'+esc(Z.msg)+'</div>';
+ return h+'<p class="nt">Not financial advice. No profit is promised. You can lose money.</p></div>'}
+var V=window.VIEWS||VIEWS;V.mtlink=function(){setTimeout(function(){load()},30);return page()};
+var st=document.createElement('style');st.textContent='.mt135 .k135,.mt135 .c135{border:1px solid #3a4452;background:#121821;color:#dfe6ee;border-radius:12px;padding:12px;margin:10px 0}.mt135 .r135{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.mt135 .r135 em{margin-left:auto;font-style:normal;font-size:12px;opacity:.8}.mt135 .pl135{width:12px;height:12px;border-radius:50%;display:inline-block}.mt135 .g135{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px;margin:8px 0}.mt135 label{display:block;font-size:12px;margin:6px 0}.mt135 input,.mt135 select{width:100%;padding:8px;border-radius:8px;border:1px solid #3a4452;background:#0b0f15;color:#dfe6ee}.mt135 .st135{display:flex;gap:8px;flex-wrap:wrap;font-size:12px;margin:8px 0}.mt135 .st135 span{border:1px solid #3a4452;border-radius:20px;padding:3px 10px}';document.head.appendChild(st);
+document.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('[data-a135]');if(!b)return;var a=b.getAttribute('data-a135'),id=b.getAttribute('data-id'),v=function(i){var x=document.getElementById(i);return x?x.value:''},p;
+ if(a==='ack')p=post('mt5conn',{id:id,op:'ack',ok:true});
+ else if(a==='plug')p=post('mt5conn',{id:id,op:'plug',robot:v('rb135'),risk:v('rk135'),daily:v('dl135'),breaker:v('br135'),mode:v('md135')});
+ else if(a==='unplug')p=post('mt5conn',{id:id,op:'unplug'});
+ else if(a==='add')p=post('mt5',{acct:{login:v('lg135'),server:v('sv135'),label:v('lb135')}});
+ else if(a==='exec')p=post('mt5kill',{exec:!(Z.d&&Z.d.exec)});
+ else if(a==='kill')p=post('mt5kill',{kill:!(Z.d&&Z.d.kill)});
+ if(p)p.then(function(){Z.msg='';load(true)}).catch(function(x){Z.msg=x.message;render()})});
+try{['client','admin'].forEach(function(x){var g=NAV[x].find(function(y){return y[1].some&&y[1].some(function(z){return z[0]==='mt5'})})||NAV[x][0];if(!g[1].some(function(y){return y[0]==='mtlink'}))g[1].unshift(['mtlink','Connect MT5 and robot'])})}catch(z){}
+window.__mt135=function(){return{Z:Z,page:page}};
+}catch(x){console.error('r135',x)}})();</script>
+
 </body></html>
