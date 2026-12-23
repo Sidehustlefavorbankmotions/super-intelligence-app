@@ -9916,4 +9916,17 @@ var r6=render;render=function(){r6.apply(this,arguments);ensure()};setTimeout(en
 window.__best137=function(){return{D:D}};
 }catch(x){console.error('r137',x)}})();</script>
 
+<script>(function(){try{
+/* r138 Best open trades in profit, top of guest Home and member Home. Levels are never sent for open trades. */
+var D=null,at=0;
+function esc(x){return String(x==null?'':x).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
+function load(){if(Date.now()-at<30000)return;at=Date.now();fetch('/api/x?a=homefeed').then(function(r){return r.ok?r.json():null}).then(function(j){if(j){D=j.openBest||[];var o=document.getElementById('open138');if(o)o.replaceWith(mk())}}).catch(function(){})}
+function mk(){var s=document.createElement('section');s.id='open138';var L=(D||[]).slice(0,3);
+ s.innerHTML='<h3>Best open trades in profit right now</h3>'+(L.length?'<div class="g138">'+L.map(function(x){var buy=x.dir==='buy';return'<div class="c138"><div><b>'+esc(x.pair)+'</b> <span style="color:'+(buy?'#1F9D6B':'#E5484D')+'">'+(buy?'▲ BUY':'▼ SELL')+'</span> <i class="live138"></i></div><small>'+esc(x.tag)+(x.score?' · score '+x.score:'')+'</small><div>'+(x.hits>0?'<b style="color:#1F9D6B">WON · TP'+x.hits+' HIT · RUNNING</b>':'<b style="color:#1F9D6B">IN PROFIT '+(x.pct>0?'+':'')+x.pct+'%</b>')+'</div><div class="bl138">Entry ●●●●●● · SL ●●●●●● · TP ●●●●●●</div></div>'}).join('')+'</div><p class="nt" style="margin:6px 0 0">'+(S.role?'Open the Signal board for the full levels.':'Levels are shown to members. Join free to follow the board.')+' Ranked by AI score, then profit. Delayed data, not financial advice.</p>':'<div class="nt">No open trade is in profit right now. They appear here as soon as one is.</div>');return s}
+function ensure(){try{var guest=!S.role&&S.page==='home',mem=S.role==='client'&&S.tab==='overview',o=document.getElementById('open138');if(!guest&&!mem){if(o)o.remove();return}var m=document.querySelector('#app main');if(!m)return;var ref=document.getElementById('best137');if(!(ref&&ref.parentElement===m))ref=document.getElementById('hm132');if(!(ref&&ref.parentElement===m))return;if(!o){m.insertBefore(mk(),ref);load()}else if(o.nextElementSibling!==ref)m.insertBefore(o,ref)}catch(x){}}
+var st=document.createElement('style');st.textContent='#open138{border:1px solid #1F9D6B;border-radius:16px;padding:12px;margin:10px 0}#open138 h3{margin:0 0 8px}#open138 .g138{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:8px}#open138 .c138{border:1px solid rgba(128,128,128,.35);border-radius:12px;padding:9px;font-size:13px}#open138 .bl138{margin-top:4px;opacity:.55;filter:blur(2px);user-select:none;font-size:12px}#open138 .live138{display:inline-block;width:9px;height:9px;border-radius:50%;background:#1F9D6B;animation:lv138 1s steps(1) infinite}@keyframes lv138{50%{opacity:.2}}';document.head.appendChild(st);
+var r7=render;render=function(){r7.apply(this,arguments);ensure()};setTimeout(ensure,500);setInterval(ensure,1500);
+window.__open138=function(){return{D:D}};
+}catch(x){console.error('r138',x)}})();</script>
+
 </body></html>
