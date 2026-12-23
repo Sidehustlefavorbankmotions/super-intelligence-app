@@ -9882,4 +9882,17 @@ try{['client','admin'].forEach(function(x){var g=NAV[x].find(function(y){return 
 window.__mt135=function(){return{Z:Z,page:page}};
 }catch(x){console.error('r135',x)}})();</script>
 
+<script>(function(){try{
+/* r136 guest hook block at the top of the guest Home page: proof first, live tally from the public feed */
+var T=null,at=0;
+function esc(x){return String(x==null?'':x).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
+function load(){if(Date.now()-at<60000)return;at=Date.now();fetch('/api/x?a=homefeed').then(function(r){return r.ok?r.json():null}).then(function(j){if(!j)return;var a=(j.results||[]).filter(function(o){return o.k==='All board calls'})[0];if(a){T={w:a.won||0,l:a.lost||0};var h=document.getElementById('hook136');if(h)h.replaceWith(mk())}}).catch(function(){})}
+function mk(){var d=document.createElement('section');d.id='hook136';var t=T&&(T.w+T.l)>0?'<div class="tl136">Tracked so far: <b>'+T.w+' won</b>, <b>'+T.l+' stopped</b> of '+(T.w+T.l)+' closed calls. Losses are shown too.</div>':'';
+d.innerHTML='<h2>See the proof before you pay</h2><p>AI engines publish every trade idea with an entry, four targets and a stop, then record the result in public. Watch it live, learn why each call was made, and join free.</p>'+t+'<p><button class="btn" data-act="hgo" data-v="signup">Join free</button> <button class="btn ghost" data-act="hgo" data-v="land-faq">How it works</button></p><div class="nt">Independent data analysis, research and education, AI powered. Paper and tracked results, not financial advice. No profit is promised.</div>';return d}
+function ensure(){try{var home=!S.role&&S.page==='home',o=document.getElementById('hook136');if(!home){if(o)o.remove();return}var m=document.querySelector('#app main');if(!m)return;var hm=document.getElementById('hm132'),ref=hm&&hm.parentElement===m?hm:m.firstElementChild;if(!o){m.insertBefore(mk(),ref);load()}else if(o.nextElementSibling!==ref&&ref!==o)m.insertBefore(o,ref)}catch(x){}}
+var st=document.createElement('style');st.textContent='#hook136{border:1px solid #1F9D6B;border-radius:16px;padding:14px;margin:10px 0;background:linear-gradient(135deg,rgba(31,157,107,.14),rgba(217,164,65,.08))}#hook136 h2{margin:0 0 6px}#hook136 .tl136{margin:6px 0;font-size:13px}';document.head.appendChild(st);
+var r5=render;render=function(){r5.apply(this,arguments);ensure()};setTimeout(ensure,300);setInterval(ensure,1500);
+window.__hook136=function(){return{T:T}};
+}catch(x){console.error('r136',x)}})();</script>
+
 </body></html>
