@@ -103,7 +103,7 @@ async function reserveCoupon(env, code, now) {
 
 let __nsub = { t: 0, n: 0 };
 /* Free KV plan: without a session only these public actions are answered, and reads are served from a per-instance cache for 30 minutes. Everything else gets 401 before any KV read, write or list. */
-const __pc = (globalThis.__pcx = {}), PUBC = { fundhist: 1, jse: 1, fundsig: 1, pushkey: 1, pushmsg: 1, points_pub: 1, comm: 1, pulse: 1, stats: 1, qa: 1, tok: 1, blog: 1, ann: 1, hpquote: 1, newsx: 1, layout: 1, mktnews: 1, sigpub: 1, sigjournal: 1, sigquote: 1, liqstat: 1, seo: 1, yt: 1, ytvids: 1, traffic: 1, supply: 1, agents: 1, agevents: 1, flags: 1, perfpub: 1, homefeed: 1 };
+const __pc = (globalThis.__pcx = {}), PUBC = { fundhist: 1, jse: 1, fundsig: 1, pushkey: 1, pushmsg: 1, points_pub: 1, comm: 1, pulse: 1, stats: 1, qa: 1, tok: 1, blog: 1, ann: 1, hpquote: 1, newsx: 1, layout: 1, mktnews: 1, sigpub: 1, sigjournal: 1, sigquote: 1, liqstat: 1, seo: 1, yt: 1, ytvids: 1, traffic: 1, supply: 1, agents: 1, agevents: 1, flags: 1, perfpub: 1, homefeed: 1, s28: 1 };
 const SIGPUB_RETIRED = ['xau-111226', 'ndx-111226'];
 const SIGPUB_SEED = [{ id: 'btc-061226', pair: 'BTCUSD', name: 'Bitcoin', dir: 'buy', entry: 44299.83, sl: 40300, tp: 44999.30, tp2: 45600.29, tp3: 46834.79, tp4: 48185.35, lt: [50561.91, 53264.79, 56604.34, 60551.47], ltHit: 0, tpsHit: 4, status: 'win', closePx: 48185.35, tier: 'free', date: 'Sunday, 6 December 2026', plugged: true, orderType: 'market', tf: 'H4', confidence: 0, risk: '', lot: 0, showLot: false, riskPct: 0, leverage: '', expiry: '', be: false, session: '', analysis: '', chart: '', note: 'Short-term targets TP1 to TP4 reached. Long-term targets remain open.', indicators: [] }
 , { id: 'xau-swing-111226', pair: 'XAUUSD', name: 'Gold', dir: 'buy', entry: 3697.47, entry2: 3700.79, orderType: 'market', sl: 3685.59, tp: 3732.40, tp2: 3760, tp3: 3790, tp4: 3820, lt: [3870, 3950, 4050, 4135], ltHit: 0, tpsHit: 0, status: 'running', closePx: 0, tier: 'members', date: 'Friday, 11 December 2026', plugged: true, tf: 'M15', confidence: 0, risk: 'medium', lot: 0, showLot: false, riskPct: 0, leverage: '', expiry: '', be: false, session: 'New York', analysis: 'Gold bounced from the 3,691 to 3,697 zone and is trading near 3,713, so the buy from 3,697.47 is running in profit. A second add-on entry was taken at 3,700.79. Short-term targets are the earlier highs 3,732, 3,760, 3,790 and 3,820. Long-term swing targets are 3,870, 3,950, 4,050 and the 100-day average near 4,135. The stop sits under the swing low at 3,685.59 and can move to break-even after TP1. AI-prepared analysis from public market data, not advice.', chart: '', note: 'Running in profit. Add-on entry 3,700.79.', indicators: [{ n: 'Price vs entry', v: 'above', s: 'bull' }, { n: 'M15 structure', v: 'higher low', s: 'bull' }, { n: 'Fed', v: 'hawkish', s: 'bear' }] },
@@ -143,7 +143,7 @@ async function run(a, c) {
     const k = String((c.query && c.query.k) || (c.body && c.body.k) || 'pub'), post0 = c.method === 'POST';
     if (a === 'gmine' || a === 'donate' || a === 'lead' || a === 'pushsub' || a === 'pushunsub' || ((a === 'stats' || a === 'traffic') && post0)) return run0(a, c);
     if (!PUBC[a] || (post0 && a !== 'tok') || (a === 'tok' && k !== 'pub' && k !== 'chain')) return [401, { error: 'Please sign in' }];
-    const key = a + '|' + k + (a === 'newsx' || a === 'sigquote' || a === 'fundhist' ? '|' + String((c.query && (c.query.t || c.query.p || c.query.q || c.query.cat)) || '') : ''), h = __pc[key]; if (h && Date.now() - h.t < (a === 'liqstat' ? 15e3 : a === 'yt' || a === 'seo' || a === 'agevents' || a === 'agents' || a === 'stats' || a === 'flags' || a === 'supply' || a === 'layout' || a === 'mktnews' || a === 'fundsig' || a === 'jse' || a === 'fundhist' || a === 'sigpub' || a === 'sigjournal' || a === 'sigquote' || a === 'liqstat' || a === 'traffic' ? 6e4 : 1.8e6)) return h.v;
+    const key = a + '|' + k + (a === 'newsx' || a === 'sigquote' || a === 'fundhist' ? '|' + String((c.query && (c.query.t || c.query.p || c.query.q || c.query.cat)) || '') : ''), h = __pc[key]; if (h && Date.now() - h.t < (a === 'liqstat' ? 15e3 : a === 'yt' || a === 'seo' || a === 'agevents' || a === 'agents' || a === 'stats' || a === 'flags' || a === 'supply' || a === 'layout' || a === 'mktnews' || a === 'fundsig' || a === 'jse' || a === 'fundhist' || a === 'sigpub' || a === 'sigjournal' || a === 'sigquote' || a === 's28' || a === 'liqstat' || a === 'traffic' ? 6e4 : 1.8e6)) return h.v;
     let v; try { v = await run0(a, c); } catch (e) { if (h) return h.v; return [503, { error: 'Temporarily unavailable' }]; } if (v[0] === 200) __pc[key] = { t: Date.now(), v }; return v;
   }
   return run0(a, c);
@@ -710,6 +710,56 @@ async function run0(a, c) {
     if (a === 'liqcfg' && post) { const nx = liqClean(Object.assign({}, await liqLoad(store), body || {})); await store.put('liqcfg.json', nx); Object.keys(globalThis.__pcx || {}).forEach(k => { if (/^liqstat\|/.test(k)) delete globalThis.__pcx[k]; }); await evLog(c.env, 'LIQUIDITY_CONFIG', 'admin', 'saved', '', nx); return [200, { ok: true, stat: await liqStat(c.env, store) }]; }
     if (a === 'liqrun') { if (!post) return [405, { error: 'Method not allowed' }]; const r = { ok: true, accrued: true }; await liqAccrue(c.env, store, true); Object.keys(globalThis.__pcx || {}).forEach(k => { if (/^liqstat\|/.test(k)) delete globalThis.__pcx[k]; }); return [200, Object.assign(r, { stat: await liqStat(c.env, store) })]; }
     return [200, await liqStat(c.env, store)];
+  }
+  if (a === 's28') { /* separate 28-strategy signal feed; never rewrites the existing sigpub list */
+    const clean28 = (v, n) => String(v == null ? '' : v).replace(/[<>\u0000-\u001f]/g, '').slice(0, n || 120);
+    const num28 = v => { const z = Number(v); return Number.isFinite(z) && z > 0 ? z : 0; };
+    const current = (await store.get('s28.json')) || { signals: [], updated: 0 };
+    if (post) {
+      if (!admin) return [403, { error: 'Admin only' }];
+      const input = Array.isArray(body && body.signals) ? body.signals.slice(0, 28) : [];
+      if (!input.length) return [400, { error: 'No strategy signals supplied' }];
+      const map = new Map((current.signals || []).map(x => [x.id, x]));
+      let created = 0, changed = 0;
+      for (const x of input) {
+        const id = clean28(x && x.id, 100).replace(/[^a-z0-9_-]/gi, '');
+        const pair = clean28(x && x.pair, 20).toUpperCase().replace(/[^A-Z0-9]/g, '');
+        const dir = x && x.dir === 'sell' ? 'sell' : 'buy';
+        const entry = num28(x && x.entry), sl = num28(x && x.sl);
+        const tp = [x && x.tp1, x && x.tp2, x && x.tp3, x && x.tp4].map(num28);
+        if (!id || !pair || !entry || !sl || tp.some(v => !v)) continue;
+        const ordered = dir === 'buy' ? sl < entry && tp[0] > entry && tp[1] > tp[0] && tp[2] > tp[1] && tp[3] > tp[2] : sl > entry && tp[0] < entry && tp[1] < tp[0] && tp[2] < tp[1] && tp[3] < tp[2];
+        if (!ordered) continue;
+        const old = map.get(id);
+        const status = ['running', 'loss', 'protected', 'completed'].includes(x.status) ? x.status : 'running';
+        const rec = {
+          id, strategyId: clean28(x.strategyId, 40), strategy: clean28(x.strategy, 100),
+          pair, tf: clean28(x.tf, 8), dir, entry, sl,
+          tp1: tp[0], tp2: tp[1], tp3: tp[2], tp4: tp[3],
+          status, hits: Math.max(0, Math.min(4, Math.round(Number(x.hits) || 0))),
+          reason: clean28(x.reason, 300), source: clean28(x.source, 100),
+          barTime: Number(x.barTime) || 0, openedAt: Number(x.openedAt) || (old && old.openedAt) || Date.now(),
+          updatedAt: Date.now(), lastCheckedBar: Number(x.lastCheckedBar) || (old && old.lastCheckedBar) || 0,
+          closePx: num28(x.closePx), note: clean28(x.note, 200)
+        };
+        if (!old) created++; else changed++;
+        map.set(id, rec);
+      }
+      const signals = Array.from(map.values()).sort((x, y) => Number(y.openedAt || 0) - Number(x.openedAt || 0)).slice(0, 200);
+      const next = { signals, updated: Date.now() };
+      await store.put('s28.json', next);
+      Object.keys(globalThis.__pcx || {}).forEach(k => { if (/^s28\|/.test(k)) delete globalThis.__pcx[k]; });
+      if (created) {
+        const an = (await store.get('ann.json')) || { l: [] };
+        const latest = input.find(x => !current.signals.some(y => y.id === x.id));
+        if (latest) an.l.unshift({ id: 's28-' + Date.now().toString(36), t: 'New ' + String(latest.dir || 'BUY').toUpperCase() + ' ' + clean28(latest.pair, 20) + ' strategy signal: ' + clean28(latest.strategy, 80), at: Date.now() });
+        an.l = (an.l || []).slice(0, 20);
+        await store.put('ann.json', an);
+      }
+      await evLog(c.env, 'S28_SIGNAL', 'admin', 'saved', '', { created, changed });
+      return [200, { ok: true, created, changed, signals }];
+    }
+    return [200, { signals: (current.signals || []).slice(0, 200), updated: current.updated || 0, note: 'Rule-based research signals. Not financial advice.' }];
   }
   if (a === 'sigpub') { /* admin-published market signal: public read (take profit / stop loss hidden unless the tier allows), admin write */
     const cl = (x, n) => String(x == null ? '' : x).replace(/[<>]/g, '').slice(0, n || 80), nm = x => { const v = Number(x); return isFinite(v) && v > 0 ? v : 0; };
