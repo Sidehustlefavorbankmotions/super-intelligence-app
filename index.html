@@ -9895,4 +9895,25 @@ var r5=render;render=function(){r5.apply(this,arguments);ensure()};setTimeout(en
 window.__hook136=function(){return{T:T}};
 }catch(x){console.error('r136',x)}})();</script>
 
+<script>(function(){try{
+/* r137 guest Home: best signal / best robot / best strategy strip, and compact signal cards with a Show details toggle */
+var D=null,at=0,BOT={'Time based':'Time Based Bot','Scalping':'Scalper Bot','Intraday':'Intraday Bot','Swing':'Swing Bot'};
+function esc(x){return String(x==null?'':x).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
+function load(){if(Date.now()-at<60000)return;at=Date.now();fetch('/api/x?a=homefeed').then(function(r){return r.ok?r.json():null}).then(function(j){if(j){D=j;var o=document.getElementById('best137');if(o)o.replaceWith(mk())}}).catch(function(){})}
+function strat(t){t=String(t||'');return/^Time based/.test(t)?'Time based':/^Scalping/.test(t)?'Scalping':/^Intraday/.test(t)?'Intraday':/^Swing/.test(t)?'Swing':''}
+function mk(){var s=document.createElement('section');s.id='best137';var W=(D&&D.wins)||[],R=((D&&D.results)||[]).filter(function(o){return o.k!=='All board calls'}),best=null,cells=[];
+ W.slice().sort(function(a,b){return((b.tp||0)+(b.r||0))-((a.tp||0)+(a.r||0))||(b.t||0)-(a.t||0)}).slice(0,1).forEach(function(w){best=w});
+ cells.push(['Best signal',best?esc(best.pair)+(best.dir==='buy'?' ▲ BUY':' ▼ SELL'):'Waiting for wins',best?esc(best.tag)+(best.tp?' · TP'+best.tp+' hit':best.r?' · +'+Math.round(best.r*100)/100+'R':''):'Shown once a call wins']);
+ var rs=R.map(function(o){var d=(o.won||0)+(o.lost||0);return{k:o.k,w:o.won||0,l:o.lost||0,d:d,wr:d?o.won/d:0}}).filter(function(o){return o.d>=3}).sort(function(a,b){return b.wr-a.wr||b.d-a.d});
+ var cnt={};W.forEach(function(w){var k=strat(w.tag);if(k)cnt[k]=(cnt[k]||0)+1});var bk=Object.keys(cnt).sort(function(a,b){return cnt[b]-cnt[a]})[0];
+ cells.push(['Best robot trader',bk?esc(BOT[bk]):'Waiting for results',bk?cnt[bk]+' winning trades so far':'Needs closed trades']);
+ cells.push(['Best strategy',rs[0]?esc(rs[0].k):'Needs 3 closed calls',rs[0]?Math.round(rs[0].wr*100)+'% won of '+rs[0].d+' closed'+(rs[0].d<30?' · preliminary':''):'Not ranked until enough trades']);
+ s.innerHTML=cells.map(function(c){return'<div><small>'+c[0]+'</small><b>'+c[1]+'</b><span>'+c[2]+'</span></div>'}).join('')+'<p class="nt" style="grid-column:1/-1;margin:0">Tracked paper results from delayed data. Small samples can change fast. Not financial advice.</p>';return s}
+function compact(){document.querySelectorAll('article.sg82:not(.cp137)').forEach(function(a){a.classList.add('cp137');var b=document.createElement('button');b.type='button';b.className='btn sm tg137';b.textContent='Show details ▾';b.addEventListener('click',function(){var o=a.classList.toggle('open137');b.textContent=o?'Hide details ▴':'Show details ▾'});a.appendChild(b)})}
+function ensure(){try{var home=!S.role&&S.page==='home',o=document.getElementById('best137');if(!home){if(o)o.remove();return}compact();var m=document.querySelector('#app main'),h=document.getElementById('hook136');if(!m)return;var ref=h&&h.parentElement===m?h:null;if(!ref)return;if(!o){m.insertBefore(mk(),ref);load()}else if(o.nextElementSibling!==ref)m.insertBefore(o,ref)}catch(x){}}
+var st=document.createElement('style');st.textContent='#best137{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px;margin:10px 0}#best137>div{border:1px solid #d9a441;border-radius:14px;padding:10px;background:rgba(217,164,65,.08)}#best137 small{display:block;opacity:.75;text-transform:uppercase;font-size:11px;letter-spacing:.06em}#best137 b{display:block;font-size:17px}#best137 span{font-size:12px;opacity:.85}.cp137:not(.open137)>*:not(.tags):not(.hd2):not(.ep86):not(.kp):not(.tg137){display:none!important}.cp137 .tg137{margin-top:8px}';document.head.appendChild(st);
+var r6=render;render=function(){r6.apply(this,arguments);ensure()};setTimeout(ensure,400);setInterval(ensure,1500);
+window.__best137=function(){return{D:D}};
+}catch(x){console.error('r137',x)}})();</script>
+
 </body></html>
