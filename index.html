@@ -9990,4 +9990,495 @@ var r11=render;render=function(){r11.apply(this,arguments);ensure()};setTimeout(
 window.__sc141=function(){return{D:D}};
 }catch(x){console.error('r141',x)}})();</script>
 
+<script id="s28-addon">
+(function(){
+'use strict';
+const V = window.VIEWS || (typeof VIEWS !== 'undefined' ? VIEWS : null);
+const NAV0 = window.NAV || (typeof NAV !== 'undefined' ? NAV : null);
+const SI = window.SI2 || {};
+if (!V || !NAV0) return;
+
+const STRATS = [
+ {id:'bos',name:'SMC — BOS / CHoCH',group:'Structure'},
+ {id:'sweep',name:'ICT — Liquidity Sweep & Reclaim',group:'ICT'},
+ {id:'fvg',name:'ICT — Fair Value Gap Retest',group:'ICT'},
+ {id:'ob',name:'SMC — Order Block Retest',group:'SMC'},
+ {id:'ote',name:'ICT — Optimal Trade Entry (OTE)',group:'ICT'},
+ {id:'emacross',name:'EMA 8 / 21 Crossover',group:'Trend'},
+ {id:'ema8',name:'EMA 8 Pullback',group:'Trend'},
+ {id:'rsi',name:'RSI 30 / 70 Reversal',group:'Momentum'},
+ {id:'macd',name:'MACD Signal Crossover',group:'Momentum'},
+ {id:'bb',name:'Bollinger Squeeze Breakout',group:'Volatility'},
+ {id:'supertrend',name:'ATR Supertrend Flip',group:'Trend'},
+ {id:'donchian',name:'Donchian 20 Breakout',group:'Breakout'},
+ {id:'atr',name:'ATR Range Expansion',group:'Volatility'},
+ {id:'asia',name:'Asian Range Sweep',group:'Sessions'},
+ {id:'killzone',name:'London / New York Kill Zones',group:'Sessions'},
+ {id:'silver',name:'ICT Silver Bullet',group:'Sessions'},
+ {id:'po3',name:'ICT Power of Three',group:'Sessions'},
+ {id:'sessionopen',name:'Session Open Retest',group:'Sessions'},
+ {id:'orb',name:'Opening Range Breakout',group:'Sessions'},
+ {id:'vwap',name:'VWAP Reclaim',group:'Volume'},
+ {id:'profile',name:'Volume Profile / POC',group:'Volume'},
+ {id:'bookmap',name:'Bookmap Liquidity Heatmap',group:'Order flow'},
+ {id:'footprint',name:'Footprint / Bid-Ask Delta',group:'Order flow'},
+ {id:'ma8200',name:'EMA 8 / 200 Trend Filter',group:'Trend'},
+ {id:'mtf',name:'Multi-Timeframe Alignment',group:'Confluence'},
+ {id:'divergence',name:'RSI Divergence',group:'Momentum'},
+ {id:'stochastic',name:'Stochastic Crossover',group:'Momentum'},
+ {id:'ichimoku',name:'Ichimoku Cloud Breakout',group:'Trend'},
+ {id:'fib',name:'Fibonacci Retracement Reversal',group:'Confluence'}
+];
+
+const ST = {
+ sym:'BTCUSD', tf:'M15', rows:[], shared:[], raw:null, source:'',
+ busy:false, firstShared:true, known:{}, lastScan:0,
+ autoPublish:true, error:'', scanCount:0
+};
+try {
+ const p = JSON.parse(localStorage.getItem('si_s28_settings') || '{}');
+ if (p.sym) ST.sym = p.sym;
+ if (p.tf) ST.tf = p.tf;
+ if (p.autoPublish === false) ST.autoPublish = false;
+} catch(e) {}
+function savePrefs(){
+ try { localStorage.setItem('si_s28_settings',JSON.stringify({sym:ST.sym,tf:ST.tf,autoPublish:ST.autoPublish})); } catch(e){}
+}
+function esc(v){return String(v == null ? '' : v).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
+function fmt(v,d){
+ const n = Number(v);
+ if (!isFinite(n)) return '—';
+ const dec = d == null ? (Math.abs(n)>=1000?2:Math.abs(n)>=1?4:6) : d;
+ return n.toLocaleString('en-US',{minimumFractionDigits:dec,maximumFractionDigits:dec});
+}
+function admin(){try{return S.role === 'admin'}catch(e){return false}}
+function api(a,b){
+ if (typeof SI.xapi === 'function') return SI.xapi(a,b || null);
+ return fetch('/api/x?a='+encodeURIComponent(a),{method:b?'POST':'GET',headers:b?{'Content-Type':'application/json'}:{},body:b?JSON.stringify(b):undefined,credentials:'same-origin'}).then(async function(r){const j=await r.json().catch(function(){return {}});j.status=r.status;return j});
+}
+function ema(v,n){
+ const o=[]; if(!v.length)return o; const k=2/(n+1); let e=v[0];
+ for(let i=0;i<v.length;i++){e=i===0?v[i]:v[i]*k+e*(1-k);o.push(e)}
+ return o;
+}
+function sma(v,n){
+ return v.map(function(_,i){const a=v.slice(Math.max(0,i-n+1),i+1);return a.reduce(function(x,y){return x+y},0)/a.length});
+}
+function rsiA(cl,n){
+ const o=new Array(cl.length).fill(50);let g=0,l=0;
+ for(let i=1;i<cl.length;i++){
+  const d=cl[i]-cl[i-1],u=Math.max(0,d),dn=Math.max(0,-d);
+  if(i<=n){g+=u;l+=dn;if(i===n){g/=n;l/=n;o[i]=l===0?100:100-100/(1+g/l)}}
+  else{g=(g*(n-1)+u)/n;l=(l*(n-1)+dn)/n;o[i]=l===0?100:100-100/(1+g/l)}
+ }
+ for(let i=1;i<o.length;i++)if(!isFinite(o[i]))o[i]=o[i-1];
+ return o;
+}
+function calc(a){
+ const cl=a.map(x=>x.c), hi=a.map(x=>x.h), lo=a.map(x=>x.l);
+ const tr=a.map(function(x,i){return i?Math.max(x.h-x.l,Math.abs(x.h-a[i-1].c),Math.abs(x.l-a[i-1].c)):x.h-x.l});
+ const e12=ema(cl,12),e26=ema(cl,26),mac=e12.map(function(x,i){return x-e26[i]});
+ const mSig=ema(mac,9),mid=sma(cl,20),bbU=[],bbL=[],bbW=[];
+ for(let i=0;i<cl.length;i++){
+  const part=cl.slice(Math.max(0,i-19),i+1),av=mid[i];
+  const sd=Math.sqrt(part.reduce(function(s,x){return s+(x-av)*(x-av)},0)/part.length);
+  bbU.push(av+2*sd);bbL.push(av-2*sd);bbW.push((4*sd)/Math.max(1e-12,av));
+ }
+ const sk=[],sd=[];
+ for(let i=0;i<cl.length;i++){
+  const h=Math.max.apply(null,hi.slice(Math.max(0,i-13),i+1));
+  const l=Math.min.apply(null,lo.slice(Math.max(0,i-13),i+1));
+  sk.push(h===l?50:(cl[i]-l)/(h-l)*100);
+ }
+ const stD=sma(sk,3);
+ return {cl,hi,lo,tr,atr:sma(tr,14),e8:ema(cl,8),e21:ema(cl,21),e50:ema(cl,50),e200:ema(cl,200),rsi:rsiA(cl,14),mac,macSig:mSig,hist:mac.map(function(x,i){return x-mSig[i]}),bbU,bbL,bbW,sk,stD};
+}
+function maxOf(a,k){return Math.max.apply(null,a.map(function(x){return x[k]}))}
+function minOf(a,k){return Math.min.apply(null,a.map(function(x){return x[k]}))}
+function wait(reason){return {dir:'wait',reason:reason || 'No fresh setup on the last completed candle.'}}
+function call(dir,reason){return {dir:dir,reason:reason}}
+function evaluate(id,a,I,H){
+ const n=a.length,x=a[n-1],p=a[n-2],i=n-1;
+ const prev=a.slice(Math.max(0,n-21),n-1);
+ if(prev.length<15)return wait('Waiting for enough completed candles.');
+ const hi20=maxOf(prev,'h'),lo20=minOf(prev,'l');
+ const atr=I.atr[i] || (x.h-x.l);
+ const up=I.e21[i]>I.e50[i],dn=I.e21[i]<I.e50[i];
+ switch(id){
+  case 'bos':
+   if(x.c>hi20 && x.c>x.o && up)return call('buy','Bullish close broke the prior 20-candle swing high with trend alignment.');
+   if(x.c<lo20 && x.c<x.o && dn)return call('sell','Bearish close broke the prior 20-candle swing low with trend alignment.');
+   return wait('No confirmed structure break with the trend.');
+  case 'sweep':
+   if(x.l<lo20 && x.c>lo20 && x.c>x.o)return call('buy','Price swept the prior low and closed back above it.');
+   if(x.h>hi20 && x.c<hi20 && x.c<x.o)return call('sell','Price swept the prior high and closed back below it.');
+   return wait('No completed liquidity sweep and reclaim.');
+  case 'fvg':
+   for(let j=Math.max(2,n-10);j<n-1;j++){
+    if(a[j-2].h<a[j].l && x.l<=a[j].l && x.l>=a[j-2].h && x.c>a[j].l && x.c>x.o)
+     return call('buy','Price revisited a recent bullish three-candle imbalance and closed back above the gap.');
+    if(a[j-2].l>a[j].h && x.h>=a[j].h && x.h<=a[j-2].l && x.c<a[j].h && x.c<x.o)
+     return call('sell','Price revisited a recent bearish three-candle imbalance and closed back below the gap.');
+   }
+   return wait('No fresh fair-value-gap retest and rejection.');
+  case 'ob':
+   for(let j=Math.max(2,n-10);j<n-2;j++){
+    if(a[j].c<a[j].o && a[j+1].c>a[j].h+atr*.25 && x.l<=a[j].o && x.c>a[j].o && x.c>x.o)
+     return call('buy','A recent bearish candle was followed by bullish displacement; price retested and reclaimed its body.');
+    if(a[j].c>a[j].o && a[j+1].c<a[j].l-atr*.25 && x.h>=a[j].o && x.c<a[j].o && x.c<x.o)
+     return call('sell','A recent bullish candle was followed by bearish displacement; price retested and rejected its body.');
+   }
+   return wait('No unmitigated order-block retest confirmed.');
+  case 'ote': {
+   const s=a.slice(Math.max(0,n-50),n),h=maxOf(s,'h'),l=minOf(s,'l'),r=h-l;
+   if(!(r>0))return wait('No valid dealing range.');
+   const z1=h-r*.79,z2=h-r*.62;
+   if(up && x.l<=z2 && x.l>=z1 && x.c>x.o)return call('buy','Bullish trend pulled into the 62–79% retracement zone and printed a bullish close.');
+   const q1=l+r*.62,q2=l+r*.79;
+   if(dn && x.h>=q1 && x.h<=q2 && x.c<x.o)return call('sell','Bearish trend retraced into the 62–79% OTE zone and printed a bearish close.');
+   return wait('Price is not at a confirmed OTE retracement.');
+  }
+  case 'emacross':
+   if(I.e8[i-1]<=I.e21[i-1] && I.e8[i]>I.e21[i] && x.c>I.e50[i])return call('buy','EMA 8 crossed above EMA 21 while price is above EMA 50.');
+   if(I.e8[i-1]>=I.e21[i-1] && I.e8[i]<I.e21[i] && x.c<I.e50[i])return call('sell','EMA 8 crossed below EMA 21 while price is below EMA 50.');
+   return wait('No fresh EMA 8/21 crossover.');
+  case 'ema8':
+   if(up && p.c<=I.e8[i-1] && x.l<=I.e8[i] && x.c>I.e8[i] && x.c>x.o)return call('buy','Bullish EMA 8 pullback and reclaim in an EMA 21/50 uptrend.');
+   if(dn && p.c>=I.e8[i-1] && x.h>=I.e8[i] && x.c<I.e8[i] && x.c<x.o)return call('sell','Bearish EMA 8 pullback and rejection in an EMA 21/50 downtrend.');
+   return wait('No fresh EMA 8 retest and reclaim.');
+  case 'rsi':
+   if(I.rsi[i-1]<=30 && I.rsi[i]>30 && x.c>x.o)return call('buy','RSI crossed up out of oversold with a bullish candle.');
+   if(I.rsi[i-1]>=70 && I.rsi[i]<70 && x.c<x.o)return call('sell','RSI crossed down out of overbought with a bearish candle.');
+   return wait('RSI has not crossed back through 30 or 70.');
+  case 'macd':
+   if(I.hist[i-1]<=0 && I.hist[i]>0 && x.c>I.e50[i])return call('buy','MACD histogram crossed positive above the EMA 50 context.');
+   if(I.hist[i-1]>=0 && I.hist[i]<0 && x.c<I.e50[i])return call('sell','MACD histogram crossed negative below the EMA 50 context.');
+   return wait('No fresh MACD signal-line crossover.');
+  case 'bb':
+   if(I.bbW[i-1] < sma(I.bbW.slice(0,i),20).slice(-1)[0]*.85 && x.c>I.bbU[i] && x.c>x.o)return call('buy','After a compressed Bollinger width, price closed above the upper band.');
+   if(I.bbW[i-1] < sma(I.bbW.slice(0,i),20).slice(-1)[0]*.85 && x.c<I.bbL[i] && x.c<x.o)return call('sell','After a compressed Bollinger width, price closed below the lower band.');
+   return wait('No squeeze-release breakout confirmed.');
+  case 'supertrend':
+   if(p.c<=I.e21[i-1] && x.c>I.e21[i]+atr*.15 && x.c>x.o)return call('buy','Price crossed above the EMA/ATR trend band with bullish candle confirmation.');
+   if(p.c>=I.e21[i-1] && x.c<I.e21[i]-atr*.15 && x.c<x.o)return call('sell','Price crossed below the EMA/ATR trend band with bearish candle confirmation.');
+   return wait('No fresh ATR trend-band flip.');
+  case 'donchian':
+   if(x.c>hi20 && x.c>x.o)return call('buy','Completed candle closed above the previous 20-candle Donchian high.');
+   if(x.c<lo20 && x.c<x.o)return call('sell','Completed candle closed below the previous 20-candle Donchian low.');
+   return wait('No 20-candle channel breakout.');
+  case 'atr': {
+   const avg=sma(I.tr.slice(0,i),20).slice(-1)[0] || atr;
+   const range=x.h-x.l;
+   if(range>avg*1.6 && x.c>=x.l+range*.8 && x.c>x.o)return call('buy','Range expanded beyond 1.6× recent true range and closed near the high.');
+   if(range>avg*1.6 && x.c<=x.l+range*.2 && x.c<x.o)return call('sell','Range expanded beyond 1.6× recent true range and closed near the low.');
+   return wait('No directional ATR expansion candle.');
+  }
+  case 'asia': return wait('Session boundary data is not configured; no Asian range is being invented.');
+  case 'killzone': return wait('London/New York window needs a DST-aware session calendar before it can trigger.');
+  case 'silver': return wait('Silver Bullet needs a verified New York DST-aware session clock.');
+  case 'po3': return wait('Power of Three needs an authenticated daily/session open and range profile.');
+  case 'sessionopen': return wait('Session-open feed is not configured for this instrument.');
+  case 'orb': return wait('Opening-range rules need the venue-specific opening time and timezone.');
+  case 'vwap': return wait('A timestamped trade-volume feed is required; OHLC candles alone are insufficient.');
+  case 'profile': return wait('Volume-at-price data is required to calculate a valid POC/value area.');
+  case 'bookmap': return wait('Level-2 order-book depth/heatmap feed is not connected.');
+  case 'footprint': return wait('Venue-level bid/ask trade prints are required for footprint delta.');
+  case 'ma8200':
+   if(a.length<205)return wait('At least 205 completed candles are required for EMA 200.');
+   if(I.e8[i]>I.e200[i] && p.c<=I.e8[i-1] && x.c>I.e8[i])return call('buy','EMA 8 reclaimed above the EMA 200 trend filter.');
+   if(I.e8[i]<I.e200[i] && p.c>=I.e8[i-1] && x.c<I.e8[i])return call('sell','EMA 8 rejected below the EMA 200 trend filter.');
+   return wait('No EMA 8 pullback trigger in the EMA 200 regime.');
+  case 'mtf':
+   if(!H || H.real!==true || !H.a || H.a.length<55)return wait('Higher-timeframe real candles are unavailable.');
+   if(H.src && H.src.indexOf('30-minute')>=0 && ST.tf!=='M30')return wait('Higher-timeframe backup bars are only 30 minutes.');
+   const hc=H.a.slice(0,-1); if(hc.length<55)return wait('Waiting for completed higher-timeframe bars.');
+   const HI=calc(hc),k=hc.length-1;
+   if(up && HI.e21[k]>HI.e50[k] && x.c>I.e21[i] && x.c>x.o)return call('buy','Main timeframe and higher timeframe both show bullish EMA structure.');
+   if(dn && HI.e21[k]<HI.e50[k] && x.c<I.e21[i] && x.c<x.o)return call('sell','Main timeframe and higher timeframe both show bearish EMA structure.');
+   return wait('Timeframes are not aligned.');
+  case 'divergence': {
+   const older=a.slice(Math.max(0,n-24),Math.max(0,n-12)),recent=a.slice(Math.max(0,n-12),n-1);
+   if(older.length<8||recent.length<8)return wait('Waiting for two completed swing windows.');
+   let oi=0,ri=0;
+   for(let q=1;q<older.length;q++)if(older[q].l<older[oi].l)oi=q;
+   for(let q=1;q<recent.length;q++)if(recent[q].l<recent[ri].l)ri=q;
+   const oldAbs=n-24+oi,newAbs=n-12+ri;
+   if(recent[ri].l<older[oi].l && I.rsi[newAbs]>I.rsi[oldAbs]+3 && x.c>x.o)return call('buy','Price made a lower low while RSI made a higher low; bullish divergence is confirmed by candle close.');
+   let oh=0,rh=0;for(let q=1;q<older.length;q++)if(older[q].h>older[oh].h)oh=q;for(let q=1;q<recent.length;q++)if(recent[q].h>recent[rh].h)rh=q;
+   const oldH=n-24+oh,newH=n-12+rh;
+   if(recent[rh].h>older[oh].h && I.rsi[newH]<I.rsi[oldH]-3 && x.c<x.o)return call('sell','Price made a higher high while RSI made a lower high; bearish divergence is confirmed by candle close.');
+   return wait('No confirmed price/RSI divergence.');
+  }
+  case 'stochastic':
+   if(I.sk[i-1]<=I.stD[i-1] && I.sk[i]>I.stD[i] && I.sk[i]<25)return call('buy','Stochastic %K crossed above %D from the lower band.');
+   if(I.sk[i-1]>=I.stD[i-1] && I.sk[i]<I.stD[i] && I.sk[i]>75)return call('sell','Stochastic %K crossed below %D from the upper band.');
+   return wait('No stochastic crossover from an extreme zone.');
+  case 'ichimoku': {
+   const hi9=maxOf(a.slice(Math.max(0,n-9)),'h'),lo9=minOf(a.slice(Math.max(0,n-9)),'l');
+   const hi26=maxOf(a.slice(Math.max(0,n-26)),'h'),lo26=minOf(a.slice(Math.max(0,n-26)),'l');
+   const hi52=maxOf(a.slice(Math.max(0,n-52)),'h'),lo52=minOf(a.slice(Math.max(0,n-52)),'l');
+   const conv=(hi9+lo9)/2,base=(hi26+lo26)/2,spanA=(conv+base)/2,spanB=(hi52+lo52)/2,cloud=Math.max(spanA,spanB);
+   const pHi9=maxOf(a.slice(Math.max(0,n-10),n-1),'h'),pLo9=minOf(a.slice(Math.max(0,n-10),n-1),'l');
+   const pHi26=maxOf(a.slice(Math.max(0,n-27),n-1),'h'),pLo26=minOf(a.slice(Math.max(0,n-27),n-1),'l');
+   const pConv=(pHi9+pLo9)/2,pBase=(pHi26+pLo26)/2;
+   if(pConv<=pBase&&conv>base&&x.c>cloud)return call('buy','Tenkan crossed above Kijun and price closed above the cloud.');
+   if(pConv>=pBase&&conv<base&&x.c<Math.min(spanA,spanB))return call('sell','Tenkan crossed below Kijun and price closed below the cloud.');
+   return wait('No confirmed Ichimoku cloud breakout.');
+  }
+  case 'fib': {
+   const s=a.slice(Math.max(0,n-50),n),h=maxOf(s,'h'),l=minOf(s,'l'),r=h-l;
+   if(!(r>0))return wait('No valid swing range.');
+   const b=I.e50[i]>=I.e200[i];
+   const buyLevel=h-r*.618,sellLevel=l+r*.618;
+   if(b && x.l<=buyLevel+atr*.15 && x.l>=buyLevel-atr*.6 && x.c>x.o)return call('buy','Bullish EMA regime reacted from the 61.8% swing retracement.');
+   if(!b && x.h>=sellLevel-atr*.15 && x.h<=sellLevel+atr*.6 && x.c<x.o)return call('sell','Bearish EMA regime rejected the 61.8% swing retracement.');
+   return wait('No confirmed 61.8% retracement rejection.');
+  }
+ }
+ return wait();
+}
+
+function roundPrice(v,dec){return Number(Number(v).toFixed(dec))}
+function createSignal(row,data,barTime){
+ const a=data.a, I=calc(a), last=a[a.length-1], entry=last.c;
+ const dec=Number(data.dec)|| (Math.abs(entry)>=1000?2:Math.abs(entry)>=1?4:6);
+ const risk=Math.max(I.atr[I.atr.length-1]*1.25,entry*.001);
+ const sign=row.dir==='buy'?1:-1;
+ const stop=entry-sign*risk;
+ const tps=[1,2,3,4].map(function(r){return entry+sign*risk*r});
+ const id='s28-'+row.id+'-'+ST.sym+'-'+ST.tf+'-'+barTime;
+ return {
+  id:id,strategyId:row.id,strategy:row.name,pair:ST.sym,tf:ST.tf,dir:row.dir,
+  entry:roundPrice(entry,dec),sl:roundPrice(stop,dec),
+  tp1:roundPrice(tps[0],dec),tp2:roundPrice(tps[1],dec),tp3:roundPrice(tps[2],dec),tp4:roundPrice(tps[3],dec),
+  status:'running',hits:0,reason:row.reason,source:data.src||'unknown',
+  barTime:Number(barTime)*1000,openedAt:Date.now(),updatedAt:Date.now()
+ };
+}
+function targets(g){return [g.tp1,g.tp2,g.tp3,g.tp4].map(Number)}
+function trackExisting(bars){
+ const updates=[];
+ ST.shared.forEach(function(g){
+  if(g.status!=='running'||g.pair!==ST.sym||g.tf!==ST.tf)return;
+  let hits=Math.max(0,Math.min(4,Number(g.hits)||0)),changed=false,stopHit=false;
+  const newer=bars.filter(function(b){return Number(b.t)*1000>Number(g.lastCheckedBar||g.barTime||0)}).sort(function(a,b){return a.t-b.t});
+  const tp=targets(g),isBuy=g.dir==='buy';
+  newer.forEach(function(b){
+   if(g.status!=='running')return;
+   const protective=[Number(g.sl),Number(g.entry),Number(g.tp1),Number(g.tp2)][Math.min(hits,3)];
+   const stopTouched=isBuy?Number(b.l)<=protective:Number(b.h)>=protective;
+   if(stopTouched){
+    g.status=hits===0?'loss':'protected';
+    g.note=hits===0?'Initial stop loss reached.':'Remaining legs stopped at the managed stop after '+hits+' target(s).';
+    g.closePx=protective;stopHit=true;changed=true;return;
+   }
+   while(hits<4 && (isBuy?Number(b.h)>=tp[hits]:Number(b.l)<=tp[hits])){
+    hits++;changed=true;
+   }
+   if(hits>=4){g.status='completed';g.note='All four target levels reached.';changed=true}
+   g.lastCheckedBar=Number(b.t)*1000;
+  });
+  if(changed){g.hits=hits;g.updatedAt=Date.now();updates.push(g)}
+ });
+ return updates;
+}
+function notify(g){
+ try{
+  if(!('Notification' in window)||Notification.permission!=='granted')return;
+  const title='Super Intelligence · '+g.dir.toUpperCase()+' '+g.pair;
+  const body=g.strategy+' | Entry '+fmt(g.entry)+' | SL '+fmt(g.sl)+' | TP1 '+fmt(g.tp1);
+  if(navigator.serviceWorker&&navigator.serviceWorker.getRegistration){
+   navigator.serviceWorker.getRegistration().then(function(reg){if(reg&&reg.showNotification)reg.showNotification(title,{body:body,icon:'/icon-192.png',tag:g.id,data:{url:'/?s28=1'}});else new Notification(title,{body:body,tag:g.id})}).catch(function(){new Notification(title,{body:body,tag:g.id})});
+  }else new Notification(title,{body:body,tag:g.id});
+ }catch(e){}
+}
+async function loadShared(notifyNew){
+ try{
+  const j=await api('s28');
+  if(j && Array.isArray(j.signals)){
+   const incoming=j.signals;
+   if(ST.firstShared){
+    incoming.forEach(function(g){ST.known[g.id]=1});
+    ST.firstShared=false;
+   }else if(notifyNew){
+    incoming.forEach(function(g){if(!ST.known[g.id]){ST.known[g.id]=1;notify(g)}});
+   }
+   ST.shared=incoming;
+   paint();
+  }
+ }catch(e){}
+}
+async function publishBatch(records){
+ if(!admin()||!records.length)return;
+ const r=await api('s28',{signals:records});
+ if(r&&r.ok&&Array.isArray(r.signals)){
+  ST.shared=r.signals;
+  records.forEach(function(g){ST.known[g.id]=1;notify(g)});
+  paint();
+ }else{
+  ST.error=(r&&r.error)||'The server did not accept the signal publication.';
+  paint();
+ }
+}
+function signalCard(g){
+ const dir=g.dir==='buy'?'buy':'sell';
+ const labels=['TP1','TP2','TP3','TP4'];
+ const progress=labels.map(function(t,i){return '<span class="s28-tp '+(Number(g.hits||0)>i?'hit':'')+'">'+t+'</span>'}).join('');
+ const status=g.status==='completed'?'TP4 COMPLETE':g.status==='protected'?'PROTECTED':g.status==='loss'?'STOPPED':'RUNNING';
+ const tps=targets(g);
+ const liveSL=Number(g.hits||0)>0?[Number(g.entry),Number(g.tp1),Number(g.tp2),Number(g.tp3)][Math.min(Number(g.hits||0),3)]:Number(g.sl);
+ return '<article class="s28-signal '+dir+'"><div class="s28-rowtop"><div><b>'+esc(g.strategy)+'</b><div class="s28-meta">'+esc(g.pair)+' · '+esc(g.tf)+' · '+esc(g.source||'Source not stated')+'</div></div><span class="s28-badge '+dir+'">'+(dir==='buy'?'↗ BUY':'↘ SELL')+'</span></div>'+
+  '<div class="s28-metrics"><div><small>ENTRY</small><b>'+fmt(g.entry)+'</b></div><div><small>STOP LOSS</small><b class="s28-red">'+fmt(liveSL)+'</b></div><div><small>STATUS</small><b>'+status+'</b></div></div>'+
+  '<div class="s28-levels">'+tps.map(function(v,i){return '<div class="s28-level '+(Number(g.hits||0)>i?'reached':'')+'"><small>TP'+(i+1)+'</small><b>'+fmt(v)+'</b></div>'}).join('')+'</div>'+
+  '<div class="s28-tpbar">'+progress+'</div><p>'+esc(g.reason||g.note||'Rule-based signal.')+'</p><div class="s28-meta">Published '+(g.openedAt?new Date(g.openedAt).toLocaleString('en-ZA'):'—')+(g.note?' · '+esc(g.note):'')+'</div></article>';
+}
+function rowCard(r,index){
+ const d=r.dir==='buy'?'buy':r.dir==='sell'?'sell':'wait';
+ let html='<article class="s28-rule"><div class="s28-rowtop"><div><b>'+esc(r.name)+'</b><div class="s28-meta">'+esc(r.group)+'</div></div><span class="s28-badge '+d+'">'+(d==='buy'?'↗ BUY':d==='sell'?'↘ SELL':'WAIT')+'</span></div><p>'+esc(r.reason)+'</p>';
+ if(r.signal){
+  const g=r.signal;
+  html+='<div class="s28-candidate"><div><small>ENTRY</small><b>'+fmt(g.entry)+'</b></div><div><small>STOP LOSS</small><b class="s28-red">'+fmt(g.sl)+'</b></div><div><small>TP1 / TP2 / TP3 / TP4</small><b class="s28-green">'+[g.tp1,g.tp2,g.tp3,g.tp4].map(fmt).join(' / ')+'</b></div></div>';
+  if(admin()&&!ST.autoPublish)html+='<button class="s28-btn" data-s28="publish-one" data-i="'+index+'">Publish this signal</button>';
+  else if(admin()&&ST.autoPublish)html+='<div class="s28-meta">Auto-publish is enabled · signal is sent when this completed candle is confirmed.</div>';
+  else html+='<div class="s28-meta">Local candidate only · publication is controlled by the admin desk.</div>';
+ }
+ return html+'</article>';
+}
+function paint(){
+ const root=document.getElementById('s28root'); if(!root)return;
+ const nBuy=ST.rows.filter(function(x){return x.dir==='buy'}).length;
+ const nSell=ST.rows.filter(function(x){return x.dir==='sell'}).length;
+ const nWait=ST.rows.length-nBuy-nSell;
+ const stat=document.getElementById('s28stats');
+ if(stat)stat.innerHTML='<div><b>'+ST.rows.length+'</b><small>Strategies</small></div><div><b class="s28-green">'+nBuy+'</b><small>BUY setups</small></div><div><b class="s28-red">'+nSell+'</b><small>SELL setups</small></div><div><b>'+nWait+'</b><small>WAIT</small></div><div><b>'+ST.shared.filter(function(x){return x.status==='running'}).length+'</b><small>Published running</small></div>';
+ const rows=document.getElementById('s28rows');
+ if(rows)rows.innerHTML=ST.rows.length?ST.rows.map(rowCard).join(''):'<div class="s28-empty">Choose an asset and press Scan to evaluate the 28 strategy rules.</div>';
+ const pubs=document.getElementById('s28published');
+ if(pubs){
+  const list=ST.shared.slice().sort(function(a,b){return Number(b.openedAt||0)-Number(a.openedAt||0)}).slice(0,24);
+  pubs.innerHTML=list.length?list.map(signalCard).join(''):'<div class="s28-empty">No strategy signals have been published yet. A signal appears only after a rule matches completed candles.</div>';
+ }
+ const scan=document.getElementById('s28scaninfo');
+ if(scan)scan.textContent=(ST.busy?'Scanning…':ST.lastScan?'Last scan: '+new Date(ST.lastScan).toLocaleString('en-ZA'):'Not scanned yet')+(ST.source?' · '+ST.source:'');
+ const err=document.getElementById('s28error');
+ if(err)err.textContent=ST.error||'';
+ const ap=document.getElementById('s28auto');
+ if(ap)ap.checked=ST.autoPublish;
+ const alert=document.getElementById('s28alerts');
+ if(alert)alert.textContent=('Notification' in window && Notification.permission==='granted')?'Alerts enabled':'Enable alerts';
+}
+function view(){
+ const syms=[['BTCUSD','Bitcoin'],['XAUUSD','Gold proxy (PAXG)'],['ETHUSD','Ethereum'],['SOLUSD','Solana'],['BNBUSD','BNB'],['XRPUSD','XRP'],['ADAUSD','Cardano']];
+ return '<section id="s28root" class="s28">'+
+  '<div class="s28-head"><div><div class="s28-kicker">HOME 2 · OPTION 2 · INTELLIGENCE DESK</div><h1>28 Strategy Signals</h1><p>One independent rule set per strategy. The desk scans completed candles and only creates BUY/SELL candidates when a rule is met. Otherwise it shows WAIT.</p></div><div class="s28-actions"><button class="s28-btn primary" data-s28="scan">Scan now</button><button class="s28-btn" id="s28alerts" data-s28="alerts">Enable alerts</button></div></div>'+
+  '<div class="s28-controls"><label>Instrument<select id="s28sym" data-s28="symbol">'+syms.map(function(x){return '<option value="'+x[0]+'" '+(ST.sym===x[0]?'selected':'')+'>'+x[1]+'</option>'}).join('')+'</select></label>'+
+  '<label>Timeframe<select id="s28tf" data-s28="tf">'+['M15','M30','H1','H4','D1'].map(function(x){return '<option '+(ST.tf===x?'selected':'')+'>'+x+'</option>'}).join('')+'</select></label>'+
+  (admin()?'<label class="s28-auto"><input id="s28auto" data-s28="auto" type="checkbox" '+(ST.autoPublish?'checked':'')+'> Auto-publish qualified signals while this page is open</label>':'<div class="s28-meta">Published signals are shared across the site. Only an admin can publish new calls.</div>')+
+  '</div><div id="s28stats" class="s28-stats"></div><div id="s28scaninfo" class="s28-meta"></div><div id="s28error" class="s28-error"></div>'+
+  '<div class="s28-panel"><div class="s28-sectionhead"><div><h2>Published signals</h2><p>Shared site feed · entry · managed stop · four take-profit levels</p></div><button class="s28-btn" data-s28="refresh">Refresh feed</button></div><div id="s28published" class="s28-published"></div></div>'+
+  '<div class="s28-panel"><div class="s28-sectionhead"><div><h2>All 28 strategy scans</h2><p>Rule state for the selected instrument and timeframe</p></div></div><div id="s28rows" class="s28-grid"></div></div>'+
+  '<div class="s28-manager"><b>Four-position management reference</b><ol><li>TP1: close position 1; move the remaining stops to entry.</li><li>TP2: close position 2; move remaining stops to TP1.</li><li>TP3: close position 3; move the final stop to TP2.</li><li>TP4: close position 4.</li></ol><p>This page tracks target touches in candle data; it does not place or manage broker orders.</p></div>'+
+  '<div class="s28-foot">Data discipline: unsupported or simulated feeds produce WAIT, not a fabricated signal. Gold uses PAXG as a gold-price proxy where available. Session-based rules stay on WAIT until a DST-aware session feed is configured. No strategy win rate is asserted; out-of-sample testing with spread, commission and slippage is still required. Scanning and browser notifications run only while this page is open on the device. Educational information only, not financial advice. Trading involves risk of loss.</div>'+
+ '</section>';
+}
+async function scan(){
+ if(!document.getElementById('s28root')||ST.busy)return;
+ ST.busy=true;ST.error='';paint();
+ try{
+  if(typeof SI.getCandles!=='function')throw new Error('The site market-data engine is not available on this page.');
+  const raw=await SI.getCandles(ST.sym,ST.tf);
+  if(!raw||!Array.isArray(raw.a)||raw.a.length<20)throw new Error('No usable candle feed is available for '+ST.sym+'.');
+  ST.raw=raw;ST.source=(raw.real?'Verified market-data feed':'Simulated / unverified feed')+' · '+(raw.src||'source not identified');
+  let bars=raw.a.slice().sort(function(a,b){return a.t-b.t});
+  if(bars.length>2)bars=bars.slice(0,-1); // ignore the still-forming candle
+  const last=bars[bars.length-1],barTime=Number(last.t);
+  let higher=null;
+  if(raw.real && ST.tf!=='D1'){
+   const htf=ST.tf==='M15'||ST.tf==='M30'?'H1':ST.tf==='H1'?'H4':'D1';
+   try{higher=await SI.getCandles(ST.sym,htf)}catch(e){}
+  }
+  let rows=[];
+  if(raw.real!==true){
+   rows=STRATS.map(function(d){return Object.assign({},d,{dir:'wait',reason:'WAIT — the selected source is simulated, so it cannot generate a published signal.'})});
+  }else if(raw.src && raw.src.indexOf('30-minute')>=0 && ST.tf!=='M30'){
+   rows=STRATS.map(function(d){return Object.assign({},d,{dir:'wait',reason:'WAIT — this backup feed supplies 30-minute bars only; select M30 for matching candle data.'})});
+  }else{
+   const I=calc(bars);
+   rows=STRATS.map(function(d){const z=evaluate(d.id,bars,I,higher);return Object.assign({},d,z)});
+   rows.forEach(function(r){
+    if(r.dir==='buy'||r.dir==='sell'){
+     const exists=ST.shared.some(function(g){return g.id==='s28-'+r.id+'-'+ST.sym+'-'+ST.tf+'-'+barTime});
+     if(!exists)r.signal=createSignal(r,raw,barTime);
+     else r.published=true;
+    }
+   });
+   const updates=trackExisting(bars);
+   if(admin() && updates.length)await publishBatch(updates);
+   const candidates=rows.filter(function(r){return r.signal && !ST.shared.some(function(g){return g.id===r.signal.id})}).map(function(r){return r.signal});
+   if(admin() && ST.autoPublish && candidates.length)await publishBatch(candidates);
+  }
+  ST.rows=rows;ST.lastScan=Date.now();ST.scanCount++;
+  await loadShared(true);
+ }catch(e){
+  ST.error=e&&e.message?e.message:'Scan failed.';
+  ST.rows=STRATS.map(function(d){return Object.assign({},d,{dir:'wait',reason:'WAIT — '+ST.error})});
+ }finally{ST.busy=false;paint()}
+}
+async function enableAlerts(){
+ if(!('Notification' in window)){ST.error='This browser does not support notifications.';paint();return}
+ try{const p=await Notification.requestPermission();ST.error=p==='granted'?'Browser alerts are enabled on this device.': 'Notification permission was not granted.';paint()}
+ catch(e){ST.error='Could not request notification permission.';paint()}
+}
+document.addEventListener('click',function(e){
+ const b=e.target.closest&&e.target.closest('[data-s28]');if(!b)return;
+ const a=b.getAttribute('data-s28');
+ if(a==='scan'){scan();return}
+ if(a==='alerts'){enableAlerts();return}
+ if(a==='refresh'){loadShared(true);return}
+ if(a==='auto'){ST.autoPublish=!!b.checked;savePrefs();paint();return}
+ if(a==='publish-one'){
+  const r=ST.rows[Number(b.getAttribute('data-i'))];if(r&&r.signal)publishBatch([r.signal]);return
+ }
+});
+document.addEventListener('change',function(e){
+ const el=e.target;if(!el||!el.getAttribute||!el.getAttribute('data-s28'))return;
+ const a=el.getAttribute('data-s28');
+ if(a==='symbol'){ST.sym=el.value;savePrefs();scan()}
+ if(a==='tf'){ST.tf=el.value;savePrefs();scan()}
+ if(a==='auto'){ST.autoPublish=!!el.checked;savePrefs();paint()}
+});
+function add(role,group,item){
+ const groups=NAV0[role];if(!Array.isArray(groups))return;
+ const g=groups.find(function(x){return x[0]===group});
+ if(g&&!g[1].some(function(x){return x[0]===item[0]}))g[1].push(item);
+}
+add('client','Home',['s28','Home 2 · 28 Strategy Signals']);
+add('admin','Content',['s28','Home 2 · 28 Strategy Signals']);
+const oldOpt2=V.opt2;
+if(typeof oldOpt2==='function'&&!oldOpt2.__s28Link){
+ const wrapped=function(){
+  const html=oldOpt2.apply(this,arguments);
+  return html+'<div class="s28-optlink"><b>Home 2 · Strategy Signals</b><p>Open the separate 28-strategy signal desk without changing the Option 2 home.</p><button class="s28-btn primary" data-act="tab" data-v="s28">Open 28 Strategy Signals</button></div>';
+ };
+ wrapped.__s28Link=true;V.opt2=wrapped;
+}
+const css=document.createElement('style');
+css.id='s28-css';
+css.textContent=
+'.s28{color:var(--ink);display:grid;gap:14px}.s28 h1{margin:0 0 6px;font-size:clamp(24px,4vw,34px)}.s28 h2{margin:0;font-size:19px}.s28 p{line-height:1.5}.s28-head,.s28-sectionhead,.s28-rowtop{display:flex;justify-content:space-between;gap:12px;align-items:flex-start;flex-wrap:wrap}.s28-kicker{font-size:10px;letter-spacing:.14em;color:var(--gold);font-weight:800;margin-bottom:7px}.s28-head p,.s28-sectionhead p{margin:0;color:var(--muted);font-size:13px;max-width:760px}.s28-actions{display:flex;gap:8px;flex-wrap:wrap}.s28-btn{border:1px solid var(--line);background:var(--surface);color:var(--ink);border-radius:10px;padding:9px 13px;font:600 12px inherit;cursor:pointer}.s28-btn.primary{background:var(--accent);color:#fff;border-color:var(--accent)}.s28-controls{display:flex;gap:10px;align-items:flex-end;flex-wrap:wrap;background:var(--surface);border:1px solid var(--line);border-radius:13px;padding:12px}.s28-controls label{display:grid;gap:5px;font-size:11px;color:var(--muted);min-width:150px}.s28-controls select{padding:9px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink)}.s28-controls .s28-auto{display:flex;align-items:center;gap:7px;min-width:260px;color:var(--ink)}.s28-stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(100px,1fr));gap:8px}.s28-stats>div{border:1px solid var(--line);background:var(--surface);border-radius:12px;padding:10px}.s28-stats b{display:block;font-size:22px;font-variant-numeric:tabular-nums}.s28-stats small,.s28-metrics small,.s28-level small,.s28-candidate small{display:block;color:var(--muted);font-size:9px;letter-spacing:.08em;text-transform:uppercase}.s28-meta{font-size:10px;color:var(--muted);line-height:1.5;margin-top:4px}.s28-error{font-size:12px;color:var(--bad)}.s28-panel{border:1px solid var(--line);background:var(--surface);border-radius:15px;padding:12px}.s28-sectionhead{margin-bottom:10px}.s28-published,.s28-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,290px),1fr));gap:10px}.s28-signal,.s28-rule{border:1px solid var(--line);border-radius:12px;padding:12px;background:var(--bg);min-width:0}.s28-signal.buy{border-top:3px solid #159b62}.s28-signal.sell{border-top:3px solid #df454a}.s28-rule p,.s28-signal p{font-size:12px;line-height:1.5;margin:9px 0;color:var(--muted)}.s28-badge{display:inline-flex;align-items:center;border-radius:999px;padding:5px 9px;font-size:11px;font-weight:900;white-space:nowrap}.s28-badge.buy{background:rgba(21,155,98,.14);color:#159b62}.s28-badge.sell{background:rgba(223,69,74,.14);color:#df454a}.s28-badge.wait{background:rgba(128,128,128,.13);color:var(--muted)}.s28-green{color:#159b62!important}.s28-red{color:#df454a!important}.s28-metrics{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;margin:11px 0}.s28-metrics>div,.s28-level,.s28-candidate>div{padding:8px;border:1px solid var(--line);border-radius:9px;min-width:0}.s28-metrics b,.s28-level b,.s28-candidate b{font-size:12px;display:block;overflow-wrap:anywhere;margin-top:3px}.s28-levels{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}.s28-level.reached{background:rgba(21,155,98,.13);border-color:#159b62}.s28-tpbar{display:flex;gap:5px;margin-top:8px}.s28-tp{flex:1;text-align:center;padding:5px 2px;border-radius:6px;font-size:9px;font-weight:800;border:1px solid var(--line);color:var(--muted)}.s28-tp.hit{background:#159b62;color:#fff;border-color:#159b62}.s28-candidate{display:grid;gap:6px;margin-top:8px}.s28-candidate>div{display:flex;align-items:center;justify-content:space-between;gap:6px}.s28-rule .s28-btn{margin-top:8px}.s28-empty{padding:18px;border:1px dashed var(--line);border-radius:12px;color:var(--muted);font-size:13px}.s28-manager{border:1px solid var(--line);border-left:4px solid var(--gold);background:var(--surface);border-radius:12px;padding:12px;font-size:12px}.s28-manager ol{margin:8px 0;padding-left:20px;line-height:1.7}.s28-manager p,.s28-foot{font-size:11px;color:var(--muted);margin:5px 0}.s28-foot{line-height:1.6}.s28-optlink{margin:12px 0;padding:14px;border:1px solid var(--line);border-radius:13px;background:var(--surface)}.s28-optlink p{font-size:12px;color:var(--muted)}@media(max-width:520px){.s28-panel{padding:9px}.s28-metrics{grid-template-columns:repeat(3,minmax(0,1fr))}.s28-head{display:block}.s28-actions{margin-top:10px}.s28-controls label{min-width:130px}}';
+document.head.appendChild(css);
+
+V.s28=view;
+if(!window.__s28Timer){
+ window.__s28Timer=setInterval(function(){
+  if(document.getElementById('s28root')){
+   if(!ST.busy)scan();
+   loadShared(true);
+  }
+ },60000);
+}
+setTimeout(function(){if(document.getElementById('s28root')){loadShared(false);scan()}},100);
+window.SI28={strategies:STRATS,scan:scan,state:ST};
+})();
+</script>
 </body></html>
