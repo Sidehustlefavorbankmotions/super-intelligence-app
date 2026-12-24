@@ -275,7 +275,7 @@ body{background:radial-gradient(ellipse at 14% 2%,rgba(65,129,139,.12),transpare
 </section>
 <section class="section h2-premium-section" id="h2-strategy-gallery">
  <div class="sectionhead"><div><div class="tag">INDEPENDENT STRATEGY INTELLIGENCE · NON-SESSION MODELS</div><h2>High-confluence strategy gallery</h2><p>Additional indicator, volatility and volume models—separate from Time-Based and Time-vs-Price. Every live state is evaluated from completed candles.</p></div><span class="h2-floor-badge" id="h2-model-feed-state">WAITING FOR CANDLE DATA</span></div>
- <div class="h2-strategy-warning"><b>Research discipline</b><span>These are popular strategy families and carefully defined variants—not verified high-win-rate claims. A rule-alignment score is not a probability. Win rate and profit factor are shown only from the paper replay sample, with small samples clearly marked.</span></div>
+ <div class="h2-strategy-warning"><b>Research discipline</b><span>These are popular strategy families and carefully defined variants—not verified high-win-rate claims. A rule-alignment score is not a probability. The live gallery state is evaluated on the current Home 2 M15 feed; the timeframe tags describe typical research use, not separate H1/H4 scans. Win rate and profit factor are shown only from the paper replay sample, with small samples clearly marked.</span></div>
  <div class="h2-gallery-kpis"><div><small>ADDITIONAL MODELS</small><b id="h2-model-count">14</b></div><div><small>BUY SETUPS</small><b class="pos" id="h2-model-buys">—</b></div><div><small>SELL SETUPS</small><b class="neg" id="h2-model-sells">—</b></div><div><small>WAIT / NO DATA</small><b id="h2-model-waits">—</b></div></div>
  <div class="h2-strategy-filters"><input id="h2-model-search" type="search" placeholder="Search models, indicators or rules…"><select id="h2-model-group"><option value="all">All model families</option><option value="Trend continuation">Trend continuation</option><option value="Mean reversion">Mean reversion</option><option value="Volume & flow">Volume & flow</option><option value="Multi-factor">Multi-factor</option></select><span id="h2-model-asof">M15 · waiting for data</span></div>
  <div class="h2-strategy-grid" id="h2-strategy-grid"><div class="h2-empty-premium">The strategy radar will populate when verified candles are available.</div></div>
@@ -582,7 +582,7 @@ function calc(a){
  var mid=sma(cl,20),bbU=[],bbL=[];for(i=0;i<n;i++){var part=cl.slice(Math.max(0,i-19),i+1),sd=Math.sqrt(part.reduce((s,x)=>s+Math.pow(x-mid[i],2),0)/part.length);bbU[i]=mid[i]+2*sd;bbL[i]=mid[i]-2*sd}
  var e12=ema(cl,12),e26=ema(cl,26),mac=e12.map((x,i)=>x-e26[i]),macSignal=ema(mac,9),hist=mac.map((x,i)=>x-macSignal[i]);
  var plus=sma(pdm,14).map((x,i)=>atr[i]>0?100*x/atr[i]:0),minus=sma(mdm,14).map((x,i)=>atr[i]>0?100*x/atr[i]:0),dx=plus.map((x,i)=>x+minus[i]>0?100*Math.abs(x-minus[i])/(x+minus[i]):0),adx=sma(dx,14);
- var lo60Arr=rollingExt(lo,60,'min'),hi60Arr=rollingExt(hi,60,'max');var tp=hi.map((x,i)=>(x+lo[i]+cl[i])/3),cci=[];for(i=0;i<n;i++){var p=tp.slice(Math.max(0,i-19),i+1),av=p.reduce((s,x)=>s+x,0)/p.length,dev=p.reduce((s,x)=>s+Math.abs(x-av),0)/p.length;cci[i]=dev? (tp[i]-av)/(.015*dev):0}
+ var lo60Arr=rollingExt(lo,60,'min'),hi60Arr=rollingExt(hi,60,'max'),lo26Arr=rollingExt(lo,26,'min'),hi26Arr=rollingExt(hi,26,'max');var tp=hi.map((x,i)=>(x+lo[i]+cl[i])/3),cci=[];for(i=0;i<n;i++){var p=tp.slice(Math.max(0,i-19),i+1),av=p.reduce((s,x)=>s+x,0)/p.length,dev=p.reduce((s,x)=>s+Math.abs(x-av),0)/p.length;cci[i]=dev? (tp[i]-av)/(.015*dev):0}
  var obv=new Array(n).fill(0),mfi=new Array(n).fill(50),vwap=new Array(n).fill(NaN),avwap=new Array(n).fill(NaN),kijun=[],haC=[],haO=[];
  for(i=0;i<n;i++){
   if(i)obv[i]=obv[i-1]+(cl[i]>cl[i-1]?vol[i]:cl[i]<cl[i-1]?-vol[i]:0);
@@ -591,7 +591,7 @@ function calc(a){
   var vs=0,pv=0;for(j=Math.max(0,i-47);j<=i;j++){vs+=vol[j];pv+=tp[j]*vol[j]}if(vs>0)vwap[i]=pv/vs;
   var anchor=Math.max(0,i-59);for(var ai=anchor+1;ai<=i;ai++)if(lo[ai]<lo[anchor])anchor=ai;if(lo60Arr[i]===hi60Arr[i])anchor=Math.max(0,i-30);
   vs=0;pv=0;for(j=anchor;j<=i;j++){vs+=vol[j];pv+=tp[j]*vol[j]}if(vs>0)avwap[i]=pv/vs;
-  var kh=rollingExt(hi,26,'max')[i],kl=rollingExt(lo,26,'min')[i];kijun[i]=(kh+kl)/2;
+  var kh=hi26Arr[i],kl=lo26Arr[i];kijun[i]=(kh+kl)/2;
   haC[i]=(op[i]+hi[i]+lo[i]+cl[i])/4;haO[i]=i?((haO[i-1]+haC[i-1])/2):((op[i]+cl[i])/2);
  }
  return{n,cl,hi,lo,op,vol,hasVol,tr,atr,atr50,e8,e13,e20,e21,e50,e200,r14,r2,mid,bbU,bbL,hist,plus,minus,adx,cci,obv,mfi,vwap,avwap,kijun,haC,haO};
@@ -677,7 +677,7 @@ function modelCard(m,r){
 }
 function signalAtOrWait(id,a,I,i){try{return signalAt(id,a,I,i)}catch(e){return{dir:'wait',score:0,reason:'Model requires a larger or cleaner candle sample.'}}}
 function testOne(id,a,I){
- if(a.length<230)return{ready:false,n:0};
+ if(a.length<207)return{ready:false,n:0};
  var pos=null,closed=[],cool=0,curve=[0],realised=0,peak=10000,maxdd=0,grossWin=0,grossLoss=0;
  for(var i=205;i<a.length-1;i++){
   var bar=a[i];
