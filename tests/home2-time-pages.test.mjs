@@ -149,7 +149,8 @@ test('Home 2 humanoid agent floor includes eight specialist roles and reusable r
     'Romeo_.png',
     'Nao_humanoid_robot.jpg',
     'Humanoid_robot_is_being_programmed.jpg',
-    'Human-robot.jpg'
+    'Human-robot.jpg',
+    'robot-2697683_1280.png'
   ]) assert.ok(html.includes(src), 'Missing humanoid image source: ' + src);
   assert.match(html, /class="h2-agent-photo transparent"/);
   assert.match(html, /h2-agent-cutout/);
