@@ -10876,7 +10876,7 @@ function paint(){
 }
 function load(force){if(busy||(!force&&Date.now()-last<60000))return;busy=true;fetch('/api/x?a=tbsignals',{credentials:'same-origin',cache:'no-store'}).then(function(r){if(!r.ok)throw new Error('unavailable');return r.json()}).then(function(j){data=j;last=Date.now();busy=false;paint()}).catch(function(){busy=false;last=Date.now();var root=document.getElementById('ictTimeCards147');if(root)root.innerHTML='<h3>Time-window signal cards</h3><div class="ict147empty">The time-based signal feed is temporarily unavailable. Existing ICT scanning remains separate.</div>'})}
 function mount(){var r=document.getElementById('ictTimeCards147');if(r&&r!==lastRoot){lastRoot=r;load(false)}}
-document.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('[data-ict147-tab]');if(!b)return;try{if(typeof S!=='undefined'){S.tab=b.getAttribute('data-ict147-tab');render();window.scrollTo(0,0)}}catch(x){}});
+document.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('[data-ict147-tab]');if(!b)return;var tab=b.getAttribute('data-ict147-tab');if(tab==='timebased'){window.location.href='/option2.html#time-strategies';return}try{if(tab==='bots'&&typeof S!=='undefined'){S.tab='bots';render();window.scrollTo(0,0)}}catch(x){}});
 document.addEventListener('visibilitychange',function(){if(!document.hidden)load(true)});
 setInterval(function(){if(!document.hidden)load(false);mount()},60000);
 if(window.MutationObserver){new MutationObserver(mount).observe(document.body,{childList:true,subtree:true})}
