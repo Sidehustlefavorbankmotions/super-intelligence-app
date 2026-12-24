@@ -4,6 +4,7 @@ import { readFileSync } from 'node:fs';
 import vm from 'node:vm';
 
 const html = readFileSync(new URL('../option2.html', import.meta.url), 'utf8');
+const appHtml = readFileSync(new URL('../index.html', import.meta.url), 'utf8');
 
 test('Home 2 retains its original core pages while adding the two strategy copies', () => {
   for (const id of ['overview','markets','signals','mt5','research','h2-time-based','h2-time-price','h2-learning','h2-fundamentals']) {
@@ -107,4 +108,32 @@ test('Signal cards reflect only fields present in the shared S28 ledger', () => 
   assert.match(html, /TP1 HIT · STOP TO BREAKEVEN/);
   assert.match(html, /TP2 HIT · STOP ON TP1/);
   assert.match(html, /TP3 HIT · LAST LEG PROTECTED/);
+});
+
+test('Home 2 links to existing AGI learning, Q&A, agent, bookshelf and community pages', () => {
+  assert.match(html, /id="h2-agi-connect"/);
+  assert.match(html, /LEARN → RESEARCH → EXCHANGE/);
+  assert.match(html, /function openConnectedPage/);
+  assert.match(html, /data-h2route/);
+  const targets = [
+    ['learn', /VIEWS_\.learn\s*=/],
+    ['bookshelf', /V\(\)\.bookshelf\s*=/],
+    ['qa', /VIEWS_\.qa\s*=/],
+    ['aipage', /VIEWS_\.aipage\s*=/],
+    ['terminals', /VIEWS_\.terminals\s*=/],
+    ['community', /VIEWS_\.community\s*=/],
+    ['instr', /VIEWS_\.instr\s*=/]
+  ];
+  for (const [id, pattern] of targets) {
+    assert.match(html, new RegExp('data-h2route="' + id + '"'));
+    assert.match(appHtml, pattern, 'The main app destination is missing: ' + id);
+  }
+});
+
+test('Trading-floor hero keeps the low-opacity photo and human-robot collaboration layer', () => {
+  assert.match(html, /Stock exchange trading floor with traders/);
+  assert.match(html, /Human and robot collaboration/);
+  assert.match(html, /opacity:\.42/);
+  assert.match(html, /opacity:\.58/);
+  assert.match(html, /HUMAN × HUMANOID COLLABORATION/);
 });
