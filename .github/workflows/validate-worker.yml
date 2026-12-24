@@ -6,6 +6,7 @@ on:
     paths:
       - 'cf/worker-with-site.js'
       - 'index.html'
+      - 'option2.html'
       - 'tests/**'
       - 'scripts/**'
       - '.github/workflows/validate-worker.yml'
@@ -20,4 +21,4 @@ jobs:
         working-directory: cf
         run: node --check worker-with-site.js
       - name: Run platform regression tests
-        run: node --test tests/platform-features.test.mjs
+        run: node --test tests/platform-features.test.mjs tests/home2-time-pages.test.mjs
