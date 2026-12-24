@@ -24,8 +24,8 @@ Only do this after the draft PR has been deployed and the new account dashboard 
    - Broker server: **Headway-Demo** (must match the MT5 terminal's AccountInfoString(ACCOUNT_SERVER))
    - Name: **Headway Demo**
 5. Click **Save account**.
-6. On the saved account card, read the risk statement and click **I understand, continue**. This acknowledges the platform's account-risk statement; it does not activate order execution.
-7. Scroll to the new **MT5 Account Dashboard** and select **Generate EA link token**. The account must have the risk acknowledgement saved first.
+6. Scroll to the new **MT5 Account Dashboard**. Under the account card, read the separate **Demo telemetry consent** and click **Allow demo telemetry**. This authorizes account metrics sharing only; it is not an automated-trading acknowledgement.
+7. Select **Generate EA link token**. The account must have telemetry consent recorded first.
 8. Copy the one-time token directly into the EA's `BridgeToken` input. The token is shown once. Never paste it into chat, GitHub, email or a public message. If lost, regenerate it and update the EA input.
 
 Do not select **Plug a robot in** and do not switch the global auto-execution control ON. The EA supplied with PR #13 is telemetry-only; robot plugging is not needed for the account dashboard heartbeat.
