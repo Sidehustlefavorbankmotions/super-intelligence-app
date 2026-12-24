@@ -152,3 +152,31 @@ When embedded inside the main app, the buttons invoke the parent app's existing 
 ### Hero image treatment
 
 The hero uses the existing Wikimedia stock-exchange trading-floor image as the low-opacity environmental layer and the existing Wikimedia human/robot image as the collaboration layer. The latest CSS makes the floor photograph subtler and the collaboration image clearer. The animated network, orbit and process labels are a conceptual interface illustration; they are not a recording of an autonomous AGI system.
+
+
+## AI agent wall, humanoid imagery and measurement dashboard
+
+A new **AI agent operations & measurement floor** section adds eight named, role-based desks:
+
+1. Market Intelligence Agent — selected Home 2 candle availability and data freshness.
+2. Strategy Analyst Agent — the 14 additional non-session strategy rule states.
+3. Structure Research Agent — the separate 28-family S28 catalogue context.
+4. Risk Guardian Agent — recorded S28 target hits and implied stop-protection stage; no broker order modification.
+5. Signal Distribution Agent — shared S28 ledger records and direction/status.
+6. Macro Intelligence Agent — actual news and economic-event cards returned by the platform feeds.
+7. Learning & Knowledge Agent — seven unique routes into the existing learning and knowledge destinations.
+8. Community & Research Agent — the existing Community dashboard destination.
+
+The dashboard includes eight moving gauge instruments, summary counters, individual role status lines and an animated activity hand-off strip. It reads window.__h2LastData, the parent SI28.state.shared ledger, Home 2 strategy cards, bot cards, news/event DOM cards and the unique AGI routes. The gauges measure feed freshness, candle sample depth, model-state availability, recorded signal protection, news feed receipt, learning-route coverage and the number of paper-bot cards present. They do not represent hit-rate probabilities or strategy profitability. If data is missing or the feed is stale, the panel states WAIT / NO FEED instead of substituting invented statistics. The page exposes window.__h2AgentTelemetry for in-page diagnostics.
+
+### Humanoid image references and licences
+
+- [RoboManipal biped humanoid](https://commons.wikimedia.org/wiki/File:Humanoid_robot_(biped).png), PRATYUSH AGRAWAL, CC BY-SA 4.0 — used as a transparent-style research cut-out overlay.
+- [Romeo humanoid robot](https://commons.wikimedia.org/wiki/File:Romeo_.png), SoftBank Robotics Europe, CC BY-SA 4.0.
+- [Industrial humanoid robot](https://commons.wikimedia.org/wiki/File:Persona_AI_Humanoid.png), Roboticsfan, CC BY-SA 4.0.
+- [Humanoid Robot](https://commons.wikimedia.org/wiki/File:Humanoid_Robot.webp), Wikideas1, CC0.
+- [NAO humanoid robot at Georgia Tech](https://commons.wikimedia.org/wiki/File:Nao_humanoid_robot.jpg), Jiuguang Wang, CC BY-SA 3.0.
+- [Humanoid robot being programmed](https://commons.wikimedia.org/wiki/File:Humanoid_robot_is_being_programmed.jpg), ZhanatKappassov, CC0.
+- [Human touches robot hand](https://commons.wikimedia.org/wiki/File:Human-robot.jpg), Mohamed Hassan, CC0.
+
+All references link to the source pages for the exact licence text. Retain these credits if the images are reused or redistributed. The page uses a mix of full photographic scenes and PNG cut-out styling; transparent appearance can depend on the source image's alpha channel and browser rendering.
