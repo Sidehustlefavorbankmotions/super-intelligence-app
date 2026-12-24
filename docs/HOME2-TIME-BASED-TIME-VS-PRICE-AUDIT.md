@@ -120,7 +120,7 @@ The follow-up Home 2 build adds a premium trading-floor visual system without re
 
 ### Strategy and simulation limits
 
-The strategy gallery is a rule-study module, not a claim that any model has a verified high hit rate. Rule alignment (0–5) measures how many coded filters are met; it is not a statistical probability. The paper replay requires at least 206 candles for its 200 EMA warm-up. It uses the current M15 candle history from the Home 2 market-data engine, not independent H1/H4 data for each card. Some models (VWAP, anchored VWAP, OBV and MFI) will remain WAIT when volume fields are absent. The bot metrics show an early-sample warning below 30 closed trades. Results are not a persistent server-side backtest, not a live robot, not MT5 execution and not a replacement for walk-forward validation with realistic spread, commissions and slippage.
+The strategy gallery is a rule-study module, not a claim that any model has a verified high hit rate. Rule alignment (0–5) measures how many coded filters are met; it is not a statistical probability. The paper replay requires at least 207 candles to evaluate a completed bar after the 200 EMA warm-up. It uses the current M15 candle history from the Home 2 market-data engine, not independent H1/H4 data for each card. Some models (VWAP, anchored VWAP, OBV and MFI) will remain WAIT when volume fields are absent. The bot metrics show an early-sample warning below 30 closed trades. Results are not a persistent server-side backtest, not a live robot, not MT5 execution and not a replacement for walk-forward validation with realistic spread, commissions and slippage.
 
 ### Reading and validation sources
 
