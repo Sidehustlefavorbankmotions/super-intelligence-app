@@ -1055,7 +1055,7 @@ async function run0(a, c) {
   if (a === 'tvsig') { const t = (await c.store.get('tvps.json')) || { list: [] }, px = t.px || {}, now = Date.now(), fam = String((c.query && c.query.fam) || ''); let L = (t.list || []).filter(x => fam === 'ict' ? /^ict_/.test(x.sg) : fam === 'tvp' ? !/^ict_/.test(x.sg) : true).slice(0, 150).map(x => { const p = px[x.sym], risk = Math.abs(x.entry - x.sl) || 1, open = !!x.running; return Object.assign({}, x, { px: p ? p.p : null, pxAt: p ? p.t : 0, inProfit: open && p ? (x.dir === 'buy' ? p.p > x.entry : p.p < x.entry) : null, liveR: open && p ? Math.round((x.dir === 'buy' ? p.p - x.entry : x.entry - p.p) / risk * 100) / 100 : null }); }); if (!sess) L = L.map(x => { const old = !x.running && now - x.openedAt > 86400e3; return { id: x.id, sym: x.sym, sg: old ? x.sg : '', name: old ? x.name : '', tf: x.tf, dir: x.dir, status: x.status, running: x.running, hn: x.hn, hitsN: (x.hits || []).filter(Boolean).length, r: x.r, openedAt: x.openedAt, closedAt: x.closedAt, inProfit: x.inProfit, liveR: x.liveR, locked: !old }; }); return [200, { at: t.at || 0, guest: !sess, list: L, note: 'Paper signals on delayed free data. Levels, strategy names and reasons are for members.' }]; }
   if (a === 'tvstats') { const t = (await c.store.get('tvps.json')) || { list: [] }, fam = String((c.query && c.query.fam) || ''), L = (t.list || []).filter(x => fam === 'ict' ? /^ict_/.test(x.sg) : fam === 'tvp' ? !/^ict_/.test(x.sg) : true), fin = x => x.status === 'won' || x.status === 'lost'; const agg = rows => { const cl = rows.filter(fin), w = cl.filter(x => x.status === 'won').length, l = cl.length - w, R = cl.reduce((q, x) => q + (+x.r || 0), 0); return { n: cl.length, won: w, lost: l, open: rows.length - cl.length, rate: cl.length ? Math.round(w / cl.length * 1000) / 10 : null, R: Math.round(R * 100) / 100, avgR: cl.length ? Math.round(R / cl.length * 100) / 100 : null, tp: [1, 2, 3, 4].map(k => cl.filter(x => (x.hn || 0) >= k).length) }; }; const grp = key => { const m = {}; L.forEach(x => { (m[x[key]] = m[x[key]] || []).push(x); }); return Object.keys(m).map(k => Object.assign({ id: k, name: key === 'sg' ? (TVP_SG[k] || k) : k }, agg(m[k]))).sort((a, b) => (b.R - a.R) || (b.n - a.n)); }; return [200, { at: t.at || 0, all: agg(L), bySg: grp('sg'), bySym: grp('sym'), recent: L.slice(0, 40).map(x => ({ id: x.id, sym: x.sym, sg: x.sg, name: x.name, tf: x.tf, dir: x.dir, status: x.status, hn: x.hn || 0, r: x.r, openedAt: x.openedAt, closedAt: x.closedAt || 0 })), note: 'Paper results of the Strategy lab scanner on delayed free data. Preliminary until 30 closed trades per strategy.' }]; }
   if (a === 'tvps') { if (!sess) return [401, { error: 'Please sign in' }]; const t = (await c.store.get('tvps.json')) || { list: [] }; return [200, { at: t.at || 0, list: t.list.slice(0, 200) }]; }
-  if (a === 'ictscan') { const sym = String((c.query && c.query.sym) || 'XAUUSD').toUpperCase(), tf = ['5m', '15m', '1h'].includes(c.query && c.query.tf) ? c.query.tf : '15m', sg = String((c.query && c.query.sg) || ''); if (!(TECH_Y[sym] || TECH_X[sym]) || !TVP_SG[sg]) return [400, { error: 'Unknown market or strategy' }]; let cd; try { cd = await techCandles(sym, tf); } catch (e) { return [502, { error: 'No price data right now' }]; } const d = cd.d, n = d.t.length, from = Math.max(0, n - 1500), D = { t: d.t.slice(from), o: d.o.slice(from), h: d.h.slice(from), l: d.l.slice(from), c: d.c.slice(from) }; let sigs = ICT_SG[sg] ? ictScan(D, sg) : tvpScan(D, sg); if (!sess) sigs = sigs.filter(x => Date.now() - x.t > 86400e3); return [200, { sym, tf, sg, name: TVP_SG[sg], src: cd.src, delayed: true, t: D.t, o: D.o, h: D.h, l: D.l, c: D.c, sigs, hiddenForGuests: !sess }]; }
+  if (a === 'ictscan') { const sym = String((c.query && c.query.sym) || 'XAUUSD').toUpperCase(), tf = ['5m', '15m', '1h'].includes(c.query && c.query.tf) ? c.query.tf : '15m', sg = String((c.query && c.query.sg) || ''); if (!(TECH_Y[sym] || TECH_X[sym]) || !TVP_SG[sg]) return [400, { error: 'Unknown market or strategy' }]; let cd; try { cd = await techCandles(sym, tf); } catch (e) { return [502, { error: 'No price data right now' }]; } const d = cd.d, n = d.t.length, from = Math.max(0, n - 1500), D = { t: d.t.slice(from), o: d.o.slice(from), h: d.h.slice(from), l: d.l.slice(from), c: d.c.slice(from) }; const componentMarks = ICT_COMPONENTS.has(sg) ? ictScan(D, sg) : []; let sigs = ICT_COMPONENTS.has(sg) ? [] : (ICT_SG[sg] ? ictScan(D, sg) : tvpScan(D, sg)); if (!sess) sigs = sigs.filter(x => Date.now() - x.t > 86400e3); return [200, { sym, tf, sg, name: TVP_SG[sg], src: cd.src, delayed: true, t: D.t, o: D.o, h: D.h, l: D.l, c: D.c, sigs, components: componentMarks, componentOnly: ICT_COMPONENTS.has(sg), calendarRequired: ICT_CALENDAR_REQUIRED.has(sg), hiddenForGuests: !sess }]; }
   if (a === 'candles') { const sym = String((c.query && c.query.sym) || 'XAUUSD').toUpperCase(), tf = ['5m', '15m', '1h'].includes(c.query && c.query.tf) ? c.query.tf : '15m'; if (!(TECH_Y[sym] || TECH_X[sym])) return [400, { error: 'Unknown market' }]; let cd; try { cd = await techCandles(sym, tf); } catch (e) { return [502, { error: 'No price data right now' }]; } const d = cd.d, n = d.t.length, from = Math.max(0, n - 1500); return [200, { sym, tf, t: d.t.slice(from), o: d.o.slice(from), h: d.h.slice(from), l: d.l.slice(from), c: d.c.slice(from), src: cd.src, delayed: true }]; }
   if (a === 'tbchart') { const sym = String((c.query && c.query.sym) || 'XAUUSD').toUpperCase(), tf = ['5m', '15m', '1h'].includes(c.query && c.query.tf) ? c.query.tf : '15m'; if (!TECH_Y[sym]) return [400, { error: 'Unknown market' }]; let cd; try { cd = await techCandles(sym, tf); } catch (e) { return [502, { error: 'No price data right now' }]; } const d = cd.d, n = d.t.length, from = Math.max(0, n - 1200), t = d.t.slice(from), tb = (await c.store.get('tbs.json')) || { list: [] }; return [200, { sym, tf, t, o: d.o.slice(from), h: d.h.slice(from), l: d.l.slice(from), c: d.c.slice(from), signals: tb.list.filter(x => x.sym === sym), src: cd.src }]; }
   if (a === 'tbrun') { if (!admin) return [403, { error: 'Admin only' }]; try { return [200, await tbStep(c.store)]; } catch (e) { return [502, { error: String(e.message || e) }]; } }
@@ -2504,9 +2504,79 @@ const ICT_COMPONENTS = new Set([
 const ICT_CALENDAR_REQUIRED = new Set(['ict_news']);
 const ICT_NY = 'America/New_York';
 
+function ictComponentScan(D, sg) {
+  const n = D && D.t ? D.t.length : 0, marks = [];
+  if (n < 4) return marks;
+  const avg = i => { let s=0,c=0; for(let j=Math.max(0,i-20);j<i;j++){s+=Math.abs(D.c[j]-D.o[j]);c++;} return c?s/c:0; };
+  const push = (i,kind,label,top,bot,dir,why) => {
+    if (i < 0 || i >= n) return;
+    marks.push({ t:D.t[i]*1000, i, kind, label, top:top==null?null:top, bottom:bot==null?null:bot, dir:dir||'neutral', why:why||label });
+  };
+  if (sg === 'ict_smt') return [{ t:Date.now(), kind:'dependency', label:'SMT pair feed required', dir:'neutral', why:'SMT needs synchronized candles for a correlated pair; it is not inferred from a single instrument.' }];
+  if (sg === 'ict_sweep') {
+    for(let i=Math.max(25,n-180);i<n;i++){
+      let hi=-Infinity,lo=Infinity;for(let j=Math.max(0,i-30);j<i-2;j++){hi=Math.max(hi,D.h[j]);lo=Math.min(lo,D.l[j]);}
+      if(D.h[i]>hi&&D.c[i]<hi)push(i,'sweep','Buy-side liquidity swept',D.h[i],hi,'sell','Wick above prior range high, then close back below.');
+      if(D.l[i]<lo&&D.c[i]>lo)push(i,'sweep','Sell-side liquidity swept',lo,D.l[i],'buy','Wick below prior range low, then close back above.');
+    }
+  } else if (sg === 'ict_fvg' || sg === 'ict_ifvg' || sg === 'ict_bpr') {
+    const gaps=[];
+    for(let i=Math.max(2,n-240);i<n;i++){
+      if(D.h[i-2]<D.l[i])gaps.push({i,dir:'buy',top:D.l[i],bot:D.h[i-2]});
+      if(D.l[i-2]>D.h[i])gaps.push({i,dir:'sell',top:D.l[i-2],bot:D.h[i]});
+    }
+    if(sg==='ict_fvg')gaps.slice(-8).forEach(g=>push(g.i,'fvg',(g.dir==='buy'?'Bullish':'Bearish')+' FVG',g.top,g.bot,g.dir,'Three-candle imbalance zone; monitor mitigation.'));
+    if(sg==='ict_ifvg'){
+      gaps.forEach(g=>{for(let j=g.i+1;j<Math.min(n,g.i+18);j++){const invalid=g.dir==='buy'?D.c[j]<g.bot:D.c[j]>g.top;if(!invalid)continue;for(let k=j+1;k<Math.min(n,j+8);k++){const ret=g.dir==='buy'?D.h[k]>=g.bot&&D.c[k]<g.top:D.l[k]<=g.top&&D.c[k]>g.bot;if(ret){push(k,'ifvg','Inverse FVG retest',g.top,g.bot,g.dir==='buy'?'sell':'buy','Prior FVG was closed through and then retested from the opposite side.');break}}break}});
+    }
+    if(sg==='ict_bpr'){
+      const bull=gaps.filter(g=>g.dir==='buy'),bear=gaps.filter(g=>g.dir==='sell');
+      for(const b of bull.slice(-12))for(const r of bear.slice(-12)){const top=Math.min(b.top,r.top),bot=Math.max(b.bot,r.bot);if(top>bot)push(Math.max(b.i,r.i),'bpr','Balanced price range',top,bot,'neutral','Bullish and bearish FVG zones overlap.')}
+    }
+  } else if (sg === 'ict_ob' || sg === 'ict_breaker' || sg === 'ict_mitigation') {
+    for(let i=Math.max(25,n-220);i<n-1;i++){
+      const body=Math.abs(D.c[i]-D.o[i]),av=avg(i);if(!(av>0&&body>=1.5*av))continue;
+      const dir=D.c[i]>D.o[i]?'buy':'sell';
+      let q=i-1;while(q>=Math.max(0,i-5)&&((dir==='buy'&&D.c[q]>=D.o[q])||(dir==='sell'&&D.c[q]<=D.o[q])))q--;
+      if(q<0||q<i-5)continue;
+      const top=D.h[q],bot=D.l[q];
+      let broken=-1,retest=-1,mitigated=-1;
+      for(let j=i+1;j<n;j++){
+        const through=dir==='buy'?D.c[j]<bot:D.c[j]>top;
+        if(through){broken=j;break}
+        const touch=dir==='buy'?D.l[j]<=top&&D.h[j]>=bot:D.h[j]>=bot&&D.l[j]<=top;
+        if(touch){mitigated=j;break}
+      }
+      if(sg==='ict_ob')push(q,'order-block',(dir==='buy'?'Bullish':'Bearish')+' order block',top,bot,dir,'Last opposing candle before displacement.');
+      if(sg==='ict_breaker'&&broken>=0){for(let j=broken+1;j<n;j++){const ret=dir==='buy'?D.h[j]>=bot&&D.c[j]>bot:D.l[j]<=top&&D.c[j]<top;if(ret){retest=j;break}}if(retest>=0)push(retest,'breaker','Breaker block retest',top,bot,dir==='buy'?'sell':'buy','Order block failed, price broke through and retested from the other side.')}
+      if(sg==='ict_mitigation'&&mitigated>=0)push(mitigated,'mitigation','Order block mitigation touch',top,bot,dir,'Price returned to a prior unmitigated opposing candle zone.');
+    }
+  } else if (sg === 'ict_rejection') {
+    for(let i=Math.max(15,n-180);i<n;i++){
+      const body=Math.max(Math.abs(D.c[i]-D.o[i]),1e-10),upper=D.h[i]-Math.max(D.o[i],D.c[i]),lower=Math.min(D.o[i],D.c[i])-D.l[i];
+      if(upper>=body*2&&D.h[i]>=Math.max.apply(null,D.h.slice(Math.max(0,i-10),i)))push(i,'rejection','Upper-wick rejection zone',D.h[i],Math.max(D.o[i],D.c[i]),'sell','Long upper wick at/near a recent swing high.');
+      if(lower>=body*2&&D.l[i]<=Math.min.apply(null,D.l.slice(Math.max(0,i-10),i)))push(i,'rejection','Lower-wick rejection zone',Math.min(D.o[i],D.c[i]),D.l[i],'buy','Long lower wick at/near a recent swing low.');
+    }
+  } else if (sg === 'ict_ote') {
+    for(let i=Math.max(40,n-120);i<n;i++){
+      let hi=-Infinity,lo=Infinity;for(let j=Math.max(0,i-30);j<i;j++){hi=Math.max(hi,D.h[j]);lo=Math.min(lo,D.l[j]);}
+      const range=hi-lo;if(!(range>0))continue;
+      const bull62=hi-range*.62,bull79=hi-range*.79,bear62=lo+range*.62,bear79=lo+range*.79;
+      if(D.l[i]<=bull62&&D.l[i]>=bull79)push(i,'ote','Bullish OTE 62–79% zone',bull62,bull79,'buy','Retracement into the 62–79% discount of the recent upward dealing leg.');
+      if(D.h[i]>=bear62&&D.h[i]<=bear79)push(i,'ote','Bearish OTE 62–79% zone',bear79,bear62,'sell','Retracement into the 62–79% premium of the recent downward dealing leg.');
+    }
+  } else if (sg === 'ict_void') {
+    for(let i=Math.max(25,n-160);i<n;i++){const b=Math.abs(D.c[i]-D.o[i]),av=avg(i);if(av>0&&b>=2.3*av)push(i,'void','Displacement / liquidity void',D.h[i],D.l[i],D.c[i]>D.o[i]?'buy':'sell','Large one-sided body; monitor the thinly traded price area.')}
+  } else if (sg === 'ict_premium') {
+    let hi=-Infinity,lo=Infinity;for(let i=Math.max(0,n-96);i<n;i++){hi=Math.max(hi,D.h[i]);lo=Math.min(lo,D.l[i]);}
+    const mid=(hi+lo)/2,price=D.c[n-1];push(n-1,'premium-discount',price>=mid?'Premium half of dealing range':'Discount half of dealing range',hi,lo,price>=mid?'sell':'buy','Range midpoint at '+mid.toFixed(5)+'; current close '+price.toFixed(5)+'. Filter only, never a standalone trade.');
+  }
+  return marks.sort((a,b)=>b.t-a.t).slice(0,12);
+}
 function ictScan(D, sg) {
   if (!D || !Array.isArray(D.t) || D.t.length < 80 || !ICT_SG[sg]) return [];
-  if (ICT_COMPONENTS.has(sg) || ICT_CALENDAR_REQUIRED.has(sg)) return [];
+  if (ICT_COMPONENTS.has(sg)) return ictComponentScan(D, sg);
+  if (ICT_CALENDAR_REQUIRED.has(sg)) return [];
 
   const T = D.t.map(x => x * 1000), n = T.length, out = [], seen = {};
   const fmt = new Intl.DateTimeFormat('en-US', {
@@ -2736,12 +2806,17 @@ function ictScanLegacy(D, sg) {
 }
 async function tvpStep(store) {
   const st = (await store.get('tvps.json')) || { list: [], rot: 0 }, now = Date.now(), N = 5; st.rot = st.rot || 0; const syms = []; for (let i = 0; i < N; i++) syms.push(TVP_SYM[(st.rot + i) % TVP_SYM.length]); st.rot = (st.rot + N) % TVP_SYM.length; let ch = false;
-  for (const sym of syms) {
-    let cd; try { cd = await techCandles(sym, '15m'); } catch (e) { continue; } const D = { t: cd.d.t, o: cd.d.o, h: cd.d.h, l: cd.d.l, c: cd.d.c }; st.px = st.px || {}; if (D.c.length) st.px[sym] = { p: D.c[D.c.length - 1], t: D.t[D.t.length - 1] * 1000 };
-    for (const sg of Object.keys(TVP_SG)) for (const s of (ICT_SG[sg] ? ictScan(D, sg) : tvpScan(D, sg))) {
+  const marketRows = await Promise.all(syms.map(async sym => { try { return [sym, await techCandles(sym, '15m')]; } catch (e) { return [sym, null]; } }));
+  for (const [sym, cd] of marketRows) {
+    if (!cd) continue; const D = { t: cd.d.t, o: cd.d.o, h: cd.d.h, l: cd.d.l, c: cd.d.c }; st.px = st.px || {}; if (D.c.length) st.px[sym] = { p: D.c[D.c.length - 1], t: D.t[D.t.length - 1] * 1000 };
+    for (const sg of Object.keys(TVP_SG)) {
+      const found = ICT_SG[sg] ? ictScan(D, sg) : tvpScan(D, sg);
+      if (ICT_COMPONENTS.has(sg)) { st.components = st.components || {}; st.components[sym] = st.components[sym] || {}; st.components[sym][sg] = { scannedAt: now, marks: found.slice(0, 5) }; continue; }
+      for (const s of found) {
       const id = sym + '|' + sg + '|' + s.t, ex = st.list.find(x => x.id === id);
       if (ex) { if (ex.status !== 'lost' && ex.status !== 'won' || ex.running || ex.hn !== s.hn || ex.status !== s.status) { st.ev = st.ev || []; if (s.hn > (ex.hn || 0)) st.ev.unshift({ t: now, h: '🎯 TP' + s.hn + ' reached · ' + sym, b: sym + ' ' + s.dir.toUpperCase() + ' · ' + TVP_SG[sg] + ' reached TP' + s.hn + (s.hn === 2 ? '. 2R: partial profit taken, stop moved to TP2.' : s.hn === 1 ? '. Stop moved to entry.' : '.') }); if (s.status === 'lost' && ex.status !== 'lost') st.ev.unshift({ t: now, h: '🛑 Stopped · ' + sym, b: sym + ' ' + s.dir.toUpperCase() + ' · ' + TVP_SG[sg] + ' hit its stop.' }); else if (s.stopHit && s.hn && !ex.stopHit) st.ev.unshift({ t: now, h: '🔒 Closed in profit · ' + sym, b: sym + ' ' + s.dir.toUpperCase() + ' · ' + TVP_SG[sg] + ' closed after TP' + s.hn + ' (stop was trailed).' }); Object.assign(ex, { status: s.status, hn: s.hn, hits: s.hits, r: s.r, closedAt: s.closedAt || 0, running: s.running, stopHit: s.stopHit }); ch = true; } }
       else if (now - s.t <= 60 * 60e3) { st.ev = st.ev || []; st.ev.unshift({ t: now, h: (s.dir === 'buy' ? '🟢 BUY ' : '🔴 SELL ') + sym, b: TVP_SG[sg] + ' published at entry ' + s.entry + ', stop ' + s.sl + ', four targets 1R to 4R. Paper signal.' }); st.list.push({ id, sym, sg, name: TVP_SG[sg], tf: '15m', dir: s.dir, entry: s.entry, sl: s.sl, tp: s.tp, hits: s.hits, hn: s.hn, status: s.status, running: s.running, stopHit: s.stopHit, r: s.r, openedAt: now, setupAt: s.setupAt || s.t, entryTriggeredAt: s.t, detectedAt: now, publishedAt: now, closedAt: s.closedAt || 0, why: s.why || '', model: sg, strategyVersion: 'ict-v2', src: cd.src, live: true }); ch = true; }
+      }
     }
   }
   if (st.ev && st.ev.length > 30) st.ev.length = 30; if (ch || true) { st.list.sort((a, b) => b.openedAt - a.openedAt); if (st.list.length > 1500) st.list.length = 1500; st.coverage = Object.assign({}, st.coverage || {}, { at: now, lastSymbols: syms, strategyCount: Object.keys(TVP_SG).length, ictModelCount: Object.keys(ICT_SG).length, defaultUniverse: ['NAS100','US500','XAUUSD','XAGUSD','EURUSD','GBPUSD','BTC','USD'] }); st.at = now; await store.put('tvps.json', st); }
