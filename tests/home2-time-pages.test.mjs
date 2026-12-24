@@ -12,7 +12,7 @@ test('Home 2 retains its original core pages while adding the two strategy copie
 });
 
 test('Time-Based copy is DST-aware and displays shared Home 2 candle data', () => {
-  assert.match(html, /America\\/New_York/);
+  assert.ok(html.includes('America/New_York'));
   assert.match(html, /h2-tb-windows/);
   assert.match(html, /h2-tb-chart/);
   assert.match(html, /0\.5 × ATR/);
