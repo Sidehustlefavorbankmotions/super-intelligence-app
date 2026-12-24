@@ -359,3 +359,16 @@ test('Headway telemetry EA reports verified demo metrics but contains no order e
   assert.match(ea, /DEAL_POSITION_ID/);
   assert.doesNotMatch(ea, /OrderSend|CTrade|PositionOpen/);
 });
+
+
+test('MT5 telemetry sharing has its own consent and does not require automated-trading risk acknowledgement', () => {
+  const bridgeStart = worker.indexOf("else if (op === 'bridge')");
+  const bridgeEnd = worker.indexOf("x.upd = Date.now()", bridgeStart);
+  const bridge = worker.slice(bridgeStart, bridgeEnd);
+  assert.match(worker, /op === 'telemetryack'/);
+  assert.match(worker, /telemetryAck: !!acct\.telemetryAck/);
+  assert.match(bridge, /x\.telemetryAck/);
+  assert.doesNotMatch(bridge, /x\.ack/);
+  assert.match(html, /Allow demo telemetry/);
+  assert.match(html, /data-mtdash="telemetry"/);
+});
