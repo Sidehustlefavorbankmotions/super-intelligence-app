@@ -6037,14 +6037,14 @@ function explain(){modal('<h3>How mining and minting work</h3><p class="small mu
 const NK='si_n41';let ANN=[],TH=null,UNREAD=0;
 const seen=()=>{try{return +localStorage.getItem(NK)||0}catch(e){return 0}};
 const setSeen=t=>{try{localStorage.setItem(NK,String(t))}catch(e){}};
-async function pullN(){if(!xapi||!isMem())return;try{const a=await xapi('ann');ANN=(a&&a.l)||[];if(S.role==='client'){const t=await xapi('mthread');TH=t&&t.thread}}catch(e){}
- const sn=seen();let n=ANN.filter(x=>x.at>sn).length;if(TH&&TH.m)n+=TH.m.filter(x=>x.f==='a'&&x.at>sn).length;
+async function pullN(){if(!xapi||!isMem())return;try{try{const g=await xapi('tvev');window.__sigev=(g&&g.l)||[]}catch(e){}const a=await xapi('ann');ANN=(a&&a.l)||[];if(S.role==='client'){const t=await xapi('mthread');TH=t&&t.thread}}catch(e){}
+ const sn=seen();let n=ANN.filter(x=>x.at>sn).length+(window.__sigev||[]).filter(x=>x.t>sn).length;if(TH&&TH.m)n+=TH.m.filter(x=>x.f==='a'&&x.at>sn).length;
  if(n>UNREAD){const el=document.getElementById('ai40');if(el){const d=document.createElement('div');d.className='rl c5';d.innerHTML='<span>'+new Date().toISOString().slice(11,19)+'</span>🔔 '+n+' new notification'+(n>1?'s':'');el.appendChild(d)}}
  UNREAD=n;paintBM()}
 function paintBM(){const bm=document.getElementById('bm41');if(!bm)return;const b=bm.querySelector('[data-m41=bell] i');if(b){b.hidden=!UNREAD;b.textContent=UNREAD>9?'9+':UNREAD}}
 function ensureBM(){const el=document.getElementById('live40');if(!el||!isMem()){const o=document.getElementById('bm41');if(o)o.remove();return}
  if(document.getElementById('bm41'))return;el.style.position='relative';const d=document.createElement('div');d.id='bm41';d.innerHTML='<button data-m41="bell" aria-label="Notifications">🔔<i hidden>0</i></button><button data-m41="msg" aria-label="Messages">✉️</button>';el.appendChild(d);paintBM()}
-async function bell(){await pullN();const sn=seen();const items=[].concat(ANN.map(x=>({t:x.at,h:'📢 Announcement',b:x.t})),(TH&&TH.m||[]).filter(x=>x.f==='a').map(x=>({t:x.at,h:'💬 Support replied',b:x.t}))).sort((a,b)=>b.t-a.t).slice(0,20);
+async function bell(){await pullN();const sn=seen();const items=[].concat((window.__sigev||[]).map(x=>({t:x.t,h:x.h,b:x.b})),ANN.map(x=>({t:x.at,h:'📢 Announcement',b:x.t})),(TH&&TH.m||[]).filter(x=>x.f==='a').map(x=>({t:x.at,h:'💬 Support replied',b:x.t}))).sort((a,b)=>b.t-a.t).slice(0,20);
  modal('<h3>Notifications</h3>'+(items.length?items.map(x=>'<div class="nt41"><b>'+x.h+(x.t>sn?' · new':'')+'</b><small>'+new Date(x.t).toLocaleString()+'</small>'+esc(x.b)+'</div>').join(''):'<p class="muted">Nothing yet. Announcements and support replies appear here.</p>')+
  (S.role==='admin'?'<hr><b>Post an announcement</b><textarea id="an41" rows="2" maxlength="300" placeholder="Visible to every member"></textarea><button class="btn pri sm" data-m41="post" style="margin-top:6px">Post</button>':''));setSeen(Date.now());UNREAD=0;paintBM()}
 /* ---------- messenger ---------- */
