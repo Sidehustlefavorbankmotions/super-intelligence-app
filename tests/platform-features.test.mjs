@@ -341,3 +341,21 @@ test('auto-staking: credits land in the staking wallet and yield is capped by th
   assert.match(worker, /stkPaid/);
   assert.match(worker, /function tkPull\(u, a\)/);
 });
+
+
+test('Headway MT5 dashboard is backed by fresh owner-only demo telemetry and does not enable execution', () => {
+  assert.match(worker, /a === 'mt5dashboard'/);
+  assert.match(worker, /a === 'mt5bridge'/);
+  assert.match(worker, /body\\.tradeMode !== 'DEMO'/);
+  assert.match(worker, /autoExecutionEnabled: false/);
+  assert.match(html, /MT5 Account Dashboard/);
+  assert.match(html, /Auto-execution: OFF/);
+});
+
+test('Headway telemetry EA reports verified demo metrics but contains no order execution calls', () => {
+  const ea = readFileSync(new URL('../mt5/SuperIntelligenceHeadwayTelemetry.mq5', import.meta.url), 'utf8');
+  assert.match(ea, /ACCOUNT_TRADE_MODE_DEMO/);
+  assert.match(ea, /WebRequest\\("POST"/);
+  assert.match(ea, /DEAL_POSITION_ID/);
+  assert.doesNotMatch(ea, /OrderSend\\s*\\(|CTrade\\s+trade|PositionOpen\\s*\\(/);
+});
