@@ -33,7 +33,7 @@ body{background:radial-gradient(ellipse at 14% 2%,rgba(65,129,139,.12),transpare
 .sectionhead h2,.h2-floor-head h2{font-size:clamp(23px,2.5vw,32px);letter-spacing:-.045em}
 .nav a{font-weight:700}
 .hero.hero-singularity{display:block;position:relative;isolation:isolate;overflow:hidden;border:1px solid rgba(216,179,110,.28);border-radius:28px;min-height:670px;margin:24px 0 18px;padding:0;background:#0a141d;box-shadow:0 30px 95px rgba(0,0,0,.38)}
-.hero-wall-image{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center 44%;opacity:.52;filter:saturate(.74) contrast(1.08);z-index:-3}
+.hero-wall-image{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center 44%;opacity:.42;filter:saturate(.82) contrast(1.06);z-index:-3}
 .hero-shade{position:absolute;inset:0;z-index:-2;background:linear-gradient(90deg,rgba(4,10,16,.97) 0%,rgba(4,10,16,.88) 34%,rgba(4,10,16,.48) 70%,rgba(4,10,16,.52) 100%),linear-gradient(0deg,rgba(5,11,17,.98),transparent 46%,rgba(5,11,17,.18))}
 .hero-gridlines{position:absolute;inset:0;z-index:-1;opacity:.16;background-image:linear-gradient(rgba(126,180,194,.12) 1px,transparent 1px),linear-gradient(90deg,rgba(126,180,194,.12) 1px,transparent 1px);background-size:58px 58px;mask-image:linear-gradient(90deg,black,transparent 93%)}
 .hero-network-lines{position:absolute;inset:0;width:100%;height:100%;z-index:-1;opacity:.5;pointer-events:none}
@@ -59,7 +59,7 @@ body{background:radial-gradient(ellipse at 14% 2%,rgba(65,129,139,.12),transpare
 .hero-mini-stats small{display:block;color:#9eb0bd;font-size:8px;letter-spacing:.14em}
 .hero-mini-stats b{display:block;margin-top:4px;font-size:10px;letter-spacing:.08em;color:#edf3f6}
 .hero-visual{height:410px;position:relative;display:grid;place-items:center}
-.hero-robot-photo{position:absolute;inset:8% 6% 5% 18%;overflow:hidden;border-radius:50% 42% 48% 44%;opacity:.45;mix-blend-mode:screen;filter:saturate(.52) contrast(1.15);mask-image:radial-gradient(ellipse at center,black 25%,transparent 76%)}
+.hero-robot-photo{position:absolute;inset:3% 3% 3% 7%;overflow:hidden;border-radius:42% 38% 44% 38%;opacity:.58;mix-blend-mode:screen;filter:saturate(.68) contrast(1.12);mask-image:radial-gradient(ellipse at center,black 38%,transparent 82%)}
 .hero-robot-photo img{width:100%;height:100%;object-fit:cover}
 .hero-orbit{position:relative;width:min(100%,440px);height:380px;display:grid;place-items:center}
 .orbit{position:absolute;border:1px solid rgba(117,207,208,.35);border-radius:50%;box-shadow:0 0 30px rgba(81,196,194,.1),inset 0 0 30px rgba(81,196,194,.04)}
@@ -154,12 +154,41 @@ body{background:radial-gradient(ellipse at 14% 2%,rgba(65,129,139,.12),transpare
  .h2-strategy-grid{grid-template-columns:1fr}.h2-gallery-kpis,.h2-bot-totals{grid-template-columns:repeat(2,minmax(0,1fr))}.h2-bot-grid,.h2-signal-grid{grid-template-columns:1fr}.h2-bot-card{padding:13px}.h2-bot-head{grid-template-columns:46px minmax(0,1fr) auto;gap:8px}.h2-bot-avatar{width:44px;height:44px}.h2-bot-open{font-size:7px;padding:5px 6px}.h2-bot-head h3{font-size:12px}.h2-bot-metric b{font-size:15px}.h2-strategy-warning{display:block}.h2-strategy-warning b{display:block;margin-bottom:4px}.h2-signal-info b{font-size:14px}.h2-tp-row b{font-size:11px}.h2-tp-row .price{font-size:12px}}
 @media(prefers-reduced-motion:reduce){.h2-flow-line,.h2-node-pulse,.orbit,.hero-float-node,.live-bead,.core-pulse{animation:none!important}.h2-dial-svg .dial-needle,.h2-dial-svg .dial-value-arc{transition:none!important}}
 
+
+/* AGI learning and internal knowledge exchange */
+.h2-agi-connect{scroll-margin-top:90px}
+.h2-agi-flow{display:flex;align-items:center;gap:8px;padding:13px 14px;border:1px solid rgba(110,217,207,.22);border-radius:15px;background:linear-gradient(90deg,rgba(16,34,47,.96),rgba(10,20,30,.88));overflow-x:auto}
+.h2-agi-flow button{flex:1;min-width:120px;text-align:left;padding:10px 11px;border:1px solid rgba(145,177,194,.18);border-radius:10px;background:rgba(8,18,27,.78);color:#edf4f7;cursor:pointer;transition:transform .2s,border-color .2s,background .2s}
+.h2-agi-flow button:hover{transform:translateY(-2px);border-color:rgba(216,179,110,.62);background:rgba(216,179,110,.08)}
+.h2-agi-flow button span{display:block;color:#d9b875;font-size:8px;letter-spacing:.16em}
+.h2-agi-flow button b{display:block;margin:4px 0;font-size:10px;letter-spacing:.12em}
+.h2-agi-flow button small{display:block;color:#9eb2be;font-size:8px}
+.h2-agi-flow>i{width:20px;min-width:20px;height:1px;background:linear-gradient(90deg,#d6b16e,#6ed9cf);position:relative}
+.h2-agi-flow>i:after{content:"";position:absolute;left:0;top:-2px;width:5px;height:5px;background:#8ce8db;border-radius:50%;box-shadow:0 0 12px #6ed9cf;animation:h2FlowDot 2.3s ease-in-out infinite}
+@keyframes h2FlowDot{0%{left:0;opacity:0}20%{opacity:1}90%{left:100%;opacity:1}100%{left:100%;opacity:0}}
+.h2-agi-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-top:13px}
+.h2-agi-card{position:relative;min-width:0;overflow:hidden;padding:17px;border:1px solid rgba(139,171,190,.2);border-radius:17px;background:linear-gradient(145deg,rgba(20,36,50,.97),rgba(9,18,28,.98));box-shadow:0 14px 42px rgba(0,0,0,.23)}
+.h2-agi-card:after{content:"";position:absolute;right:-36px;top:-54px;width:140px;height:140px;border-radius:50%;border:1px solid rgba(110,217,207,.16);box-shadow:0 0 0 15px rgba(110,217,207,.025),0 0 0 32px rgba(110,217,207,.018);pointer-events:none}
+.h2-agi-icon{width:38px;height:38px;display:grid;place-items:center;border:1px solid rgba(216,179,110,.42);border-radius:12px;background:rgba(216,179,110,.08);color:#f0d495;font-size:22px;margin-bottom:12px}
+.h2-agi-card .tag{font-size:8px;letter-spacing:.15em}
+.h2-agi-card h3{position:relative;z-index:1;margin:8px 0;font-size:15px;line-height:1.35;color:#f1f5f7}
+.h2-agi-card p{min-height:66px;margin:0;color:#a8b8c2;font-size:10px;line-height:1.7}
+.h2-agi-meta{display:flex;gap:6px;flex-wrap:wrap;margin:12px 0}
+.h2-agi-meta span{font-size:8px;color:#a8bbc5;border:1px solid rgba(146,176,193,.18);padding:4px 7px;border-radius:999px;background:rgba(125,159,180,.07)}
+.h2-agi-card button{width:100%;margin-top:5px;border:1px solid rgba(216,179,110,.56);border-radius:9px;padding:10px;background:linear-gradient(110deg,#d9b46e,#98703e);color:#111820;font-size:9px;font-weight:950;letter-spacing:.08em;cursor:pointer}
+.h2-agi-card button.secondary{background:rgba(216,179,110,.07);color:#edd29c;border-color:rgba(216,179,110,.28)}
+.h2-agi-guard{display:flex;gap:12px;align-items:flex-start;margin-top:14px;padding:12px 14px;border:1px solid rgba(216,179,110,.25);border-radius:12px;background:linear-gradient(100deg,rgba(61,49,31,.3),rgba(13,24,34,.68));color:#a9bac4;font-size:9px;line-height:1.7}
+.h2-agi-guard b{color:#eed398;white-space:nowrap}
+.h2-agi-access{margin:9px 2px 0;color:#88a0ae;font-size:9px;line-height:1.6}
+@media(max-width:1000px){.h2-agi-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:680px){.hero-wall-image{opacity:.38;object-position:42% center}.hero-robot-photo{inset:8% 0 8% 3%;opacity:.48}.hero-visual-caption{white-space:normal;text-align:center;width:100%;line-height:1.7}.h2-agi-flow{gap:5px;padding:8px}.h2-agi-flow button{min-width:105px;padding:8px}.h2-agi-flow>i{min-width:10px;width:10px}.h2-agi-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.h2-agi-card{padding:12px}.h2-agi-card h3{font-size:12px}.h2-agi-card p{font-size:9px;min-height:94px}.h2-agi-meta span{font-size:7px}.h2-agi-card button{font-size:8px;padding:9px 6px}.h2-agi-guard{display:block}.h2-agi-guard b{display:block;margin-bottom:4px}}
+
 </style>
 </head>
 <body>
 <header class="top"><div class="wrap topin">
 <a class="brand" href="#top"><span class="brandmark">SI</span><span><strong>SUPER INTELLIGENCE</strong><small>HOME 2 · MARKET INTELLIGENCE DESK</small></span></a>
-<nav class="nav" aria-label="Home 2 sections"><a class="active" href="#overview">Overview</a><a href="#measurements">Measures</a><a href="#markets">Markets</a><a href="#h2-ai-measurements">Deep measures</a><a href="#h2-chart-studio">Chart Studio</a><a href="#h2-strategy-gallery">Strategies</a><a href="#h2-paperbots">Paper Bots</a><a href="#h2-time-based">Time-Based</a><a href="#h2-time-price">Time vs Price</a><a href="#h2-learning">Knowledge Floor</a><a href="#h2-fundamentals">Fundamentals & News</a><a href="#signals">Signals</a><a href="#mt5">MT5</a><a href="#research">Research</a></nav>
+<nav class="nav" aria-label="Home 2 sections"><a class="active" href="#overview">Overview</a><a href="#measurements">Measures</a><a href="#markets">Markets</a><a href="#h2-agi-connect">AGI Connect</a><a href="#h2-ai-measurements">Deep measures</a><a href="#h2-chart-studio">Chart Studio</a><a href="#h2-strategy-gallery">Strategies</a><a href="#h2-paperbots">Paper Bots</a><a href="#h2-time-based">Time-Based</a><a href="#h2-time-price">Time vs Price</a><a href="#h2-learning">Knowledge Floor</a><a href="#h2-fundamentals">Fundamentals & News</a><a href="#signals">Signals</a><a href="#mt5">MT5</a><a href="#research">Research</a></nav>
 </div></header>
 <main id="top" class="wrap">
 <section class="hero hero-singularity" id="overview">
@@ -182,7 +211,7 @@ body{background:radial-gradient(ellipse at 14% 2%,rgba(65,129,139,.12),transpare
    <div class="hero-eyebrow">HUMAN INTELLIGENCE × MACHINE INTELLIGENCE</div>
    <h1>A trading floor<br>that <em>thinks in systems.</em></h1>
    <p>Watch market information become structured intelligence: collected, validated, analysed, stress-tested, drafted, planned and distributed—with human judgement kept in the loop.</p>
-   <div class="hero-actions"><a class="btn" href="#h2-chart-studio">Enter the chart studio <span>↗</span></a><a class="btn ghost" href="#h2-strategy-gallery">Explore strategy intelligence</a></div>
+   <div class="hero-actions"><a class="btn" href="#h2-chart-studio">Enter the chart studio <span>↗</span></a><a class="btn ghost" href="#h2-agi-connect">Connect to AGI learning</a></div>
    <div class="hero-evolution"><span class="evo active">AI</span><i></i><span class="evo">AGI</span><i></i><span class="evo">ASI</span><i></i><span class="evo singularity">SINGULARITY</span></div>
    <div class="hero-mini-stats"><div><small>OPERATING MODE</small><b>HUMAN + AI</b></div><div><small>INTELLIGENCE FLOW</small><b>DATA → DECISION</b></div><div><small>LOCAL MARKET CLOCK</small><b id="heroSastClock">SAST · --:--</b></div></div>
   </div>
@@ -198,7 +227,7 @@ body{background:radial-gradient(ellipse at 14% 2%,rgba(65,129,139,.12),transpare
     <div class="hero-float-node node-draft"><i>05</i><b>DRAFT</b><small>research brief</small></div>
     <div class="hero-float-node node-distribute"><i>06</i><b>DISTRIBUTE</b><small>connect + route</small></div>
    </div>
-   <div class="hero-visual-caption"><span class="hero-wave"></span> MULTI-AGENT INTELLIGENCE MAP <small>ILLUSTRATIVE WORKFLOW</small></div>
+   <div class="hero-visual-caption"><span class="hero-wave"></span> HUMAN × HUMANOID COLLABORATION <small>AI-GENERATED CONCEPT ART · LIVE WORKFLOW OVERLAY</small></div>
   </div>
   <div class="hero-process">
    <div><small>01 · INGEST</small><b>Collect data</b><span>Quotes · candles · news</span></div><i>→</i>
@@ -211,6 +240,57 @@ body{background:radial-gradient(ellipse at 14% 2%,rgba(65,129,139,.12),transpare
 </section>
 <div class="statusline"><i class="statusdot"></i><b id="feedStatus">CONNECTING TO MARKET DATA</b><span id="feedDetail">Live values appear only when a verified candle feed is available.</span><span class="right" id="clock">SAST · --:--:--</span></div>
 
+<section class="section h2-premium-section h2-agi-connect" id="h2-agi-connect">
+ <div class="sectionhead"><div><div class="tag">CONNECTED INTELLIGENCE · LEARN → RESEARCH → EXCHANGE</div><h2>AGI learning & knowledge exchange</h2><p>Home 2 is the trading floor; these links take you into the wider Super Intelligence learning, AI and community spaces to study concepts, ask questions, compare evidence and exchange ideas.</p></div><span class="h2-floor-badge">CONNECTED SITE PATHWAYS</span></div>
+ <div class="h2-agi-flow" aria-label="Learning and information-sharing workflow">
+  <button type="button" data-h2route="learn"><span>01</span><b>LEARN</b><small>Courses & pathways</small></button><i></i>
+  <button type="button" data-h2route="qa"><span>02</span><b>QUESTION</b><small>Ask AI & clarify</small></button><i></i>
+  <button type="button" data-h2route="terminals"><span>03</span><b>CONNECT</b><small>Agent handoffs</small></button><i></i>
+  <button type="button" data-h2route="community"><span>04</span><b>EXCHANGE</b><small>Community ideas</small></button><i></i>
+  <button type="button" data-h2route="aipage"><span>05</span><b>REFINE</b><small>AI & SI research</small></button>
+ </div>
+ <div class="h2-agi-grid">
+  <article class="h2-agi-card agi-learn">
+   <div class="h2-agi-icon">∑</div><div class="tag">AGI LEARNING PATHWAYS</div><h3>Build your understanding of AI → AGI → ASI</h3>
+   <p>Open structured courses, beginner-to-professional pathways, quizzes, exams and certificates. Study the concepts before applying them to market research.</p>
+   <div class="h2-agi-meta"><span>Courses & exams</span><span>Learning pathways</span></div>
+   <button type="button" data-h2route="learn">OPEN LEARNING HUB ↗</button>
+  </article>
+  <article class="h2-agi-card agi-books">
+   <div class="h2-agi-icon">▤</div><div class="tag">KNOWLEDGE LIBRARY</div><h3>Read, annotate and build a knowledge base</h3>
+   <p>Continue into the site's Bookshelf and long-form learning material. Bring useful ideas back to the research floor for discussion and testing.</p>
+   <div class="h2-agi-meta"><span>Bookshelf</span><span>Lessons</span></div>
+   <button type="button" data-h2route="bookshelf">OPEN BOOKSHELF ↗</button>
+  </article>
+  <article class="h2-agi-card agi-ai">
+   <div class="h2-agi-icon">✳</div><div class="tag">ASK & UNDERSTAND</div><h3>Ask AI and explore Super Intelligence</h3>
+   <p>Ask questions about AI, markets and the platform, review earlier answers, and explore what the current AI tools can and cannot do.</p>
+   <div class="h2-agi-meta"><span>AI Q&A</span><span>Capability overview</span></div>
+   <button type="button" data-h2route="qa">ASK THE AI ↗</button>
+   <button type="button" class="secondary" data-h2route="aipage">AI & SUPER INTELLIGENCE ↗</button>
+  </article>
+  <article class="h2-agi-card agi-agents">
+   <div class="h2-agi-icon">⌘</div><div class="tag">AGENT INFORMATION FLOW</div><h3>Watch agents connect and pass findings</h3>
+   <p>Open the existing agent terminals to see the platform's animated swarm, data-web and evidence-orbit explanations. They are illustrative agent views, not proof of autonomous AGI.</p>
+   <div class="h2-agi-meta"><span>Agent terminals</span><span>Message flow</span></div>
+   <button type="button" data-h2route="terminals">OPEN AGENT TERMINALS ↗</button>
+  </article>
+  <article class="h2-agi-card agi-community">
+   <div class="h2-agi-icon">◎</div><div class="tag">COMMUNITY EXCHANGE</div><h3>Bring questions and ideas to the community</h3>
+   <p>Continue into the member community dashboard and use the site's shared learning spaces to compare notes, ask for feedback and follow research themes.</p>
+   <div class="h2-agi-meta"><span>Community dashboard</span><span>Shared learning</span></div>
+   <button type="button" data-h2route="community">OPEN COMMUNITY ↗</button>
+  </article>
+  <article class="h2-agi-card agi-instruments">
+   <div class="h2-agi-icon">◉</div><div class="tag">MEASUREMENT SCHOOL</div><h3>Learn what the gauges and indicators mean</h3>
+   <p>Open the interactive instrument lessons to explore momentum, volatility, trend and other market measurements instead of treating a gauge as a trade signal.</p>
+   <div class="h2-agi-meta"><span>Interactive instruments</span><span>Indicator lessons</span></div>
+   <button type="button" data-h2route="instr">OPEN MEASUREMENT LAB ↗</button>
+  </article>
+ </div>
+ <div class="h2-agi-guard"><b>Research handoff rule</b><span>Learning notes and agent discussions do not automatically become published signals or live trades. A strategy still needs verified market data, a completed-candle trigger, risk checks and an authorised publication step.</span></div>
+ <p class="h2-agi-access" id="h2-agi-access" aria-live="polite">Open a pathway to continue in the main Super Intelligence app. Member pages require sign-in.</p>
+</section>
 <section class="section" id="overview-metrics">
 <div class="sectionhead"><div><div class="tag">THE DESK AT A GLANCE</div><h2>Performance snapshot</h2><p>Server-reported strategy outcomes only. No estimated win rates or invented account balances.</p></div><span class="tag" id="statsUpdated">AWAITING VERIFIED STATS</span></div>
 <div class="grid4">
@@ -527,7 +607,31 @@ async function loadFundamentals(){
  $('h2-fnd-status').textContent=(f||m||e)?'PLATFORM FEEDS · '+new Date().toLocaleTimeString('en-ZA'):'FEEDS UNAVAILABLE';
 }
 function quiz(){const q=$('h2-floor-quiz');if(!q||q.dataset.bound)return;q.dataset.bound='1';q.addEventListener('click',e=>{const b=e.target.closest('[data-h2quiz]');if(!b)return;q.querySelectorAll('button').forEach(x=>x.classList.remove('correct','incorrect'));const ok=b.dataset.h2quiz==='wait';b.classList.add(ok?'correct':'incorrect');$('h2-floor-quiz-result').textContent=ok?'Correct. The clock is a filter; price still has to confirm the setup.':'Not yet. A time window alone does not justify a trade. The correct state is WAIT.';});}
+function openConnectedPage(id){
+ try{
+  const host=window.parent,doc=host.document;
+  if(host!==window&&(doc.querySelector('.groups')||doc.querySelector('.subtabs'))){
+   const trigger=doc.createElement('button');trigger.type='button';trigger.dataset.act='tab';trigger.dataset.v=id;trigger.style.display='none';
+   doc.body.appendChild(trigger);trigger.click();trigger.remove();
+   const msg=$('h2-agi-access');if(msg)msg.textContent='Opened '+id+' in the main Super Intelligence workspace.';
+   return true;
+  }
+  const login=doc.querySelector('[data-act="hgo"][data-v="login"]');
+  if(login){login.click();const msg=$('h2-agi-access');if(msg)msg.textContent='Sign in or create a member account in the main app, then return to Home 2 to open this pathway.';return false;}
+ }catch(e){}
+ try{window.open('https://super-intelligence-app.kbfoundationconsortium.workers.dev/','_blank','noopener');}catch(e){}
+ const msg=$('h2-agi-access');if(msg)msg.textContent='Open the main Super Intelligence app and sign in to continue to this member page.';
+ return false;
+}
+function bindAgiRoutes(){
+ if(document.documentElement.dataset.agiRoutes)return;document.documentElement.dataset.agiRoutes='1';
+ document.addEventListener('click',function(e){
+  const b=e.target.closest&&e.target.closest('[data-h2route]');if(!b)return;
+  const id=b.dataset.h2route;if(!id)return;openConnectedPage(id);
+ });
+}
 function bind(){
+ bindAgiRoutes();
  [['h2-tb-filter','change'],['h2-tvp-group','change'],['h2-tvp-model','change'],['h2-tvp-search','input']].forEach(([id,ev])=>{const el=$(id);if(el&&!el.dataset.bound){el.dataset.bound='1';el.addEventListener(ev,renderH2);}});
  quiz();
 }
