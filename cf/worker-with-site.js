@@ -563,12 +563,13 @@ async function run0(a, c) {
     const live = !!((c.env || {}).METAAPI_TOKEN);
     if (a === 'mt5kill') { if (!admin) return [403, { error: 'Admin only' }]; if (!post) return [200, g]; if (body.exec !== undefined) g.exec = body.exec === true; if (body.kill !== undefined) g.kill = body.kill === true; g.upd = Date.now(); await store.put('mt5ctl.json', g); await evLog(c.env, 'MT5_SWITCH', 'admin', 'exec=' + g.exec + ' kill=' + g.kill, '', {}); return [200, { ok: true, ctl: g }]; }
     const e = await ents(c), robots = Object.keys((e && e.keys) || {}).filter(k => k.indexOf('robot:') === 0 && (e.keys[k] || 0) > Date.now()).map(k => k.slice(6));
-    const l = d.a[em] || [], view = x => ({ id: x.id, label: x.label, login: x.login, server: x.server, status: x.status || 'pending', ack: !!x.ack, robot: x.robot || '', risk: x.risk || 0.5, daily: x.daily || 2, breaker: x.breaker || 10, mode: x.mode || 'demo', link: x.link || (live ? 'ready' : 'awaiting-service'), bridgeReady: !!x.bridgeTokenHash });
+    const l = d.a[em] || [], view = x => ({ id: x.id, label: x.label, login: x.login, server: x.server, status: x.status || 'pending', ack: !!x.ack, telemetryAck: !!x.telemetryAck, robot: x.robot || '', risk: x.risk || 0.5, daily: x.daily || 2, breaker: x.breaker || 10, mode: x.mode || 'demo', link: x.link || (live ? 'ready' : 'awaiting-service'), bridgeReady: !!x.bridgeTokenHash });
     if (!post) return [200, { paid: admin || robots.length > 0, robots, accts: l.map(view), exec: g.exec && !g.kill, kill: g.kill, live, caps: { risk: 0.5, daily: 2, breaker: 10 } }];
     if (c.limited && c.limited('mt5conn', 20, 60000)) return [429, { error: 'Slow down a little' }];
-    if (!admin && !robots.length) return [403, { error: 'Subscribe to an auto-trading robot first.' }];
+    const op = String(body.op || '');
+    if (!admin && !robots.length && op !== 'telemetryack' && op !== 'bridge') return [403, { error: 'Subscribe to an auto-trading robot first.' }];
     const i = l.findIndex(x => x.id === body.id); if (i < 0) return [404, { error: 'Add the account first' }];
-    const x = l[i], op = String(body.op || '');
+    const x = l[i];
     const num = (v, lo, hi, df) => { const n = Number(v); return isFinite(n) ? Math.max(lo, Math.min(hi, n)) : df; };
     if (op === 'ack') { if (body.ok !== true) return [400, { error: 'Please accept the risk statement' }]; x.ack = Date.now(); }
     else if (op === 'plug') {
@@ -577,8 +578,11 @@ async function run0(a, c) {
       x.robot = str(body.robot, 40); x.risk = num(body.risk, 0.1, 0.5, 0.5); x.daily = num(body.daily, 0.5, 2, 2); x.breaker = num(body.breaker, 2, 10, 10);
       x.mode = body.mode === 'real' && g.exec && !g.kill ? 'real' : 'demo'; x.link = live ? 'linking' : 'awaiting-service'; x.status = 'plugged';
     } else if (op === 'unplug') { x.robot = ''; x.status = 'unplugged'; x.mode = 'demo'; }
+    else if (op === 'telemetryack') {
+      x.telemetryAck = Date.now();
+    }
     else if (op === 'bridge') {
-      if (!x.ack) return [400, { error: 'Accept the risk statement first' }];
+      if (!x.telemetryAck) return [400, { error: 'Allow demo account telemetry before generating an EA token' }];
       if (x.mode === 'real') return [403, { error: 'This bridge is demo-only' }];
       const b = crypto.getRandomValues(new Uint8Array(32));
       bridgeToken = Array.from(b, z => z.toString(16).padStart(2, '0')).join('');
@@ -3190,6 +3194,7 @@ async function xRoute(req, env) {
         login: acct.login, server: acct.server, mode: acct.mode || 'demo',
         status: fresh ? 'connected' : 'offline', bridgeReady: !!acct.bridgeTokenHash,
         bridgeCreatedAt: acct.bridgeCreatedAt || 0, lastHeartbeat: live && live.at || 0,
+        telemetryAck: !!acct.telemetryAck,
         telemetry: fresh ? {
           currency: live.currency, leverage: live.leverage,
           balance: live.balance, equity: live.equity, floatingProfit: live.floatingProfit,
