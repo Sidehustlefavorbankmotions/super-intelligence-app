@@ -10806,13 +10806,13 @@ try {
       +'<h2>See the market. Measure the evidence. Respect the risk.</h2>'
       +'<p>A premium intelligence desk where human judgement and AI-assisted research work together. The instruments below display scan-state measurements, not promises of trading performance.</p></div>'
       +'<div class="h2v-status-stack"><span class="h2v-status"><b class="h2v-led"></b> SCANNER <strong data-h2v-scanner>AWAITING SCAN</strong></span>'
-      +'<span class="h2v-status">BROKER <strong>NOT CONNECTED</strong></span><span class="h2v-status">EXECUTION <strong class="h2v-off">OFF</strong></span></div></div>'
+      +'<span class="h2v-status">BROKER <strong data-h2v-broker>CHECKING ACCOUNT</strong></span><span class="h2v-status">EXECUTION <strong class="h2v-off">OFF</strong></span></div></div>'
       +'<div class="h2v-photo-grid">'
       +'<figure class="h2v-photo h2v-photo-wide"><img loading="lazy" decoding="async" src="'+photoTrading+'" alt="Professional trading workstation with people analysing financial charts and market data"/><figcaption><span>MARKET RESEARCH FLOOR</span><small>Photography: Mehedi Hasan · Unsplash License</small></figcaption></figure>'
       +'<figure class="h2v-photo h2v-photo-ai"><img loading="lazy" decoding="async" src="'+photoHumanAI+'" alt="Human and robotic hands reaching toward one another, representing human and AI collaboration"/><figcaption><span>HUMAN + AI COLLABORATION</span><small>Photography: Igor Omilaev · Unsplash License</small></figcaption></figure></div>'
       +'<div class="h2v-section-head"><div><div class="h2v-eyebrow">INSTRUMENT PANEL</div><h3>Market measurements</h3></div><p>Transparent vector dials. Values update from Home 2 scan state when available.</p></div>'
       +'<div class="h2v-meter-grid">'
-      +dial('coverage','STRATEGY COVERAGE',scanned?rows.length/total:0,scanned?rows.length+' / '+total:'WAITING','Rule IDs evaluated in the current page-open scan.','')
+      +dial('coverage','STRATEGY COVERAGE',scanned?rows.length/total:0,scanned?rows.length+' / '+total:'WAITING','29 underlying rule IDs across 28 display families; OTE and Fibonacci remain separate rules within Retracement.','')
       +dial('bias','BUY / SELL BALANCE',.5,scanned?'No directional votes':'NEUTRAL','The pointer uses BUY votes versus SELL votes; it is not a win probability.','')
       +dial('volatility','ATR TACHOMETER',0,'WAITING','Relative ATR is calculated only when a usable candle sample exists.','')
       +dial('liquidity','LIQUIDITY PRESSURE',.5,'NOT MEASURED','Level-2 depth and volume-at-price are not supplied by this scanner feed.','h2v-muted')
@@ -10889,7 +10889,7 @@ try {
     function arc(id,p){var n=root.querySelector('[data-h2v-arc="'+id+'"]');if(n)n.setAttribute('stroke-dasharray',(clamp(p)*254).toFixed(1)+' 254');}
     function needle(id,p){var n=root.querySelector('[data-h2v-needle="'+id+'"]');if(n)n.setAttribute('transform','rotate('+(-90+clamp(p)*180).toFixed(1)+' 110 111)');}
     arc('coverage',coverage);needle('coverage',coverage);val('coverage',scanned?rows.length+' / '+total:'WAITING');
-    det('coverage',scanned?'Rules evaluated in current preview scan.':'Run a scan to populate rule coverage.');
+    det('coverage',scanned?'29 underlying rule IDs across 28 display families.':'Run a scan to populate rule coverage.');
     arc('bias',bias);needle('bias',bias);val('bias',scanned?buy+' BUY · '+sell+' SELL':'NEUTRAL');
     det('bias',scanned?wait+' WAIT · counts are rule outputs, not win probability.':'No completed scan data yet.');
     var raw=st.raw&&Array.isArray(st.raw.a)?st.raw.a:[],bars=raw.slice(-64),trs=[];
@@ -10905,6 +10905,30 @@ try {
     var hh=parts[0]%12,mm=parts[1],ss=parts[2],hn=root.querySelector('[data-h2v-clock-h]'),mn=root.querySelector('[data-h2v-clock-m]'),sn=root.querySelector('[data-h2v-clock-s]');
     if(hn)hn.setAttribute('transform','rotate('+(hh*30+mm*.5)+' 80 80)');if(mn)mn.setAttribute('transform','rotate('+(mm*6+ss*.1)+' 80 80)');if(sn)sn.setAttribute('transform','rotate('+(ss*6)+' 80 80)');
   }
+
+  var brokerCheckAt=0,brokerBusy=false;
+  function pollBroker(){
+    if(document.hidden||brokerBusy||Date.now()-brokerCheckAt<15000)return;
+    brokerCheckAt=Date.now();brokerBusy=true;
+    var node=document.querySelector('#s28root [data-h2v-broker]');
+    if(!node){brokerBusy=false;return;}
+    fetch('/api/x?a=mt5dashboard',{credentials:'same-origin',cache:'no-store'})
+      .then(function(r){return r.json().then(function(j){return {ok:r.ok,data:j};});})
+      .then(function(result){
+        var d=result.data||{},accounts=Array.isArray(d.accounts)?d.accounts:[];
+        var connected=accounts.some(function(a){return a.status==='connected';});
+        var label=!result.ok?(String(d.error||'').toLowerCase().indexOf('sign in')>=0?'SIGN IN REQUIRED':'STATUS UNAVAILABLE')
+          :connected?'DEMO CONNECTED':accounts.length?'PENDING HEARTBEAT':'NOT LINKED';
+        var current=document.querySelector('#s28root [data-h2v-broker]');
+        if(current)current.textContent=label;
+      })
+      .catch(function(){
+        var current=document.querySelector('#s28root [data-h2v-broker]');
+        if(current)current.textContent='STATUS UNAVAILABLE';
+      })
+      .finally(function(){brokerBusy=false;});
+  }
+
   window.setInterval(update,2500);
   document.addEventListener('visibilitychange',function(){if(!document.hidden)update();});
   setTimeout(update,250);setTimeout(update,1200);
