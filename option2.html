@@ -282,7 +282,7 @@ body{background:radial-gradient(ellipse at 14% 2%,rgba(65,129,139,.12),transpare
  <div class="h2-research-note"><b>Why these models?</b> Moving-average, MACD, RSI and Bollinger-style rules are frequently studied technical-analysis families. Their performance varies by market, timeframe, regime, sample and costs. This gallery deliberately excludes the Time-vs-Price session and opening-range catalogue.</div>
 </section>
 <section class="section h2-premium-section" id="h2-paperbots">
- <div class="sectionhead"><div><div class="tag">SIMULATION FLOOR · SEVEN INDEPENDENT PAPER DESKS</div><h2>Strategy trading robots</h2><p>Each robot replays its own rule on the same available candle history and a separate simulated $10,000 account. No real orders are placed.</p></div><span class="h2-floor-badge" id="h2-bot-feed-state">PAPER ENGINE · WAITING FOR DATA</span></div>
+ <div class="sectionhead"><div><div class="tag">SIMULATION FLOOR · EIGHT INDEPENDENT PAPER DESKS</div><h2>Strategy trading robots</h2><p>Each robot replays its own rule on the same available candle history and a separate simulated $10,000 account. No real orders are placed.</p></div><span class="h2-floor-badge" id="h2-bot-feed-state">PAPER ENGINE · WAITING FOR DATA</span></div>
  <div class="h2-bot-disclaimer">Paper replay assumptions: $10,000 start per robot, fixed $100 initial risk per trade, four equal target legs at 1R/2R/3R/4R, stop moves to breakeven after TP1 and then to the prior target after later stages. Ambiguous same-candle stop/target outcomes are treated conservatively. Results are gross of broker spread, commission and slippage; separate bot accounts can hold correlated exposure.</div>
  <div class="h2-bot-totals"><div><b id="h2-bot-total-count">8</b><small>ROBOTS</small></div><div><b id="h2-bot-closed">—</b><small>CLOSED REPLAY TRADES</small></div><div><b id="h2-bot-open">—</b><small>OPEN REPLAY POSITIONS</small></div><div><b id="h2-bot-net">—</b><small>SUM OF PAPER P/L</small></div></div>
  <div class="h2-bot-grid" id="h2-bot-grid"><div class="h2-empty-premium">Paper robots need a sufficiently long verified candle sample before performance is displayed.</div></div>
@@ -581,16 +581,16 @@ function calc(a){
  var tr=[],pdm=[],mdm=[];for(var i=0;i<n;i++){tr[i]=i?Math.max(hi[i]-lo[i],Math.abs(hi[i]-cl[i-1]),Math.abs(lo[i]-cl[i-1])):hi[i]-lo[i];var up=i?hi[i]-hi[i-1]:0,dn=i?lo[i-1]-lo[i]:0;pdm[i]=up>dn&&up>0?up:0;mdm[i]=dn>up&&dn>0?dn:0}
  var atr=sma(tr,14),atr50=sma(tr,50),e8=ema(cl,8),e13=ema(cl,13),e20=ema(cl,20),e21=ema(cl,21),e50=ema(cl,50),e200=ema(cl,200),r14=rsi(cl,14),r2=rsi(cl,2);
  var mid=sma(cl,20),bbU=[],bbL=[];for(i=0;i<n;i++){var part=cl.slice(Math.max(0,i-19),i+1),sd=Math.sqrt(part.reduce((s,x)=>s+Math.pow(x-mid[i],2),0)/part.length);bbU[i]=mid[i]+2*sd;bbL[i]=mid[i]-2*sd}
- var e12=ema(cl,12),e26=ema(cl,26),mac=e12.map((x,i)=>x-e26[i]),hist=mac.map((x,i)=>x-ema(mac,9)[i]);
+ var e12=ema(cl,12),e26=ema(cl,26),mac=e12.map((x,i)=>x-e26[i]),macSignal=ema(mac,9),hist=mac.map((x,i)=>x-macSignal[i]);
  var plus=sma(pdm,14).map((x,i)=>atr[i]>0?100*x/atr[i]:0),minus=sma(mdm,14).map((x,i)=>atr[i]>0?100*x/atr[i]:0),dx=plus.map((x,i)=>x+minus[i]>0?100*Math.abs(x-minus[i])/(x+minus[i]):0),adx=sma(dx,14);
- var tp=hi.map((x,i)=>(x+lo[i]+cl[i])/3),cci=[];for(i=0;i<n;i++){var p=tp.slice(Math.max(0,i-19),i+1),av=p.reduce((s,x)=>s+x,0)/p.length,dev=p.reduce((s,x)=>s+Math.abs(x-av),0)/p.length;cci[i]=dev? (tp[i]-av)/(.015*dev):0}
+ var lo60Arr=rollingExt(lo,60,'min'),hi60Arr=rollingExt(hi,60,'max');var tp=hi.map((x,i)=>(x+lo[i]+cl[i])/3),cci=[];for(i=0;i<n;i++){var p=tp.slice(Math.max(0,i-19),i+1),av=p.reduce((s,x)=>s+x,0)/p.length,dev=p.reduce((s,x)=>s+Math.abs(x-av),0)/p.length;cci[i]=dev? (tp[i]-av)/(.015*dev):0}
  var obv=new Array(n).fill(0),mfi=new Array(n).fill(50),vwap=new Array(n).fill(NaN),avwap=new Array(n).fill(NaN),kijun=[],haC=[],haO=[];
  for(i=0;i<n;i++){
   if(i)obv[i]=obv[i-1]+(cl[i]>cl[i-1]?vol[i]:cl[i]<cl[i-1]?-vol[i]:0);
   var pos=0,neg=0;for(var j=Math.max(1,i-13);j<=i;j++){var flow=tp[j]*vol[j];if(tp[j]>tp[j-1])pos+=flow;else if(tp[j]<tp[j-1])neg+=flow}
   mfi[i]=neg===0?100:100-100/(1+pos/neg);
   var vs=0,pv=0;for(j=Math.max(0,i-47);j<=i;j++){vs+=vol[j];pv+=tp[j]*vol[j]}if(vs>0)vwap[i]=pv/vs;
-  var lo60=rollingExt(lo,60,'min')[i],hi60=rollingExt(hi,60,'max')[i],anchor=clamp(lo.indexOf(lo60),Math.max(0,i-59),i);if(lo60===hi60)anchor=Math.max(0,i-30);
+  var anchor=Math.max(0,i-59);for(var ai=anchor+1;ai<=i;ai++)if(lo[ai]<lo[anchor])anchor=ai;if(lo60Arr[i]===hi60Arr[i])anchor=Math.max(0,i-30);
   vs=0;pv=0;for(j=anchor;j<=i;j++){vs+=vol[j];pv+=tp[j]*vol[j]}if(vs>0)avwap[i]=pv/vs;
   var kh=rollingExt(hi,26,'max')[i],kl=rollingExt(lo,26,'min')[i];kijun[i]=(kh+kl)/2;
   haC[i]=(op[i]+hi[i]+lo[i]+cl[i])/4;haO[i]=i?((haO[i-1]+haC[i-1])/2):((op[i]+cl[i])/2);
@@ -700,10 +700,10 @@ function testOne(id,a,I){
    }
   }
  }
- var floating=0,open=pos?1:0;
- if(pos){var rem=1-pos.stage*.25,floating=pos.pnl+rem*((a[a.length-1].c-pos.entry)*(pos.dir==='buy'?1:-1)/pos.risk)}
- var wins=closed.filter(x=>x>0).length,losses=closed.filter(x=>x<0).length,wr=closed.length?wins/closed.length*100:null,pf=grossLoss>0?grossWin/grossLoss:null;
- return{ready:true,closed:closed.length,open:open,wins:wins,wr:wr,pf:pf,realised:realised*100,floating:floating*100,pnl:(realised+floating)*100,equity:10000+(realised+floating)*100,pct:(realised+floating),dd:maxdd,curve:curve.map(x=>10000+x*100),grossWin:grossWin,grossLoss:grossLoss};
+ var floating=0,banked=0,open=pos?1:0;
+ if(pos){var rem=1-pos.stage*.25;banked=pos.pnl;floating=rem*((a[a.length-1].c-pos.entry)*(pos.dir==='buy'?1:-1)/pos.risk)}
+ var wins=closed.filter(x=>x>0).length,losses=closed.filter(x=>x<0).length,wr=closed.length?wins/closed.length*100:null,pf=grossLoss>0?grossWin/grossLoss:null,realisedTotal=realised+banked,totalR=realisedTotal+floating;
+ return{ready:true,closed:closed.length,open:open,wins:wins,wr:wr,pf:pf,realised:realisedTotal*100,floating:floating*100,pnl:totalR*100,equity:10000+totalR*100,pct:totalR,dd:maxdd,curve:curve.map(x=>10000+x*100),grossWin:grossWin,grossLoss:grossLoss};
 }
 function botSvg(){return '<svg viewBox="0 0 64 64" width="48" height="48" aria-hidden="true"><path d="M32 10V18" stroke="currentColor" stroke-width="3" stroke-linecap="round"/><circle cx="32" cy="8" r="4" fill="#d8b36e"/><rect x="10" y="19" width="44" height="33" rx="11" fill="none" stroke="currentColor" stroke-width="2.8"/><circle cx="23" cy="34" r="4" fill="#51c99b"/><circle cx="41" cy="34" r="4" fill="#51c99b"/><path d="M23 44H41" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/></svg>'}
 function sparkline(values,good){
@@ -865,6 +865,8 @@ function drawInit(){
 }
 function render(){
  var a=candles();if(a.length<40){$('h2-pro-chart-state').textContent='WAITING FOR MARKET CANDLES';$('h2-bot-feed-state').textContent='PAPER ENGINE · WAITING FOR DATA';return}
+ var last=a[a.length-1],sig=String(window.__h2LastData&&window.__h2LastData.symbol||'')+'|'+a.length+'|'+last.t+'|'+last.o+'|'+last.h+'|'+last.l+'|'+last.c;
+ if(state.dataKey===sig){drawChart();return}state.dataKey=sig;
  var I=calc(a);renderDials(a,I);renderModels(a,I);renderBots(a,I);renderSignals();drawInit();drawChart();
 }
 function bindFilters(){
