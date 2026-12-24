@@ -62,3 +62,23 @@ test('time-window card feed is labelled delayed paper data', () => {
   assert.match(html, /These are paper-tracked signals, not broker orders/);
   assert.match(html, /DELAYED PAPER DATA/);
 });
+
+test('ICT component scans are returned as chart overlays and never as signal entries', () => {
+  assert.match(worker, /st\.components\[sym\]\[sg\] = \{ scannedAt: now, marks: found\.slice\(0, 5\) \}/);
+  assert.match(worker, /components: componentMarks, componentOnly: ICT_COMPONENTS\.has\(sg\)/);
+  assert.match(html, /ST\.components=D&&Array\.isArray\(D\.components\)\?D\.components:\[\]/);
+  assert.match(html, /Component \/ confluence overlays from the server/);
+  assert.match(html, /CONFLUENCE MONITOR · NO STANDALONE SIGNAL/);
+});
+
+test('previous-week liquidity and opposing-liquidity targets are calculated', () => {
+  assert.match(worker, /const prevWeekLevels = k =>/);
+  assert.match(worker, /previous NY week high/);
+  assert.match(worker, /previous NY week low/);
+  assert.match(worker, /const targetPools = levels\.filter/);
+  assert.match(worker, /targetR = \[\], poolRs/);
+  assert.match(worker, /targetMethod: targetPools\.length \? 'opposing liquidity with R fallback'/);
+  assert.match(worker, /sig\.targetR = targetR/);
+  assert.match(worker, /const lockedR = hn >= 2 \? targetR\[1\] : hn >= 1 \? 0 : -1/);
+  assert.match(html, /TP1–TP4 use/);
+});
