@@ -104,7 +104,7 @@ test('Paper bots use four-stage replay and display measured analytics', () => {
 test('Signal cards reflect only fields present in the shared S28 ledger', () => {
   assert.match(html, /h2-s28-card-grid/);
   assert.match(html, /Not reported by ledger/);
-  assert.match(html, /TP1 hit · stop to breakeven/);
-  assert.match(html, /TP2 hit · stop on TP1/);
-  assert.match(html, /TP3 hit · last leg protected/);
+  assert.match(html, /TP1 HIT · STOP TO BREAKEVEN/);
+  assert.match(html, /TP2 HIT · STOP ON TP1/);
+  assert.match(html, /TP3 HIT · LAST LEG PROTECTED/);
 });
