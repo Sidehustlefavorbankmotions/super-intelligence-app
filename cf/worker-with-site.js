@@ -2587,7 +2587,8 @@ function ictScan(D, sg) {
     const p = {};
     fmt.formatToParts(new Date(t)).forEach(x => { p[x.type] = +x.value; });
     const day = [p.year, p.month, p.day];
-    return { day, key: day.join('-'), mins: p.hour * 60 + p.minute };
+    const key = p.year + '-' + String(p.month).padStart(2, '0') + '-' + String(p.day).padStart(2, '0');
+    return { day, key, mins: p.hour * 60 + p.minute };
   });
   const byDay = {}, keys = [];
   for (let i = 0; i < n; i++) {
@@ -2602,7 +2603,7 @@ function ictScan(D, sg) {
   }
   keys.sort();
   const dayIndex = {}; keys.forEach((k, i) => { dayIndex[k] = i; });
-  const weekKey = d => { const x = new Date(Date.UTC(d[0], d[1] - 1, d[2])); x.setUTCDate(x.getUTCDate() - ((x.getUTCDay() + 6) % 7)); return [x.getUTCFullYear(), x.getUTCMonth() + 1, x.getUTCDate()].join('-'); };
+  const weekKey = d => { const x = new Date(Date.UTC(d[0], d[1] - 1, d[2])); x.setUTCDate(x.getUTCDate() - ((x.getUTCDay() + 6) % 7)); return x.getUTCFullYear() + '-' + String(x.getUTCMonth() + 1).padStart(2, '0') + '-' + String(x.getUTCDate()).padStart(2, '0'); };
   const weeks = {}, weekKeys = [];
   keys.forEach(k => { const d = byDay[k], wk = weekKey(d.day); if (!weeks[wk]) { weeks[wk] = { hi: -Infinity, lo: Infinity, close: d.close, first: k, last: k }; weekKeys.push(wk); } const w = weeks[wk]; w.hi = Math.max(w.hi, d.hi); w.lo = Math.min(w.lo, d.lo); w.close = d.close; w.last = k; });
   weekKeys.sort();
@@ -2612,7 +2613,7 @@ function ictScan(D, sg) {
   const asia = {}, overnight = {}, opening = {};
   const nextKey = d => {
     const x = new Date(Date.UTC(d[0], d[1] - 1, d[2] + 1));
-    return [x.getUTCFullYear(), x.getUTCMonth() + 1, x.getUTCDate()].join('-');
+    return x.getUTCFullYear() + '-' + String(x.getUTCMonth() + 1).padStart(2, '0') + '-' + String(x.getUTCDate()).padStart(2, '0');
   };
   for (let i = 0; i < n; i++) {
     const z = info[i], m = z.mins;
@@ -2717,7 +2718,7 @@ function ictScan(D, sg) {
     else if (sg === 'ict_gap') {
       const ix = dayIndex[k], prev = ix > 0 ? byDay[keys[ix - 1]] : null, cur = byDay[k], wkLevels = prevWeekLevels(k), wk = weeks[weekKey(z.day)];
       if (prev && cur && Math.abs(cur.open - prev.close) > Math.max(Math.abs(cur.open) * 0.00015, 1e-8)) add([{ p: Math.max(cur.open, prev.close), side: 'hi', label: 'new-day opening gap upper edge' }, { p: Math.min(cur.open, prev.close), side: 'lo', label: 'new-day opening gap lower edge' }]);
-      if (wk && wk.first === k && wkLevels.length) { const prevW = wkLevels.find(x => x.label === 'previous NY week high'), prevL = wkLevels.find(x => x.label === 'previous NY week low'); const prevWeek = weekKeys[Math.max(0, weekKeys.indexOf(weekKey(z.day)) - 1)]; const prevWeekClose = prevWeek && weeks[prevWeek] ? weeks[prevWeek].close : null; if (prevWeekClose != null && Math.abs(cur.open - prevWeekClose) > Math.max(Math.abs(cur.open) * 0.00015, 1e-8)) add([{ p: Math.max(cur.open, prevWeekClose), side: 'hi', label: 'new-week opening gap upper edge' }, { p: Math.min(cur.open, prevWeekClose), side: 'lo', label: 'new-week opening gap lower edge' }]); }
+      if (wk && k === weekKey(z.day) && wkLevels.length) { const prevWeek = weekKeys[Math.max(0, weekKeys.indexOf(weekKey(z.day)) - 1)]; const prevWeekClose = prevWeek && weeks[prevWeek] ? weeks[prevWeek].close : null; if (prevWeekClose != null && Math.abs(cur.open - prevWeekClose) > Math.max(Math.abs(cur.open) * 0.00015, 1e-8)) add([{ p: Math.max(cur.open, prevWeekClose), side: 'hi', label: 'new-week opening gap upper edge' }, { p: Math.min(cur.open, prevWeekClose), side: 'lo', label: 'new-week opening gap lower edge' }]); }
     } else if (sg === 'ict_mmbm') { if (ov) add([{ p: ov.hi, side: 'hi', label: 'overnight range high' }, { p: ov.lo, side: 'lo', label: 'overnight range low' }]); }
     else if (sg === 'ict_2022' || sg === 'ict_unicorn') {
       add(pd); add(eq); if (a) add([{ p: a.hi, side: 'hi', label: 'Asian range high' }, { p: a.lo, side: 'lo', label: 'Asian range low' }]);
