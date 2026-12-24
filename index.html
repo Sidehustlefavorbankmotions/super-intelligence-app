@@ -10569,7 +10569,7 @@ window.__tvp143=function(){return{Q:Q,win:win,page:page}};
 <script>(function(){try{
 /* r144 Strategy chart lab: all 28 Time vs Price strategies in the drop-down, flexible chart (zoom and pan on both axes, crosshair, candles or line, drawing tools). Strategies with a scanner draw entries, red and green areas, four targets and lights; the others draw their time window and stay on WAIT. Also a stats panel (top 3, KPIs, history) from the public tvstats endpoint. */
 var NY='America/New_York',LN='Europe/London';
-var MK=['XAUUSD','XAGUSD','NAS100','US500','US30','BTC','EURUSD','GBPUSD','USDJPY','AUDUSD','USDCAD','USDZAR','CADJPY','USOIL','UKOIL','USD','VIX','US10Y'],MKN={USD:'DXY (US dollar index)',VIX:'VIX',US10Y:'US 10-year yield'};
+var MK=['XAUUSD','NAS100','US500','BTC','ETH','XRP','XAGUSD','US30','EURUSD','GBPUSD','USDJPY','AUDUSD','USDCAD','USDZAR','CADJPY','USOIL','UKOIL','USD','VIX','US10Y'],MKN={XAUUSD:'Gold (XAUUSD)',NAS100:'Nasdaq 100 (NAS100)',US500:'S&P 500 (US500)',BTC:'Bitcoin (BTC)',ETH:'Ethereum (ETH)',XRP:'XRP',XAGUSD:'Silver (XAGUSD)',USD:'DXY (US dollar index)',VIX:'VIX',US10Y:'US 10-year yield'};
 var SCN={'16':'orb5','17':'orb15','18':'orb30','27':'ib60','12':'asw','13':'abr','14':'lbr'},ICT={'05':'ict_sblo','06':'ict_sbny'};
 function QQ(){try{return window.__tvp143().Q}catch(e){return[]}}
 function SGL(){var q=QQ();return q.length?q.map(function(x){var k=x[0],t=SCN[k]?'':ICT[k]?'':' (window only)';return[k,'S'+k+' · '+x[1]+t]}):[['17','S17 · 15-minute opening range breakout']]}
