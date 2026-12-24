@@ -82,3 +82,23 @@ The screen's 0.01–1000 cent-lot range is an account UI statement, not enough t
 6. Implement TP1–TP4 staged management and TP5 trailing runner; test hedging and netting separately.
 
 No password, investor password, master password or login credentials are stored in this document.
+
+
+## Dashboard and terminal telemetry EA added in the audit branch
+
+The current audit branch now contains:
+- An additive **MT5 Account Dashboard** appended to the existing Connect MT5 page.
+- An owner-authenticated `mt5dashboard` read route. It displays fresh telemetry only; stale or absent heartbeats show offline and blank metrics.
+- A one-time per-account bridge-token generation action inside the existing `mt5conn` route. Only a SHA-256 hash is stored in the account record. The token is not returned by later reads.
+- A `mt5bridge` POST receiver which requires the per-account bearer token, checks the exact saved login/server, rejects any terminal not reporting `DEMO`, and records current telemetry.
+- `mt5/SuperIntelligenceHeadwayTelemetry.mq5`, a telemetry-only EA that reports balance, equity, floating P/L, margin, open positions and 90-day closed-position analytics. It has no order placement or management calls.
+
+### Dashboard metrics
+When a fresh demo heartbeat arrives, the page displays broker-reported balance, equity, floating P/L, used/free margin, margin level, open positions, leverage, closed-position count, win rate, net closed P/L and profit factor. Without a fresh heartbeat it shows dashes/WAIT rather than fictional zeroes.
+
+### Current limitation — execution is still OFF
+The EA in this branch is intentionally telemetry-only. The new endpoint does not accept order commands, and the dashboard explicitly shows **Auto-execution: OFF**. The existing site's robot "plugged" status is not a broker connection and must not be used as proof of auto-trading.
+
+The account needs a fresh EA heartbeat to be marked connected. After merge/deployment, the user must add the account in the signed-in site, generate the one-time EA token, install the EA on desktop/VPS MT5, allow the Worker origin in MT5 WebRequest settings, set ExpectedLogin/ExpectedServer and BridgeToken, and attach it to a chart. Only then can the dashboard show live metrics. Passwords stay local in MT5 and are never entered into the website or EA.
+
+A separate demo-only trade-command EA/API, server-side protective SL management, transaction reconciliation and TP1–TP5 runner testing remain required before auto-execution can be armed.
