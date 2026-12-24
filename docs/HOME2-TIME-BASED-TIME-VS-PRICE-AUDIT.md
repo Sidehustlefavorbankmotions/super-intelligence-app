@@ -105,3 +105,32 @@ These are view mappings. They do not add or rename S28 rule IDs. They do not mea
 3. The S28 signals still have the legacy four-target schema. Do not silently convert those records into five-leg TP5 trades.
 4. The original Time-Based and Time vs Price histories remain separate and must not be combined with Home 2 performance.
 5. Auto-execution remains disabled until the demo-only MT5 handshake, order/fill lifecycle and reconciliation are independently verified.
+
+
+## Premium trading-floor redesign and independent strategy gallery
+
+The follow-up Home 2 build adds a premium trading-floor visual system without removing the existing pages or replacing the Time-Based / Time-vs-Price copies:
+
+- **Hero / intelligence map:** one low-opacity stock-exchange trading-floor photograph, a blended human/robot photograph, animated AI → AGI → ASI → Singularity progression, and a conceptual data workflow (collect, validate, analyse, think, draft, plan, distribute). The visual is explicitly identified as an illustrative workflow, not proof that every stage is an autonomous production agent.
+- **Telemetry dials:** eight gauges computed from the selected Home 2 candle sample (EMA trend separation, RSI, ATR intensity, candle-body pressure, range expansion, trend persistence, OBV pressure and VWAP position). Volume-derived gauges stay unavailable when candle volume is missing.
+- **Chart Studio:** a canvas candlestick chart using the existing Home 2 M15 candle feed; EMA 21/50 overlays, recent swing high/low levels, simple three-candle imbalance rectangles, latest matching S28 entry/stop/target levels, and user drawings (pan, trendline, long-risk/reward, short-risk/reward, horizontal level). User drawings are stored in browser localStorage on that device/browser.
+- **Independent strategy gallery:** 14 additional non-session model variants, kept separate from the 28 Time-vs-Price research definitions and the existing S28 signal registry: EMA 21/50 pullback; 200 EMA + RSI(2) snapback; MACD zero-line retest; Bollinger re-entry; rolling VWAP reclaim; anchored VWAP swing retest; Ichimoku Kijun retest; ADX + DI filter; OBV divergence; Heikin-Ashi resumption; Keltner midline retest; CCI pullback; MFI exhaustion; Elder Impulse. These do not include session-window, Asia/London, Kill Zone, Silver Bullet, PO3 or opening-range templates.
+- **Eight paper-replay bots:** each bot replays its own rule on the same selected instrument's M15 candles and a separate simulated $10,000 balance. Risk is fixed at $100 per initial trade; four equal parts are modelled at 1R, 2R, 3R and 4R. Stops move to breakeven after the first target and to the prior target after later stages. When one candle could have touched both stop and target, the stop is processed first. The simulation is gross of spread, commissions and slippage; the sum of independent account P/L can include correlated exposure.
+- **Four-leg signal cards:** the new card layout reads the same S28 signal ledger; it does not create or publish duplicate records. It shows actual target hits and the stop level implied by the hit stage. The S28 ledger does not report realised R/P&L in its current record schema, so the card labels result as not reported rather than inventing a return.
+
+### Strategy and simulation limits
+
+The strategy gallery is a rule-study module, not a claim that any model has a verified high hit rate. Rule alignment (0–5) measures how many coded filters are met; it is not a statistical probability. The paper replay requires at least 206 candles for its 200 EMA warm-up. It uses the current M15 candle history from the Home 2 market-data engine, not independent H1/H4 data for each card. Some models (VWAP, anchored VWAP, OBV and MFI) will remain WAIT when volume fields are absent. The bot metrics show an early-sample warning below 30 closed trades. Results are not a persistent server-side backtest, not a live robot, not MT5 execution and not a replacement for walk-forward validation with realistic spread, commissions and slippage.
+
+### Reading and validation sources
+
+- Charles Schwab, [Choosing Technical Indicators to Analyze Stocks](https://www.schwab.com/learn/story/choosing-technical-indicators-to-analyze-stocks) (23 June 2026): moving averages, OBV, stochastic and RSI as commonly used indicator families; also stresses indicator confirmation and cautions against relying on technical analysis alone.
+- Charles Schwab, [3 Strength Indicators for Assessing Stock Momentum](https://www.schwab.com/learn/story/3-strength-indicators-assessing-stock-momentum): RSI, MACD and ADX momentum context.
+- Charles Schwab, [Bollinger Bands: What They Are and How to Use Them](https://www.schwab.com/learn/story/bollinger-bands-what-they-are-and-how-to-use-them): band width and volatility context; a band touch alone is not a signal.
+- TradingView, [VWAP](https://www.tradingview.com/support/solutions/43000502018-volume-weighted-average-price-vwap/) and [Anchored VWAP](https://www.tradingview.com/support/solutions/43000669764-anchored-vwap-drawing-tool/): volume weighting and anchored calculation definitions.
+- Rink (2023), [The predictive ability of technical trading rules](https://doi.org/10.1007/s11408-023-00433-2): results vary over time, weaken in later sample periods and are sensitive to transaction costs; in-sample winners did not persist out of sample.
+- [No pain, no gain: You should always incorporate trading costs](https://doi.org/10.1016/j.econlet.2022.110584) (Economics Letters, 2022): transaction fees and liquidity costs matter when evaluating rule performance.
+
+### Deployment state
+
+These additions are committed to the home2-time-based-time-vs-price-floor development branch and its existing pull request. The Cloudflare production Worker is not changed by these branch commits until the pull request is merged and the Cloudflare deployment workflow succeeds.
