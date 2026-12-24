@@ -559,10 +559,11 @@ async function run0(a, c) {
   if (a === 'mt5conn' || a === 'mt5kill') { /* MT5 link layer: risk acknowledgement, robot plug, caps, global switch + kill switch. Trading passwords are never accepted or stored; the connection service (MetaApi) holds the link, token only as Worker secret. */
     if (!sess) return [401, { error: 'Please sign in' }];
     const em = String(sess.email).toLowerCase(), d = (await store.get('mt5.json')) || { a: {} }, g = (await store.get('mt5ctl.json')) || { exec: true, kill: false };
+    let bridgeToken = '';
     const live = !!((c.env || {}).METAAPI_TOKEN);
     if (a === 'mt5kill') { if (!admin) return [403, { error: 'Admin only' }]; if (!post) return [200, g]; if (body.exec !== undefined) g.exec = body.exec === true; if (body.kill !== undefined) g.kill = body.kill === true; g.upd = Date.now(); await store.put('mt5ctl.json', g); await evLog(c.env, 'MT5_SWITCH', 'admin', 'exec=' + g.exec + ' kill=' + g.kill, '', {}); return [200, { ok: true, ctl: g }]; }
     const e = await ents(c), robots = Object.keys((e && e.keys) || {}).filter(k => k.indexOf('robot:') === 0 && (e.keys[k] || 0) > Date.now()).map(k => k.slice(6));
-    const l = d.a[em] || [], view = x => ({ id: x.id, label: x.label, login: x.login, server: x.server, status: x.status || 'pending', ack: !!x.ack, robot: x.robot || '', risk: x.risk || 0.5, daily: x.daily || 2, breaker: x.breaker || 10, mode: x.mode || 'demo', link: x.link || (live ? 'ready' : 'awaiting-service') });
+    const l = d.a[em] || [], view = x => ({ id: x.id, label: x.label, login: x.login, server: x.server, status: x.status || 'pending', ack: !!x.ack, robot: x.robot || '', risk: x.risk || 0.5, daily: x.daily || 2, breaker: x.breaker || 10, mode: x.mode || 'demo', link: x.link || (live ? 'ready' : 'awaiting-service'), bridgeReady: !!x.bridgeTokenHash });
     if (!post) return [200, { paid: admin || robots.length > 0, robots, accts: l.map(view), exec: g.exec && !g.kill, kill: g.kill, live, caps: { risk: 0.5, daily: 2, breaker: 10 } }];
     if (c.limited && c.limited('mt5conn', 20, 60000)) return [429, { error: 'Slow down a little' }];
     if (!admin && !robots.length) return [403, { error: 'Subscribe to an auto-trading robot first.' }];
@@ -576,10 +577,18 @@ async function run0(a, c) {
       x.robot = str(body.robot, 40); x.risk = num(body.risk, 0.1, 0.5, 0.5); x.daily = num(body.daily, 0.5, 2, 2); x.breaker = num(body.breaker, 2, 10, 10);
       x.mode = body.mode === 'real' && g.exec && !g.kill ? 'real' : 'demo'; x.link = live ? 'linking' : 'awaiting-service'; x.status = 'plugged';
     } else if (op === 'unplug') { x.robot = ''; x.status = 'unplugged'; x.mode = 'demo'; }
-    else return [400, { error: 'Unknown action' }];
+    else if (op === 'bridge') {
+      if (!x.ack) return [400, { error: 'Accept the risk statement first' }];
+      if (x.mode === 'real') return [403, { error: 'This bridge is demo-only' }];
+      const b = crypto.getRandomValues(new Uint8Array(32));
+      bridgeToken = Array.from(b, z => z.toString(16).padStart(2, '0')).join('');
+      x.bridgeTokenHash = await sha256hex(bridgeToken);
+      x.bridgeCreatedAt = Date.now(); x.bridgeRevokedAt = 0;
+      x.mode = 'demo'; x.status = 'pending'; x.link = 'awaiting-terminal';
+    } else return [400, { error: 'Unknown action' }];
     x.upd = Date.now(); l[i] = x; d.a[em] = l; await store.put('mt5.json', d);
     c.after = () => notifyAdmins(c.env, c.fetch || fetch, 'MT5 ' + op, em + ' ' + op + ' on ' + x.login + (x.robot ? ' robot ' + x.robot : '') + ' (' + x.mode + ').');
-    return [200, { ok: true, acct: view(x) }];
+    return [200, Object.assign({ ok: true, acct: view(x) }, bridgeToken ? { bridgeToken, bridgeInstructions: 'Enter this token in the Super Intelligence MT5 Telemetry EA. The token is shown only once. Never share it.' } : {})];
   }
   if (a === 'wtreas' || a === 'wxfer') { /* admin: every wallet and balance; treasury and transfers between wallets (points or SIT) */
     if (!admin) return [403, { error: 'Admin only' }];
@@ -3167,6 +3176,77 @@ async function xRoute(req, env) {
   const url = new URL(req.url), a = String(url.searchParams.get('a') || '').slice(0, 12), sess = await getSession(req, env);
   const q = {}; url.searchParams.forEach((v, k) => { q[k] = v; });
   const body = req.method === 'POST' ? await bodyOf(req) : {};
+  if (a === 'mt5dashboard') {
+    if (!sess) return J({ error: 'Please sign in' }, 401);
+    const em = String(sess.email || '').toLowerCase(), st = kvStore(env), db = (await st.get('mt5.json')) || { a: {} };
+    const owned = db.a[em] || [], requested = String(q.id || '');
+    const rows = [];
+    for (const acct of owned) {
+      if (requested && acct.id !== requested) continue;
+      const live = await st.get('mt5live/' + acct.id + '.json');
+      const fresh = !!(live && live.at && Date.now() - live.at <= 30000 && live.tradeMode === 'DEMO' && String(live.login) === String(acct.login) && String(live.server) === String(acct.server));
+      rows.push({
+        id: acct.id, label: acct.label || 'MT5 account', broker: acct.broker || '',
+        login: acct.login, server: acct.server, mode: acct.mode || 'demo',
+        status: fresh ? 'connected' : 'offline', bridgeReady: !!acct.bridgeTokenHash,
+        bridgeCreatedAt: acct.bridgeCreatedAt || 0, lastHeartbeat: live && live.at || 0,
+        telemetry: fresh ? {
+          currency: live.currency, leverage: live.leverage,
+          balance: live.balance, equity: live.equity, floatingProfit: live.floatingProfit,
+          margin: live.margin, freeMargin: live.freeMargin, marginLevel: live.marginLevel,
+          openPositions: live.openPositions,
+          historyTrades: live.historyTrades, historyWins: live.historyWins, historyLosses: live.historyLosses,
+          winRate: live.winRate, historyNetProfit: live.historyNetProfit,
+          grossProfit: live.grossProfit, grossLoss: live.grossLoss,
+          profitFactor: live.profitFactor, historyPeriodDays: live.historyPeriodDays
+        } : null
+      });
+    }
+    return J({ ok: true, accounts: rows, autoExecutionEnabled: false,
+      executionState: 'DISABLED',
+      message: 'Account telemetry only. Automated order execution remains disabled until the separate demo execution bridge is implemented and certified.' }, 200);
+  }
+  if (a === 'mt5bridge') {
+    if (req.method !== 'POST') return J({ error: 'Method not allowed' }, 405);
+    const auth = String(req.headers.get('authorization') || '');
+    const token = auth.indexOf('Bearer ') === 0 ? auth.slice(7).trim() : '';
+    if (!token || token.length < 32) return J({ error: 'Missing bridge token' }, 401);
+    const tokenHash = await sha256hex(token), st = kvStore(env), db = (await st.get('mt5.json')) || { a: {} };
+    let owner = '', account = null;
+    for (const [email, list] of Object.entries(db.a || {})) {
+      const found = (list || []).find(x => x && x.bridgeTokenHash && x.bridgeTokenHash === tokenHash);
+      if (found) { owner = email; account = found; break; }
+    }
+    if (!account || account.bridgeRevokedAt) return J({ error: 'Invalid or revoked bridge token' }, 401);
+    if (body.tradeMode !== 'DEMO') return J({ error: 'Demo accounts only. This terminal is not verified as DEMO.' }, 403);
+    if (String(body.login || '') !== String(account.login || '') || String(body.server || '') !== String(account.server || '')) return J({ error: 'Terminal login or server does not match the registered account' }, 403);
+    const finite = (v, cap) => { const n = Number(v); return Number.isFinite(n) && Math.abs(n) <= cap ? n : null; };
+    const balance = finite(body.balance, 1e12), equity = finite(body.equity, 1e12);
+    if (balance === null || equity === null) return J({ error: 'Invalid account telemetry' }, 400);
+    const telemetry = {
+      at: Date.now(), login: String(body.login), server: String(body.server), tradeMode: 'DEMO',
+      currency: String(body.currency || '').slice(0, 12), leverage: Math.max(1, Math.min(100000, Math.round(Number(body.leverage) || 1))),
+      balance, equity, floatingProfit: finite(body.floatingProfit, 1e12) ?? 0,
+      margin: finite(body.margin, 1e12) ?? 0, freeMargin: finite(body.freeMargin, 1e12) ?? 0,
+      marginLevel: finite(body.marginLevel, 1e9), openPositions: Math.max(0, Math.min(10000, Math.round(Number(body.openPositions) || 0))),
+      historyTrades: Math.max(0, Math.min(1e7, Math.round(Number(body.historyTrades) || 0))),
+      historyWins: Math.max(0, Math.min(1e7, Math.round(Number(body.historyWins) || 0))),
+      historyLosses: Math.max(0, Math.min(1e7, Math.round(Number(body.historyLosses) || 0))),
+      winRate: finite(body.winRate, 100), historyNetProfit: finite(body.historyNetProfit, 1e12),
+      grossProfit: finite(body.grossProfit, 1e12), grossLoss: finite(body.grossLoss, 1e12),
+      profitFactor: finite(body.profitFactor, 1e6), historyPeriodDays: Math.max(1, Math.min(3650, Math.round(Number(body.historyPeriodDays) || 90)))
+    };
+    await st.put('mt5live/' + account.id + '.json', telemetry);
+    account.status = 'plugged'; account.link = 'connected'; account.mode = 'demo';
+    account.bal = telemetry.balance; account.eq = telemetry.equity;
+    account.pnl = telemetry.historyNetProfit ?? account.pnl ?? 0;
+    account.wr = telemetry.winRate ?? account.wr ?? 0; account.trades = telemetry.historyTrades;
+    account.upd = Date.now(); db.a[owner] = db.a[owner] || [];
+    const ix = db.a[owner].findIndex(x => x.id === account.id); if (ix >= 0) db.a[owner][ix] = account;
+    await st.put('mt5.json', db);
+    return J({ ok: true, connected: true, telemetryAt: telemetry.at, autoExecutionEnabled: false,
+      message: 'Demo telemetry received. This bridge does not send or execute trading orders.' }, 200);
+  }
   if (a === 'srobots' || a === 'srobots_ctl') { if (!sess) return J({ error: 'Please sign in' }, 401); if (a === 'srobots') return J(await __eng.view(env), 200); if (!isAdmin(env, sess.email) || req.method !== 'POST') return J({ error: 'Admin only' }, 403); return J(await __eng.ctl(env, body), 200); }
   const [status, out] = await __x.run(a, {
     method: req.method, body, sess, admin: !!(sess && isAdmin(env, sess.email)), query: q, store: kvStore(env), env, origin: url.origin,
