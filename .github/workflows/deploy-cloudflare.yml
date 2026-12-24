@@ -21,7 +21,7 @@ jobs:
         working-directory: cf
         run: node --check worker-with-site.js
       - name: Run payment, rewards and staking regression tests
-        run: node --test tests/platform-features.test.mjs
+        run: node --test tests/*.test.mjs
       - name: Check Cloudflare deployment credentials
         id: credentials
         shell: bash
