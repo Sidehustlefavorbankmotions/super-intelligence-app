@@ -141,7 +141,7 @@ test('Trading-floor hero keeps the low-opacity photo and human-robot collaborati
 test('Home 2 humanoid agent floor includes eight specialist roles and reusable real-world imagery', () => {
   assert.match(html, /id="h2-agent-command"/);
   assert.match(html, /EIGHT SPECIALIST AGENT ROLES/);
-  assert.equal((html.match(/data-ops-agent=/g) || []).length, 8);
+  assert.equal((html.match(/<article class="h2-agent-card" data-ops-agent=/g) || []).length, 8);
   for (const src of [
     'Persona_AI_Humanoid.png',
     'Humanoid_Robot.webp',
