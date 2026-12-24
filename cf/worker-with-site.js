@@ -103,7 +103,7 @@ async function reserveCoupon(env, code, now) {
 
 let __nsub = { t: 0, n: 0 };
 /* Free KV plan: without a session only these public actions are answered, and reads are served from a per-instance cache for 30 minutes. Everything else gets 401 before any KV read, write or list. */
-const __pc = (globalThis.__pcx = {}), PUBC = { fundhist: 1, jse: 1, fundsig: 1, pushkey: 1, pushmsg: 1, points_pub: 1, comm: 1, pulse: 1, stats: 1, qa: 1, tok: 1, blog: 1, ann: 1, hpquote: 1, newsx: 1, layout: 1, mktnews: 1, sigpub: 1, sigjournal: 1, sigquote: 1, liqstat: 1, seo: 1, yt: 1, ytvids: 1, traffic: 1, supply: 1, agents: 1, agevents: 1, flags: 1, perfpub: 1, homefeed: 1, s28: 1, candles: 1 };
+const __pc = (globalThis.__pcx = {}), PUBC = { fundhist: 1, jse: 1, fundsig: 1, pushkey: 1, pushmsg: 1, points_pub: 1, comm: 1, pulse: 1, stats: 1, qa: 1, tok: 1, blog: 1, ann: 1, hpquote: 1, newsx: 1, layout: 1, mktnews: 1, sigpub: 1, sigjournal: 1, sigquote: 1, liqstat: 1, seo: 1, yt: 1, ytvids: 1, traffic: 1, supply: 1, agents: 1, agevents: 1, flags: 1, perfpub: 1, homefeed: 1, s28: 1, candles: 1, ictscan: 1 };
 const SIGPUB_RETIRED = ['xau-111226', 'ndx-111226'];
 const SIGPUB_SEED = [{ id: 'btc-061226', pair: 'BTCUSD', name: 'Bitcoin', dir: 'buy', entry: 44299.83, sl: 40300, tp: 44999.30, tp2: 45600.29, tp3: 46834.79, tp4: 48185.35, lt: [50561.91, 53264.79, 56604.34, 60551.47], ltHit: 0, tpsHit: 4, status: 'win', closePx: 48185.35, tier: 'free', date: 'Sunday, 6 December 2026', plugged: true, orderType: 'market', tf: 'H4', confidence: 0, risk: '', lot: 0, showLot: false, riskPct: 0, leverage: '', expiry: '', be: false, session: '', analysis: '', chart: '', note: 'Short-term targets TP1 to TP4 reached. Long-term targets remain open.', indicators: [] }
 , { id: 'xau-swing-111226', pair: 'XAUUSD', name: 'Gold', dir: 'buy', entry: 3697.47, entry2: 3700.79, orderType: 'market', sl: 3685.59, tp: 3732.40, tp2: 3760, tp3: 3790, tp4: 3820, lt: [3870, 3950, 4050, 4135], ltHit: 0, tpsHit: 0, status: 'running', closePx: 0, tier: 'members', date: 'Friday, 11 December 2026', plugged: true, tf: 'M15', confidence: 0, risk: 'medium', lot: 0, showLot: false, riskPct: 0, leverage: '', expiry: '', be: false, session: 'New York', analysis: 'Gold bounced from the 3,691 to 3,697 zone and is trading near 3,713, so the buy from 3,697.47 is running in profit. A second add-on entry was taken at 3,700.79. Short-term targets are the earlier highs 3,732, 3,760, 3,790 and 3,820. Long-term swing targets are 3,870, 3,950, 4,050 and the 100-day average near 4,135. The stop sits under the swing low at 3,685.59 and can move to break-even after TP1. AI-prepared analysis from public market data, not advice.', chart: '', note: 'Running in profit. Add-on entry 3,700.79.', indicators: [{ n: 'Price vs entry', v: 'above', s: 'bull' }, { n: 'M15 structure', v: 'higher low', s: 'bull' }, { n: 'Fed', v: 'hawkish', s: 'bear' }] },
@@ -1052,6 +1052,7 @@ async function run0(a, c) {
   if (a === 'biasdash') { const sym = String((c.query && c.query.s) || '').toUpperCase().replace(/[^A-Z0-9]/g, ''); if (!TECH_Y[sym]) return [400, { error: 'Unknown market' }]; try { return [200, await biasRun(c, sym)]; } catch (e) { return [502, { error: 'Market data is not available right now (' + String(e.message || e) + '). Try again in a minute.' }]; } }
   if (a === 'tbsignals') { const k0 = (await c.store.get('tbs.json')) || { list: [], at: 0 }; if (Date.now() - (k0.at || 0) > 6 * 6e4 && !globalThis.__tbBusy) { globalThis.__tbBusy = 1; try { await tbStep(c.store); } catch (e) { } globalThis.__tbBusy = 0; } return [200, tbView((await c.store.get('tbs.json')) || k0)]; }
   if (a === 'tvps') { if (!sess) return [401, { error: 'Please sign in' }]; const t = (await c.store.get('tvps.json')) || { list: [] }; return [200, { at: t.at || 0, list: t.list.slice(0, 200) }]; }
+  if (a === 'ictscan') { const sym = String((c.query && c.query.sym) || 'XAUUSD').toUpperCase(), tf = ['5m', '15m', '1h'].includes(c.query && c.query.tf) ? c.query.tf : '15m', sg = String((c.query && c.query.sg) || ''); if (!TECH_Y[sym] || !TVP_SG[sg]) return [400, { error: 'Unknown market or strategy' }]; let cd; try { cd = await techCandles(sym, tf); } catch (e) { return [502, { error: 'No price data right now' }]; } const d = cd.d, n = d.t.length, from = Math.max(0, n - 1500), D = { t: d.t.slice(from), o: d.o.slice(from), h: d.h.slice(from), l: d.l.slice(from), c: d.c.slice(from) }; let sigs = ICT_SG[sg] ? ictScan(D, sg) : tvpScan(D, sg); if (!sess) sigs = sigs.filter(x => Date.now() - x.t > 86400e3); return [200, { sym, tf, sg, name: TVP_SG[sg], src: cd.src, delayed: true, t: D.t, o: D.o, h: D.h, l: D.l, c: D.c, sigs, hiddenForGuests: !sess }]; }
   if (a === 'candles') { const sym = String((c.query && c.query.sym) || 'XAUUSD').toUpperCase(), tf = ['5m', '15m', '1h'].includes(c.query && c.query.tf) ? c.query.tf : '15m'; if (!TECH_Y[sym]) return [400, { error: 'Unknown market' }]; let cd; try { cd = await techCandles(sym, tf); } catch (e) { return [502, { error: 'No price data right now' }]; } const d = cd.d, n = d.t.length, from = Math.max(0, n - 1500); return [200, { sym, tf, t: d.t.slice(from), o: d.o.slice(from), h: d.h.slice(from), l: d.l.slice(from), c: d.c.slice(from), src: cd.src, delayed: true }]; }
   if (a === 'tbchart') { const sym = String((c.query && c.query.sym) || 'XAUUSD').toUpperCase(), tf = ['5m', '15m', '1h'].includes(c.query && c.query.tf) ? c.query.tf : '15m'; if (!TECH_Y[sym]) return [400, { error: 'Unknown market' }]; let cd; try { cd = await techCandles(sym, tf); } catch (e) { return [502, { error: 'No price data right now' }]; } const d = cd.d, n = d.t.length, from = Math.max(0, n - 1200), t = d.t.slice(from), tb = (await c.store.get('tbs.json')) || { list: [] }; return [200, { sym, tf, t, o: d.o.slice(from), h: d.h.slice(from), l: d.l.slice(from), c: d.c.slice(from), signals: tb.list.filter(x => x.sym === sym), src: cd.src }]; }
   if (a === 'tbrun') { if (!admin) return [403, { error: 'Admin only' }]; try { return [200, await tbStep(c.store)]; } catch (e) { return [502, { error: String(e.message || e) }]; } }
@@ -2459,11 +2460,52 @@ function tvpScan(D, sg) {
   });
   return out.sort((a, b) => b.t - a.t);
 }
+const ICT_SG = { ict_pd: 'ICT previous-day liquidity raid', ict_eq: 'ICT equal highs/lows sweep', ict_asia: 'ICT Asian range raid', ict_sbny: 'ICT New York AM Silver Bullet', ict_sblo: 'ICT London Silver Bullet' };
+Object.assign(TVP_SG, ICT_SG);
+function tvpSim(D, T, sig) {
+  const m = sig.dir === 'buy' ? 1 : -1; sig.risk = Math.abs(sig.entry - sig.sl); sig.tp = [1, 2, 3, 4].map(r => sig.entry + m * r * sig.risk); sig.hits = [0, 0, 0, 0]; sig.status = 'running'; let stop = sig.sl, hn = 0, done = false, stopHit = false;
+  for (let k = sig.i + 1; k < T.length; k++) {
+    if (m === 1 ? D.l[k] <= stop : D.h[k] >= stop) { sig.status = hn ? 'won' : 'lost'; stopHit = true; sig.closedAt = T[k]; sig.out = k; done = true; break; }
+    for (let q = hn; q < 4; q++) { if (m === 1 ? D.h[k] >= sig.tp[q] : D.l[k] <= sig.tp[q]) { sig.hits[q] = T[k]; hn = q + 1; if (hn === 1) stop = sig.entry; if (hn === 2) stop = sig.tp[0]; if (hn === 4) { sig.status = 'won'; sig.closedAt = T[k]; sig.out = k; done = true; } } else break; }
+    if (done) break;
+  }
+  if (!done) { sig.out = -1; if (hn) sig.status = 'won'; } sig.hn = hn; sig.stopHit = stopHit; sig.running = !done;
+  let r = 0; for (let p2 = 0; p2 < 4; p2++) r += sig.hits[p2] ? p2 + 1 : (stopHit ? (hn >= 2 && p2 >= 2 ? 1 : (hn >= 1 ? 0 : -1)) : 0); sig.r = Math.round(r / 4 * 100) / 100; if (stopHit && !hn) sig.r = -1; return sig;
+}
+function ictScan(D, sg) {
+  const T = D.t.map(x => x * 1000), n = T.length, out = [], seen = {}, NYZ = 'America/New_York';
+  const avgB = i => { let s = 0, c = 0; for (let j = Math.max(0, i - 20); j < i; j++) { s += Math.abs(D.c[j] - D.o[j]); c++; } return c ? s / c : 0; };
+  const dayKey = t => new Date(t).toISOString().slice(0, 10), dh = {}, dl = {}, days = [];
+  for (let i = 0; i < n; i++) { const k = dayKey(T[i]); if (!(k in dh)) { dh[k] = -1e18; dl[k] = 1e18; days.push(k); } dh[k] = Math.max(dh[k], D.h[i]); dl[k] = Math.min(dl[k], D.l[i]); }
+  const asia = {}; for (let i = 0; i < n; i++) { const d = new Date(T[i]), hr = d.getUTCHours(), k = dayKey(T[i]); if (hr < 6) { const a = asia[k] || (asia[k] = { h: -1e18, l: 1e18 }); a.h = Math.max(a.h, D.h[i]); a.l = Math.min(a.l, D.l[i]); } }
+  const fvgAfter = (j, dir) => { if (j < 1 || j + 1 >= n) return null; if (dir === 'sell' && D.l[j - 1] > D.h[j + 1]) return { top: D.l[j - 1], bot: D.h[j + 1] }; if (dir === 'buy' && D.h[j - 1] < D.l[j + 1]) return { top: D.l[j + 1], bot: D.h[j - 1] }; return null; };
+  const retrace = (j, dir, f, limit, stopLvl) => { const mid = (f.top + f.bot) / 2; for (let m = j + 2; m < n && m <= j + 14; m++) { if (dir === 'sell' ? D.h[m] > stopLvl : D.l[m] < stopLvl) return null; if (dir === 'sell' ? D.h[m] >= mid : D.l[m] <= mid) return { m, mid }; } return null; };
+  const finish = (dir, kIdx, j, f, rt, sl, day) => { const key = day + dir; if (seen[key]) return; const risk = Math.abs(rt.mid - sl); if (!(risk > 0) || risk / rt.mid > 0.03) return; seen[key] = 1; out.push(tvpSim(D, T, { i: rt.m, t: T[rt.m], dir, entry: rt.mid, sl, first: kIdx, hi: f.top, lo: f.bot, rs: T[j - 1], re: T[Math.min(n - 1, j + 1)], lab: ['FVG top', 'FVG bottom'] })); };
+  if (sg === 'ict_sbny' || sg === 'ict_sblo') {
+    const [h0, h1] = sg === 'ict_sbny' ? ['10:00', '11:00'] : ['03:00', '04:00'];
+    const dset = {}; T.forEach(t => { dset[tvpDay(NYZ, t).join('-')] = tvpDay(NYZ, t); });
+    Object.keys(dset).forEach(k => { const d = dset[k], wd = new Date(Date.UTC(d[0], d[1] - 1, d[2])).getUTCDay(); if (wd === 0 || wd === 6) return; const a = tvpInst(NYZ, h0, d), b = tvpInst(NYZ, h1, d);
+      for (let j = 2; j < n - 2; j++) { if (T[j] < a || T[j] >= b) continue; const body = Math.abs(D.c[j] - D.o[j]); if (!(body >= 1.5 * avgB(j))) continue; const dir = D.c[j] > D.o[j] ? 'buy' : 'sell', f = fvgAfter(j, dir); if (!f) continue; const sl = dir === 'buy' ? Math.min(D.l[j - 1], D.l[j]) : Math.max(D.h[j - 1], D.h[j]), rt = retrace(j, dir, f, 14, sl); if (rt) { finish(dir, j - 1, j, f, rt, sl, k); break; } } });
+  } else {
+    for (let k = 25; k < n - 4; k++) {
+      const d = new Date(T[k]), hr = d.getUTCHours(), dk = dayKey(T[k]), wd = d.getUTCDay(); if (wd === 0 || wd === 6 || hr < 6 || hr >= 17) continue;
+      let lv = []; const pi = days.indexOf(dk);
+      if (sg === 'ict_pd' && pi > 0) lv = [{ p: dh[days[pi - 1]], side: 'hi' }, { p: dl[days[pi - 1]], side: 'lo' }];
+      if (sg === 'ict_asia' && asia[dk] && hr >= 6 && hr < 12) lv = [{ p: asia[dk].h, side: 'hi' }, { p: asia[dk].l, side: 'lo' }];
+      if (sg === 'ict_eq') { let hi = -1e18, hiI = -1, lo = 1e18, loI = -1; for (let q = k - 40; q < k - 2; q++) { if (q < 0) continue; if (D.h[q] > hi) { hi = D.h[q]; hiI = q; } if (D.l[q] < lo) { lo = D.l[q]; loI = q; } } let eh = 0, el = 0; for (let q = k - 40; q < k - 2; q++) { if (q < 0) continue; if (q !== hiI && Math.abs(D.h[q] - hi) / hi < 0.0005) eh++; if (q !== loI && Math.abs(D.l[q] - lo) / lo < 0.0005) el++; } if (eh) lv.push({ p: hi, side: 'hi' }); if (el) lv.push({ p: lo, side: 'lo' }); }
+      for (const L of lv) {
+        const dir = L.side === 'hi' ? 'sell' : 'buy'; if (dir === 'sell' ? !(D.h[k] > L.p && D.c[k] < L.p) : !(D.l[k] < L.p && D.c[k] > L.p)) continue;
+        for (let j = k + 1; j <= k + 8 && j < n - 1; j++) { const body = Math.abs(D.c[j] - D.o[j]); if (!(body >= 1.5 * avgB(j))) continue; if (dir === 'sell' ? !(D.c[j] < D.o[j]) : !(D.c[j] > D.o[j])) continue; let mss = true; for (let q = j - 5; q < j; q++) { if (q < 0) continue; if (dir === 'sell' ? D.c[j] >= D.l[q] : D.c[j] <= D.h[q]) mss = false; } if (!mss) continue; const f = fvgAfter(j, dir); if (!f) continue; const sl = dir === 'sell' ? D.h[k] : D.l[k], rt = retrace(j, dir, f, 14, sl); if (rt) { finish(dir, k, j, f, rt, sl, dk); break; } }
+      }
+    }
+  }
+  return out.sort((a, b) => b.t - a.t);
+}
 async function tvpStep(store) {
   const st = (await store.get('tvps.json')) || { list: [], rot: 0 }, now = Date.now(), N = 3; st.rot = st.rot || 0; const syms = []; for (let i = 0; i < N; i++) syms.push(TVP_SYM[(st.rot + i) % TVP_SYM.length]); st.rot = (st.rot + N) % TVP_SYM.length; let ch = false;
   for (const sym of syms) {
     let cd; try { cd = await techCandles(sym, '15m'); } catch (e) { continue; } const D = { t: cd.d.t, o: cd.d.o, h: cd.d.h, l: cd.d.l, c: cd.d.c };
-    for (const sg of Object.keys(TVP_SG)) for (const s of tvpScan(D, sg)) {
+    for (const sg of Object.keys(TVP_SG)) for (const s of (ICT_SG[sg] ? ictScan(D, sg) : tvpScan(D, sg))) {
       const id = sym + '|' + sg + '|' + s.t, ex = st.list.find(x => x.id === id);
       if (ex) { if (ex.status !== 'lost' && ex.status !== 'won' || ex.running || ex.hn !== s.hn || ex.status !== s.status) { Object.assign(ex, { status: s.status, hn: s.hn, hits: s.hits, r: s.r, closedAt: s.closedAt || 0, running: s.running, stopHit: s.stopHit }); ch = true; } }
       else if (now - s.t <= 60 * 60e3) { st.list.push({ id, sym, sg, name: TVP_SG[sg], tf: '15m', dir: s.dir, entry: s.entry, sl: s.sl, tp: s.tp, hits: s.hits, hn: s.hn, status: s.status, running: s.running, stopHit: s.stopHit, r: s.r, openedAt: s.t, closedAt: s.closedAt || 0, src: cd.src, live: true }); ch = true; }
