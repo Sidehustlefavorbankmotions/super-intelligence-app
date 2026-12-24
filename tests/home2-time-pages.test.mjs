@@ -137,3 +137,38 @@ test('Trading-floor hero keeps the low-opacity photo and human-robot collaborati
   assert.match(html, /opacity:\.58/);
   assert.match(html, /HUMAN × HUMANOID COLLABORATION/);
 });
+
+test('Home 2 humanoid agent floor includes eight specialist roles and reusable real-world imagery', () => {
+  assert.match(html, /id="h2-agent-command"/);
+  assert.match(html, /EIGHT SPECIALIST AGENT ROLES/);
+  assert.equal((html.match(/data-ops-agent=/g) || []).length, 8);
+  for (const src of [
+    'Persona_AI_Humanoid.png',
+    'Humanoid_Robot.webp',
+    'Humanoid_robot_%28biped%29.png',
+    'Romeo_.png',
+    'Nao_humanoid_robot.jpg',
+    'Humanoid_robot_is_being_programmed.jpg',
+    'Human-robot.jpg'
+  ]) assert.ok(html.includes(src), 'Missing humanoid image source: ' + src);
+  assert.match(html, /class="h2-agent-photo transparent"/);
+  assert.match(html, /h2-agent-cutout/);
+  assert.match(html, /CC BY-SA 4\.0/);
+  assert.match(html, /CC BY-SA 3\.0/);
+  assert.match(html, /CC0/);
+});
+
+test('AI agent gauges read Home 2 feed, S28 ledger, bots and news without fake performance metrics', () => {
+  for (const token of ['window.__h2LastData','window.parent.SI28','h2-bot-grid .h2-bot-card','h2-fnd-eco article','h2-agi-connect [data-h2route]','window.__h2AgentTelemetry','setInterval(tick,5000)']) {
+    assert.ok(html.includes(token), 'Missing live measurement source or update: ' + token);
+  }
+  assert.match(html, /Market freshness/);
+  assert.match(html, /Candle coverage/);
+  assert.match(html, /Strategy radar/);
+  assert.match(html, /Risk protection/);
+  assert.match(html, /Macro feed reach/);
+  assert.match(html, /Learning connectivity/);
+  assert.match(html, /Paper replay desks/);
+  assert.match(html, /does not imply autonomous AGI deployment/);
+  assert.match(html, /does not amend broker orders/);
+});
