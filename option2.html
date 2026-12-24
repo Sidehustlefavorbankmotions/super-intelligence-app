@@ -166,7 +166,26 @@ async function loadMarket(){if(refreshBusy)return;refreshBusy=true;var sym=$('sy
 $('symbol').addEventListener('change',loadMarket);
 async function loadStats(){try{var r=await fetch('/api/x?a=tvstats',{credentials:'same-origin',cache:'no-store'});if(!r.ok)throw new Error('stats unavailable');var d=await r.json(),a=d.all||{};var closed=Number.isFinite(+a.n)?+a.n:null,rate=Number.isFinite(+a.rate)?+a.rate:null,R=Number.isFinite(+a.R)?+a.R:null,open=Number.isFinite(+a.open)?+a.open:null;$('kClosed').textContent=closed===null?'—':fmt(closed,0);$('kWin').textContent=rate===null?'—':fmt(rate,1)+'%';$('kWinSub').textContent=closed===null||!closed?'No closed records yet':fmt(a.won||0,0)+' wins · '+fmt(a.lost||0,0)+' stopped';$('kR').textContent=R===null?'—':(R>0?'+':'')+fmt(R,2)+'R';$('kOpen').textContent=open===null?'—':fmt(open,0);$('statsUpdated').textContent=closed===null?'STATS NOT AVAILABLE':'PLATFORM STATS · '+new Date().toLocaleTimeString('en-ZA');$('scoreWin').textContent='Win rate '+(rate===null?'—':fmt(rate,1)+'%');$('scoreR').textContent='Net R '+(R===null?'—':(R>0?'+':'')+fmt(R,2)+'R');$('scoreWinBar').style.width=(rate===null?0:clamp(rate,0,100))+'%'}catch(e){$('statsUpdated').textContent='AWAITING PLATFORM STATS'}}
 function safe(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
-async function loadFeed(){try{var r=await fetch('/api/x?a=homefeed',{credentials:'same-origin',cache:'no-store'});if(!r.ok)throw new Error('feed unavailable');var d=await r.json(),events=Array.isArray(d.events)?d.events:[];if(!events.length){$('signalFeed').innerHTML='<div class="no-data">No published activity is available in the platform feed right now.</div>';return} $('signalFeed').innerHTML=events.slice(0,8).map(function(x){var dir=String(x.dir||'').toLowerCase(),cls=dir==='buy'?'buy':dir==='sell'?'sell':'',arrow=dir==='buy'?'▲':dir==='sell'?'▼':'◈',time=x.t?new Date(Number(x.t)).toLocaleString('en-ZA'):'Platform feed';return '<div class="feeditem"><div class="feedicon">'+arrow+'</div><div><b>'+safe(x.pair||x.sym||'Market update')+' · '+safe(x.tag||x.name||'Strategy activity')+'</b><small>'+safe(time)+' · '+safe(x.status||'Published feed')</small></div><span class="signalbadge '+cls+'">'+safe(dir?dir.toUpperCase():'UPDATE')+'</span></div>'}).join('');$('signalRefresh').textContent='FEED UPDATED · '+new Date().toLocaleTimeString('en-ZA')}catch(e){$('signalFeed').innerHTML='<div class="no-data">Signal feed currently unavailable. Existing strategy pages remain available from the main site navigation.</div>';}}
+async function loadFeed(){
+try{
+var response=await fetch('/api/x?a=homefeed',{credentials:'same-origin',cache:'no-store'});
+if(!response.ok)throw new Error('feed unavailable');
+var payload=await response.json();
+var events=Array.isArray(payload.events)?payload.events:[];
+if(!events.length){$('signalFeed').innerHTML='<div class="no-data">No published activity is available in the platform feed right now.</div>';return}
+var markup=events.slice(0,8).map(function(item){
+var direction=String(item.dir||'').toLowerCase();
+var cls=direction==='buy'?'buy':direction==='sell'?'sell':'';
+var arrow=direction==='buy'?'▲':direction==='sell'?'▼':'◈';
+var when=item.t?new Date(Number(item.t)).toLocaleString('en-ZA'):'Platform feed';
+return '<div class="feeditem"><div class="feedicon">'+arrow+'</div><div><b>'+safe(item.pair||item.sym||'Market update')+' · '+safe(item.tag||item.name||'Strategy activity')+'</b><small>'+safe(when)+' · '+safe(item.status||'Published feed')+'</small></div><span class="signalbadge '+cls+'">'+safe(direction?direction.toUpperCase():'UPDATE')+'</span></div>';
+}).join('');
+$('signalFeed').innerHTML=markup;
+$('signalRefresh').textContent='FEED UPDATED · '+new Date().toLocaleTimeString('en-ZA');
+}catch(error){
+$('signalFeed').innerHTML='<div class="no-data">Signal feed currently unavailable. Existing strategy pages remain available from the main site navigation.</div>';
+}
+}
 var imgs=document.querySelectorAll('img[data-full]');imgs.forEach(function(img){img.style.cursor='zoom-in';img.addEventListener('click',function(){var lb=$('lightbox');$('lightboxImg').src=img.getAttribute('data-full');$('lightboxImg').alt=img.alt;lb.classList.add('open')})});function close(){ $('lightbox').classList.remove('open');$('lightboxImg').src=''}$('closeLightbox').addEventListener('click',close);$('lightbox').addEventListener('click',function(e){if(e.target===$('lightbox'))close()});document.addEventListener('keydown',function(e){if(e.key==='Escape')close()});
 loadMarket();loadStats();loadFeed();setInterval(loadMarket,60000);setInterval(loadStats,60000);setInterval(loadFeed,45000);
 })();
