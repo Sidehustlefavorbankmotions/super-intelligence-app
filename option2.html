@@ -569,8 +569,7 @@ var BOTS=[
 ];
 var clamp=function(v,a,b){return Math.max(a,Math.min(b,v))},num=function(v){var n=Number(v);return Number.isFinite(n)?n:0};
 var fmt=function(v,d){return Number.isFinite(Number(v))?Number(v).toLocaleString('en-US',{minimumFractionDigits:d==null?2:d,maximumFractionDigits:d==null?2:d}):'—'};
-var money=function(v){return(v<0?'−':'')+'
-</html>+fmt(Math.abs(v),2)};
+var money=function(v){return (v<0?'−$':'$')+fmt(Math.abs(v),2)};
 function candles(){try{var d=window.__h2LastData;if(d&&Array.isArray(d.candles))return d.candles.map(function(x){return{t:num(x.t),o:num(x.o),h:num(x.h),l:num(x.l),c:num(x.c),v:num(x.v||x.volume||x.vol)}}).filter(function(x){return x.h&&x.l&&x.c&&x.h>=x.l})}catch(e){}return[]}
 function ema(v,p){var o=[],k=2/(p+1),e=v.length?v[0]:0;for(var i=0;i<v.length;i++){e=i===0?v[i]:v[i]*k+e*(1-k);o.push(e)}return o}
 function sma(v,p){var o=[],s=0;for(var i=0;i<v.length;i++){s+=num(v[i]);if(i>=p)s-=num(v[i-p]);o.push(s/Math.min(i+1,p))}return o}
