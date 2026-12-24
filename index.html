@@ -10930,6 +10930,8 @@ try {
   }
 
   window.setInterval(update,2500);
+  window.setInterval(pollBroker,15000);
+  setTimeout(pollBroker,1500);
   document.addEventListener('visibilitychange',function(){if(!document.hidden)update();});
   setTimeout(update,250);setTimeout(update,1200);
 }catch(e){console.error('Home 2 visual instrument layer:',e);}
