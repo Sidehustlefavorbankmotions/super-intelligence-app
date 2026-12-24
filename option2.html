@@ -25,36 +25,189 @@
 .h2-floor-chart{height:220px;width:100%;display:block;background:#081119;border:1px solid #253943;border-radius:12px}.h2-floor-learning{display:grid;grid-template-columns:1.15fr .85fr;gap:12px;align-items:stretch}.h2-floor-note{border-left:3px solid #d2a451;background:#211c14;border-radius:0 12px 12px 0;padding:12px 14px;color:#e8d8b5;font-size:11px;margin:9px 0}.h2-floor-quiz{border:1px solid #42505b;border-radius:14px;padding:14px;background:#111e27}.h2-floor-quiz button{background:#182a35;border:1px solid #435762;color:#e4edf0;border-radius:9px;padding:8px 10px;margin:4px 5px 0 0;font-size:11px}.h2-floor-quiz button.correct{border-color:#3d9f74;color:#93e9bd}.h2-floor-quiz button.incorrect{border-color:#b05a5a;color:#ffaaaa}
 .h2-floor-news{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}.h2-floor-news article{border:1px solid #2b414b;border-radius:12px;background:#101b25;padding:12px;min-width:0}.h2-floor-news a{font-size:12px;font-weight:700;text-decoration:none;color:#f2e5c8}.h2-floor-news small{display:block;color:#91a5ae;font-size:9px;margin-top:6px}.h2-floor-macro{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px}.h2-floor-macro article{background:#111f28;border:1px solid #30434d;border-radius:12px;padding:11px}.h2-floor-macro b{display:block;font-size:13px}.h2-floor-macro small{display:block;color:#91a5ae;font-size:9px;margin-top:4px}.h2-floor-empty{border:1px dashed #43545e;border-radius:12px;padding:16px;text-align:center;color:#98a9b2;font-size:11px}
 @media(max-width:850px){.h2-floor-grid,.h2-floor-strategy-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.h2-floor-illustration{grid-template-columns:1fr}.h2-floor-illustration img{height:210px}.h2-floor-learning{grid-template-columns:1fr}}@media(max-width:560px){.h2-floor-grid,.h2-floor-strategy-grid,.h2-floor-time-grid,.h2-floor-news,.h2-floor-macro{grid-template-columns:1fr}.h2-floor-kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.h2-floor-window .time{font-size:20px}}
+
+/* Premium institutional trading-floor treatment */
+:root{--bg:#080d14;--panel:#111b27;--panel2:#182636;--line:#2a3d4c;--ink:#f3f6f8;--muted:#9caebc;--gold:#d8b36e;--gold2:#f4d99b;--teal:#6ed9cf;--green:#38c58b;--red:#ef737e;--blue:#78b8ef;--shadow:0 22px 70px rgba(0,0,0,.34)}
+body{background:radial-gradient(ellipse at 14% 2%,rgba(65,129,139,.12),transparent 30%),radial-gradient(ellipse at 85% 17%,rgba(216,179,110,.08),transparent 28%),#080d14}
+.card,.h2-floor-card,.h2-floor-strategy,.h2-floor-lesson,.h2-floor-kpi{box-shadow:0 15px 50px rgba(0,0,0,.28);border-color:rgba(141,170,190,.17)}
+.sectionhead h2,.h2-floor-head h2{font-size:clamp(23px,2.5vw,32px);letter-spacing:-.045em}
+.nav a{font-weight:700}
+.hero.hero-singularity{display:block;position:relative;isolation:isolate;overflow:hidden;border:1px solid rgba(216,179,110,.28);border-radius:28px;min-height:670px;margin:24px 0 18px;padding:0;background:#0a141d;box-shadow:0 30px 95px rgba(0,0,0,.38)}
+.hero-wall-image{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center 44%;opacity:.52;filter:saturate(.74) contrast(1.08);z-index:-3}
+.hero-shade{position:absolute;inset:0;z-index:-2;background:linear-gradient(90deg,rgba(4,10,16,.97) 0%,rgba(4,10,16,.88) 34%,rgba(4,10,16,.48) 70%,rgba(4,10,16,.52) 100%),linear-gradient(0deg,rgba(5,11,17,.98),transparent 46%,rgba(5,11,17,.18))}
+.hero-gridlines{position:absolute;inset:0;z-index:-1;opacity:.16;background-image:linear-gradient(rgba(126,180,194,.12) 1px,transparent 1px),linear-gradient(90deg,rgba(126,180,194,.12) 1px,transparent 1px);background-size:58px 58px;mask-image:linear-gradient(90deg,black,transparent 93%)}
+.hero-network-lines{position:absolute;inset:0;width:100%;height:100%;z-index:-1;opacity:.5;pointer-events:none}
+.h2-flow-line{stroke-dasharray:7 12;animation:h2LineFlow 12s linear infinite}.h2-flow-line.delay{animation-delay:-4s}.h2-flow-line.delay2{animation-delay:-8s}
+.h2-node-pulse{transform-box:fill-box;transform-origin:center;animation:h2NodePulse 3s ease-in-out infinite}.h2-node-pulse.delay{animation-delay:1s}.h2-node-pulse.delay2{animation-delay:2s}
+@keyframes h2LineFlow{to{stroke-dashoffset:-220}}@keyframes h2NodePulse{0%,100%{opacity:.38;transform:scale(.8)}50%{opacity:1;transform:scale(1.8)}}
+.hero-inner{position:relative;z-index:1;display:grid;grid-template-columns:minmax(0,1.04fr) minmax(360px,.96fr);gap:28px;padding:58px 46px 28px;align-items:center}
+.hero-copy{max-width:740px}.hero-kicker{display:flex;align-items:center;gap:10px;color:#d6e3e9;font-size:10px;letter-spacing:.2em;font-weight:900}
+.live-bead{width:8px;height:8px;border-radius:50%;background:#56e0bd;box-shadow:0 0 0 5px rgba(86,224,189,.12),0 0 20px #56e0bd;animation:beadPulse 2s ease-in-out infinite}
+@keyframes beadPulse{50%{box-shadow:0 0 0 10px rgba(86,224,189,.02),0 0 26px #56e0bd}}
+.hero-eyebrow{margin-top:28px;color:var(--gold2);font-size:10px;letter-spacing:.22em;font-weight:900}
+.hero.hero-singularity h1{font-size:clamp(42px,6.1vw,76px);line-height:.96;letter-spacing:-.065em;max-width:730px;margin:13px 0 18px;text-shadow:0 3px 24px rgba(0,0,0,.55)}
+.hero.hero-singularity h1 em{color:#f0d79c;text-shadow:0 0 30px rgba(216,179,110,.22)}
+.hero.hero-singularity p{font-size:15px;max-width:650px;color:#d2dde3;line-height:1.8}
+.hero.hero-singularity .hero-actions{margin-top:25px}
+.hero-evolution{display:flex;gap:12px;align-items:center;margin-top:26px;flex-wrap:wrap}
+.hero-evolution .evo{font-size:10px;letter-spacing:.15em;font-weight:900;color:#c1d1da;border:1px solid rgba(145,176,192,.35);border-radius:999px;padding:7px 12px;background:rgba(9,20,29,.45);backdrop-filter:blur(8px)}
+.hero-evolution .evo.active{border-color:rgba(110,217,207,.75);color:#9cf2e9;box-shadow:0 0 22px rgba(110,217,207,.15)}
+.hero-evolution .evo.singularity{color:#f5dda5;border-color:rgba(216,179,110,.55)}
+.hero-evolution i{width:22px;height:1px;background:linear-gradient(90deg,#72dbd1,#d8b36e);opacity:.7}
+.hero-mini-stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:29px;max-width:700px}
+.hero-mini-stats div{border-left:1px solid rgba(216,179,110,.55);padding:2px 10px}
+.hero-mini-stats small{display:block;color:#9eb0bd;font-size:8px;letter-spacing:.14em}
+.hero-mini-stats b{display:block;margin-top:4px;font-size:10px;letter-spacing:.08em;color:#edf3f6}
+.hero-visual{height:410px;position:relative;display:grid;place-items:center}
+.hero-robot-photo{position:absolute;inset:8% 6% 5% 18%;overflow:hidden;border-radius:50% 42% 48% 44%;opacity:.45;mix-blend-mode:screen;filter:saturate(.52) contrast(1.15);mask-image:radial-gradient(ellipse at center,black 25%,transparent 76%)}
+.hero-robot-photo img{width:100%;height:100%;object-fit:cover}
+.hero-orbit{position:relative;width:min(100%,440px);height:380px;display:grid;place-items:center}
+.orbit{position:absolute;border:1px solid rgba(117,207,208,.35);border-radius:50%;box-shadow:0 0 30px rgba(81,196,194,.1),inset 0 0 30px rgba(81,196,194,.04)}
+.orbit-one{width:245px;height:245px;animation:orbitTurn 24s linear infinite}.orbit-two{width:348px;height:348px;border-color:rgba(216,179,110,.27);border-style:dashed;animation:orbitTurn 36s linear infinite reverse}
+@keyframes orbitTurn{to{transform:rotate(360deg)}}
+.singularity-core{position:relative;width:132px;height:132px;border-radius:50%;display:flex;flex-direction:column;align-items:center;justify-content:center;background:radial-gradient(circle at 38% 35%,#29475a,#0a1925 58%,#080d14);border:1px solid rgba(216,179,110,.78);box-shadow:0 0 0 10px rgba(216,179,110,.05),0 0 55px rgba(110,217,207,.22),inset 0 0 25px rgba(110,217,207,.2);z-index:2}
+.singularity-core b{font-size:34px;line-height:1;color:#f5daa1;letter-spacing:.08em}.singularity-core small{font-size:7px;letter-spacing:.16em;color:#b6d7d8;margin-top:8px}
+.core-pulse{position:absolute;inset:-15px;border:1px solid rgba(110,217,207,.3);border-radius:50%;animation:corePulse 3.2s ease-out infinite}
+@keyframes corePulse{0%{transform:scale(.78);opacity:.75}100%{transform:scale(1.34);opacity:0}}
+.hero-float-node{position:absolute;z-index:3;min-width:112px;padding:9px 11px;border:1px solid rgba(144,174,191,.36);border-radius:12px;background:rgba(7,18,27,.79);backdrop-filter:blur(12px);box-shadow:0 10px 30px rgba(0,0,0,.25);animation:floatNode 5s ease-in-out infinite}
+.hero-float-node i{display:inline-grid;place-items:center;width:20px;height:20px;border-radius:7px;background:rgba(110,217,207,.15);color:#9df2e9;font-size:8px;font-style:normal;margin-right:6px}
+.hero-float-node b{font-size:9px;letter-spacing:.1em;color:#f0d9a8}.hero-float-node small{display:block;margin:5px 0 0 27px;color:#a6bac5;font-size:8px}
+.node-collect{top:4%;left:0}.node-analyse{top:11%;right:-4%;animation-delay:-1s}.node-think{top:45%;right:-8%;animation-delay:-2s}.node-plan{bottom:4%;right:4%;animation-delay:-.5s}.node-draft{bottom:0;left:3%;animation-delay:-1.5s}.node-distribute{top:47%;left:-7%;animation-delay:-2.5s}
+@keyframes floatNode{0%,100%{transform:translateY(0)}50%{transform:translateY(-8px)}}
+.hero-visual-caption{position:absolute;bottom:-15px;left:50%;transform:translateX(-50%);white-space:nowrap;font-size:8px;letter-spacing:.14em;color:#d3e1e5}
+.hero-visual-caption small{color:#a3b2bc;margin-left:8px}
+.hero-wave{display:inline-block;width:24px;height:7px;margin-right:6px;border-top:2px solid #77e1d5;border-radius:50%;box-shadow:0 -2px 12px #77e1d5}
+.hero-process{grid-column:1/-1;display:flex;align-items:stretch;gap:12px;border-top:1px solid rgba(214,182,122,.28);padding-top:18px;margin-top:14px}
+.hero-process div{flex:1;min-width:0;padding:10px 12px;border-radius:12px;background:linear-gradient(145deg,rgba(16,33,45,.72),rgba(7,17,25,.48));border:1px solid rgba(142,172,187,.16)}
+.hero-process small{display:block;color:#d2b77f;font-size:8px;letter-spacing:.16em}.hero-process b{display:block;color:#f0f4f6;font-size:11px;margin:5px 0}.hero-process span{display:block;color:#9fb2bf;font-size:9px}.hero-process>i{align-self:center;color:#79d9cf;font-style:normal;font-size:17px}
+.h2-premium-section{position:relative;margin-top:18px;padding:28px 0 34px;border-top:1px solid rgba(140,168,185,.12)}
+.h2-premium-section:before{content:"";position:absolute;left:-8vw;right:-8vw;top:0;bottom:0;z-index:-1;background:radial-gradient(ellipse at 18% 40%,rgba(84,152,164,.06),transparent 38%)}
+.h2-premium-section .sectionhead p{max-width:760px;line-height:1.7}
+.h2-dial-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:13px}
+.h2-dial-card{background:linear-gradient(150deg,rgba(20,35,49,.94),rgba(9,18,27,.98));border:1px solid rgba(137,172,193,.2);border-radius:18px;padding:15px 16px;box-shadow:0 14px 38px rgba(0,0,0,.22);min-width:0}
+.h2-dial-head{display:flex;justify-content:space-between;gap:10px;align-items:baseline}.h2-dial-head b{font-size:12px}.h2-dial-head small{font-size:9px;color:#8fa4b2}
+.h2-dial-visual{display:flex;align-items:center;gap:12px;margin-top:9px}
+.h2-dial-svg{width:116px;height:83px;overflow:visible;flex:none}.h2-dial-svg .dial-arc{fill:none;stroke:#263b48;stroke-width:10;stroke-linecap:round}.h2-dial-svg .dial-value-arc{fill:none;stroke:#71d8cb;stroke-width:10;stroke-linecap:round;stroke-dasharray:0 240;transition:stroke-dasharray 1s ease,stroke .5s ease}
+.h2-dial-svg .dial-needle{stroke:#f1d293;stroke-width:2.7;stroke-linecap:round;transform-origin:60px 69px;transform:rotate(-90deg);transition:transform 1.05s cubic-bezier(.2,.7,.2,1)}.h2-dial-svg .dial-pin{fill:#f1d293}
+.h2-dial-readout{min-width:0}.h2-dial-readout strong{display:block;font-size:22px;letter-spacing:-.04em;font-variant-numeric:tabular-nums}.h2-dial-readout small{display:block;color:#9baebb;font-size:9px;line-height:1.45;margin-top:4px}
+.h2-dial-wait{font-size:11px;color:#9baebb;padding:18px 0}
+.h2-measure-foot{display:flex;gap:18px;flex-wrap:wrap;margin-top:14px;color:#92a7b5;font-size:9px}.h2-measure-foot span{display:inline-flex;align-items:center;gap:6px}.h2-measure-foot .dot{width:6px;height:6px;border-radius:50%;display:inline-block}.h2-measure-foot .good{background:#55d5a4}.h2-measure-foot .warn{background:#d7b16b}
+.h2-chart-shell{border:1px solid rgba(145,173,193,.22);border-radius:18px;overflow:hidden;background:linear-gradient(145deg,#0c1721,#09121c);box-shadow:0 22px 65px rgba(0,0,0,.35)}
+.h2-chart-toolbar{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;padding:11px 13px;border-bottom:1px solid rgba(145,173,193,.14);background:rgba(18,32,45,.8)}
+.h2-chart-toolgroup{display:flex;gap:6px;flex-wrap:wrap}.h2-chart-toolgroup button{padding:7px 10px;border:1px solid #334a5a;background:#111f2d;color:#b9cbd5;border-radius:8px;font-size:9px;font-weight:900;letter-spacing:.06em}.h2-chart-toolgroup button.active,.h2-chart-toolgroup button:hover{border-color:#c6a36a;color:#f3d99e;background:rgba(195,155,88,.12)}
+.h2-chart-overlays{display:flex;gap:16px;flex-wrap:wrap;padding:9px 14px;color:#9fb2be;font-size:9px;border-bottom:1px solid rgba(145,173,193,.12)}.h2-chart-overlays label{display:flex;align-items:center;gap:5px}.h2-chart-overlays input{accent-color:#71d8cb}
+.h2-chart-canvas-wrap{position:relative;min-height:330px;background:linear-gradient(180deg,#0b1621,#08111a)}#h2-pro-chart{display:block;width:100%;height:460px;touch-action:none;cursor:crosshair}
+.h2-chart-cursor{position:absolute;top:12px;right:14px;padding:6px 9px;border:1px solid rgba(133,173,189,.22);background:rgba(7,16,24,.78);border-radius:7px;color:#9fc5c5;font-size:8px;letter-spacing:.09em;pointer-events:none}
+.h2-chart-footer,.h2-chart-legend{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;padding:9px 13px;border-top:1px solid rgba(145,173,193,.12);color:#8fa3b1;font-size:9px}
+.h2-chart-legend{justify-content:flex-start;background:#0c1721}.h2-chart-legend span{display:inline-flex;align-items:center;gap:5px}.h2-chart-legend i{display:inline-block;width:14px;height:3px;border-radius:4px}.candle-up{background:#47cf9c}.candle-down{background:#eb747b}.legend-line{background:#e8bb75}.legend-line.ema50{background:#7bb7ee}.legend-box{height:8px!important;background:rgba(95,188,176,.28);border:1px solid #67c9bf}.legend-user{background:#d8b36e}
+.h2-strategy-warning,.h2-bot-disclaimer{display:flex;align-items:flex-start;gap:12px;padding:13px 15px;border:1px solid rgba(216,179,110,.25);border-radius:12px;background:linear-gradient(100deg,rgba(61,49,31,.36),rgba(13,24,34,.66));color:#aebec7;font-size:10px;line-height:1.6}
+.h2-strategy-warning b{color:#f1d79b;white-space:nowrap}.h2-bot-disclaimer{margin-bottom:15px;display:block}
+.h2-gallery-kpis,.h2-bot-totals{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:14px 0}
+.h2-gallery-kpis>div,.h2-bot-totals>div{padding:13px 15px;border:1px solid rgba(137,172,193,.18);border-radius:13px;background:linear-gradient(145deg,#172635,#101b27)}
+.h2-gallery-kpis small,.h2-bot-totals small{display:block;color:#91a5b2;font-size:8px;letter-spacing:.14em}.h2-gallery-kpis b,.h2-bot-totals b{display:block;font-size:23px;margin-top:5px;font-variant-numeric:tabular-nums}.h2-gallery-kpis .pos{color:#4ed39d}.h2-gallery-kpis .neg{color:#f07f85}
+.h2-strategy-filters{display:flex;gap:9px;align-items:center;flex-wrap:wrap;margin:13px 0}.h2-strategy-filters input,.h2-strategy-filters select{background:#111e2b;border:1px solid #364b5b;border-radius:9px;padding:10px 12px;color:#e9f0f4;min-height:38px;font-size:11px}.h2-strategy-filters input{flex:1;min-width:190px}.h2-strategy-filters span{font-size:9px;color:#8fa3b1}
+.h2-strategy-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.h2-strategy-card{position:relative;overflow:hidden;border:1px solid rgba(132,166,188,.22);border-radius:16px;padding:15px;background:linear-gradient(150deg,rgba(23,38,52,.97),rgba(10,19,28,.98));box-shadow:0 14px 38px rgba(0,0,0,.2);transition:transform .25s,border-color .25s}
+.h2-strategy-card:hover{transform:translateY(-3px);border-color:rgba(216,179,110,.56)}.h2-strategy-card:after{content:"";position:absolute;inset:0 auto 0 0;width:2px;background:linear-gradient(#d8b36e,#6ed9cf);opacity:.75}
+.h2-strategy-top{display:flex;align-items:center;justify-content:space-between;gap:9px}.h2-strategy-top .category{font-size:8px;letter-spacing:.12em;color:#d4bb85;text-transform:uppercase;font-weight:900}.h2-state{font-size:9px;font-weight:900;letter-spacing:.08em;padding:5px 8px;border:1px solid #3b5363;border-radius:999px;color:#aebfc9;background:rgba(9,18,26,.65)}.h2-state.buy{color:#6fe0b2;border-color:rgba(63,191,137,.45);background:rgba(63,191,137,.08)}.h2-state.sell{color:#ff9399;border-color:rgba(239,115,126,.4);background:rgba(239,115,126,.08)}
+.h2-strategy-card h3{font-size:14px;line-height:1.35;margin:12px 0 7px;color:#f1f5f7}.h2-strategy-card p{font-size:10px;line-height:1.65;color:#a5b6c0;margin:8px 0}
+.h2-rule-meta{display:flex;gap:6px;flex-wrap:wrap}.h2-rule-meta span{font-size:8px;color:#9db0bc;padding:4px 7px;border-radius:6px;background:rgba(124,159,180,.09);border:1px solid rgba(124,159,180,.12)}
+.h2-confluence{height:5px;border-radius:99px;background:#243440;overflow:hidden;margin:10px 0 7px}.h2-confluence i{display:block;height:100%;width:0;background:linear-gradient(90deg,#cfab69,#6ed9cf);border-radius:99px;transition:width .8s ease}
+.h2-strategy-bottom{display:flex;align-items:center;justify-content:space-between;gap:10px;color:#92a7b4;font-size:8px}.h2-strategy-bottom button{border:1px solid rgba(216,179,110,.4);color:#edcf91;background:rgba(216,179,110,.08);padding:6px 8px;border-radius:7px;font-size:8px;font-weight:900}
+.h2-empty-premium{grid-column:1/-1;padding:22px;border:1px dashed #3a5160;border-radius:14px;text-align:center;color:#97aab6;font-size:11px}
+.h2-research-note,.h2-bot-foot{margin-top:14px;border-left:2px solid #d8b36e;padding:8px 12px;color:#8fa3b1;font-size:9px;line-height:1.7}
+.h2-bot-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.h2-bot-card{border:1px solid rgba(142,173,193,.23);border-radius:19px;padding:17px;background:linear-gradient(145deg,rgba(23,39,53,.98),rgba(10,18,27,.98));box-shadow:0 17px 48px rgba(0,0,0,.28);min-width:0;position:relative;overflow:hidden}
+.h2-bot-card.good{border-color:rgba(65,197,144,.64)}.h2-bot-card.bad{border-color:rgba(239,115,126,.62)}
+.h2-bot-head{display:grid;grid-template-columns:56px 1fr auto;align-items:center;gap:12px}
+.h2-bot-avatar{width:52px;height:52px;display:grid;place-items:center;border:1px solid rgba(110,217,207,.32);border-radius:15px;background:linear-gradient(145deg,#1f3844,#0e1923);color:#7ee1d0}
+.h2-bot-head h3{font-size:14px;margin:0;color:#f1f6f8}.h2-bot-head p{margin:4px 0 0;color:#95a9b5;font-size:9px;line-height:1.45}
+.h2-bot-open{white-space:nowrap;border:1px solid rgba(88,208,157,.44);background:rgba(53,186,129,.1);color:#75e1b3;border-radius:999px;padding:6px 9px;font-size:8px;font-weight:900;letter-spacing:.06em}
+.h2-bot-metrics{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:11px 16px;margin:18px 0 13px}
+.h2-bot-metric small{display:block;color:#91a4b0;font-size:8px;letter-spacing:.12em}.h2-bot-metric b{display:block;font-size:17px;margin-top:3px;letter-spacing:-.03em;font-variant-numeric:tabular-nums}.h2-bot-metric b.pos{color:#59d5a0}.h2-bot-metric b.neg{color:#f17c84}
+.h2-bot-spark{height:48px;margin:3px 0 10px}.h2-bot-spark svg{width:100%;height:48px;display:block}.h2-bot-footline{color:#a1b0b9;font-size:10px;line-height:1.6;border-top:1px dashed rgba(147,174,192,.2);padding-top:10px}
+.h2-signal-gallery{margin-top:30px}.h2-signal-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:13px}
+.h2-signal-card{border:1px solid rgba(69,199,147,.62);border-radius:17px;padding:16px;background:linear-gradient(145deg,rgba(18,34,45,.98),rgba(9,18,27,.98));box-shadow:0 17px 44px rgba(0,0,0,.25)}
+.h2-signal-card.sell{border-color:rgba(239,115,126,.62)}.h2-signal-head{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.h2-signal-symbol{font-size:15px;font-weight:900;letter-spacing:-.02em}.h2-signal-symbol .buy{color:#58d59c}.h2-signal-symbol .sell{color:#f47c84}
+.h2-signal-state{display:inline-flex;align-items:center;gap:7px;padding:6px 9px;border-radius:999px;font-size:8px;letter-spacing:.04em;font-weight:900;color:#c4d5dc;background:#1a2b38;border:1px solid #385064}
+.h2-signal-state.good{color:#7ce1b2;border-color:rgba(77,204,145,.38);background:rgba(77,204,145,.08)}.h2-signal-state.bad{color:#ff989f;border-color:rgba(239,115,126,.38);background:rgba(239,115,126,.08)}
+.h2-signal-dot{width:8px;height:8px;border-radius:50%;background:#5bd8a0;box-shadow:0 0 0 4px rgba(91,216,160,.12)}
+.h2-signal-info{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:15px 0}
+.h2-signal-info small{display:block;color:#95a9b5;font-size:8px;letter-spacing:.14em}.h2-signal-info b{display:block;font-size:16px;margin-top:3px;font-variant-numeric:tabular-nums}.h2-signal-info .result{color:#65d8a5}
+.h2-signal-reason{color:#a9b9c2;font-size:10px;line-height:1.65;margin:10px 0 13px}
+.h2-tp-ladder{border:1px solid rgba(130,166,185,.23);border-radius:13px;padding:7px 11px;background:rgba(9,18,27,.45)}
+.h2-tp-row{display:grid;grid-template-columns:26px minmax(0,1fr) auto;gap:10px;align-items:center;padding:8px 0;border-bottom:1px dashed rgba(141,172,188,.16)}
+.h2-tp-row:last-child{border-bottom:0}.h2-tp-lamp{width:8px;height:8px;border-radius:50%;background:#30444f}.h2-tp-row.hit .h2-tp-lamp{background:#59d6a0;box-shadow:0 0 0 4px rgba(89,214,160,.1),0 0 15px rgba(89,214,160,.4)}
+.h2-tp-row b{font-size:12px;color:#dbe6eb}.h2-tp-row.hit b,.h2-tp-row .price{color:#65dba8}.h2-tp-row small{display:block;color:#91a4af;font-size:8px;margin-top:2px}.h2-tp-row .price{font-size:13px;font-weight:900;font-variant-numeric:tabular-nums;white-space:nowrap}
+.h2-signal-summary{margin-top:12px;border:1px solid rgba(93,208,165,.33);background:rgba(52,166,125,.08);border-radius:11px;padding:10px 12px;color:#c4d6d9;font-size:10px;font-weight:800;line-height:1.65}
+.h2-signal-summary.bad{border-color:rgba(239,115,126,.35);background:rgba(239,115,126,.08)}
+/* Give photography texture rather than giant, opaque image blocks */
+.h2-floor-illustration{position:relative;overflow:hidden;border-radius:18px;border:1px solid rgba(137,172,193,.2);background:#0e1a25;min-height:190px}
+.h2-floor-illustration img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:.28;filter:saturate(.58) contrast(1.08)}
+.h2-floor-illustration:after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(7,15,22,.96),rgba(7,15,22,.68) 58%,rgba(7,15,22,.3));pointer-events:none}
+.h2-floor-illustration .copy{position:relative;z-index:1;padding:24px;max-width:660px}
+@media(max-width:1000px){.hero-inner{grid-template-columns:1fr minmax(260px,.72fr);padding:42px 28px 24px}.hero-visual{height:360px}.hero-process{gap:6px}.hero-process div{padding:8px}.hero-process span{font-size:8px}.h2-dial-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.h2-strategy-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:680px){.wrap{width:min(100% - 22px,1420px)}.hero.hero-singularity{margin:12px 0;border-radius:18px;min-height:0}.hero-inner{display:block;padding:33px 17px 18px}.hero.hero-singularity h1{font-size:43px}.hero.hero-singularity p{font-size:13px}.hero-visual{height:310px;margin:20px 0 2px}.hero-orbit{height:300px;width:100%}.orbit-one{width:190px;height:190px}.orbit-two{width:275px;height:275px}.singularity-core{width:104px;height:104px}.singularity-core b{font-size:29px}.hero-float-node{min-width:93px;padding:7px 8px}.hero-float-node b{font-size:8px}.hero-float-node small{font-size:7px}.node-analyse{right:0}.node-think{right:0}.node-distribute{left:0}.hero-visual-caption{bottom:-2px;font-size:7px}.hero-mini-stats{gap:4px}.hero-mini-stats div{padding:2px 5px}.hero-mini-stats small{font-size:7px}.hero-mini-stats b{font-size:8px}.hero-process{display:grid;grid-template-columns:1fr 1fr;gap:7px;margin-top:16px}.hero-process>i{display:none}.hero-process div:last-child{grid-column:1/-1}.hero-process div{padding:8px}.hero-process b{font-size:10px}.hero-process span{font-size:8px}
+ .h2-dial-grid{grid-template-columns:1fr 1fr;gap:8px}.h2-dial-card{padding:10px}.h2-dial-head{display:block}.h2-dial-head small{display:block;margin-top:2px}.h2-dial-visual{gap:5px}.h2-dial-svg{width:86px;height:72px}.h2-dial-readout strong{font-size:17px}.h2-dial-readout small{font-size:8px}.h2-measure-foot{gap:8px;font-size:8px}
+ #h2-pro-chart{height:350px}.h2-chart-toolbar{padding:8px}.h2-chart-toolgroup button{padding:7px 8px;font-size:8px}.h2-chart-overlays{gap:9px;font-size:8px}.h2-chart-footer{font-size:8px}
+ .h2-strategy-grid{grid-template-columns:1fr}.h2-gallery-kpis,.h2-bot-totals{grid-template-columns:repeat(2,minmax(0,1fr))}.h2-bot-grid,.h2-signal-grid{grid-template-columns:1fr}.h2-bot-card{padding:13px}.h2-bot-head{grid-template-columns:46px minmax(0,1fr) auto;gap:8px}.h2-bot-avatar{width:44px;height:44px}.h2-bot-open{font-size:7px;padding:5px 6px}.h2-bot-head h3{font-size:12px}.h2-bot-metric b{font-size:15px}.h2-strategy-warning{display:block}.h2-strategy-warning b{display:block;margin-bottom:4px}.h2-signal-info b{font-size:14px}.h2-tp-row b{font-size:11px}.h2-tp-row .price{font-size:12px}}
+@media(prefers-reduced-motion:reduce){.h2-flow-line,.h2-node-pulse,.orbit,.hero-float-node,.live-bead,.core-pulse{animation:none!important}.h2-dial-svg .dial-needle,.h2-dial-svg .dial-value-arc{transition:none!important}}
+
 </style>
 </head>
 <body>
 <header class="top"><div class="wrap topin">
 <a class="brand" href="#top"><span class="brandmark">SI</span><span><strong>SUPER INTELLIGENCE</strong><small>HOME 2 · MARKET INTELLIGENCE DESK</small></span></a>
-<nav class="nav" aria-label="Home 2 sections"><a class="active" href="#overview">Overview</a><a href="#measurements">Measures</a><a href="#markets">Markets</a><a href="#h2-time-based">Time-Based</a><a href="#h2-time-price">Time vs Price</a><a href="#h2-learning">Knowledge Floor</a><a href="#h2-fundamentals">Fundamentals & News</a><a href="#signals">Signals</a><a href="#mt5">MT5</a><a href="#research">Research</a></nav>
+<nav class="nav" aria-label="Home 2 sections"><a class="active" href="#overview">Overview</a><a href="#measurements">Measures</a><a href="#markets">Markets</a><a href="#h2-ai-measurements">Deep measures</a><a href="#h2-chart-studio">Chart Studio</a><a href="#h2-strategy-gallery">Strategies</a><a href="#h2-paperbots">Paper Bots</a><a href="#h2-time-based">Time-Based</a><a href="#h2-time-price">Time vs Price</a><a href="#h2-learning">Knowledge Floor</a><a href="#h2-fundamentals">Fundamentals & News</a><a href="#signals">Signals</a><a href="#mt5">MT5</a><a href="#research">Research</a></nav>
 </div></header>
 <main id="top" class="wrap">
-<section class="hero" id="overview">
-<div>
-<div class="tag">OPTION 2 · THE INTELLIGENCE FLOOR</div>
-<h1>See the market.<br><em>Measure the moment.</em></h1>
-<p>A research-first trading command centre for market structure, momentum, volatility, strategy outcomes and execution oversight. Built to make the important information visible at a glance.</p>
-<div class="hero-actions"><a class="btn" href="#measurements">Explore live measurements <span>↗</span></a><a class="btn ghost" href="#signals">Open signal desk</a></div>
-<div class="artpanel" style="margin-top:22px">
-<div><div class="tag">HUMAN × MACHINE</div><b>One intelligence desk.</b><p>Human judgement and specialist AI agents working side by side, with evidence and risk checks kept in view.</p></div>
-<svg class="transparent-art" viewBox="0 0 360 190" role="img" aria-label="Transparent vector illustration of a human hand and robotic hand meeting in collaboration">
-<defs><linearGradient id="handGold" x1="0" x2="1"><stop stop-color="#f3d99e"/><stop offset="1" stop-color="#bd883d"/></linearGradient><linearGradient id="handTeal" x1="0" x2="1"><stop stop-color="#69e0cc"/><stop offset="1" stop-color="#2f8e96"/></linearGradient><filter id="glow"><feGaussianBlur stdDeviation="5"/></filter></defs>
-<g fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="M20 152 C55 129 72 112 95 105 L137 102 C148 101 157 109 156 119 L145 131 C134 143 125 149 113 155 L88 170" stroke="#d2a451" stroke-width="1.5" opacity=".45"/><path d="M24 146 L56 124 Q72 113 88 108 L127 103 Q142 102 148 111 L145 121 Q138 130 127 132 L109 136" stroke="url(#handGold)" stroke-width="12"/><path d="M24 146 L56 124 Q72 113 88 108 L127 103 Q142 102 148 111 L145 121 Q138 130 127 132 L109 136" stroke="#fff5d9" stroke-width="1.2" opacity=".85"/><path d="M109 136 L128 142 L147 136 L163 125" stroke="url(#handGold)" stroke-width="13"/><path d="M113 155 L143 149 L163 134" stroke="url(#handGold)" stroke-width="10"/>
-<path d="M341 153 C310 130 290 115 268 109 L226 105 C215 104 206 112 207 122 L218 133 C229 145 238 151 251 158 L278 173" stroke="#64d5c4" stroke-width="1.5" opacity=".5"/><path d="M336 147 L306 126 Q290 115 274 110 L235 106 Q220 105 214 114 L217 124 Q224 133 235 135 L253 139" stroke="url(#handTeal)" stroke-width="12"/><path d="M336 147 L306 126 Q290 115 274 110 L235 106 Q220 105 214 114 L217 124 Q224 133 235 135 L253 139" stroke="#d4fffa" stroke-width="1.2" opacity=".85"/><path d="M253 139 L234 145 L215 139 L199 128" stroke="url(#handTeal)" stroke-width="13"/><path d="M249 158 L219 152 L199 137" stroke="url(#handTeal)" stroke-width="10"/>
-<path d="M163 125 L181 118 L199 128 M181 118 L180 101" stroke="#f6ddb0" stroke-width="2"/><circle cx="180" cy="93" r="20" stroke="#d2a451" stroke-width="1.4" opacity=".8"/><circle cx="180" cy="93" r="6" fill="#d2a451" opacity=".7" filter="url(#glow)"/><path d="M180 73 V56 M160 93 H144 M200 93 H216 M166 79 L154 67 M194 79 L206 67" stroke="#d2a451" opacity=".6" stroke-width="1.4"/></g>
-<g fill="#9ccdc8" opacity=".8"><circle cx="34" cy="42" r="2"/><circle cx="61" cy="24" r="1.5"/><circle cx="302" cy="38" r="2"/><circle cx="325" cy="70" r="1.5"/><circle cx="72" cy="75" r="1.2"/><circle cx="285" cy="82" r="1.2"/></g>
-<g fill="none" stroke="#64d5c4" opacity=".28"><path d="M34 42 L61 24 L100 38 L72 75 L34 42 M302 38 L325 70 L285 82 L260 48 L302 38"/></g>
-</svg>
-</div>
-</div>
-<div class="hero-photo">
-<img src="https://thumb.wikimedia.org/wikipedia/commons/thumb/5/56/Stock-exchange-trading-floor.jpg/1280px-Stock-exchange-trading-floor.jpg" alt="Real trading floor with traders, workstations and market screens" loading="eager" decoding="async" data-full="https://upload.wikimedia.org/wikipedia/commons/5/56/Stock-exchange-trading-floor.jpg">
-<div class="photo-caption"><span>REAL MARKET ENVIRONMENT · TRADING FLOOR</span><a href="https://commons.wikimedia.org/wiki/File:Stock-exchange-trading-floor.jpg" target="_blank" rel="noopener">Photo credit & licence ↗</a></div>
-</div>
+<section class="hero hero-singularity" id="overview">
+ <img class="hero-wall-image" src="https://thumb.wikimedia.org/wikipedia/commons/thumb/5/56/Stock-exchange-trading-floor.jpg/1280px-Stock-exchange-trading-floor.jpg" alt="Stock exchange trading floor with traders, workstations and market screens" loading="eager" decoding="async">
+ <div class="hero-shade"></div>
+ <div class="hero-gridlines" aria-hidden="true"></div>
+ <svg class="hero-network-lines" viewBox="0 0 1400 600" preserveAspectRatio="none" aria-hidden="true">
+  <defs><linearGradient id="h2Net" x1="0" x2="1"><stop stop-color="#d8b36e" stop-opacity=".08"/><stop offset=".55" stop-color="#6ed9cf" stop-opacity=".75"/><stop offset="1" stop-color="#7ab8ec" stop-opacity=".12"/></linearGradient></defs>
+  <g fill="none" stroke="url(#h2Net)" stroke-width="1.2">
+   <path class="h2-flow-line" d="M480 160 L650 235 L810 130 L980 205 L1160 95 L1320 180"/>
+   <path class="h2-flow-line delay" d="M500 390 L650 300 L840 390 L1010 300 L1180 395 L1340 310"/>
+   <path class="h2-flow-line delay2" d="M660 75 L760 235 L880 505 L1060 420 L1240 520"/>
+   <path class="h2-flow-line" d="M430 285 L650 235 L760 235 L960 460 L1160 395"/>
+  </g>
+  <g fill="#8ce6dc"><circle class="h2-node-pulse" cx="650" cy="235" r="4"/><circle class="h2-node-pulse delay" cx="810" cy="130" r="4"/><circle class="h2-node-pulse delay2" cx="980" cy="205" r="4"/><circle class="h2-node-pulse" cx="840" cy="390" r="4"/><circle class="h2-node-pulse delay" cx="1160" cy="395" r="4"/></g>
+ </svg>
+ <div class="hero-inner">
+  <div class="hero-copy">
+   <div class="hero-kicker"><span class="live-bead"></span> SUPER INTELLIGENCE · HOME 2 COMMAND FLOOR</div>
+   <div class="hero-eyebrow">HUMAN INTELLIGENCE × MACHINE INTELLIGENCE</div>
+   <h1>A trading floor<br>that <em>thinks in systems.</em></h1>
+   <p>Watch market information become structured intelligence: collected, validated, analysed, stress-tested, drafted, planned and distributed—with human judgement kept in the loop.</p>
+   <div class="hero-actions"><a class="btn" href="#h2-chart-studio">Enter the chart studio <span>↗</span></a><a class="btn ghost" href="#h2-strategy-gallery">Explore strategy intelligence</a></div>
+   <div class="hero-evolution"><span class="evo active">AI</span><i></i><span class="evo">AGI</span><i></i><span class="evo">ASI</span><i></i><span class="evo singularity">SINGULARITY</span></div>
+   <div class="hero-mini-stats"><div><small>OPERATING MODE</small><b>HUMAN + AI</b></div><div><small>INTELLIGENCE FLOW</small><b>DATA → DECISION</b></div><div><small>LOCAL MARKET CLOCK</small><b id="heroSastClock">SAST · --:--</b></div></div>
+  </div>
+  <div class="hero-visual">
+   <div class="hero-robot-photo"><img src="https://upload.wikimedia.org/wikipedia/commons/6/6a/Human-robot.jpg" alt="Human and robot collaboration" loading="eager"></div>
+   <div class="hero-orbit">
+    <div class="orbit orbit-one"></div><div class="orbit orbit-two"></div>
+    <div class="singularity-core"><b>ASI</b><small>SUPER INTELLIGENCE</small><span class="core-pulse"></span></div>
+    <div class="hero-float-node node-collect"><i>01</i><b>COLLECT</b><small>data streams</small></div>
+    <div class="hero-float-node node-analyse"><i>02</i><b>ANALYSE</b><small>patterns + context</small></div>
+    <div class="hero-float-node node-think"><i>03</i><b>THINK</b><small>scenario reasoning</small></div>
+    <div class="hero-float-node node-plan"><i>04</i><b>PLAN</b><small>risk + execution</small></div>
+    <div class="hero-float-node node-draft"><i>05</i><b>DRAFT</b><small>research brief</small></div>
+    <div class="hero-float-node node-distribute"><i>06</i><b>DISTRIBUTE</b><small>connect + route</small></div>
+   </div>
+   <div class="hero-visual-caption"><span class="hero-wave"></span> MULTI-AGENT INTELLIGENCE MAP <small>ILLUSTRATIVE WORKFLOW</small></div>
+  </div>
+  <div class="hero-process">
+   <div><small>01 · INGEST</small><b>Collect data</b><span>Quotes · candles · news</span></div><i>→</i>
+   <div><small>02 · VALIDATE</small><b>Check evidence</b><span>Freshness · quality · source</span></div><i>→</i>
+   <div><small>03 · REASON</small><b>Analyse & think</b><span>Trend · momentum · risk</span></div><i>→</i>
+   <div><small>04 · BUILD</small><b>Draft & plan</b><span>Scenarios · levels · lessons</span></div><i>→</i>
+   <div><small>05 · ROUTE</small><b>Distribute</b><span>Signals · dashboards · review</span></div>
+  </div>
+ </div>
 </section>
 <div class="statusline"><i class="statusdot"></i><b id="feedStatus">CONNECTING TO MARKET DATA</b><span id="feedDetail">Live values appear only when a verified candle feed is available.</span><span class="right" id="clock">SAST · --:--:--</span></div>
 
@@ -102,6 +255,39 @@
 </div>
 </div>
 </section>
+<section class="section h2-premium-section" id="h2-ai-measurements">
+ <div class="sectionhead"><div><div class="tag">INSTRUMENTATION · AI MEASUREMENT ARRAY</div><h2>Deep market telemetry</h2><p>Moving dial instruments calculated from the selected instrument's available candles. A missing input stays unavailable, never guessed.</p></div><span class="tag" id="h2-deep-source">WAITING FOR VERIFIED CANDLES</span></div>
+ <div class="h2-dial-grid" id="h2-dial-grid"><div class="h2-dial-card"><div class="h2-dial-head"><b>Trend power</b><small>EMA separation</small></div><div class="h2-dial-wait">Waiting for candle feed…</div></div></div>
+ <div class="h2-measure-foot"><span><i class="dot good"></i> Calculated from candle data</span><span><i class="dot warn"></i> Volume gauges require volume fields</span><span>Values are measurements, not trade probabilities.</span></div>
+</section>
+<section class="section h2-premium-section" id="h2-chart-studio">
+ <div class="sectionhead"><div><div class="tag">TECHNICAL ANALYSIS · DRAWING WORKSPACE</div><h2>Market chart studio</h2><p>Candles, moving averages, structure levels, imbalance zones and editable trade-planning drawings.</p></div><span class="h2-floor-badge" id="h2-pro-chart-state">CONNECTING TO HOME 2 MARKET DATA</span></div>
+ <div class="h2-chart-shell">
+  <div class="h2-chart-toolbar">
+   <div class="h2-chart-toolgroup"><button type="button" data-h2chart="pan" class="active">PAN</button><button type="button" data-h2chart="trend">TRENDLINE</button><button type="button" data-h2chart="long">LONG RR</button><button type="button" data-h2chart="short">SHORT RR</button><button type="button" data-h2chart="level">LEVEL</button></div>
+   <div class="h2-chart-toolgroup"><button type="button" data-h2chart="zoomIn">＋</button><button type="button" data-h2chart="zoomOut">－</button><button type="button" data-h2chart="reset">RESET VIEW</button><button type="button" data-h2chart="clear">CLEAR DRAWINGS</button></div>
+  </div>
+  <div class="h2-chart-overlays"><label><input type="checkbox" data-h2layer="ema" checked> EMA 21 / 50</label><label><input type="checkbox" data-h2layer="levels" checked> Swing levels</label><label><input type="checkbox" data-h2layer="fvg" checked> FVG zones</label><label><input type="checkbox" data-h2layer="s28" checked> Latest S28 levels</label></div>
+  <div class="h2-chart-canvas-wrap"><canvas id="h2-pro-chart" width="1400" height="560" aria-label="Interactive Home 2 candlestick chart with technical overlays and drawing tools"></canvas><div class="h2-chart-cursor" id="h2-chart-cursor">MOVE OR DRAW · M15</div></div>
+  <div class="h2-chart-footer"><span id="h2-chart-data-meta">Use the Home 2 instrument selector above to change the market.</span><span>Wheel = zoom · drag = pan / draw</span></div>
+  <div class="h2-chart-legend"><span><i class="candle-up"></i> Bull candle</span><span><i class="candle-down"></i> Bear candle</span><span><i class="legend-line"></i> EMA 21</span><span><i class="legend-line ema50"></i> EMA 50</span><span><i class="legend-box"></i> Imbalance zone</span><span><i class="legend-user"></i> Your drawing</span></div>
+ </div>
+</section>
+<section class="section h2-premium-section" id="h2-strategy-gallery">
+ <div class="sectionhead"><div><div class="tag">INDEPENDENT STRATEGY INTELLIGENCE · NON-SESSION MODELS</div><h2>High-confluence strategy gallery</h2><p>Additional indicator, volatility and volume models—separate from Time-Based and Time-vs-Price. Every live state is evaluated from completed candles.</p></div><span class="h2-floor-badge" id="h2-model-feed-state">WAITING FOR CANDLE DATA</span></div>
+ <div class="h2-strategy-warning"><b>Research discipline</b><span>These are popular strategy families and carefully defined variants—not verified high-win-rate claims. A rule-alignment score is not a probability. Win rate and profit factor are shown only from the paper replay sample, with small samples clearly marked.</span></div>
+ <div class="h2-gallery-kpis"><div><small>ADDITIONAL MODELS</small><b id="h2-model-count">14</b></div><div><small>BUY SETUPS</small><b class="pos" id="h2-model-buys">—</b></div><div><small>SELL SETUPS</small><b class="neg" id="h2-model-sells">—</b></div><div><small>WAIT / NO DATA</small><b id="h2-model-waits">—</b></div></div>
+ <div class="h2-strategy-filters"><input id="h2-model-search" type="search" placeholder="Search models, indicators or rules…"><select id="h2-model-group"><option value="all">All model families</option><option value="Trend continuation">Trend continuation</option><option value="Mean reversion">Mean reversion</option><option value="Volume & flow">Volume & flow</option><option value="Multi-factor">Multi-factor</option></select><span id="h2-model-asof">M15 · waiting for data</span></div>
+ <div class="h2-strategy-grid" id="h2-strategy-grid"><div class="h2-empty-premium">The strategy radar will populate when verified candles are available.</div></div>
+ <div class="h2-research-note"><b>Why these models?</b> Moving-average, MACD, RSI and Bollinger-style rules are frequently studied technical-analysis families. Their performance varies by market, timeframe, regime, sample and costs. This gallery deliberately excludes the Time-vs-Price session and opening-range catalogue.</div>
+</section>
+<section class="section h2-premium-section" id="h2-paperbots">
+ <div class="sectionhead"><div><div class="tag">SIMULATION FLOOR · SEVEN INDEPENDENT PAPER DESKS</div><h2>Strategy trading robots</h2><p>Each robot replays its own rule on the same available candle history and a separate simulated $10,000 account. No real orders are placed.</p></div><span class="h2-floor-badge" id="h2-bot-feed-state">PAPER ENGINE · WAITING FOR DATA</span></div>
+ <div class="h2-bot-disclaimer">Paper replay assumptions: $10,000 start per robot, fixed $100 initial risk per trade, four equal target legs at 1R/2R/3R/4R, stop moves to breakeven after TP1 and then to the prior target after later stages. Ambiguous same-candle stop/target outcomes are treated conservatively. Results are gross of broker spread, commission and slippage; separate bot accounts can hold correlated exposure.</div>
+ <div class="h2-bot-totals"><div><b id="h2-bot-total-count">8</b><small>ROBOTS</small></div><div><b id="h2-bot-closed">—</b><small>CLOSED REPLAY TRADES</small></div><div><b id="h2-bot-open">—</b><small>OPEN REPLAY POSITIONS</small></div><div><b id="h2-bot-net">—</b><small>SUM OF PAPER P/L</small></div></div>
+ <div class="h2-bot-grid" id="h2-bot-grid"><div class="h2-empty-premium">Paper robots need a sufficiently long verified candle sample before performance is displayed.</div></div>
+ <div class="h2-bot-foot">The statistics are an on-page historical paper replay of the selected instrument and timeframe—not live bot performance, not MT5 account data and not a promise of future results. The scorecard refreshes when the Home 2 candle feed updates.</div>
+</section>
 
 
 <section class="section h2-floor-section" id="h2-time-based">
@@ -148,7 +334,11 @@
 <div class="card"><div class="charttop"><b>Recent strategy activity</b><span class="signalbadge">Existing site feed</span></div><div id="signalFeed" class="feedlist" style="margin-top:12px"><div class="no-data">Loading platform activity…</div></div></div>
 <div class="card"><div class="tag">STRATEGY SCORECARD</div><div class="measure"><svg viewBox="0 0 48 48"><circle cx="24" cy="24" r="17" fill="none" stroke="#2b414a" stroke-width="5"/><path d="M24 7A17 17 0 0 1 39 32" fill="none" stroke="#64d5c4" stroke-width="5" stroke-linecap="round"/></svg><div class="mtext"><b id="scoreWin">Win rate —</b><small>Closed records only</small></div></div><div class="bar"><i id="scoreWinBar"></i></div><div class="measure"><svg viewBox="0 0 48 48"><path d="M8 35H40M12 28L21 20L28 25L38 11" fill="none" stroke="#d2a451" stroke-width="3" stroke-linecap="round"/></svg><div class="mtext"><b id="scoreR">Net R —</b><small>Accumulated recorded R</small></div></div><div class="fineprint" id="scoreNote">A statistical win rate is displayed only when the platform reports closed strategy trades. Historical outcomes do not predict future results.</div></div>
 </div>
-</section>
+
+ <div class="h2-signal-gallery">
+  <div class="sectionhead"><div><div class="tag">FOUR-LEG SIGNAL TEMPLATES</div><h2>Execution cards & target progression</h2><p>Same Home 2 S28 signal record, displayed in a clearer trade-management card—no second signal or trade is created.</p></div><span class="h2-floor-badge" id="h2-signal-gallery-state">LOADING S28 LEDGER</span></div>
+  <div class="h2-signal-grid" id="h2-s28-card-grid"><div class="h2-empty-premium">Loading the shared Home 2 signal ledger…</div></div>
+ </div></section>
 
 <section class="section" id="mt5">
 <div class="sectionhead"><div><div class="tag">EXECUTION & ACCOUNT CONTROL</div><h2>MetaTrader 5 connection panel</h2><p>Dedicated position for your MT5 demo integration and account telemetry.</p></div><span class="tag">BRIDGE STATUS</span></div>
@@ -347,5 +537,349 @@ setInterval(()=>{loadSignals();renderWindows();drawH2Chart();},45000);
 setInterval(loadFundamentals,300000);
 window.addEventListener('resize',drawH2Chart);
 })();
-</script></body>
+</script><script>
+(function(){
+'use strict';
+var $=function(id){return document.getElementById(id)}, state={zoom:80,pan:0,tool:'pan',drawings:[],layers:{ema:true,levels:true,fvg:true,s28:true},drag:null,temp:null,shared:[],models:[],bots:[],dataKey:''};
+var MODEL=[
+{id:'emaPull',name:'EMA 21 / 50 Pullback Continuation',group:'Trend continuation',tf:'M15–H4',summary:'Pullback into the 21 EMA while the 50/200 EMA regime remains aligned.',entry:'Wait for price to retest the 21 EMA, then require a completed candle to close back with the 50/200 trend.',confirm:'21 EMA slope, 50/200 regime and bullish/bearish close agree.',stop:'Beyond the pullback swing or 1.2× ATR, whichever is wider.',target:'Scale at 1R, 2R, 3R and 4R only after risk is defined.'},
+{id:'rsi2',name:'200 EMA + RSI(2) Snapback',group:'Mean reversion',tf:'M15–H4',summary:'Very short RSI exhaustion traded only in the direction of the 200 EMA regime.',entry:'In an uptrend, RSI(2) turns up from below 10; in a downtrend, RSI(2) turns down from above 90.',confirm:'Price remains on the correct side of the 200 EMA and the signal candle closes in the trend direction.',stop:'Beyond the signal swing and ATR buffer.',target:'Return toward the fast mean, then staged 1R–4R levels.'},
+{id:'macdZero',name:'MACD Zero-Line Retest',group:'Trend continuation',tf:'M15–H4',summary:'Momentum re-acceleration after a pause around the MACD zero line.',entry:'MACD histogram crosses zero in the direction of the 50/200 EMA regime.',confirm:'Histogram expands and the close agrees with trend direction.',stop:'Beyond the pullback pivot or ATR-based invalidation.',target:'Four staged targets; trail only after a confirmed target.'},
+{id:'bbReentry',name:'Bollinger Band Re-entry',group:'Mean reversion',tf:'M15–H1',summary:'Range-regime mean reversion after price closes back inside an outer volatility band.',entry:'ADX remains subdued; price trades outside a band and then closes back inside it.',confirm:'RSI supports the reversal and the candle body closes away from the extreme.',stop:'Beyond the band excursion high/low.',target:'Middle band first; extended targets only when range structure supports them.'},
+{id:'vwap',name:'VWAP Reclaim & Acceptance',group:'Volume & flow',tf:'M5–H1',summary:'Volume-weighted fair-value reclaim with a hold, not a single wick through VWAP.',entry:'Require usable volume data; price closes across rolling VWAP and the next candle holds the reclaimed side.',confirm:'EMA 21/50 slope and volume participation agree.',stop:'Beyond the reclaim swing.',target:'VWAP deviation bands and mapped structure; no clock-only entry.'},
+{id:'avwap',name:'Anchored VWAP Swing Retest',group:'Volume & flow',tf:'M15–D1',summary:'Anchored fair value from a recent major swing, then a retest with trend acceptance.',entry:'Anchor at the recent 60-bar extreme; trade a reclaim/hold of the volume-weighted anchor.',confirm:'Price and EMA regime agree; usable volume is present.',stop:'Beyond the retest pivot.',target:'Next structural supply/demand area and staged R targets.'},
+{id:'kijun',name:'Ichimoku Kijun Retest',group:'Trend continuation',tf:'M15–D1',summary:'Trend continuation from the Kijun-sen rather than a cloud-breakout signal.',entry:'Price returns to Kijun, rejects it, and closes back in the direction of the 50/200 EMA regime.',confirm:'Kijun slope and close location support the trade.',stop:'Beyond the Kijun retest swing.',target:'Prior swing, then staged R multiples.'},
+{id:'adx',name:'ADX + Directional Index Trend Filter',group:'Multi-factor',tf:'M15–H4',summary:'Only engage when directional strength is established and DI spread agrees.',entry:'ADX above 25 with +DI above −DI for buys, or the reverse for sells.',confirm:'Price closes on the matching side of EMA 21 and the DI spread widens.',stop:'Beyond the latest pullback swing.',target:'Trend continuation levels; stand aside when ADX collapses.'},
+{id:'obv',name:'OBV Accumulation / Distribution Divergence',group:'Volume & flow',tf:'M15–D1',summary:'Compare price structure with on-balance-volume pressure to detect participation disagreement.',entry:'Require volume fields; OBV forms a higher low while price makes a lower low, or vice versa.',confirm:'A reversal candle closes back through EMA 21.',stop:'Beyond the price divergence extreme.',target:'Mean / prior swing first, then staged extensions.'},
+{id:'heikin',name:'Heikin-Ashi Trend Resumption',group:'Trend continuation',tf:'M15–H4',summary:'Filter countertrend noise and join the trend after a controlled opposite-colour pause.',entry:'After a brief countertrend Heikin-Ashi candle, two aligned candles resume with the EMA regime.',confirm:'Small or absent opposite wick on the resumption candle.',stop:'Beyond the pause structure.',target:'Trail under/above the HA sequence after the first target.'},
+{id:'keltner',name:'Keltner Channel Midline Retest',group:'Trend continuation',tf:'M15–H4',summary:'ATR envelope identifies a stretched pullback; the midline reclaim confirms continuation.',entry:'Trend-aligned price stretches toward the Keltner lower/upper envelope and closes back through the EMA midline.',confirm:'50/200 EMA regime, candle direction and ATR-normalised retest align.',stop:'Beyond the channel excursion.',target:'Opposite channel / swing objective; scale by R.'},
+{id:'cci',name:'CCI Trend Pullback',group:'Mean reversion',tf:'M15–H4',summary:'CCI returns from an extreme in the direction of a higher-timeframe trend.',entry:'CCI crosses back above −100 in an uptrend or below +100 in a downtrend.',confirm:'Price reclaims EMA 21 with a directional close.',stop:'Beyond the recent swing and ATR buffer.',target:'Mean and prior swing, then staged R objectives.'},
+{id:'mfi',name:'Money Flow Index Exhaustion',group:'Volume & flow',tf:'M15–H4',summary:'Volume-weighted momentum exhaustion; requires genuine volume fields.',entry:'MFI recovers through 20 or falls through 80 with the 200 EMA context aligned.',confirm:'Price closes back through EMA 21 and volume is non-zero.',stop:'Beyond the exhaustion extreme.',target:'Mean reversion toward structure; avoid strong opposing trends.'},
+{id:'elder',name:'Elder Impulse Confirmation',group:'Multi-factor',tf:'M15–D1',summary:'Combine EMA slope and MACD histogram direction to avoid fighting a fading impulse.',entry:'EMA 13 slope and MACD histogram turn in the same direction, with price on the same side of EMA 13.',confirm:'50/200 EMA regime agrees; the signal uses a closed candle.',stop:'Beyond the recent impulse pivot.',target:'Trend structure and 1R–4R staging.'}
+];
+var BOTS=[
+{id:'emaPull',name:'Trend Pullback Bot',desc:'Trades the EMA 21/50 pullback model'},
+{id:'rsi2',name:'RSI(2) Snapback Bot',desc:'Trend-filtered momentum exhaustion'},
+{id:'macdZero',name:'MACD Continuation Bot',desc:'Zero-line momentum re-acceleration'},
+{id:'bbReentry',name:'Bollinger Reversion Bot',desc:'Range-only outer-band re-entry'},
+{id:'kijun',name:'Kijun Retest Bot',desc:'Ichimoku mean / trend continuation'},
+{id:'adx',name:'ADX Trend Bot',desc:'Directional strength and DI confirmation'},
+{id:'obv',name:'Volume Flow Bot',desc:'OBV participation divergence'},
+{id:'consensus',name:'High-Conviction Consensus Bot',desc:'Requires three independent model votes'}
+];
+var clamp=function(v,a,b){return Math.max(a,Math.min(b,v))},num=function(v){var n=Number(v);return Number.isFinite(n)?n:0};
+var fmt=function(v,d){return Number.isFinite(Number(v))?Number(v).toLocaleString('en-US',{minimumFractionDigits:d==null?2:d,maximumFractionDigits:d==null?2:d}):'—'};
+var money=function(v){return(v<0?'−':'')+'
+</html>+fmt(Math.abs(v),2)};
+function candles(){try{var d=window.__h2LastData;if(d&&Array.isArray(d.candles))return d.candles.map(function(x){return{t:num(x.t),o:num(x.o),h:num(x.h),l:num(x.l),c:num(x.c),v:num(x.v||x.volume||x.vol)}}).filter(function(x){return x.h&&x.l&&x.c&&x.h>=x.l})}catch(e){}return[]}
+function ema(v,p){var o=[],k=2/(p+1),e=v.length?v[0]:0;for(var i=0;i<v.length;i++){e=i===0?v[i]:v[i]*k+e*(1-k);o.push(e)}return o}
+function sma(v,p){var o=[],s=0;for(var i=0;i<v.length;i++){s+=num(v[i]);if(i>=p)s-=num(v[i-p]);o.push(s/Math.min(i+1,p))}return o}
+function rsi(v,p){var o=new Array(v.length).fill(50),g=0,l=0,ag=0,al=0;for(var i=1;i<v.length;i++){var d=v[i]-v[i-1],u=Math.max(0,d),dn=Math.max(0,-d);if(i<=p){g+=u;l+=dn;if(i===p){ag=g/p;al=l/p}}else{ag=(ag*(p-1)+u)/p;al=(al*(p-1)+dn)/p}if(i>=p)o[i]=al===0?100:100-100/(1+ag/al)}return o}
+function rollingExt(arr,p,kind){var o=[];for(var i=0;i<arr.length;i++){var part=arr.slice(Math.max(0,i-p+1),i+1);o.push(kind==='max'?Math.max.apply(null,part):Math.min.apply(null,part))}return o}
+function calc(a){
+ var n=a.length,cl=a.map(x=>x.c),hi=a.map(x=>x.h),lo=a.map(x=>x.l),op=a.map(x=>x.o),vol=a.map(x=>x.v),hasVol=vol.filter(x=>x>0).length>Math.max(15,n*.4);
+ var tr=[],pdm=[],mdm=[];for(var i=0;i<n;i++){tr[i]=i?Math.max(hi[i]-lo[i],Math.abs(hi[i]-cl[i-1]),Math.abs(lo[i]-cl[i-1])):hi[i]-lo[i];var up=i?hi[i]-hi[i-1]:0,dn=i?lo[i-1]-lo[i]:0;pdm[i]=up>dn&&up>0?up:0;mdm[i]=dn>up&&dn>0?dn:0}
+ var atr=sma(tr,14),atr50=sma(tr,50),e8=ema(cl,8),e13=ema(cl,13),e20=ema(cl,20),e21=ema(cl,21),e50=ema(cl,50),e200=ema(cl,200),r14=rsi(cl,14),r2=rsi(cl,2);
+ var mid=sma(cl,20),bbU=[],bbL=[];for(i=0;i<n;i++){var part=cl.slice(Math.max(0,i-19),i+1),sd=Math.sqrt(part.reduce((s,x)=>s+Math.pow(x-mid[i],2),0)/part.length);bbU[i]=mid[i]+2*sd;bbL[i]=mid[i]-2*sd}
+ var e12=ema(cl,12),e26=ema(cl,26),mac=e12.map((x,i)=>x-e26[i]),hist=mac.map((x,i)=>x-ema(mac,9)[i]);
+ var plus=sma(pdm,14).map((x,i)=>atr[i]>0?100*x/atr[i]:0),minus=sma(mdm,14).map((x,i)=>atr[i]>0?100*x/atr[i]:0),dx=plus.map((x,i)=>x+minus[i]>0?100*Math.abs(x-minus[i])/(x+minus[i]):0),adx=sma(dx,14);
+ var tp=hi.map((x,i)=>(x+lo[i]+cl[i])/3),cci=[];for(i=0;i<n;i++){var p=tp.slice(Math.max(0,i-19),i+1),av=p.reduce((s,x)=>s+x,0)/p.length,dev=p.reduce((s,x)=>s+Math.abs(x-av),0)/p.length;cci[i]=dev? (tp[i]-av)/(.015*dev):0}
+ var obv=new Array(n).fill(0),mfi=new Array(n).fill(50),vwap=new Array(n).fill(NaN),avwap=new Array(n).fill(NaN),kijun=[],haC=[],haO=[];
+ for(i=0;i<n;i++){
+  if(i)obv[i]=obv[i-1]+(cl[i]>cl[i-1]?vol[i]:cl[i]<cl[i-1]?-vol[i]:0);
+  var pos=0,neg=0;for(var j=Math.max(1,i-13);j<=i;j++){var flow=tp[j]*vol[j];if(tp[j]>tp[j-1])pos+=flow;else if(tp[j]<tp[j-1])neg+=flow}
+  mfi[i]=neg===0?100:100-100/(1+pos/neg);
+  var vs=0,pv=0;for(j=Math.max(0,i-47);j<=i;j++){vs+=vol[j];pv+=tp[j]*vol[j]}if(vs>0)vwap[i]=pv/vs;
+  var lo60=rollingExt(lo,60,'min')[i],hi60=rollingExt(hi,60,'max')[i],anchor=clamp(lo.indexOf(lo60),Math.max(0,i-59),i);if(lo60===hi60)anchor=Math.max(0,i-30);
+  vs=0;pv=0;for(j=anchor;j<=i;j++){vs+=vol[j];pv+=tp[j]*vol[j]}if(vs>0)avwap[i]=pv/vs;
+  var kh=rollingExt(hi,26,'max')[i],kl=rollingExt(lo,26,'min')[i];kijun[i]=(kh+kl)/2;
+  haC[i]=(op[i]+hi[i]+lo[i]+cl[i])/4;haO[i]=i?((haO[i-1]+haC[i-1])/2):((op[i]+cl[i])/2);
+ }
+ return{n,cl,hi,lo,op,vol,hasVol,tr,atr,atr50,e8,e13,e20,e21,e50,e200,r14,r2,mid,bbU,bbL,hist,plus,minus,adx,cci,obv,mfi,vwap,avwap,kijun,haC,haO};
+}
+function isCrossUp(x,i,level){return i>0&&x[i-1]<=level&&x[i]>level}
+function isCrossDown(x,i,level){return i>0&&x[i-1]>=level&&x[i]<level}
+function signalAt(id,a,I,i){
+ if(i<205||i>=a.length)return{dir:'wait',score:0,reason:'Waiting for at least 206 candles and a completed bar.'};
+ var x=a[i],p=a[i-1],up=I.e50[i]>I.e200[i],dn=I.e50[i]<I.e200[i],bull=x.c>x.o,bear=x.c<x.o;
+ if(id==='emaPull'){
+  if(up&&x.l<=I.e21[i]&&x.c>I.e21[i]&&bull)return{dir:'buy',score:4,reason:'Price retested EMA 21 and closed back above it inside the EMA 50/200 uptrend.'};
+  if(dn&&x.h>=I.e21[i]&&x.c<I.e21[i]&&bear)return{dir:'sell',score:4,reason:'Price retested EMA 21 and closed back below it inside the EMA 50/200 downtrend.'};
+ }
+ if(id==='rsi2'){
+  if(up&&I.r2[i-1]<10&&I.r2[i]>=10&&bull)return{dir:'buy',score:3,reason:'RSI(2) recovered from the extreme while price held above EMA 200.'};
+  if(dn&&I.r2[i-1]>90&&I.r2[i]<=90&&bear)return{dir:'sell',score:3,reason:'RSI(2) turned down from the extreme while price stayed below EMA 200.'};
+ }
+ if(id==='macdZero'){
+  if(up&&I.hist[i]>0&&I.hist[i-1]<=0&&bull)return{dir:'buy',score:4,reason:'MACD histogram crossed above zero with the EMA regime and candle direction aligned.'};
+  if(dn&&I.hist[i]<0&&I.hist[i-1]>=0&&bear)return{dir:'sell',score:4,reason:'MACD histogram crossed below zero with the EMA regime and candle direction aligned.'};
+ }
+ if(id==='bbReentry'){
+  if(I.adx[i]<22&&x.l<I.bbL[i]&&x.c>I.bbL[i]&&I.r14[i]<42&&bull)return{dir:'buy',score:3,reason:'Range filter is active; price re-entered the lower Bollinger Band with RSI support.'};
+  if(I.adx[i]<22&&x.h>I.bbU[i]&&x.c<I.bbU[i]&&I.r14[i]>58&&bear)return{dir:'sell',score:3,reason:'Range filter is active; price re-entered the upper Bollinger Band with RSI support.'};
+ }
+ if(id==='vwap'){
+  if(!I.hasVol||!Number.isFinite(I.vwap[i])||!Number.isFinite(I.vwap[i-1]))return{dir:'wait',score:0,reason:'Volume-weighted VWAP is unavailable from this candle feed.'};
+  if(p.c<=I.vwap[i-1]&&x.c>I.vwap[i]&&I.e21[i]>I.e50[i]&&bull)return{dir:'buy',score:4,reason:'Price reclaimed rolling VWAP and the EMA trend filter agrees.'};
+  if(p.c>=I.vwap[i-1]&&x.c<I.vwap[i]&&I.e21[i]<I.e50[i]&&bear)return{dir:'sell',score:4,reason:'Price lost rolling VWAP and the EMA trend filter agrees.'};
+ }
+ if(id==='avwap'){
+  if(!I.hasVol||!Number.isFinite(I.avwap[i]))return{dir:'wait',score:0,reason:'Anchored VWAP needs usable volume data.'};
+  if(up&&x.l<=I.avwap[i]&&x.c>I.avwap[i]&&bull)return{dir:'buy',score:3,reason:'Price retested and reclaimed the volume-weighted swing anchor in an uptrend.'};
+  if(dn&&x.h>=I.avwap[i]&&x.c<I.avwap[i]&&bear)return{dir:'sell',score:3,reason:'Price retested and rejected the volume-weighted swing anchor in a downtrend.'};
+ }
+ if(id==='kijun'){
+  if(up&&x.l<=I.kijun[i]&&x.c>I.kijun[i]&&bull&&I.kijun[i]>=I.kijun[i-1])return{dir:'buy',score:4,reason:'Kijun retest held; price closed in the EMA uptrend with a rising Kijun.'};
+  if(dn&&x.h>=I.kijun[i]&&x.c<I.kijun[i]&&bear&&I.kijun[i]<=I.kijun[i-1])return{dir:'sell',score:4,reason:'Kijun retest rejected; price closed in the EMA downtrend with a falling Kijun.'};
+ }
+ if(id==='adx'){
+  if(I.adx[i]>=25&&I.plus[i]>I.minus[i]+3&&x.c>I.e21[i]&&bull&&I.adx[i]>=I.adx[i-1])return{dir:'buy',score:4,reason:'ADX strength and +DI lead confirm a bullish trend phase.'};
+  if(I.adx[i]>=25&&I.minus[i]>I.plus[i]+3&&x.c<I.e21[i]&&bear&&I.adx[i]>=I.adx[i-1])return{dir:'sell',score:4,reason:'ADX strength and −DI lead confirm a bearish trend phase.'};
+ }
+ if(id==='obv'){
+  if(!I.hasVol)return{dir:'wait',score:0,reason:'OBV divergence requires real volume fields; none were supplied.'};
+  var loA=Math.min.apply(null,I.lo.slice(i-18,i-8)),loB=Math.min.apply(null,I.lo.slice(i-8,i+1)),obA=Math.min.apply(null,I.obv.slice(i-18,i-8)),obB=Math.min.apply(null,I.obv.slice(i-8,i+1));
+  var hiA=Math.max.apply(null,I.hi.slice(i-18,i-8)),hiB=Math.max.apply(null,I.hi.slice(i-8,i+1)),obHiA=Math.max.apply(null,I.obv.slice(i-18,i-8)),obHiB=Math.max.apply(null,I.obv.slice(i-8,i+1));
+  if(loB<loA&&obB>obA&&bull&&x.c>I.e21[i])return{dir:'buy',score:4,reason:'Price made a lower low while OBV held a higher low; EMA 21 was reclaimed.'};
+  if(hiB>hiA&&obHiB<obHiA&&bear&&x.c<I.e21[i])return{dir:'sell',score:4,reason:'Price made a higher high while OBV made a lower high; EMA 21 was lost.'};
+ }
+ if(id==='heikin'){
+  var haUp=I.haC[i]>I.haO[i],haPrevUp=I.haC[i-1]>I.haO[i-1],haPrev2Up=I.haC[i-2]>I.haO[i-2];
+  if(up&&haUp&&!haPrevUp&&haPrev2Up&&x.c>I.e21[i])return{dir:'buy',score:3,reason:'Heikin-Ashi momentum resumed after a short countertrend pause in the EMA uptrend.'};
+  if(dn&&!haUp&&haPrevUp&&!haPrev2Up&&x.c<I.e21[i])return{dir:'sell',score:3,reason:'Heikin-Ashi downside momentum resumed after a short countertrend pause.'};
+ }
+ if(id==='keltner'){
+  if(up&&x.l<=I.e20[i]-I.atr[i]*.65&&x.c>I.e20[i]&&bull)return{dir:'buy',score:3,reason:'An ATR-stretched pullback re-entered the Keltner midline in the EMA uptrend.'};
+  if(dn&&x.h>=I.e20[i]+I.atr[i]*.65&&x.c<I.e20[i]&&bear)return{dir:'sell',score:3,reason:'An ATR-stretched bounce rejected the Keltner midline in the EMA downtrend.'};
+ }
+ if(id==='cci'){
+  if(up&&I.cci[i-1]<-100&&I.cci[i]>=-100&&x.c>I.e21[i]&&bull)return{dir:'buy',score:3,reason:'CCI recovered above −100 and price reclaimed EMA 21 in an uptrend.'};
+  if(dn&&I.cci[i-1]>100&&I.cci[i]<=100&&x.c<I.e21[i]&&bear)return{dir:'sell',score:3,reason:'CCI crossed down through +100 and price lost EMA 21 in a downtrend.'};
+ }
+ if(id==='mfi'){
+  if(!I.hasVol)return{dir:'wait',score:0,reason:'MFI requires volume fields; the current feed did not supply them.'};
+  if(up&&I.mfi[i-1]<20&&I.mfi[i]>=20&&x.c>I.e21[i]&&bull)return{dir:'buy',score:3,reason:'Money Flow Index recovered from oversold with price above EMA 21.'};
+  if(dn&&I.mfi[i-1]>80&&I.mfi[i]<=80&&x.c<I.e21[i]&&bear)return{dir:'sell',score:3,reason:'Money Flow Index rolled down from overbought with price below EMA 21.'};
+ }
+ if(id==='elder'){
+  if(up&&I.e13[i]>I.e13[i-1]&&I.hist[i]>0&&x.c>I.e13[i]&&I.hist[i-1]<=I.hist[i])return{dir:'buy',score:4,reason:'EMA 13 is rising and MACD impulse is positive; trend filters agree.'};
+  if(dn&&I.e13[i]<I.e13[i-1]&&I.hist[i]<0&&x.c<I.e13[i]&&I.hist[i-1]>=I.hist[i])return{dir:'sell',score:4,reason:'EMA 13 is falling and MACD impulse is negative; trend filters agree.'};
+ }
+ if(id==='consensus'){
+  var ids=['emaPull','macdZero','kijun','adx','elder'],votes=ids.map(k=>signalAt(k,a,I,i)),buys=votes.filter(x=>x.dir==='buy').length,sells=votes.filter(x=>x.dir==='sell').length;
+  if(buys>=3&&sells===0)return{dir:'buy',score:5,reason:'At least three independent trend/momentum models agree on BUY.'};
+  if(sells>=3&&buys===0)return{dir:'sell',score:5,reason:'At least three independent trend/momentum models agree on SELL.'};
+ }
+ return{dir:'wait',score:0,reason:'No complete rule trigger on the latest completed candle. Wait for confirmation.'};
+}
+function modelCard(m,r){
+ var d=r.dir||'wait',sc=clamp(Number(r.score)||0,0,5),state=d==='buy'?'BUY':d==='sell'?'SELL':'WAIT';
+ return '<article class="h2-strategy-card" data-model-card="'+m.id+'"><div class="h2-strategy-top"><span class="category">'+m.group+'</span><span class="h2-state '+d+'">'+state+'</span></div><h3>'+m.name+'</h3><p>'+m.summary+'</p><div class="h2-rule-meta"><span>'+m.tf+'</span><span>'+ (r.dir==='wait'?'NO COMPLETE TRIGGER':'CLOSED-CANDLE SETUP')+'</span><span>ALIGNMENT '+sc+'/5</span></div><div class="h2-confluence"><i style="width:'+(sc*20)+'%"></i></div><p>'+r.reason+'</p><details><summary class="small">Entry, confirmation & risk notes</summary><p><b>Entry:</b> '+m.entry+'</p><p><b>Confirmation:</b> '+m.confirm+'</p><p><b>Stop:</b> '+m.stop+'</p><p><b>Target:</b> '+m.target+'</p></details><div class="h2-strategy-bottom"><span>Rule alignment · not a win probability</span><button type="button" data-h2inspect="'+m.id+'">INSPECT CHART ↗</button></div></article>';
+}
+function signalAtOrWait(id,a,I,i){try{return signalAt(id,a,I,i)}catch(e){return{dir:'wait',score:0,reason:'Model requires a larger or cleaner candle sample.'}}}
+function testOne(id,a,I){
+ if(a.length<230)return{ready:false,n:0};
+ var pos=null,closed=[],cool=0,curve=[0],realised=0,peak=10000,maxdd=0,grossWin=0,grossLoss=0;
+ for(var i=205;i<a.length-1;i++){
+  var bar=a[i];
+  if(pos){
+   var stopHit=pos.dir==='buy'?bar.l<=pos.stop:bar.h>=pos.stop;
+   if(stopHit){
+    var rem=1-pos.stage*.25,stopR=(pos.stop-pos.entry)*(pos.dir==='buy'?1:-1)/pos.risk;
+    var total=pos.pnl+rem*stopR;closed.push(total);realised+=total;if(total>0)grossWin+=total;else grossLoss-=total;curve.push(realised);pos=null;cool=i+2;
+    var eq=10000+realised*100;if(eq>peak)peak=eq;maxdd=Math.max(maxdd,(peak-eq)/peak*100);continue;
+   }
+   var tp=pos.tps[pos.stage],hit=pos.dir==='buy'?bar.h>=tp:bar.l<=tp;
+   if(hit){pos.pnl+=.25*(pos.stage+1);pos.stage++;if(pos.stage===4){closed.push(pos.pnl);realised+=pos.pnl;grossWin+=pos.pnl;curve.push(realised);pos=null;cool=i+2;var eq2=10000+realised*100;if(eq2>peak)peak=eq2;maxdd=Math.max(maxdd,(peak-eq2)/peak*100)}else{pos.stop=pos.stage===1?pos.entry:pos.tps[pos.stage-2]}}
+  }
+  if(!pos&&i>=cool){
+   var sig=signalAtOrWait(id,a,I,i);
+   if(sig.dir==='buy'||sig.dir==='sell'){
+    var dir=sig.dir,entry=bar.c,risk=Math.max(I.atr[i]*1.2,entry*.0007);
+    if(Number.isFinite(risk)&&risk>0)pos={dir:dir,entry:entry,risk:risk,stop:entry-(dir==='buy'?1:-1)*risk,tps:[1,2,3,4].map(function(r){return entry+(dir==='buy'?1:-1)*risk*r}),stage:0,pnl:0,opened:i};
+   }
+  }
+ }
+ var floating=0,open=pos?1:0;
+ if(pos){var rem=1-pos.stage*.25,floating=pos.pnl+rem*((a[a.length-1].c-pos.entry)*(pos.dir==='buy'?1:-1)/pos.risk)}
+ var wins=closed.filter(x=>x>0).length,losses=closed.filter(x=>x<0).length,wr=closed.length?wins/closed.length*100:null,pf=grossLoss>0?grossWin/grossLoss:null;
+ return{ready:true,closed:closed.length,open:open,wins:wins,wr:wr,pf:pf,realised:realised*100,floating:floating*100,pnl:(realised+floating)*100,equity:10000+(realised+floating)*100,pct:(realised+floating),dd:maxdd,curve:curve.map(x=>10000+x*100),grossWin:grossWin,grossLoss:grossLoss};
+}
+function botSvg(){return '<svg viewBox="0 0 64 64" width="48" height="48" aria-hidden="true"><path d="M32 10V18" stroke="currentColor" stroke-width="3" stroke-linecap="round"/><circle cx="32" cy="8" r="4" fill="#d8b36e"/><rect x="10" y="19" width="44" height="33" rx="11" fill="none" stroke="currentColor" stroke-width="2.8"/><circle cx="23" cy="34" r="4" fill="#51c99b"/><circle cx="41" cy="34" r="4" fill="#51c99b"/><path d="M23 44H41" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/></svg>'}
+function sparkline(values,good){
+ if(!values||values.length<2)return '<div class="h2-bot-spark"></div>';
+ var mn=Math.min.apply(null,values),mx=Math.max.apply(null,values),w=320,h=48;
+ if(mx===mn){mx+=1;mn-=1}
+ var points=values.map(function(v,i){return(i/(values.length-1)*w).toFixed(1)+','+(h-4-(v-mn)/(mx-mn)*(h-8)).toFixed(1)}).join(' ');
+ return '<div class="h2-bot-spark"><svg viewBox="0 0 '+w+' '+h+'" preserveAspectRatio="none"><polyline fill="none" stroke="'+(good?'#55d5a0':'#ee7b83')+'" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" points="'+points+'"/></svg></div>';
+}
+function botCard(b,r){
+ var usable=r&&r.ready,pl=usable?r.pnl:0,good=pl>=0,wr=usable&&r.wr!=null?r.wr:null,pf=usable&&r.pf!=null?r.pf:null,open=usable?r.open:0,closed=usable?r.closed:0;
+ var val=function(x){return usable?money(x):'—'};
+ return '<article class="h2-bot-card '+(usable?(good?'good':'bad'):'')+'"><div class="h2-bot-head"><div class="h2-bot-avatar">'+botSvg()+'</div><div><h3>'+b.name+'</h3><p>'+b.desc+' · M15 candle replay</p></div><span class="h2-bot-open">'+(usable?open+' OPEN':'WAITING')+'</span></div><div class="h2-bot-metrics"><div class="h2-bot-metric"><small>EQUITY</small><b>'+ (usable?money(r.equity):'—') +'</b></div><div class="h2-bot-metric"><small>P/L</small><b class="'+(good?'pos':'neg')+'">'+val(pl)+'</b></div><div class="h2-bot-metric"><small>P/L %</small><b class="'+(good?'pos':'neg')+'">'+(usable?(r.pct>=0?'+':'')+fmt(r.pct,2)+'%':'—')+'</b></div><div class="h2-bot-metric"><small>WIN RATE</small><b>'+(wr==null?'—':fmt(wr,0)+'%')+'</b></div><div class="h2-bot-metric"><small>MAX DRAWDOWN</small><b>'+(usable?'-'+fmt(r.dd,2)+'%':'—')+'</b></div><div class="h2-bot-metric"><small>PROFIT FACTOR</small><b>'+(pf==null?'—':fmt(pf,2))+'</b></div></div>'+sparkline(usable?r.curve:[],good)+'<div class="h2-bot-footline">Closed '+closed+' · open '+open+' · realised '+val(usable?r.realised:0)+' · floating '+val(usable?r.floating:0)+(usable&&closed<30?' · EARLY SAMPLE':'')+'</div></article>';
+}
+function backtestBots(a,I){
+ var out=BOTS.map(function(b){var id=b.id==='consensus'?'consensus':b.id;return{id:b.id,name:b.name,result:testOne(id,a,I)}});state.bots=out;return out;
+}
+function renderBots(a,I){
+ var rows=backtestBots(a,I),ready=rows.filter(x=>x.result&&x.result.ready),closed=ready.reduce((s,x)=>s+x.result.closed,0),opened=ready.reduce((s,x)=>s+x.result.open,0),pnl=ready.reduce((s,x)=>s+x.result.pnl,0);
+ $('h2-bot-total-count').textContent=BOTS.length;$('h2-bot-closed').textContent=ready.length?closed:'—';$('h2-bot-open').textContent=ready.length?opened:'—';$('h2-bot-net').textContent=ready.length?money(pnl):'—';
+ $('h2-bot-grid').innerHTML=rows.map(x=>botCard(x,x.result)).join('');
+ $('h2-bot-feed-state').textContent=ready.length===BOTS.length?'PAPER REPLAY · '+a.length+' CANDLES':'PAPER ENGINE · NEED MORE CANDLES';
+}
+function renderModels(a,I){
+ var i=a.length-2,rows=MODEL.map(function(m){return{model:m,signal:signalAtOrWait(m.id,a,I,i)}}),buy=rows.filter(x=>x.signal.dir==='buy').length,sell=rows.filter(x=>x.signal.dir==='sell').length;
+ var search=(($('h2-model-search')||{}).value||'').toLowerCase(),group=($('h2-model-group')||{}).value||'all';
+ var filtered=rows.filter(x=>(group==='all'||x.model.group===group)&&(x.model.name+' '+x.model.group+' '+x.model.summary+' '+x.model.entry).toLowerCase().indexOf(search)>=0);
+ $('h2-model-count').textContent=MODEL.length;$('h2-model-buys').textContent=buy;$('h2-model-sells').textContent=sell;$('h2-model-waits').textContent=MODEL.length-buy-sell;
+ $('h2-model-feed-state').textContent=a.length+' M15 CANDLES · '+new Date().toLocaleTimeString('en-ZA');
+ $('h2-model-asof').textContent='M15 · last completed candle · '+(window.__h2LastData&&window.__h2LastData.symbol||'selected instrument');
+ $('h2-strategy-grid').innerHTML=filtered.map(x=>modelCard(x.model,x.signal)).join('')||'<div class="h2-empty-premium">No models match the current filter.</div>';
+ state.models=rows;
+}
+function dialCard(name,sub,val,display,note){
+ if(val==null||!Number.isFinite(Number(val)))return '<article class="h2-dial-card"><div class="h2-dial-head"><b>'+name+'</b><small>'+sub+'</small></div><div class="h2-dial-wait">Unavailable from this feed</div></article>';
+ var v=clamp(Number(val),0,100),angle=-90+v*1.8,dash=240*v/100;
+ return '<article class="h2-dial-card"><div class="h2-dial-head"><b>'+name+'</b><small>'+sub+'</small></div><div class="h2-dial-visual"><svg class="h2-dial-svg" viewBox="0 0 120 92" aria-hidden="true"><path class="dial-arc" d="M12 70 A48 48 0 0 1 108 70"/><path class="dial-value-arc" d="M12 70 A48 48 0 0 1 108 70" style="stroke-dasharray:'+dash+' 240"/><line class="dial-needle" x1="60" y1="69" x2="60" y2="26" style="transform:rotate('+angle+'deg)"/><circle class="dial-pin" cx="60" cy="69" r="5"/></svg><div class="h2-dial-readout"><strong>'+display+'</strong><small>'+note+'</small></div></div></article>';
+}
+function renderDials(a,I){
+ var i=a.length-2,x=a[i],n=a.length,body=Math.abs(x.c-x.o),range=Math.max(.0000001,x.h-x.l),trend=clamp(Math.abs(I.e50[i]-I.e200[i])/(I.atr[i]||range)*18,0,100),moment=I.r14[i],vol=clamp((I.atr[i]/Math.max(x.c,.000001))*5000,0,100),pressure=clamp(body/range*100,0,100),rangeExp=clamp(range/(I.atr[i]||range)*50,0,100);
+ var dir=I.e50[i]>=I.e200[i]?1:-1,aligned=0;for(var k=Math.max(1,i-19);k<=i;k++)if((a[k].c>=a[k-1].c?1:-1)===dir)aligned++;
+ var integrity=clamp(a.slice(Math.max(0,i-79),i+1).filter(z=>z.h>=z.l&&z.c>0&&z.o>0).length/Math.min(80,i+1)*100,0,100);
+ var volume=null;if(I.hasVol){var ov=I.obv[i]-I.obv[Math.max(0,i-20)];volume=50+clamp(ov/(Math.abs(I.obv[i])+1)*100,-50,50)}
+ var vwapPos=I.hasVol&&Number.isFinite(I.vwap[i])?clamp(50+(x.c-I.vwap[i])/(I.atr[i]||range)*20,0,100):null;
+ $('h2-dial-grid').innerHTML=[
+ dialCard('Trend power','EMA 50 vs 200',trend,fmt(trend,0)+' / 100','Separation in ATR units'),
+ dialCard('RSI momentum','14-period relative strength',moment,fmt(moment,1),'0–100 momentum scale'),
+ dialCard('Volatility intensity','ATR as share of price',vol,fmt(I.atr[i]/x.c*100,3)+'%','Scaled to a 0–100 dial'),
+ dialCard('Candle pressure','Body / full range',pressure,fmt(pressure,0)+'%','Directional body strength'),
+ dialCard('Range expansion','Last candle vs ATR',rangeExp,fmt(rangeExp,0)+' / 100','Single-bar range expansion'),
+ dialCard('Trend persistence','Last 20 bar direction',aligned/20*100,fmt(aligned/20*100,0)+'%','Alignment with EMA regime'),
+ dialCard('Volume flow','OBV pressure',volume,volume==null?'—':fmt(volume,0)+' / 100','Requires non-zero volume'),
+ dialCard('VWAP position','Price vs rolling VWAP',vwapPos,vwapPos==null?'—':fmt(vwapPos,0)+' / 100','Requires non-zero volume')
+ ].join('');
+ $('h2-deep-source').textContent=(window.__h2LastData&&window.__h2LastData.source||'HOME 2 FEED')+' · '+n+' CANDLES';
+}
+function getLatestSignal(){
+ try{var p=window.parent,st=p&&p.SI28&&p.SI28.state;if(st&&Array.isArray(st.shared))return st.shared.slice()}catch(e){}
+ return state.shared.slice();
+}
+function liveStop(g){var hits=clamp(Math.round(num(g.hits)),0,4),levels=[num(g.sl),num(g.entry),num(g.tp1),num(g.tp2),num(g.tp3)];return levels[hits]||num(g.sl)}
+function statusText(g){
+ var hits=clamp(Math.round(num(g.hits)),0,4),st=String(g.status||'running');
+ if(st==='loss')return'STOPPED · LOSS';
+ if(st==='completed'||hits>=4)return'TP4 COMPLETE';
+ if(hits===3)return'TP3 HIT · LAST LEG PROTECTED';
+ if(hits===2)return'TP2 HIT · STOP ON TP1';
+ if(hits===1)return'TP1 HIT · STOP TO BREAKEVEN';
+ return st==='protected'?'PROTECTED':'RUNNING · WAITING FOR TP1';
+}
+function signalCard(g){
+ var buy=g.dir==='buy',hits=clamp(Math.round(num(g.hits)),0,4),st=g.status==='loss'?'bad':(g.status==='completed'||hits>=1?'good':''),tps=[g.tp1,g.tp2,g.tp3,g.tp4],labels=['TP1 · part 1','TP2 · part 2 (2R)','Part 3 · TP3','Part 4 · TP4'],details=['Bank first leg · move remaining stops to entry','Bank second leg · move remaining stops to TP1','Bank third leg · move final stop to TP2','Final leg target'];
+ var entryTime=g.openedAt?new Date(g.openedAt).toLocaleTimeString('en-ZA',{timeZone:'Africa/Johannesburg',hour:'2-digit',minute:'2-digit'}):'—',sl=liveStop(g),stateTxt=statusText(g);
+ var rows='<div class="h2-tp-row"><span class="h2-tp-lamp"></span><div><b>ENTRY ▲ '+(buy?'BUY':'SELL')+'</b><small>Four-part paper management plan</small></div><span class="price">'+fmt(g.entry,5)+'</span></div>';
+ for(var j=0;j<4;j++)rows+='<div class="h2-tp-row '+(hits>j?'hit':'')+'"><span class="h2-tp-lamp"></span><div><b>'+labels[j]+'</b><small>'+(hits>j?'HIT · ': 'WAIT · ')+details[j]+'</small></div><span class="price">'+fmt(tps[j],5)+'</span></div>';
+ rows+='<div class="h2-tp-row"><span class="h2-tp-lamp"></span><div><b>SL · PROTECTED STOP</b><small>'+(hits===0?'Original invalidation':hits===1?'Moved to entry':('Moved to TP'+(hits-1)))+'</small></div><span class="price">'+fmt(sl,5)+'</span></div>';
+ return '<article class="h2-signal-card '+(buy?'':'sell')+'"><div class="h2-signal-head"><div class="h2-signal-symbol">'+String(g.pair||'MARKET')+' <span class="'+(buy?'buy':'sell')+'">'+(buy?'▲ BUY':'▼ SELL')+'</span> <small style="color:#93a8b5;font-size:10px">'+String(g.tf||'')+'</small></div><span class="h2-signal-state '+st+'"><i class="h2-signal-dot"></i>'+stateTxt+'</span></div><div class="h2-signal-info"><div><small>SIGNAL AT</small><b>'+entryTime+' SAST</b></div><div><small>ENTRY</small><b>'+fmt(g.entry,5)+'</b></div><div><small>RESULT</small><b class="result">Not reported by ledger</b></div><div><small>STRATEGY</small><b>'+String(g.strategy||g.strategyId||'Home 2 S28')+'</b></div></div><p class="h2-signal-reason">'+String(g.reason||'Home 2 S28 rule-based signal.').replace(/[<>]/g,'')+'</p><div class="h2-tp-ladder">'+rows+'</div><div class="h2-signal-summary '+(g.status==='loss'?'bad':'')+'">'+stateTxt+' · '+hits+'/4 targets recorded. '+(hits===0?'Wait for TP1; do not assume the stop is protected.':hits===1?'TP1 is banked; remaining stop is at entry.':hits===2?'TP1 and TP2 are banked; remaining stop is at TP1.':hits===3?'TP1–TP3 are banked; final stop is at TP2.':'All four target stages are complete.')+'</div></article>';
+}
+function renderSignals(){
+ var rows=getLatestSignal().sort(function(a,b){return num(b.openedAt)-num(a.openedAt)});
+ $('h2-signal-gallery-state').textContent=rows.length?'HOME 2 S28 · '+rows.length+' RECORDS':'HOME 2 S28 · WAIT';
+ $('h2-s28-card-grid').innerHTML=rows.slice(0,8).map(signalCard).join('')||'<div class="h2-empty-premium">No Home 2 S28 signal has been published yet. The correct state is WAIT.</div>';
+ state.shared=rows;
+}
+function drawChart(){
+ var canvas=$('h2-pro-chart'),a=candles();if(!canvas)return;
+ var rect=canvas.getBoundingClientRect(),w=Math.max(320,rect.width),h=Math.max(240,rect.height),ratio=Math.min(2,window.devicePixelRatio||1);
+ if(canvas.width!==Math.round(w*ratio)||canvas.height!==Math.round(h*ratio)){canvas.width=Math.round(w*ratio);canvas.height=Math.round(h*ratio)}
+ var ctx=canvas.getContext('2d');ctx.setTransform(ratio,0,0,ratio,0,0);ctx.clearRect(0,0,w,h);
+ var bg=ctx.createLinearGradient(0,0,0,h);bg.addColorStop(0,'#0e1a26');bg.addColorStop(1,'#08111a');ctx.fillStyle=bg;ctx.fillRect(0,0,w,h);
+ if(a.length<30){ctx.fillStyle='#a4b7c2';ctx.font='12px Inter, sans-serif';ctx.textAlign='center';ctx.fillText('Awaiting 30+ verified candles from the Home 2 market engine',w/2,h/2);$('h2-pro-chart-state').textContent='WAITING FOR VERIFIED CANDLES';return}
+ var end=Math.max(10,a.length-state.pan),start=Math.max(0,end-state.zoom),data=a.slice(start,end),I=calc(a),pad={l:18,r:76,t:24,b:28},cw=w-pad.l-pad.r,ch=h-pad.t-pad.b;
+ var lo=Math.min.apply(null,data.map(x=>x.l)),hi=Math.max.apply(null,data.map(x=>x.h)),extra=(hi-lo)*.08||1;lo-=extra;hi+=extra;
+ var y=function(p){return pad.t+(hi-p)/(hi-lo)*ch},x=function(i){return pad.l+(i/(data.length-1||1))*cw},barW=Math.max(2,Math.min(12,cw/data.length*.58));
+ for(var k=0;k<=5;k++){var yy=pad.t+k*ch/5;ctx.strokeStyle='rgba(142,171,189,.13)';ctx.beginPath();ctx.moveTo(pad.l,yy);ctx.lineTo(w-pad.r,yy);ctx.stroke();ctx.fillStyle='#8ea2b0';ctx.font='9px ui-monospace,monospace';ctx.textAlign='left';ctx.fillText(fmt(hi-k*(hi-lo)/5,2),w-pad.r+8,yy+3)}
+ for(k=0;k<=6;k++){var xx=pad.l+k*cw/6;ctx.strokeStyle='rgba(142,171,189,.08)';ctx.beginPath();ctx.moveTo(xx,pad.t);ctx.lineTo(xx,h-pad.b);ctx.stroke()}
+ data.forEach(function(c,j){var px=x(j),up=c.c>=c.o,col=up?'#52d49d':'#ed7780',yo=y(c.o),yc=y(c.c),yh=y(c.h),yl=y(c.l);ctx.strokeStyle=col;ctx.lineWidth=1.4;ctx.beginPath();ctx.moveTo(px,yh);ctx.lineTo(px,yl);ctx.stroke();ctx.fillStyle=col;ctx.fillRect(px-barW/2,Math.min(yo,yc),barW,Math.max(1.5,Math.abs(yo-yc)))});
+ function drawLine(arr,color,width,dash){ctx.beginPath();var began=false;for(var j=0;j<data.length;j++){var ix=start+j,v=arr[ix];if(!Number.isFinite(v))continue;var px=x(j),py=y(v);if(!began){ctx.moveTo(px,py);began=true}else ctx.lineTo(px,py)}ctx.strokeStyle=color;ctx.lineWidth=width;ctx.setLineDash(dash||[]);ctx.stroke();ctx.setLineDash([])}
+ if(state.layers.ema){drawLine(I.e21,'#e4bd77',1.6,[]);drawLine(I.e50,'#7db9ed',1.6,[5,4])}
+ if(state.layers.levels){
+  var highs=rollingExt(a.map(c=>c.h),25,'max'),lows=rollingExt(a.map(c=>c.l),25,'min'),last=a.length-2;
+  [['R swing',highs[last],'rgba(239,127,132,.68)'],['S swing',lows[last],'rgba(98,213,166,.68)']].forEach(function(q){var py=y(q[1]);ctx.strokeStyle=q[2];ctx.setLineDash([6,5]);ctx.beginPath();ctx.moveTo(pad.l,py);ctx.lineTo(w-pad.r,py);ctx.stroke();ctx.setLineDash([]);ctx.fillStyle=q[2];ctx.font='9px Inter,sans-serif';ctx.fillText(q[0],pad.l+5,py-5)});
+ }
+ if(state.layers.fvg){
+  for(var gi=Math.max(2,start);gi<a.length-2;gi++){var old=a[gi-2],cur=a[gi];if(old.h<cur.l){var x0=x(Math.max(0,gi-start)),top=y(cur.l),bottom=y(old.h);ctx.fillStyle='rgba(76,193,162,.12)';ctx.fillRect(x0,top,w-pad.r-x0,Math.max(2,bottom-top));ctx.strokeStyle='rgba(76,193,162,.4)';ctx.strokeRect(x0,top,w-pad.r-x0,Math.max(2,bottom-top))}else if(old.l>cur.h){var x1=x(Math.max(0,gi-start)),top2=y(old.l),bottom2=y(cur.h);ctx.fillStyle='rgba(225,111,119,.1)';ctx.fillRect(x1,top2,w-pad.r-x1,Math.max(2,bottom2-top2));ctx.strokeStyle='rgba(225,111,119,.32)';ctx.strokeRect(x1,top2,w-pad.r-x1,Math.max(2,bottom2-top2))}}
+ }
+ if(state.layers.s28){
+  var latest=state.shared.filter(function(s){return String(s.pair||'').toUpperCase()===String(window.__h2LastData&&window.__h2LastData.symbol||'').toUpperCase()}).sort((a,b)=>num(b.openedAt)-num(a.openedAt))[0];
+  if(latest){[['ENTRY',latest.entry,'#d8b36e'],['SL',liveStop(latest),'#ef7780'],['TP1',latest.tp1,'#51d39b'],['TP2',latest.tp2,'#51d39b']].forEach(function(q){var py=y(num(q[1]));if(py<pad.t||py>h-pad.b)return;ctx.strokeStyle=q[2];ctx.setLineDash([3,5]);ctx.beginPath();ctx.moveTo(pad.l,py);ctx.lineTo(w-pad.r,py);ctx.stroke();ctx.setLineDash([]);ctx.fillStyle=q[2];ctx.font='9px Inter,sans-serif';ctx.textAlign='right';ctx.fillText(q[0]+' '+fmt(q[1],2),w-pad.r-4,py-4)})}
+ }
+ function drawOne(d,preview){
+  if(d.type==='trend'){ctx.strokeStyle='#f3d492';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(pad.l+d.x1*cw,y(d.p1));ctx.lineTo(pad.l+d.x2*cw,y(d.p2));ctx.stroke();return}
+  var y1=y(d.p1),y2=y(d.p2),left=pad.l+Math.min(d.x1,d.x2)*cw,width=Math.max(2,Math.abs(d.x2-d.x1)*cw);
+  if(d.type==='long'||d.type==='short'){
+   var entry=d.p1,risk=Math.abs(d.p1-d.p2),stop=d.type==='long'?entry-risk:entry+risk,target=d.type==='long'?entry+2*risk:entry-2*risk;
+   var a1=y(entry),a2=y(stop),a3=y(target);ctx.fillStyle='rgba(230,97,105,.15)';ctx.fillRect(left,Math.min(a1,a2),Math.max(3,width),Math.abs(a2-a1));ctx.fillStyle='rgba(63,197,142,.14)';ctx.fillRect(left,Math.min(a1,a3),Math.max(3,width),Math.abs(a3-a1));ctx.strokeStyle=d.type==='long'?'#55d2a0':'#f07b82';ctx.strokeRect(left,Math.min(a1,a2),Math.max(3,width),Math.abs(a2-a1));ctx.strokeStyle='#55d2a0';ctx.strokeRect(left,Math.min(a1,a3),Math.max(3,width),Math.abs(a3-a1));
+   ctx.fillStyle='#e6edf1';ctx.font='9px Inter,sans-serif';ctx.fillText((d.type==='long'?'LONG':'SHORT')+' · 2R',left+5,Math.max(12,Math.min(a1,a3)-5));return
+  }
+  if(d.type==='level'){ctx.strokeStyle='#d8b36e';ctx.setLineDash([7,5]);ctx.beginPath();ctx.moveTo(pad.l, y(d.p1));ctx.lineTo(w-pad.r,y(d.p1));ctx.stroke();ctx.setLineDash([]);return}
+ }
+ state.drawings.forEach(d=>drawOne(d,false));if(state.temp)drawOne(state.temp,true);
+ if(state.drag&&state.tool==='pan'){ctx.fillStyle='rgba(236,210,153,.8)';ctx.font='9px Inter,sans-serif';ctx.fillText('PANNING',pad.l+8,pad.t+15)}
+ state.chartMap={pad,cw,ch,lo,hi,data,start,end,w,h};
+ $('h2-pro-chart-state').textContent=(window.__h2LastData&&window.__h2LastData.source||'HOME 2 ENGINE')+' · '+data.length+' BARS · M15';
+ $('h2-chart-data-meta').textContent=(window.__h2LastData&&window.__h2LastData.symbol||'SELECTED SYMBOL')+' · '+data.length+' visible candles · '+(window.__h2LastData&&window.__h2LastData.updatedAt?new Date(window.__h2LastData.updatedAt).toLocaleTimeString('en-ZA'):'timestamp not supplied');
+}
+function pointAt(ev){
+ var canvas=$('h2-pro-chart'),r=canvas.getBoundingClientRect(),m=state.chartMap;if(!m)return null;
+ var px=ev.clientX-r.left,py=ev.clientY-r.top,fx=clamp((px-m.pad.l)/m.cw,0,1),price=m.hi-(py-m.pad.t)/m.ch*(m.hi-m.lo);
+ return{x:fx,p:price,px:px,py:py};
+}
+function drawInit(){
+ var canvas=$('h2-pro-chart');if(!canvas||canvas.dataset.bound)return;canvas.dataset.bound='1';
+ try{state.drawings=JSON.parse(localStorage.getItem('h2Home2Drawings')||'[]')||[]}catch(e){state.drawings=[]}
+ canvas.addEventListener('pointerdown',function(e){
+  var p=pointAt(e);if(!p)return;canvas.setPointerCapture(e.pointerId);
+  if(state.tool==='pan'){state.drag={x:e.clientX,y:e.clientY,pan:state.pan};return}
+  state.drag={x:p.x,p:p.p};state.temp={type:state.tool,x1:p.x,x2:p.x,p1:p.p,p2:p.p};
+ });
+ canvas.addEventListener('pointermove',function(e){
+  var p=pointAt(e);if(!p)return;
+  $('h2-chart-cursor').textContent='PRICE '+fmt(p.p,2)+' · '+(state.tool==='pan'?'PAN / INSPECT':state.tool.toUpperCase());
+  if(!state.drag)return;
+  if(state.tool==='pan'){var dx=e.clientX-state.drag.x,scale=canvas.clientWidth/Math.max(40,state.zoom);state.pan=clamp(state.drag.pan+Math.round(dx/scale),0,Math.max(0,candles().length-40));drawChart();return}
+  state.temp.x2=p.x;state.temp.p2=p.p;drawChart();
+ });
+ canvas.addEventListener('pointerup',function(){
+  if(!state.drag)return;
+  if(state.tool!=='pan'&&state.temp){state.drawings.push(state.temp);try{localStorage.setItem('h2Home2Drawings',JSON.stringify(state.drawings))}catch(e){}}
+  state.drag=null;state.temp=null;drawChart();
+ });
+ canvas.addEventListener('pointercancel',function(){state.drag=null;state.temp=null;drawChart()});
+ canvas.addEventListener('wheel',function(e){e.preventDefault();state.zoom=clamp(state.zoom+(e.deltaY>0?12:-12),40,180);state.pan=0;drawChart()},{passive:false});
+ document.querySelectorAll('[data-h2chart]').forEach(function(b){b.addEventListener('click',function(){
+  var a=b.dataset.h2chart;if(a==='zoomIn')state.zoom=clamp(state.zoom-12,40,180);else if(a==='zoomOut')state.zoom=clamp(state.zoom+12,40,180);else if(a==='reset'){state.zoom=80;state.pan=0}else if(a==='clear'){state.drawings=[];try{localStorage.removeItem('h2Home2Drawings')}catch(e){}}else state.tool=a;
+  document.querySelectorAll('[data-h2chart]').forEach(x=>x.classList.toggle('active',x.dataset.h2chart===state.tool));drawChart();
+ })});
+ document.querySelectorAll('[data-h2layer]').forEach(function(c){c.addEventListener('change',function(){state.layers[c.dataset.h2layer]=c.checked;drawChart()})});
+}
+function render(){
+ var a=candles();if(a.length<40){$('h2-pro-chart-state').textContent='WAITING FOR MARKET CANDLES';$('h2-bot-feed-state').textContent='PAPER ENGINE · WAITING FOR DATA';return}
+ var I=calc(a);renderDials(a,I);renderModels(a,I);renderBots(a,I);renderSignals();drawInit();drawChart();
+}
+function bindFilters(){
+ ['h2-model-search','h2-model-group'].forEach(function(id){var el=$(id);if(el&&!el.dataset.bound){el.dataset.bound='1';el.addEventListener(id==='h2-model-search'?'input':'change',function(){var a=candles();if(a.length>205){var I=calc(a);renderModels(a,I)}})}});
+ document.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('[data-h2inspect]');if(!b)return;var model=MODEL.filter(x=>x.id===b.dataset.h2inspect)[0];if(model){$('h2-chart-cursor').textContent='INSPECTING '+model.name.toUpperCase();$('h2-chart-studio').scrollIntoView({behavior:'smooth',block:'start'});}});
+}
+function clock(){var t=new Date();if($('heroSastClock'))$('heroSastClock').textContent='SAST · '+t.toLocaleTimeString('en-ZA',{timeZone:'Africa/Johannesburg',hour:'2-digit',minute:'2-digit'});}
+function boot(){
+ bindFilters();drawInit();clock();renderSignals();render();
+ setInterval(function(){render();clock()},12000);
+ setInterval(function(){try{var p=window.parent,st=p&&p.SI28&&p.SI28.state;if(st&&Array.isArray(st.shared)){state.shared=st.shared;renderSignals();drawChart()}}catch(e){}},45000);
+ window.addEventListener('resize',drawChart);
+}
+if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',boot);else boot();
+})();
+</script>
+</body>
 </html>
