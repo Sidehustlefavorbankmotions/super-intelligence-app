@@ -82,3 +82,15 @@ test('previous-week liquidity and opposing-liquidity targets are calculated', ()
   assert.match(worker, /const lockedR = hn >= 2 \? targetR\[1\] : hn >= 1 \? 0 : -1/);
   assert.match(html, /TP1–TP4 use/);
 });
+
+test('New York daily and weekly keys sort chronologically', () => {
+  assert.match(worker, /String\(p\.month\)\.padStart\(2, '0'\)/);
+  assert.match(worker, /String\(p\.day\)\.padStart\(2, '0'\)/);
+  assert.match(worker, /const weekKey = d =>/);
+  assert.match(worker, /String\(x\.getUTCMonth\(\) \+ 1\)\.padStart\(2, '0'\)/);
+  assert.match(worker, /String\(x\.getUTCDate\(\)\)\.padStart\(2, '0'\)/);
+});
+
+test('NDOG/NWOG weekly gap is tied to the NY week boundary, not dataset start', () => {
+  assert.match(worker, /if \(wk && k === weekKey\(z\.day\) && wkLevels\.length\)/);
+});
