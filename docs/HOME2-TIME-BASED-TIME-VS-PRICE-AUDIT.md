@@ -134,3 +134,21 @@ The strategy gallery is a rule-study module, not a claim that any model has a ve
 ### Deployment state
 
 These additions are committed to the home2-time-based-time-vs-price-floor development branch and its existing pull request. The Cloudflare production Worker is not changed by these branch commits until the pull request is merged and the Cloudflare deployment workflow succeeds.
+
+
+## AGI learning and information exchange connections
+
+Home 2 now has an **AGI learning & knowledge exchange** section that links to existing app views rather than inventing new routes:
+- learn — course catalogue, learning pathways, exams and certificates.
+- bookshelf — the existing member bookshelf and chapter reader.
+- qa — Ask AI and earlier-answer history.
+- aipage — AI and Super Intelligence capability overview.
+- terminals — existing animated agent terminals and information-flow explanations.
+- community — existing community dashboard.
+- instr — interactive market instruments and measurement lessons.
+
+When embedded inside the main app, the buttons invoke the parent app's existing tab action so they navigate to those views. In the standalone Vercel preview, where the parent app's session and routes are absent, the buttons open the main app and tell visitors to sign in. This is navigation into existing pages; it does not claim that every destination is a live collaborative chat or that AGI is deployed. The flow graphic is illustrative. Research notes do not automatically publish as trading signals or execute orders.
+
+### Hero image treatment
+
+The hero uses the existing Wikimedia stock-exchange trading-floor image as the low-opacity environmental layer and the existing Wikimedia human/robot image as the collaboration layer. The latest CSS makes the floor photograph subtler and the collaboration image clearer. The animated network, orbit and process labels are a conceptual interface illustration; they are not a recording of an autonomous AGI system.
