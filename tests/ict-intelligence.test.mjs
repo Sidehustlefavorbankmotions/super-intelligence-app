@@ -94,3 +94,8 @@ test('New York daily and weekly keys sort chronologically', () => {
 test('NDOG/NWOG weekly gap is tied to the NY week boundary, not dataset start', () => {
   assert.match(worker, /if \(wk && k === weekKey\(z\.day\) && wkLevels\.length\)/);
 });
+
+test('ICT time cards link to the existing Home 2 Time-Based desk and paper robots', () => {
+  assert.match(html, /window\.location\.href='\/option2\.html#time-strategies'/);
+  assert.match(html, /if\(tab==='bots'&&typeof S!=='undefined'\)\{S\.tab='bots'/);
+});
