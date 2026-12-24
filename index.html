@@ -10679,4 +10679,84 @@ window.__lab144=function(){return{ST:ST,scan:scan,SGL:SGL}};
 }catch(x){console.error('r144',x)}})();</script>
 
 
+
+<script>
+/* r145: additive Headway MT5 telemetry dashboard. No trade execution is exposed by this telemetry bridge. */
+(function(){
+ try {
+  var V=window.VIEWS||window.VIEWS_; if(!V||typeof V.mtlink!=='function')return;
+  var base=V.mtlink;
+  function esc(v){return String(v==null?'':v).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
+  function money(v,cur){if(v==null||!isFinite(Number(v)))return '—';return (cur?cur+' ':'')+Number(v).toLocaleString(undefined,{minimumFractionDigits:2,maximumFractionDigits:2})}
+  function metric(label,value,sub,cls){return '<div class="mtdash-card"><small>'+label+'</small><b class="'+(cls||'')+'">'+value+'</b>'+(sub?'<span>'+sub+'</span>':'')+'</div>'}
+  function mountHtml(){return '<section id="mt5-live-dash" class="mt5-live-dash"><div class="mtdash-head"><div><div class="mtdash-eyebrow">SUPRIOR ACCOUNT MONITORING · HEADWAY MT5</div><h2>MT5 Account Dashboard</h2><p>Broker-reported account data, terminal heartbeat and performance analytics.</p></div><button class="btn sm" id="mtdash-refresh">Refresh</button></div><div id="mtdash-state" class="mtdash-state">Loading account data…</div><div id="mtdash-body"></div><div class="mtdash-foot">Telemetry-only bridge. Automated order execution is OFF until a separately tested demo trade-command bridge is installed. No password is stored here.</div></section>'}
+  V.mtlink=function(){return base.apply(this,arguments)+mountHtml()};
+  var st=document.createElement('style');
+  st.textContent='.mt5-live-dash{border:1px solid var(--line,#3b4654);border-radius:16px;padding:14px;margin:16px 0;background:linear-gradient(145deg,rgba(184,134,43,.10),rgba(10,18,29,.20));color:var(--ink,#e9edf2)}.mt5-live-dash h2{margin:2px 0 4px;font-size:22px}.mt5-live-dash p{margin:0;color:var(--muted,#98a3b2);font-size:12px}.mtdash-head{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}.mtdash-eyebrow{font-size:9px;letter-spacing:.13em;color:#c59b48;font-weight:800}.mtdash-state{margin:12px 0;padding:9px 11px;border-radius:10px;background:rgba(120,130,145,.12);font-size:12px}.mtdash-state.live{color:#70dda7;border:1px solid rgba(48,190,120,.4)}.mtdash-state.wait{color:#e2ba65;border:1px solid rgba(210,160,50,.3)}.mtdash-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:8px;margin:10px 0}.mtdash-card{border:1px solid var(--line,#344052);border-radius:12px;background:rgba(5,12,21,.6);padding:11px;min-width:0}.mtdash-card small{display:block;color:var(--muted,#9aa5b4);font-size:10px;text-transform:uppercase;letter-spacing:.07em}.mtdash-card b{display:block;font:700 19px/1.4 ui-monospace,monospace;margin-top:3px;overflow-wrap:anywhere}.mtdash-card b.pos{color:#27c77a}.mtdash-card b.neg{color:#f06469}.mtdash-card span{display:block;color:var(--muted,#98a3b2);font-size:10px;margin-top:2px}.mtdash-account{border:1px solid var(--line,#344052);border-radius:12px;padding:12px;margin:10px 0}.mtdash-account h3{margin:0 0 4px;font-size:14px}.mtdash-row{display:flex;flex-wrap:wrap;gap:7px;align-items:center;justify-content:space-between;font-size:12px}.mtdash-pill{border-radius:99px;padding:3px 9px;font-size:10px;font-weight:800;background:rgba(180,150,80,.12);color:#d8b968}.mtdash-pill.live{background:rgba(40,190,115,.15);color:#57d898}.mtdash-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}.mtdash-token{display:block;width:100%;box-sizing:border-box;overflow-wrap:anywhere;padding:10px;border-radius:8px;background:#070d16;color:#9ce6be;font:12px ui-monospace,monospace;margin:8px 0}.mtdash-foot{border-top:1px solid var(--line,#344052);padding-top:10px;margin-top:12px;font-size:10px;color:var(--muted,#98a3b2)}.mtdash-warning{padding:10px;border-radius:9px;background:rgba(207,156,49,.10);color:#d8b968;font-size:11px;margin:8px 0}';
+  document.head.appendChild(st);
+  var busy=false,last=null,onceToken='';
+  async function api(url,body){var r=await fetch(url,{method:body?'POST':'GET',headers:body?{'Content-Type':'application/json'}:{},body:body?JSON.stringify(body):undefined,credentials:'same-origin'});var j=await r.json().catch(function(){return{}});if(!r.ok)throw new Error(j.error||'Request failed');return j}
+  function accountHtml(a){
+   var t=a.telemetry||{},cur=t.currency||'';
+   var fresh=a.status==='connected';
+   var state=fresh?'<span class="mtdash-pill live">TERMINAL CONNECTED</span>':'<span class="mtdash-pill">WAITING FOR TERMINAL</span>';
+   var html='<div class="mtdash-account"><div class="mtdash-row"><div><h3>'+esc(a.label||'MT5 account')+'</h3><div>Login '+esc(a.login)+' · '+esc(a.server)+' · '+esc(a.broker||'Headway')+'</div></div>'+state+'</div>';
+   if(fresh){
+    var pl=Number(t.floatingProfit)||0;
+    html+='<div class="mtdash-grid">'+metric('Balance',money(t.balance,cur),'Broker account balance')+metric('Equity',money(t.equity,cur),'Balance plus floating P/L')+metric('Floating P/L',money(pl,cur),'Open positions',pl>=0?'pos':'neg')+metric('Used margin',money(t.margin,cur),'Margin currently used')+metric('Free margin',money(t.freeMargin,cur),'Available margin')+metric('Margin level',t.marginLevel==null?'—':Number(t.marginLevel).toFixed(1)+'%','Broker-reported')+metric('Open positions',String(t.openPositions),'Current terminal positions')+metric('Leverage','1:'+esc(t.leverage),'Account setting')+'</div>';
+    html+='<h4>Trading analytics <small>(closed positions, last '+esc(t.historyPeriodDays)+' days)</small></h4><div class="mtdash-grid">'+metric('Closed positions',String(t.historyTrades||0),'History sample')+metric('Win rate',t.winRate==null?'—':Number(t.winRate).toFixed(1)+'%',(t.historyWins||0)+' wins · '+(t.historyLosses||0)+' losses')+metric('Net closed P/L',money(t.historyNetProfit,cur),'Profit after recorded deal costs',(Number(t.historyNetProfit)||0)>=0?'pos':'neg')+metric('Profit factor',t.profitFactor==null?'—':Number(t.profitFactor).toFixed(2),'Gross profit / gross loss')+'</div>';
+   }else{
+    html+='<div class="mtdash-warning">No fresh broker heartbeat has arrived. Balance, equity and floating P/L are intentionally blank until the MT5 terminal reports verified DEMO data.</div>';
+   }
+   html+='<div class="mtdash-actions"><button class="btn sm" data-mtdash="token" data-id="'+esc(a.id)+'">'+(a.bridgeReady?'Regenerate EA link token':'Generate EA link token')+'</button></div>';
+   html+='</div>';return html;
+  }
+  async function load(){
+   var root=document.getElementById('mt5-live-dash');if(!root||busy)return;busy=true;
+   var state=root.querySelector('#mtdash-state'),body=root.querySelector('#mtdash-body');
+   try{
+    var j=await api('/api/x?a=mt5dashboard');last=j;
+    if(!j.accounts||!j.accounts.length){
+     state.className='mtdash-state wait';state.textContent='No MT5 account has been saved to this profile yet.';
+     body.innerHTML='<div class="mtdash-warning">Use the account form above. Headway demo server is prefilled as Headway-Demo. Enter the login number in the signed-in page; do not enter any password.</div>';
+    }else{
+     var fresh=j.accounts.filter(function(a){return a.status==='connected'}).length;
+     state.className='mtdash-state '+(fresh?'live':'wait');
+     state.textContent=fresh+' of '+j.accounts.length+' account(s) reporting fresh demo telemetry · checked '+new Date().toLocaleTimeString();
+     body.innerHTML=j.accounts.map(accountHtml).join('')+'<div class="mtdash-warning"><b>Auto-execution: OFF.</b> This bridge reports account metrics only. It cannot place orders or enable automated trading. That requires a separate, tested MT5 trade-command EA and broker-side demo validation.</div>';
+    }
+   }catch(err){state.className='mtdash-state wait';state.textContent=err.message;body.innerHTML=''}
+   busy=false;
+  }
+  async function register(id){
+   try{
+    var j=await api('/api/x?a=mt5conn',{id:id,op:'bridge'});
+    onceToken=j.bridgeToken||'';
+    var root=document.getElementById('mt5-live-dash');if(!root)return;
+    var body=root.querySelector('#mtdash-body');
+    var box=document.createElement('div');box.className='mtdash-account';
+    box.innerHTML='<b>EA link token created</b><p>Copy this token into the Super Intelligence MT5 Telemetry EA input named BridgeToken. It is shown once. Do not post it into chat, GitHub or a public message.</p><code class="mtdash-token">'+esc(onceToken)+'</code><div class="mtdash-actions"><button class="btn sm" id="mtdash-copy">Copy token</button><span class="mtdash-pill">DEMO ONLY · TELEMETRY</span></div><p class="small">MT5: Tools → Options → Expert Advisors → allow WebRequest for https://super-intelligence-app.kbfoundationconsortium.workers.dev</p>';
+    body.prepend(box);
+    var cp=box.querySelector('#mtdash-copy');cp.addEventListener('click',function(){navigator.clipboard&&navigator.clipboard.writeText(onceToken).then(function(){cp.textContent='Copied'}).catch(function(){cp.textContent='Select token to copy'})});
+    await load();
+   }catch(err){var state=document.querySelector('#mtdash-state');if(state)state.textContent=err.message}
+  }
+  document.addEventListener('click',function(ev){
+   var b=ev.target.closest&&ev.target.closest('[data-mtdash]');if(!b)return;
+   if(b.dataset.mtdash==='token')register(b.dataset.id);
+   if(b.id==='mtdash-refresh')load();
+  });
+  document.addEventListener('click',function(ev){if(ev.target&&ev.target.id==='mtdash-refresh')load()});
+  var r=window.render;
+  if(typeof r==='function')window.render=function(){var z=r.apply(this,arguments);setTimeout(function(){
+    var s=document.getElementById('sv135'),l=document.getElementById('lb135');
+    if(s&&!s.value)s.value='Headway-Demo';if(l&&!l.value)l.value='Headway Demo';
+    load();
+   },80);return z};
+  setInterval(function(){if(document.getElementById('mt5-live-dash'))load()},15000);
+  setTimeout(load,500);
+  window.__mt5LiveDashboard={load:load};
+ }catch(err){console.error('mt5 dashboard',err)}
+})();
+</script>
 </body></html>
