@@ -10708,7 +10708,11 @@ window.__lab144=function(){return{ST:ST,scan:scan,SGL:SGL}};
    }else{
     html+='<div class="mtdash-warning">No fresh broker heartbeat has arrived. Balance, equity and floating P/L are intentionally blank until the MT5 terminal reports verified DEMO data.</div>';
    }
-   html+='<div class="mtdash-actions"><button class="btn sm" data-mtdash="token" data-id="'+esc(a.id)+'">'+(a.bridgeReady?'Regenerate EA link token':'Generate EA link token')+'</button></div>';
+   if(!a.telemetryAck){
+    html+='<div class="mtdash-warning"><b>Demo telemetry consent</b><p>Allow Super Intelligence to receive this demo account\'s balance, equity, open-position totals and closed-history summary. This does not authorize or enable trading.</p><div class="mtdash-actions"><button class="btn sm" data-mtdash="telemetry" data-id="'+esc(a.id)+'">Allow demo telemetry</button></div></div>';
+   }else{
+    html+='<div class="mtdash-actions"><button class="btn sm" data-mtdash="token" data-id="'+esc(a.id)+'">'+(a.bridgeReady?'Regenerate EA link token':'Generate EA link token')+'</button></div>';
+   }
    html+='</div>';return html;
   }
   async function load(){
@@ -10728,6 +10732,12 @@ window.__lab144=function(){return{ST:ST,scan:scan,SGL:SGL}};
    }catch(err){state.className='mtdash-state wait';state.textContent=err.message;body.innerHTML=''}
    busy=false;
   }
+  async function consentTelemetry(id){
+   try{
+    await api('/api/x?a=mt5conn',{id:id,op:'telemetryack'});
+    await load();
+   }catch(err){var state=document.querySelector('#mtdash-state');if(state)state.textContent=err.message}
+  }
   async function register(id){
    try{
     var j=await api('/api/x?a=mt5conn',{id:id,op:'bridge'});
@@ -10743,6 +10753,7 @@ window.__lab144=function(){return{ST:ST,scan:scan,SGL:SGL}};
   }
   document.addEventListener('click',function(ev){
    var b=ev.target.closest&&ev.target.closest('[data-mtdash]');if(!b)return;
+   if(b.dataset.mtdash==='telemetry')consentTelemetry(b.dataset.id);
    if(b.dataset.mtdash==='token')register(b.dataset.id);
    if(b.id==='mtdash-refresh')load();
   });
