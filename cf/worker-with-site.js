@@ -2602,6 +2602,11 @@ function ictScan(D, sg) {
   }
   keys.sort();
   const dayIndex = {}; keys.forEach((k, i) => { dayIndex[k] = i; });
+  const weekKey = d => { const x = new Date(Date.UTC(d[0], d[1] - 1, d[2])); x.setUTCDate(x.getUTCDate() - ((x.getUTCDay() + 6) % 7)); return [x.getUTCFullYear(), x.getUTCMonth() + 1, x.getUTCDate()].join('-'); };
+  const weeks = {}, weekKeys = [];
+  keys.forEach(k => { const d = byDay[k], wk = weekKey(d.day); if (!weeks[wk]) { weeks[wk] = { hi: -Infinity, lo: Infinity, close: d.close, first: k, last: k }; weekKeys.push(wk); } const w = weeks[wk]; w.hi = Math.max(w.hi, d.hi); w.lo = Math.min(w.lo, d.lo); w.close = d.close; w.last = k; });
+  weekKeys.sort();
+  const prevWeekLevels = k => { const d = byDay[k]; if (!d) return []; const ix = weekKeys.indexOf(weekKey(d.day)), prev = ix > 0 ? weeks[weekKeys[ix - 1]] : null; return prev ? [{ p: prev.hi, side: 'hi', label: 'previous NY week high' }, { p: prev.lo, side: 'lo', label: 'previous NY week low' }] : []; };
 
   /* ICT Asian reference: 20:00–00:00 New York, attributed to the next NY trade date. */
   const asia = {}, overnight = {}, opening = {};
@@ -2701,7 +2706,7 @@ function ictScan(D, sg) {
     const pd = prevLevels(k), eq = equalLevels(i), sw20 = swingLevels(i, 20), sw12 = swingLevels(i, 12);
     const outL = [];
     const add = xs => xs.forEach(x => { if (x && isFinite(x.p) && x.p > 0 && !outL.some(y => y.side === x.side && Math.abs(y.p - x.p) / x.p < 1e-7)) outL.push(x); });
-    if (sg === 'ict_pd') add(pd);
+    if (sg === 'ict_pd') { add(pd); add(prevWeekLevels(k)); }
     else if (sg === 'ict_eq') add(eq);
     else if (sg === 'ict_asia' || sg === 'ict_judas' || sg === 'ict_po3') { if (a) add([{ p: a.hi, side: 'hi', label: 'Asian range high' }, { p: a.lo, side: 'lo', label: 'Asian range low' }]); }
     else if (sg === 'ict_turtle') add(sw20);
@@ -2710,10 +2715,9 @@ function ictScan(D, sg) {
     else if (sg === 'ict_sblo' || sg === 'ict_sbny' || sg === 'ict_sbpm') { add(pd); if (a) add([{ p: a.hi, side: 'hi', label: 'Asian range high' }, { p: a.lo, side: 'lo', label: 'Asian range low' }]); }
     else if (sg === 'ict_open') { if (op) add([{ p: op.hi, side: 'hi', label: '09:30 opening range high' }, { p: op.lo, side: 'lo', label: '09:30 opening range low' }]); }
     else if (sg === 'ict_gap') {
-      const ix = dayIndex[k], prev = ix > 0 ? byDay[keys[ix - 1]] : null, cur = byDay[k];
-      if (prev && cur && Math.abs(cur.open - prev.close) > Math.max(Math.abs(cur.open) * 0.00015, 1e-8)) {
-        add([{ p: Math.max(cur.open, prev.close), side: 'hi', label: 'opening gap upper edge' }, { p: Math.min(cur.open, prev.close), side: 'lo', label: 'opening gap lower edge' }]);
-      }
+      const ix = dayIndex[k], prev = ix > 0 ? byDay[keys[ix - 1]] : null, cur = byDay[k], wkLevels = prevWeekLevels(k), wk = weeks[weekKey(z.day)];
+      if (prev && cur && Math.abs(cur.open - prev.close) > Math.max(Math.abs(cur.open) * 0.00015, 1e-8)) add([{ p: Math.max(cur.open, prev.close), side: 'hi', label: 'new-day opening gap upper edge' }, { p: Math.min(cur.open, prev.close), side: 'lo', label: 'new-day opening gap lower edge' }]);
+      if (wk && wk.first === k && wkLevels.length) { const prevW = wkLevels.find(x => x.label === 'previous NY week high'), prevL = wkLevels.find(x => x.label === 'previous NY week low'); const prevWeek = weekKeys[Math.max(0, weekKeys.indexOf(weekKey(z.day)) - 1)]; const prevWeekClose = prevWeek && weeks[prevWeek] ? weeks[prevWeek].close : null; if (prevWeekClose != null && Math.abs(cur.open - prevWeekClose) > Math.max(Math.abs(cur.open) * 0.00015, 1e-8)) add([{ p: Math.max(cur.open, prevWeekClose), side: 'hi', label: 'new-week opening gap upper edge' }, { p: Math.min(cur.open, prevWeekClose), side: 'lo', label: 'new-week opening gap lower edge' }]); }
     } else if (sg === 'ict_mmbm') { if (ov) add([{ p: ov.hi, side: 'hi', label: 'overnight range high' }, { p: ov.lo, side: 'lo', label: 'overnight range low' }]); }
     else if (sg === 'ict_2022' || sg === 'ict_unicorn') {
       add(pd); add(eq); if (a) add([{ p: a.hi, side: 'hi', label: 'Asian range high' }, { p: a.lo, side: 'lo', label: 'Asian range low' }]);
@@ -2750,11 +2754,16 @@ function ictScan(D, sg) {
         const id = dateKey + '|' + dir;
         if (seen[id]) break;
         seen[id] = true;
+        const targetPools = levels.filter(x => dir === 'buy' ? x.p > rt.mid : x.p < rt.mid).map(x => ({ p: x.p, label: x.label || 'opposing liquidity' })).sort((a, b) => dir === 'buy' ? a.p - b.p : b.p - a.p);
+        const targetR = [], poolRs = targetPools.map(x => Math.abs(x.p - rt.mid) / risk).filter(x => x >= 0.75 && x <= 8);
+        for (const value of poolRs) { if (targetR.length >= 4) break; if (!targetR.length || value > targetR[targetR.length - 1] + 0.15) targetR.push(+value.toFixed(2)); }
+        while (targetR.length < 4) { const fallback = [1, 2, 3, 4].find(x => !targetR.length || x > targetR[targetR.length - 1] + 0.15); targetR.push(fallback || +(targetR[targetR.length - 1] + 1).toFixed(2)); }
         const s = tvpSim(D, T, {
-          i: rt.i, t: T[rt.i], dir, entry: rt.mid, sl, risk,
+          i: rt.i, t: T[rt.i], dir, entry: rt.mid, sl, risk, targetR,
           first: k, sweepLevel: L.p, sweepLabel: L.label,
           fvgTop: f.top, fvgBottom: f.bot,
-          why: L.label + ' swept, then displacement, MSS and FVG retracement during the qualified New York window.'
+          targetPools: targetPools.slice(0, 4), targetMethod: targetPools.length ? 'opposing liquidity with R fallback' : 'R fallback',
+          why: L.label + ' swept, then displacement, MSS and FVG retracement. Targets prioritize the next opposing liquidity pools; R-based targets fill any missing levels.'
         });
         s.model = sg; s.sessionDate = dateKey; s.setupAt = T[k]; s.displacementAt = T[j];
         out.push(s);
@@ -2766,14 +2775,16 @@ function ictScan(D, sg) {
   return out.sort((a, b) => b.t - a.t);
 }
 function tvpSim(D, T, sig) {
-  const m = sig.dir === 'buy' ? 1 : -1; sig.risk = Math.abs(sig.entry - sig.sl); sig.tp = [1, 2, 3, 4].map(r => sig.entry + m * r * sig.risk); sig.hits = [0, 0, 0, 0]; sig.status = 'running'; let stop = sig.sl, hn = 0, done = false, stopHit = false;
+  const m = sig.dir === 'buy' ? 1 : -1; sig.risk = Math.abs(sig.entry - sig.sl);
+  const targetR = Array.isArray(sig.targetR) && sig.targetR.length === 4 && sig.targetR.every(x => Number.isFinite(+x) && +x > 0) ? sig.targetR.map(Number) : [1, 2, 3, 4];
+  sig.targetR = targetR; sig.tp = targetR.map(r => sig.entry + m * r * sig.risk); sig.hits = [0, 0, 0, 0]; sig.status = 'running'; let stop = sig.sl, hn = 0, done = false, stopHit = false;
   for (let k = sig.i + 1; k < T.length; k++) {
     if (m === 1 ? D.l[k] <= stop : D.h[k] >= stop) { sig.status = hn ? 'won' : 'lost'; stopHit = true; sig.closedAt = T[k]; sig.out = k; done = true; break; }
     for (let q = hn; q < 4; q++) { if (m === 1 ? D.h[k] >= sig.tp[q] : D.l[k] <= sig.tp[q]) { sig.hits[q] = T[k]; hn = q + 1; if (hn === 1) stop = sig.entry; if (hn === 2) stop = sig.tp[1]; if (hn === 4) { sig.status = 'won'; sig.closedAt = T[k]; sig.out = k; done = true; } } else break; }
     if (done) break;
   }
   if (!done) { sig.out = -1; sig.status = 'running'; } sig.hn = hn; sig.stopHit = stopHit; sig.running = !done;
-  let r = 0; for (let p2 = 0; p2 < 4; p2++) r += sig.hits[p2] ? p2 + 1 : (stopHit ? (hn >= 2 && p2 >= 2 ? 2 : (hn >= 1 ? 0 : -1)) : 0); sig.r = Math.round(r / 4 * 100) / 100; if (stopHit && !hn) sig.r = -1; return sig;
+  const lockedR = hn >= 2 ? targetR[1] : hn >= 1 ? 0 : -1; let r = 0; for (let p2 = 0; p2 < 4; p2++) r += sig.hits[p2] ? targetR[p2] : (stopHit ? lockedR : 0); sig.r = Math.round(r / 4 * 100) / 100; if (stopHit && !hn) sig.r = -1; return sig;
 }
 function ictScanLegacy(D, sg) {
   const T = D.t.map(x => x * 1000), n = T.length, out = [], seen = {}, NYZ = 'America/New_York';
@@ -2815,7 +2826,7 @@ async function tvpStep(store) {
       for (const s of found) {
       const id = sym + '|' + sg + '|' + s.t, ex = st.list.find(x => x.id === id);
       if (ex) { if (ex.status !== 'lost' && ex.status !== 'won' || ex.running || ex.hn !== s.hn || ex.status !== s.status) { st.ev = st.ev || []; if (s.hn > (ex.hn || 0)) st.ev.unshift({ t: now, h: '🎯 TP' + s.hn + ' reached · ' + sym, b: sym + ' ' + s.dir.toUpperCase() + ' · ' + TVP_SG[sg] + ' reached TP' + s.hn + (s.hn === 2 ? '. 2R: partial profit taken, stop moved to TP2.' : s.hn === 1 ? '. Stop moved to entry.' : '.') }); if (s.status === 'lost' && ex.status !== 'lost') st.ev.unshift({ t: now, h: '🛑 Stopped · ' + sym, b: sym + ' ' + s.dir.toUpperCase() + ' · ' + TVP_SG[sg] + ' hit its stop.' }); else if (s.stopHit && s.hn && !ex.stopHit) st.ev.unshift({ t: now, h: '🔒 Closed in profit · ' + sym, b: sym + ' ' + s.dir.toUpperCase() + ' · ' + TVP_SG[sg] + ' closed after TP' + s.hn + ' (stop was trailed).' }); Object.assign(ex, { status: s.status, hn: s.hn, hits: s.hits, r: s.r, closedAt: s.closedAt || 0, running: s.running, stopHit: s.stopHit }); ch = true; } }
-      else if (now - s.t <= 60 * 60e3) { st.ev = st.ev || []; st.ev.unshift({ t: now, h: (s.dir === 'buy' ? '🟢 BUY ' : '🔴 SELL ') + sym, b: TVP_SG[sg] + ' published at entry ' + s.entry + ', stop ' + s.sl + ', four targets 1R to 4R. Paper signal.' }); st.list.push({ id, sym, sg, name: TVP_SG[sg], tf: '15m', dir: s.dir, entry: s.entry, sl: s.sl, tp: s.tp, hits: s.hits, hn: s.hn, status: s.status, running: s.running, stopHit: s.stopHit, r: s.r, openedAt: now, setupAt: s.setupAt || s.t, entryTriggeredAt: s.t, detectedAt: now, publishedAt: now, closedAt: s.closedAt || 0, why: s.why || '', model: sg, strategyVersion: 'ict-v2', src: cd.src, live: true }); ch = true; }
+      else if (now - s.t <= 60 * 60e3) { st.ev = st.ev || []; st.ev.unshift({ t: now, h: (s.dir === 'buy' ? '🟢 BUY ' : '🔴 SELL ') + sym, b: TVP_SG[sg] + ' published at entry ' + s.entry + ', stop ' + s.sl + ', four targets 1R to 4R. Paper signal.' }); st.list.push({ id, sym, sg, name: TVP_SG[sg], tf: '15m', dir: s.dir, entry: s.entry, sl: s.sl, tp: s.tp, targetR: s.targetR || [1, 2, 3, 4], targetPools: s.targetPools || [], targetMethod: s.targetMethod || 'R-based', hits: s.hits, hn: s.hn, status: s.status, running: s.running, stopHit: s.stopHit, r: s.r, openedAt: now, setupAt: s.setupAt || s.t, entryTriggeredAt: s.t, detectedAt: now, publishedAt: now, closedAt: s.closedAt || 0, why: s.why || '', model: sg, strategyVersion: 'ict-v2', src: cd.src, live: true }); ch = true; }
       }
     }
   }
