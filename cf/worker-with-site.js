@@ -2431,7 +2431,7 @@ async function techCandles(sym, tf, ys) {
   for (const y of cands) { try { const r = await Promise.race([fetch('https://query1.finance.yahoo.com/v8/finance/chart/' + encodeURIComponent(y) + '?interval=' + (tf === '1h' ? '1h&range=60d' : tf === '15m' ? '15m&range=30d' : tf === '5m' ? '5m&range=7d' : tf === '1w' ? '1wk&range=5y' : tf === '1mo' ? '1mo&range=20y' : '1d&range=2y'), { cf: { cacheTtl: (tf === '1h' || tf === '15m' || tf === '5m') ? 240 : (tf === '1w' || tf === '1mo') ? 1800 : 600, cacheEverything: true }, headers: { 'user-agent': 'Mozilla/5.0 (compatible; super-intelligence/1.0)', accept: 'application/json' } }), new Promise((_, rj) => setTimeout(() => rj(new Error('timeout')), 6000))]); if (!r.ok) { err = 'HTTP ' + r.status; continue; } const j = await r.json(), res = j && j.chart && j.chart.result && j.chart.result[0]; if (!res || !res.timestamp) { err = 'empty'; continue; } const q = res.indicators.quote[0], d = { t: [], o: [], h: [], l: [], c: [], v: [] }; for (let k = 0; k < res.timestamp.length; k++) { const cl = q.close[k]; if (cl == null || !isFinite(cl)) continue; d.t.push(res.timestamp[k]); d.c.push(cl); d.o.push(q.open[k] == null ? cl : q.open[k]); d.h.push(q.high[k] == null ? cl : Math.max(q.high[k], cl)); d.l.push(q.low[k] == null ? cl : Math.min(q.low[k], cl)); d.v.push(q.volume && q.volume[k] || 0); } if (d.c.length < 60) { err = 'too few candles'; continue; } const v = { d, src: y }; globalThis.__tcc[key] = { t: Date.now(), v }; return v; } catch (e) { err = String(e.message || e); } }
   if (hit) return hit.v; throw new Error(err);
 }
-const TVP_SG = { orb5: 'S16 5-minute ORB', orb15: 'S17 15-minute ORB', orb30: 'S18 30-minute ORB', ib60: 'S27 60-minute initial balance', asw: 'S12 Asian sweep reversal', abr: 'S13 Asian breakout retest', lbr: 'S14 London breakout' }, TVP_SYM = ['XAUUSD', 'NAS100', 'US500', 'US30', 'EURUSD', 'GBPUSD', 'USDJPY', 'XAGUSD', 'BTC', 'USOIL', 'ETH', 'XRP'];
+const TVP_SG = { orb5: 'S16 5-minute ORB', orb15: 'S17 15-minute ORB', orb30: 'S18 30-minute ORB', ib60: 'S27 60-minute initial balance', asw: 'S12 Asian sweep reversal', abr: 'S13 Asian breakout retest', lbr: 'S14 London breakout' }, TVP_SYM = ['NAS100', 'US500', 'XAUUSD', 'XAGUSD', 'EURUSD', 'GBPUSD', 'BTC', 'USD', 'US30', 'USDJPY', 'AUDUSD', 'USDCAD', 'CADJPY', 'USDZAR', 'USOIL', 'UKOIL', 'VIX', 'US10Y', 'ETH', 'XRP'];
 function tvpOff(tz, t) { const o = {}; new Intl.DateTimeFormat('en-US', { timeZone: tz, hourCycle: 'h23', year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit' }).formatToParts(new Date(t)).forEach(p => { o[p.type] = +p.value; }); return Date.UTC(o.year, o.month - 1, o.day, o.hour, o.minute) - Math.floor(t / 60000) * 60000; }
 function tvpInst(tz, hhmm, d) { const p = hhmm.split(':'), g = Date.UTC(d[0], d[1] - 1, d[2], +p[0], +p[1]); return g - tvpOff(tz, g - tvpOff(tz, g)); }
 function tvpDay(tz, t) { const o = {}; new Intl.DateTimeFormat('en-US', { timeZone: tz, year: 'numeric', month: '2-digit', day: '2-digit' }).formatToParts(new Date(t)).forEach(p => { o[p.type] = +p.value; }); return [o.year, o.month, o.day]; }
@@ -2464,8 +2464,237 @@ function tvpScan(D, sg) {
   });
   return out.sort((a, b) => b.t - a.t);
 }
-const ICT_SG = { ict_pd: 'ICT previous-day liquidity raid', ict_eq: 'ICT equal highs/lows sweep', ict_asia: 'ICT Asian range raid', ict_sbny: 'ICT New York AM Silver Bullet', ict_sblo: 'ICT London Silver Bullet' };
+const ICT_SG = {
+  ict_sweep: 'ICT buy-side and sell-side liquidity sweep (confluence)',
+  ict_eq: 'ICT equal highs and lows sweep',
+  ict_pd: 'ICT previous-day and previous-week liquidity raid',
+  ict_asia: 'ICT Asian range liquidity raid',
+  ict_judas: 'ICT Judas Swing',
+  ict_turtle: 'ICT Turtle Soup',
+  ict_sfp: 'ICT Swing Failure Pattern',
+  ict_smt: 'ICT SMT divergence (confluence)',
+  ict_2022: 'ICT 2022 Mentorship Model',
+  ict_fvg: 'ICT Fair Value Gap (confluence)',
+  ict_ifvg: 'ICT Inverse Fair Value Gap (confluence)',
+  ict_ob: 'ICT Order Block (confluence)',
+  ict_breaker: 'ICT Breaker Block (confluence)',
+  ict_mitigation: 'ICT Mitigation Block (confluence)',
+  ict_rejection: 'ICT Rejection Block (confluence)',
+  ict_ote: 'ICT Optimal Trade Entry (confluence)',
+  ict_unicorn: 'ICT Unicorn Model',
+  ict_bpr: 'ICT Balanced Price Range (confluence)',
+  ict_void: 'ICT Liquidity Void / BISI / SIBI (confluence)',
+  ict_premium: 'ICT Premium / Discount / Consequent Encroachment (confluence)',
+  ict_po3: 'ICT Power of Three (AMD)',
+  ict_kz: 'ICT Killzone Liquidity Sweep',
+  ict_sblo: 'ICT London Silver Bullet',
+  ict_sbny: 'ICT New York AM Silver Bullet',
+  ict_sbpm: 'ICT New York PM Silver Bullet',
+  ict_news: 'ICT 08:30 News / 09:30 New York Open (calendar-dependent)',
+  ict_gap: 'ICT New Day / New Week Opening Gap reaction',
+  ict_mmbm: 'ICT Market Maker Buy / Sell Model'
+};
 Object.assign(TVP_SG, ICT_SG);
+
+/* Components are scanned as confluence, but deliberately cannot publish alone. */
+const ICT_COMPONENTS = new Set([
+  'ict_sweep','ict_smt','ict_fvg','ict_ifvg','ict_ob','ict_breaker',
+  'ict_mitigation','ict_rejection','ict_ote','ict_bpr','ict_void','ict_premium'
+]);
+const ICT_CALENDAR_REQUIRED = new Set(['ict_news']);
+const ICT_NY = 'America/New_York';
+
+function ictScan(D, sg) {
+  if (!D || !Array.isArray(D.t) || D.t.length < 80 || !ICT_SG[sg]) return [];
+  if (ICT_COMPONENTS.has(sg) || ICT_CALENDAR_REQUIRED.has(sg)) return [];
+
+  const T = D.t.map(x => x * 1000), n = T.length, out = [], seen = {};
+  const fmt = new Intl.DateTimeFormat('en-US', {
+    timeZone: ICT_NY, hourCycle: 'h23', year: 'numeric', month: '2-digit',
+    day: '2-digit', hour: '2-digit', minute: '2-digit'
+  });
+  const info = T.map(t => {
+    const p = {};
+    fmt.formatToParts(new Date(t)).forEach(x => { p[x.type] = +x.value; });
+    const day = [p.year, p.month, p.day];
+    return { day, key: day.join('-'), mins: p.hour * 60 + p.minute };
+  });
+  const byDay = {}, keys = [];
+  for (let i = 0; i < n; i++) {
+    const z = info[i], k = z.key;
+    if (!byDay[k]) {
+      byDay[k] = { key: k, day: z.day, hi: -Infinity, lo: Infinity, open: D.o[i], close: D.c[i], first: i, last: i };
+      keys.push(k);
+    }
+    const d = byDay[k];
+    d.hi = Math.max(d.hi, D.h[i]); d.lo = Math.min(d.lo, D.l[i]);
+    d.close = D.c[i]; d.last = i;
+  }
+  keys.sort();
+  const dayIndex = {}; keys.forEach((k, i) => { dayIndex[k] = i; });
+
+  /* ICT Asian reference: 20:00–00:00 New York, attributed to the next NY trade date. */
+  const asia = {}, overnight = {}, opening = {};
+  const nextKey = d => {
+    const x = new Date(Date.UTC(d[0], d[1] - 1, d[2] + 1));
+    return [x.getUTCFullYear(), x.getUTCMonth() + 1, x.getUTCDate()].join('-');
+  };
+  for (let i = 0; i < n; i++) {
+    const z = info[i], m = z.mins;
+    if (m >= 1200) {
+      const k = nextKey(z.day), a = asia[k] || (asia[k] = { hi: -Infinity, lo: Infinity });
+      a.hi = Math.max(a.hi, D.h[i]); a.lo = Math.min(a.lo, D.l[i]);
+    }
+    if (m < 120) {
+      const a = overnight[z.key] || (overnight[z.key] = { hi: -Infinity, lo: Infinity });
+      a.hi = Math.max(a.hi, D.h[i]); a.lo = Math.min(a.lo, D.l[i]);
+    }
+    if (m >= 570 && m < 585) {
+      const a = opening[z.key] || (opening[z.key] = { hi: -Infinity, lo: Infinity });
+      a.hi = Math.max(a.hi, D.h[i]); a.lo = Math.min(a.lo, D.l[i]);
+    }
+  }
+
+  const avgBody = i => {
+    let sum = 0, count = 0;
+    for (let j = Math.max(0, i - 20); j < i; j++) { sum += Math.abs(D.c[j] - D.o[j]); count++; }
+    return count ? sum / count : 0;
+  };
+  const equalLevels = i => {
+    const a = [], start = Math.max(0, i - 40), end = i - 2;
+    let hi = -Infinity, lo = Infinity;
+    for (let j = start; j < end; j++) { hi = Math.max(hi, D.h[j]); lo = Math.min(lo, D.l[j]); }
+    if (!isFinite(hi) || !isFinite(lo)) return a;
+    const tolH = Math.max(Math.abs(hi) * 0.0005, 1e-8), tolL = Math.max(Math.abs(lo) * 0.0005, 1e-8);
+    let hc = 0, lc = 0;
+    for (let j = start; j < end; j++) {
+      if (Math.abs(D.h[j] - hi) <= tolH) hc++;
+      if (Math.abs(D.l[j] - lo) <= tolL) lc++;
+    }
+    if (hc >= 2) a.push({ p: hi, side: 'hi', label: 'equal highs' });
+    if (lc >= 2) a.push({ p: lo, side: 'lo', label: 'equal lows' });
+    return a;
+  };
+  const swingLevels = (i, lookback) => {
+    let hi = -Infinity, lo = Infinity;
+    for (let j = Math.max(0, i - lookback); j < i - 1; j++) {
+      hi = Math.max(hi, D.h[j]); lo = Math.min(lo, D.l[j]);
+    }
+    return isFinite(hi) && isFinite(lo)
+      ? [{ p: hi, side: 'hi', label: 'recent swing high' }, { p: lo, side: 'lo', label: 'recent swing low' }]
+      : [];
+  };
+  const inWindow = (m, a, b) => m >= a && m < b;
+  const allowed = (m) => {
+    if (sg === 'ict_sblo') return inWindow(m, 180, 240);
+    if (sg === 'ict_sbny') return inWindow(m, 600, 660);
+    if (sg === 'ict_sbpm') return inWindow(m, 840, 900);
+    if (sg === 'ict_kz') return inWindow(m, 120, 300) || inWindow(m, 420, 600);
+    if (sg === 'ict_judas') return inWindow(m, 120, 210) || inWindow(m, 420, 510);
+    if (sg === 'ict_po3' || sg === 'ict_mmbm') return inWindow(m, 120, 600);
+    if (sg === 'ict_open') return inWindow(m, 585, 660);
+    return inWindow(m, 120, 1020);
+  };
+  const fvgAfter = (j, dir) => {
+    if (j < 1 || j + 1 >= n) return null;
+    if (dir === 'sell' && D.l[j - 1] > D.h[j + 1]) return { top: D.l[j - 1], bot: D.h[j + 1] };
+    if (dir === 'buy' && D.h[j - 1] < D.l[j + 1]) return { top: D.l[j + 1], bot: D.h[j - 1] };
+    return null;
+  };
+  const hasUnicornOverlap = (j, dir, f) => {
+    for (let q = j - 1; q >= Math.max(0, j - 5); q--) {
+      const opposing = dir === 'buy' ? D.c[q] < D.o[q] : D.c[q] > D.o[q];
+      if (!opposing) continue;
+      const lo = D.l[q], hi = D.h[q];
+      return Math.max(lo, f.bot) <= Math.min(hi, f.top);
+    }
+    return false;
+  };
+  const retrace = (j, dir, f, stopLvl) => {
+    const mid = (f.top + f.bot) / 2;
+    for (let m = j + 2; m < n && m <= j + 14; m++) {
+      if (dir === 'sell' ? D.h[m] > stopLvl : D.l[m] < stopLvl) return null;
+      if (dir === 'sell' ? D.h[m] >= mid : D.l[m] <= mid) return { i: m, mid };
+    }
+    return null;
+  };
+  const prevLevels = k => {
+    const ix = dayIndex[k], prev = ix > 0 ? byDay[keys[ix - 1]] : null;
+    if (!prev) return [];
+    return [
+      { p: prev.hi, side: 'hi', label: 'previous NY day high' },
+      { p: prev.lo, side: 'lo', label: 'previous NY day low' }
+    ];
+  };
+  const makeLevels = (i) => {
+    const z = info[i], k = z.key, a = asia[k], ov = overnight[k], op = opening[k];
+    const pd = prevLevels(k), eq = equalLevels(i), sw20 = swingLevels(i, 20), sw12 = swingLevels(i, 12);
+    const outL = [];
+    const add = xs => xs.forEach(x => { if (x && isFinite(x.p) && x.p > 0 && !outL.some(y => y.side === x.side && Math.abs(y.p - x.p) / x.p < 1e-7)) outL.push(x); });
+    if (sg === 'ict_pd') add(pd);
+    else if (sg === 'ict_eq') add(eq);
+    else if (sg === 'ict_asia' || sg === 'ict_judas' || sg === 'ict_po3') { if (a) add([{ p: a.hi, side: 'hi', label: 'Asian range high' }, { p: a.lo, side: 'lo', label: 'Asian range low' }]); }
+    else if (sg === 'ict_turtle') add(sw20);
+    else if (sg === 'ict_sfp') add(sw12);
+    else if (sg === 'ict_kz') { if (a) add([{ p: a.hi, side: 'hi', label: 'Asian range high' }, { p: a.lo, side: 'lo', label: 'Asian range low' }]); add(pd); }
+    else if (sg === 'ict_sblo' || sg === 'ict_sbny' || sg === 'ict_sbpm') { add(pd); if (a) add([{ p: a.hi, side: 'hi', label: 'Asian range high' }, { p: a.lo, side: 'lo', label: 'Asian range low' }]); }
+    else if (sg === 'ict_open') { if (op) add([{ p: op.hi, side: 'hi', label: '09:30 opening range high' }, { p: op.lo, side: 'lo', label: '09:30 opening range low' }]); }
+    else if (sg === 'ict_gap') {
+      const ix = dayIndex[k], prev = ix > 0 ? byDay[keys[ix - 1]] : null, cur = byDay[k];
+      if (prev && cur && Math.abs(cur.open - prev.close) > Math.max(Math.abs(cur.open) * 0.00015, 1e-8)) {
+        add([{ p: Math.max(cur.open, prev.close), side: 'hi', label: 'opening gap upper edge' }, { p: Math.min(cur.open, prev.close), side: 'lo', label: 'opening gap lower edge' }]);
+      }
+    } else if (sg === 'ict_mmbm') { if (ov) add([{ p: ov.hi, side: 'hi', label: 'overnight range high' }, { p: ov.lo, side: 'lo', label: 'overnight range low' }]); }
+    else if (sg === 'ict_2022' || sg === 'ict_unicorn') {
+      add(pd); add(eq); if (a) add([{ p: a.hi, side: 'hi', label: 'Asian range high' }, { p: a.lo, side: 'lo', label: 'Asian range low' }]);
+    }
+    else return [];
+    return outL;
+  };
+
+  for (let k = 40; k < n - 16; k++) {
+    if (!allowed(info[k].mins)) continue;
+    const dateKey = info[k].key, levels = makeLevels(k);
+    if (!levels.length) continue;
+    for (const L of levels) {
+      const dir = L.side === 'hi' ? 'sell' : 'buy';
+      const swept = dir === 'sell' ? (D.h[k] > L.p && D.c[k] < L.p) : (D.l[k] < L.p && D.c[k] > L.p);
+      if (!swept) continue;
+      const sweepExtreme = dir === 'sell' ? D.h[k] : D.l[k];
+      for (let j = k + 1; j <= k + 6 && j < n - 2; j++) {
+        const body = Math.abs(D.c[j] - D.o[j]), av = avgBody(j);
+        if (!(av > 0 && body >= 1.5 * av)) continue;
+        if (dir === 'sell' ? D.c[j] >= D.o[j] : D.c[j] <= D.o[j]) continue;
+        let mss = true;
+        for (let q = Math.max(0, j - 5); q < j; q++) {
+          if (dir === 'sell' ? D.c[j] >= D.l[q] : D.c[j] <= D.h[q]) { mss = false; break; }
+        }
+        if (!mss) continue;
+        const f = fvgAfter(j, dir);
+        if (!f) continue;
+        if (sg === 'ict_unicorn' && !hasUnicornOverlap(j, dir, f)) continue;
+        const sl = sweepExtreme, rt = retrace(j, dir, f, sl);
+        if (!rt) continue;
+        const risk = Math.abs(rt.mid - sl);
+        if (!(risk > 0) || risk / rt.mid > 0.03) continue;
+        const id = dateKey + '|' + dir;
+        if (seen[id]) break;
+        seen[id] = true;
+        const s = tvpSim(D, T, {
+          i: rt.i, t: T[rt.i], dir, entry: rt.mid, sl, risk,
+          first: k, sweepLevel: L.p, sweepLabel: L.label,
+          fvgTop: f.top, fvgBottom: f.bot,
+          why: L.label + ' swept, then displacement, MSS and FVG retracement during the qualified New York window.'
+        });
+        s.model = sg; s.sessionDate = dateKey; s.setupAt = T[k]; s.displacementAt = T[j];
+        out.push(s);
+        break;
+      }
+      if (seen[dateKey + '|' + dir]) break;
+    }
+  }
+  return out.sort((a, b) => b.t - a.t);
+}
 function tvpSim(D, T, sig) {
   const m = sig.dir === 'buy' ? 1 : -1; sig.risk = Math.abs(sig.entry - sig.sl); sig.tp = [1, 2, 3, 4].map(r => sig.entry + m * r * sig.risk); sig.hits = [0, 0, 0, 0]; sig.status = 'running'; let stop = sig.sl, hn = 0, done = false, stopHit = false;
   for (let k = sig.i + 1; k < T.length; k++) {
@@ -2473,10 +2702,10 @@ function tvpSim(D, T, sig) {
     for (let q = hn; q < 4; q++) { if (m === 1 ? D.h[k] >= sig.tp[q] : D.l[k] <= sig.tp[q]) { sig.hits[q] = T[k]; hn = q + 1; if (hn === 1) stop = sig.entry; if (hn === 2) stop = sig.tp[1]; if (hn === 4) { sig.status = 'won'; sig.closedAt = T[k]; sig.out = k; done = true; } } else break; }
     if (done) break;
   }
-  if (!done) { sig.out = -1; if (hn) sig.status = 'won'; } sig.hn = hn; sig.stopHit = stopHit; sig.running = !done;
+  if (!done) { sig.out = -1; sig.status = 'running'; } sig.hn = hn; sig.stopHit = stopHit; sig.running = !done;
   let r = 0; for (let p2 = 0; p2 < 4; p2++) r += sig.hits[p2] ? p2 + 1 : (stopHit ? (hn >= 2 && p2 >= 2 ? 2 : (hn >= 1 ? 0 : -1)) : 0); sig.r = Math.round(r / 4 * 100) / 100; if (stopHit && !hn) sig.r = -1; return sig;
 }
-function ictScan(D, sg) {
+function ictScanLegacy(D, sg) {
   const T = D.t.map(x => x * 1000), n = T.length, out = [], seen = {}, NYZ = 'America/New_York';
   const avgB = i => { let s = 0, c = 0; for (let j = Math.max(0, i - 20); j < i; j++) { s += Math.abs(D.c[j] - D.o[j]); c++; } return c ? s / c : 0; };
   const dayKey = t => new Date(t).toISOString().slice(0, 10), dh = {}, dl = {}, days = [];
@@ -2506,16 +2735,16 @@ function ictScan(D, sg) {
   return out.sort((a, b) => b.t - a.t);
 }
 async function tvpStep(store) {
-  const st = (await store.get('tvps.json')) || { list: [], rot: 0 }, now = Date.now(), N = 3; st.rot = st.rot || 0; const syms = []; for (let i = 0; i < N; i++) syms.push(TVP_SYM[(st.rot + i) % TVP_SYM.length]); st.rot = (st.rot + N) % TVP_SYM.length; let ch = false;
+  const st = (await store.get('tvps.json')) || { list: [], rot: 0 }, now = Date.now(), N = 5; st.rot = st.rot || 0; const syms = []; for (let i = 0; i < N; i++) syms.push(TVP_SYM[(st.rot + i) % TVP_SYM.length]); st.rot = (st.rot + N) % TVP_SYM.length; let ch = false;
   for (const sym of syms) {
     let cd; try { cd = await techCandles(sym, '15m'); } catch (e) { continue; } const D = { t: cd.d.t, o: cd.d.o, h: cd.d.h, l: cd.d.l, c: cd.d.c }; st.px = st.px || {}; if (D.c.length) st.px[sym] = { p: D.c[D.c.length - 1], t: D.t[D.t.length - 1] * 1000 };
     for (const sg of Object.keys(TVP_SG)) for (const s of (ICT_SG[sg] ? ictScan(D, sg) : tvpScan(D, sg))) {
       const id = sym + '|' + sg + '|' + s.t, ex = st.list.find(x => x.id === id);
       if (ex) { if (ex.status !== 'lost' && ex.status !== 'won' || ex.running || ex.hn !== s.hn || ex.status !== s.status) { st.ev = st.ev || []; if (s.hn > (ex.hn || 0)) st.ev.unshift({ t: now, h: '🎯 TP' + s.hn + ' reached · ' + sym, b: sym + ' ' + s.dir.toUpperCase() + ' · ' + TVP_SG[sg] + ' reached TP' + s.hn + (s.hn === 2 ? '. 2R: partial profit taken, stop moved to TP2.' : s.hn === 1 ? '. Stop moved to entry.' : '.') }); if (s.status === 'lost' && ex.status !== 'lost') st.ev.unshift({ t: now, h: '🛑 Stopped · ' + sym, b: sym + ' ' + s.dir.toUpperCase() + ' · ' + TVP_SG[sg] + ' hit its stop.' }); else if (s.stopHit && s.hn && !ex.stopHit) st.ev.unshift({ t: now, h: '🔒 Closed in profit · ' + sym, b: sym + ' ' + s.dir.toUpperCase() + ' · ' + TVP_SG[sg] + ' closed after TP' + s.hn + ' (stop was trailed).' }); Object.assign(ex, { status: s.status, hn: s.hn, hits: s.hits, r: s.r, closedAt: s.closedAt || 0, running: s.running, stopHit: s.stopHit }); ch = true; } }
-      else if (now - s.t <= 60 * 60e3) { st.ev = st.ev || []; st.ev.unshift({ t: now, h: (s.dir === 'buy' ? '🟢 BUY ' : '🔴 SELL ') + sym, b: TVP_SG[sg] + ' published at entry ' + s.entry + ', stop ' + s.sl + ', four targets 1R to 4R. Paper signal.' }); st.list.push({ id, sym, sg, name: TVP_SG[sg], tf: '15m', dir: s.dir, entry: s.entry, sl: s.sl, tp: s.tp, hits: s.hits, hn: s.hn, status: s.status, running: s.running, stopHit: s.stopHit, r: s.r, openedAt: s.t, closedAt: s.closedAt || 0, src: cd.src, live: true }); ch = true; }
+      else if (now - s.t <= 60 * 60e3) { st.ev = st.ev || []; st.ev.unshift({ t: now, h: (s.dir === 'buy' ? '🟢 BUY ' : '🔴 SELL ') + sym, b: TVP_SG[sg] + ' published at entry ' + s.entry + ', stop ' + s.sl + ', four targets 1R to 4R. Paper signal.' }); st.list.push({ id, sym, sg, name: TVP_SG[sg], tf: '15m', dir: s.dir, entry: s.entry, sl: s.sl, tp: s.tp, hits: s.hits, hn: s.hn, status: s.status, running: s.running, stopHit: s.stopHit, r: s.r, openedAt: now, setupAt: s.setupAt || s.t, entryTriggeredAt: s.t, detectedAt: now, publishedAt: now, closedAt: s.closedAt || 0, why: s.why || '', model: sg, strategyVersion: 'ict-v2', src: cd.src, live: true }); ch = true; }
     }
   }
-  if (st.ev && st.ev.length > 30) st.ev.length = 30; if (ch || true) { st.list.sort((a, b) => b.openedAt - a.openedAt); if (st.list.length > 1500) st.list.length = 1500; st.at = now; await store.put('tvps.json', st); }
+  if (st.ev && st.ev.length > 30) st.ev.length = 30; if (ch || true) { st.list.sort((a, b) => b.openedAt - a.openedAt); if (st.list.length > 1500) st.list.length = 1500; st.coverage = Object.assign({}, st.coverage || {}, { at: now, lastSymbols: syms, strategyCount: Object.keys(TVP_SG).length, ictModelCount: Object.keys(ICT_SG).length, defaultUniverse: ['NAS100','US500','XAUUSD','XAGUSD','EURUSD','GBPUSD','BTC','USD'] }); st.at = now; await store.put('tvps.json', st); }
 }
 async function techRun(c, sym, tf, cot0, chN) { await pfLoadW(c.store); const cd = await techCandles(sym, tf); let cot = cot0 || null; if (!cot && TECH_COT[sym]) { try { const g = await getCot(c); cot = g && g.cot; } catch (e) { } } const out = techCalc(cd.d, tf, sym, cot, Date.now(), chN); out.src = 'Yahoo Finance chart data (delayed, ' + cd.src + ')'; return out; }
 async function techScan(c, tf) { const key = 'scan|' + tf, h = globalThis.__tcc[key]; if (h && Date.now() - h.t < 6e5) return h.v; let cot = null; try { const g = await getCot(c); cot = g && g.cot; } catch (e) { } const syms = Object.keys(TECH_Y), rows = await Promise.all(syms.map(async s => { try { const r = await techRun(c, s, tf, cot); return { sym: s, price: r.price, at: r.at, score: r.score, bias: r.bias, buys: r.buys, sells: r.sells, neutral: r.neutral, n: r.n, agents: r.agents.map(a => ({ id: a.id, bias: a.bias, score: a.score })), plan: r.plan, atr: r.atr, rsi: r.ind && r.ind.rsi, votes: r.strategies.filter(x => !x.na && x.sig).map(x => x.id + (x.sig > 0 ? '+' : '-')), key: r.strategies.filter(x => !x.na && x.sig && x.str >= 70).sort((a, b) => b.str - a.str).slice(0, 3).map(x => ({ id: x.id, name: x.name, sig: x.sig, note: x.note })), tv: r.tv }; } catch (e) { return { sym: s, error: String(e.message || e) }; } })); const v = { tf, at: Date.now(), rows, source: 'Yahoo Finance chart data (delayed) + CFTC COT' }; if (rows.some(x => !x.error)) globalThis.__tcc[key] = { t: Date.now(), v }; return v; }
