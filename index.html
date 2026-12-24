@@ -10679,4 +10679,263 @@ window.__lab144=function(){return{ST:ST,scan:scan,SGL:SGL}};
 }catch(x){console.error('r144',x)}})();</script>
 
 
+
+<script>
+/* r145: additive Headway MT5 telemetry dashboard. No trade execution is exposed by this telemetry bridge. */
+(function(){
+ try {
+  var V=window.VIEWS||window.VIEWS_; if(!V||typeof V.mtlink!=='function')return;
+  var base=V.mtlink;
+  function esc(v){return String(v==null?'':v).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
+  function money(v,cur){if(v==null||!isFinite(Number(v)))return '—';return (cur?cur+' ':'')+Number(v).toLocaleString(undefined,{minimumFractionDigits:2,maximumFractionDigits:2})}
+  function metric(label,value,sub,cls){return '<div class="mtdash-card"><small>'+label+'</small><b class="'+(cls||'')+'">'+value+'</b>'+(sub?'<span>'+sub+'</span>':'')+'</div>'}
+  function mountHtml(){return '<section id="mt5-live-dash" class="mt5-live-dash"><div class="mtdash-head"><div><div class="mtdash-eyebrow">SUPRIOR ACCOUNT MONITORING · HEADWAY MT5</div><h2>MT5 Account Dashboard</h2><p>Broker-reported account data, terminal heartbeat and performance analytics.</p></div><button class="btn sm" id="mtdash-refresh">Refresh</button></div><div id="mtdash-state" class="mtdash-state">Loading account data…</div><div id="mtdash-body"></div><div class="mtdash-foot">Telemetry-only bridge. Automated order execution is OFF until a separately tested demo trade-command bridge is installed. No password is stored here.</div></section>'}
+  V.mtlink=function(){return base.apply(this,arguments)+mountHtml()};
+  var st=document.createElement('style');
+  st.textContent='.mt5-live-dash{border:1px solid var(--line,#3b4654);border-radius:16px;padding:14px;margin:16px 0;background:linear-gradient(145deg,rgba(184,134,43,.10),rgba(10,18,29,.20));color:var(--ink,#e9edf2)}.mt5-live-dash h2{margin:2px 0 4px;font-size:22px}.mt5-live-dash p{margin:0;color:var(--muted,#98a3b2);font-size:12px}.mtdash-head{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}.mtdash-eyebrow{font-size:9px;letter-spacing:.13em;color:#c59b48;font-weight:800}.mtdash-state{margin:12px 0;padding:9px 11px;border-radius:10px;background:rgba(120,130,145,.12);font-size:12px}.mtdash-state.live{color:#70dda7;border:1px solid rgba(48,190,120,.4)}.mtdash-state.wait{color:#e2ba65;border:1px solid rgba(210,160,50,.3)}.mtdash-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:8px;margin:10px 0}.mtdash-card{border:1px solid var(--line,#344052);border-radius:12px;background:rgba(5,12,21,.6);padding:11px;min-width:0}.mtdash-card small{display:block;color:var(--muted,#9aa5b4);font-size:10px;text-transform:uppercase;letter-spacing:.07em}.mtdash-card b{display:block;font:700 19px/1.4 ui-monospace,monospace;margin-top:3px;overflow-wrap:anywhere}.mtdash-card b.pos{color:#27c77a}.mtdash-card b.neg{color:#f06469}.mtdash-card span{display:block;color:var(--muted,#98a3b2);font-size:10px;margin-top:2px}.mtdash-account{border:1px solid var(--line,#344052);border-radius:12px;padding:12px;margin:10px 0}.mtdash-account h3{margin:0 0 4px;font-size:14px}.mtdash-row{display:flex;flex-wrap:wrap;gap:7px;align-items:center;justify-content:space-between;font-size:12px}.mtdash-pill{border-radius:99px;padding:3px 9px;font-size:10px;font-weight:800;background:rgba(180,150,80,.12);color:#d8b968}.mtdash-pill.live{background:rgba(40,190,115,.15);color:#57d898}.mtdash-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}.mtdash-token{display:block;width:100%;box-sizing:border-box;overflow-wrap:anywhere;padding:10px;border-radius:8px;background:#070d16;color:#9ce6be;font:12px ui-monospace,monospace;margin:8px 0}.mtdash-foot{border-top:1px solid var(--line,#344052);padding-top:10px;margin-top:12px;font-size:10px;color:var(--muted,#98a3b2)}.mtdash-warning{padding:10px;border-radius:9px;background:rgba(207,156,49,.10);color:#d8b968;font-size:11px;margin:8px 0}';
+  document.head.appendChild(st);
+  var busy=false,last=null,onceToken='';
+  async function api(url,body){var r=await fetch(url,{method:body?'POST':'GET',headers:body?{'Content-Type':'application/json'}:{},body:body?JSON.stringify(body):undefined,credentials:'same-origin'});var j=await r.json().catch(function(){return{}});if(!r.ok)throw new Error(j.error||'Request failed');return j}
+  function accountHtml(a){
+   var t=a.telemetry||{},cur=t.currency||'';
+   var fresh=a.status==='connected';
+   var state=fresh?'<span class="mtdash-pill live">TERMINAL CONNECTED</span>':'<span class="mtdash-pill">WAITING FOR TERMINAL</span>';
+   var html='<div class="mtdash-account"><div class="mtdash-row"><div><h3>'+esc(a.label||'MT5 account')+'</h3><div>Login '+esc(a.login)+' · '+esc(a.server)+' · '+esc(a.broker||'Headway')+'</div></div>'+state+'</div>';
+   if(fresh){
+    var pl=Number(t.floatingProfit)||0;
+    html+='<div class="mtdash-grid">'+metric('Balance',money(t.balance,cur),'Broker account balance')+metric('Equity',money(t.equity,cur),'Balance plus floating P/L')+metric('Floating P/L',money(pl,cur),'Open positions',pl>=0?'pos':'neg')+metric('Used margin',money(t.margin,cur),'Margin currently used')+metric('Free margin',money(t.freeMargin,cur),'Available margin')+metric('Margin level',t.marginLevel==null?'—':Number(t.marginLevel).toFixed(1)+'%','Broker-reported')+metric('Open positions',String(t.openPositions),'Current terminal positions')+metric('Leverage','1:'+esc(t.leverage),'Account setting')+'</div>';
+    html+='<h4>Trading analytics <small>(closed positions, last '+esc(t.historyPeriodDays)+' days)</small></h4><div class="mtdash-grid">'+metric('Closed positions',String(t.historyTrades||0),'History sample')+metric('Win rate',t.winRate==null?'—':Number(t.winRate).toFixed(1)+'%',(t.historyWins||0)+' wins · '+(t.historyLosses||0)+' losses')+metric('Net closed P/L',money(t.historyNetProfit,cur),'Profit after recorded deal costs',(Number(t.historyNetProfit)||0)>=0?'pos':'neg')+metric('Profit factor',t.profitFactor==null?'—':Number(t.profitFactor).toFixed(2),'Gross profit / gross loss')+'</div>';
+   }else{
+    html+='<div class="mtdash-warning">No fresh broker heartbeat has arrived. Balance, equity and floating P/L are intentionally blank until the MT5 terminal reports verified DEMO data.</div>';
+   }
+   if(!a.telemetryAck){
+    html+='<div class="mtdash-warning"><b>Demo telemetry consent</b><p>Allow Super Intelligence to receive this demo account\'s balance, equity, open-position totals and closed-history summary. This does not authorize or enable trading.</p><div class="mtdash-actions"><button class="btn sm" data-mtdash="telemetry" data-id="'+esc(a.id)+'">Allow demo telemetry</button></div></div>';
+   }else{
+    html+='<div class="mtdash-actions"><button class="btn sm" data-mtdash="token" data-id="'+esc(a.id)+'">'+(a.bridgeReady?'Regenerate EA link token':'Generate EA link token')+'</button></div>';
+   }
+   html+='</div>';return html;
+  }
+  async function load(){
+   var root=document.getElementById('mt5-live-dash');if(!root||busy)return;busy=true;
+   var state=root.querySelector('#mtdash-state'),body=root.querySelector('#mtdash-body');
+   try{
+    var j=await api('/api/x?a=mt5dashboard');last=j;
+    if(!j.accounts||!j.accounts.length){
+     state.className='mtdash-state wait';state.textContent='No MT5 account has been saved to this profile yet.';
+     body.innerHTML='<div class="mtdash-warning">Use the account form above. Headway demo server is prefilled as Headway-Demo. Enter the login number in the signed-in page; do not enter any password.</div>';
+    }else{
+     var fresh=j.accounts.filter(function(a){return a.status==='connected'}).length;
+     state.className='mtdash-state '+(fresh?'live':'wait');
+     state.textContent=fresh+' of '+j.accounts.length+' account(s) reporting fresh demo telemetry · checked '+new Date().toLocaleTimeString();
+     body.innerHTML=j.accounts.map(accountHtml).join('')+'<div class="mtdash-warning"><b>Auto-execution: OFF.</b> This bridge reports account metrics only. It cannot place orders or enable automated trading. That requires a separate, tested MT5 trade-command EA and broker-side demo validation.</div>';
+    }
+   }catch(err){state.className='mtdash-state wait';state.textContent=err.message;body.innerHTML=''}
+   busy=false;
+  }
+  async function consentTelemetry(id){
+   try{
+    await api('/api/x?a=mt5conn',{id:id,op:'telemetryack'});
+    await load();
+   }catch(err){var state=document.querySelector('#mtdash-state');if(state)state.textContent=err.message}
+  }
+  async function register(id){
+   try{
+    var j=await api('/api/x?a=mt5conn',{id:id,op:'bridge'});
+    onceToken=j.bridgeToken||'';
+    var root=document.getElementById('mt5-live-dash');if(!root)return;
+    var body=root.querySelector('#mtdash-body');
+    var box=document.createElement('div');box.className='mtdash-account';
+    box.innerHTML='<b>EA link token created</b><p>Copy this token into the Super Intelligence MT5 Telemetry EA input named BridgeToken. It is shown once. Do not post it into chat, GitHub or a public message.</p><code class="mtdash-token">'+esc(onceToken)+'</code><div class="mtdash-actions"><button class="btn sm" id="mtdash-copy">Copy token</button><span class="mtdash-pill">DEMO ONLY · TELEMETRY</span></div><p class="small">MT5: Tools → Options → Expert Advisors → allow WebRequest for https://super-intelligence-app.kbfoundationconsortium.workers.dev</p>';
+    body.prepend(box);
+    var cp=box.querySelector('#mtdash-copy');cp.addEventListener('click',function(){navigator.clipboard&&navigator.clipboard.writeText(onceToken).then(function(){cp.textContent='Copied'}).catch(function(){cp.textContent='Select token to copy'})});
+    await load();
+   }catch(err){var state=document.querySelector('#mtdash-state');if(state)state.textContent=err.message}
+  }
+  document.addEventListener('click',function(ev){
+   var b=ev.target.closest&&ev.target.closest('[data-mtdash]');if(!b)return;
+   if(b.dataset.mtdash==='telemetry')consentTelemetry(b.dataset.id);
+   if(b.dataset.mtdash==='token')register(b.dataset.id);
+   if(b.id==='mtdash-refresh')load();
+  });
+  document.addEventListener('click',function(ev){if(ev.target&&ev.target.id==='mtdash-refresh')load()});
+  var r=window.render;
+  if(typeof r==='function')window.render=function(){var z=r.apply(this,arguments);setTimeout(function(){
+    var s=document.getElementById('sv135'),l=document.getElementById('lb135');
+    if(s&&!s.value)s.value='Headway-Demo';if(l&&!l.value)l.value='Headway Demo';
+    load();
+   },80);return z};
+  setInterval(function(){if(document.getElementById('mt5-live-dash'))load()},15000);
+  setTimeout(load,500);
+  window.__mt5LiveDashboard={load:load};
+ }catch(err){console.error('mt5 dashboard',err)}
+})();
+</script>
+
+<!-- HOME2_VISUAL_INSTRUMENTS_V1: additive Home 2 visual layer; legacy pages and engines remain intact. -->
+<script id="home2-visual-instruments">
+(function(){
+'use strict';
+try {
+  var V = window.VIEWS || (typeof VIEWS !== 'undefined' ? VIEWS : null);
+  if (!V || typeof V.s28 !== 'function' || V.s28.__h2VisualV1) return;
+  var baseView = V.s28;
+  var photoTrading = 'https://images.unsplash.com/photo-1766218331975-ecc29597ce9f?auto=format&fit=max&w=1800&q=86';
+  var photoHumanAI = 'https://images.unsplash.com/photo-1694903089438-bf28d4697d9a?auto=format&fit=max&w=1400&q=86';
+  function esc(v){return String(v==null?'':v).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
+  function clamp(v){return Math.max(0,Math.min(1,Number(v)||0));}
+  function dial(id,title,initial,summary,detail,kind){
+    var p=clamp(initial),angle=-90+p*180,dash=(p*254).toFixed(1);
+    return '<article class="h2v-meter" data-h2v-card="'+id+'"><div class="h2v-meter-top"><span>'+title+'</span><i class="h2v-dot '+(kind||'')+'"></i></div>'
+      +'<svg class="h2v-dial" viewBox="0 0 220 150" role="img" aria-label="'+title+' instrument illustration"><defs>'
+      +'<linearGradient id="h2v-grad-'+id+'" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#d36b57"/><stop offset=".52" stop-color="#d6b46d"/><stop offset="1" stop-color="#57b99d"/></linearGradient>'
+      +'<radialGradient id="h2v-hub-'+id+'"><stop offset="0" stop-color="#f3e6c4"/><stop offset=".5" stop-color="#a7b9bb"/><stop offset="1" stop-color="#52656c"/></radialGradient></defs>'
+      +'<path d="M29 111 A81 81 0 0 1 191 111" fill="none" stroke="#243b45" stroke-width="17" stroke-linecap="round"/>'
+      +'<path data-h2v-arc="'+id+'" d="M29 111 A81 81 0 0 1 191 111" fill="none" stroke="url(#h2v-grad-'+id+')" stroke-width="9" stroke-linecap="round" stroke-dasharray="'+dash+' 254"/>'
+      +'<path d="M42 111 A68 68 0 0 1 178 111" fill="none" stroke="#71868b" stroke-opacity=".42" stroke-width="1" stroke-dasharray="2 5"/>'
+      +'<g fill="#a9b8b9" font-size="9" font-family="Arial,sans-serif"><text x="28" y="129">0</text><text x="106" y="29">50</text><text x="184" y="129">100</text></g>'
+      +'<g data-h2v-needle="'+id+'" transform="rotate('+angle+' 110 111)"><path d="M110 111 L110 39" stroke="#f5f0e2" stroke-width="3.5" stroke-linecap="round"/><path d="M110 111 L110 48" stroke="#d6b46d" stroke-width="1.2" stroke-linecap="round"/></g>'
+      +'<circle cx="110" cy="111" r="9" fill="url(#h2v-hub-'+id+')" stroke="#e6d6aa" stroke-opacity=".7" stroke-width="1.2"/></svg>'
+      +'<div class="h2v-meter-value" data-h2v-value="'+id+'">'+esc(summary)+'</div><div class="h2v-meter-detail" data-h2v-detail="'+id+'">'+esc(detail)+'</div></article>';
+  }
+  function buildVisual(){
+    var st=window.SI28&&window.SI28.state||{},rows=Array.isArray(st.rows)?st.rows:[];
+    var total=(window.SI28&&window.SI28.strategies&&window.SI28.strategies.length)||29;
+    var scanned=!!st.lastScan&&rows.length>0;
+    return '<section class="h2v-visual" aria-label="Home 2 visual market intelligence dashboard">'
+      +'<div class="h2v-intro"><div><div class="h2v-eyebrow">THE PRICE ACTION & MARKET INTELLIGENCE CENTRE</div>'
+      +'<h2>See the market. Measure the evidence. Respect the risk.</h2>'
+      +'<p>A premium intelligence desk where human judgement and AI-assisted research work together. The instruments below display scan-state measurements, not promises of trading performance.</p></div>'
+      +'<div class="h2v-status-stack"><span class="h2v-status"><b class="h2v-led"></b> SCANNER <strong data-h2v-scanner>AWAITING SCAN</strong></span>'
+      +'<span class="h2v-status">BROKER <strong data-h2v-broker>CHECKING ACCOUNT</strong></span><span class="h2v-status">EXECUTION <strong class="h2v-off">OFF</strong></span></div></div>'
+      +'<div class="h2v-photo-grid">'
+      +'<figure class="h2v-photo h2v-photo-wide"><img loading="lazy" decoding="async" src="'+photoTrading+'" alt="Professional trading workstation with people analysing financial charts and market data"/><figcaption><span>MARKET RESEARCH FLOOR</span><small>Photography: Mehedi Hasan · Unsplash License</small></figcaption></figure>'
+      +'<figure class="h2v-photo h2v-photo-ai"><img loading="lazy" decoding="async" src="'+photoHumanAI+'" alt="Human and robotic hands reaching toward one another, representing human and AI collaboration"/><figcaption><span>HUMAN + AI COLLABORATION</span><small>Photography: Igor Omilaev · Unsplash License</small></figcaption></figure></div>'
+      +'<div class="h2v-section-head"><div><div class="h2v-eyebrow">INSTRUMENT PANEL</div><h3>Market measurements</h3></div><p>Transparent vector dials. Values update from Home 2 scan state when available.</p></div>'
+      +'<div class="h2v-meter-grid">'
+      +dial('coverage','STRATEGY COVERAGE',scanned?rows.length/total:0,scanned?rows.length+' / '+total:'WAITING','29 underlying rule IDs across 28 display families; OTE and Fibonacci remain separate rules within Retracement.','')
+      +dial('bias','BUY / SELL BALANCE',.5,scanned?'No directional votes':'NEUTRAL','The pointer uses BUY votes versus SELL votes; it is not a win probability.','')
+      +dial('volatility','ATR TACHOMETER',0,'WAITING','Relative ATR is calculated only when a usable candle sample exists.','')
+      +dial('liquidity','LIQUIDITY PRESSURE',.5,'NOT MEASURED','Level-2 depth and volume-at-price are not supplied by this scanner feed.','h2v-muted')
+      +'</div><div class="h2v-lower-grid">'
+      +'<div class="h2v-data-card"><div class="h2v-eyebrow">DATA INTEGRITY</div><h3>Know what the feed can prove</h3>'
+      +'<div class="h2v-data-list"><div><span>OHLC candles</span><b data-h2v-ohlc>AWAITING</b></div><div><span>Bid / ask + spread</span><b class="h2v-muted-text">NOT PROVIDED</b></div><div><span>Order-book depth</span><b class="h2v-muted-text">NOT PROVIDED</b></div><div><span>MT5 heartbeat</span><b class="h2v-muted-text">SEPARATE SETUP</b></div></div>'
+      +'<p class="h2v-note">Proxy, delayed, simulated or unverified data is labelled honestly. Unsupported order-book methods stay on WAIT.</p></div>'
+      +'<div class="h2v-clock-card"><div class="h2v-eyebrow">MARKET DESK CLOCK</div><h3>Johannesburg · SAST</h3><div class="h2v-clock"><svg viewBox="0 0 160 160" role="img" aria-label="Analogue Johannesburg desk clock">'
+      +'<circle cx="80" cy="80" r="70" fill="none" stroke="#5f7478" stroke-width="5"/><circle cx="80" cy="80" r="62" fill="none" stroke="#d4b36e" stroke-opacity=".8" stroke-width="1.5"/>'
+      +'<g stroke="#d4b36e" stroke-width="2" stroke-linecap="round"><path d="M80 17v8 M80 135v8 M17 80h8 M135 80h8"/><path d="M35 35l5 5 M120 120l5 5 M125 35l-5 5 M40 120l-5 5"/></g>'
+      +'<g data-h2v-clock-h><path d="M80 80L80 43" stroke="#f5f0e2" stroke-width="5" stroke-linecap="round"/></g><g data-h2v-clock-m><path d="M80 80L80 27" stroke="#d4b36e" stroke-width="3" stroke-linecap="round"/></g><g data-h2v-clock-s><path d="M80 84L80 22" stroke="#61c3a5" stroke-width="1.5" stroke-linecap="round"/></g><circle cx="80" cy="80" r="5" fill="#f5f0e2"/></svg></div>'
+      +'<div class="h2v-time" data-h2v-time>--:--:--</div><small>Local desk clock only · not a trade signal</small></div></div>'
+      +'<div class="h2v-footnote">The speedometer, tachometer, pressure dial and clock are transparent SVG illustrations. Neutral or unavailable readings are intentional where data is absent. The browser-based S28 scan remains a page-open research preview; this panel does not imply a persistent server scanner or broker order execution.</div></section>';
+  }
+  var wrapped=function(){
+    var out=baseView.apply(this,arguments);
+    if(typeof out!=='string'||out.indexOf('id="s28root"')<0||out.indexOf('h2v-visual')>=0)return out;
+    return out.replace('<div class="s28-controls">',buildVisual()+'<div class="s28-controls">');
+  };
+  wrapped.__h2VisualV1=true;V.s28=wrapped;
+
+  var css=document.createElement('style');css.id='home2-visual-instruments-css';
+  css.textContent=[
+    '.h2v-visual{display:grid;gap:14px;color:#edf2ee}',
+    '.h2v-intro{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:18px;padding:22px 24px;border:1px solid rgba(212,179,110,.28);border-radius:18px;background:linear-gradient(115deg,#101e25 0%,#172a31 58%,#1b2d31 100%);box-shadow:0 14px 35px rgba(0,0,0,.12)}',
+    '.h2v-eyebrow{font-size:10px;letter-spacing:.16em;font-weight:800;color:#d6b46d;margin-bottom:7px}',
+    '.h2v-intro h2{font-size:clamp(22px,3.5vw,31px);line-height:1.15;letter-spacing:-.025em;color:#f5f0e2;margin:0 0 8px}',
+    '.h2v-intro p{font-size:13px;line-height:1.65;color:#b9c8c5;margin:0;max-width:760px}',
+    '.h2v-status-stack{display:grid;gap:7px;min-width:190px}',
+    '.h2v-status{display:flex;justify-content:space-between;align-items:center;gap:10px;font-size:9px;letter-spacing:.08em;color:#9db0b0;background:rgba(5,13,17,.38);border:1px solid rgba(255,255,255,.09);padding:8px 10px;border-radius:8px}',
+    '.h2v-status strong{font-size:9px;color:#ead8ae}.h2v-status .h2v-off{color:#f08b7e}',
+    '.h2v-led{width:7px;height:7px;border-radius:50%;background:#d6b46d;box-shadow:0 0 0 3px rgba(214,180,109,.12);display:inline-block;margin-right:3px}',
+    '.h2v-photo-grid{display:grid;grid-template-columns:1.2fr .8fr;gap:12px}',
+    '.h2v-photo{position:relative;overflow:hidden;min-width:0;margin:0;border:1px solid #344a50;border-radius:15px;background:#0d1a20;min-height:210px;display:flex;flex-direction:column}',
+    '.h2v-photo img{display:block;width:100%;height:225px;object-fit:contain;object-position:center;background:#0b171d}',
+    '.h2v-photo figcaption{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:5px;padding:9px 12px;background:#13252c;color:#e9dfc7;font-size:9px;letter-spacing:.09em}',
+    '.h2v-photo figcaption small{font-size:9px;letter-spacing:0;color:#8fa5a5}',
+    '.h2v-section-head{display:flex;justify-content:space-between;align-items:end;gap:12px;flex-wrap:wrap;padding:4px 2px 0}',
+    '.h2v-section-head h3,.h2v-data-card h3,.h2v-clock-card h3{margin:0;color:var(--ink);font-size:18px}',
+    '.h2v-section-head p{font-size:11px;color:var(--muted);margin:0}',
+    '.h2v-meter-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}',
+    '.h2v-meter{min-width:0;padding:12px 12px 13px;border:1px solid #2a4249;border-radius:15px;background:radial-gradient(circle at 50% 28%,#233941 0,#15272f 55%,#102027 100%);box-shadow:0 10px 22px rgba(0,0,0,.08);color:#eff2e9}',
+    '.h2v-meter-top{display:flex;justify-content:space-between;align-items:center;gap:8px;color:#b6c5c0;font-size:9px;font-weight:800;letter-spacing:.12em}',
+    '.h2v-dot{width:7px;height:7px;display:inline-block;border-radius:50%;background:#d6b46d;box-shadow:0 0 9px rgba(214,180,109,.45)}',
+    '.h2v-dot.h2v-muted{background:#859596;box-shadow:none}',
+    '.h2v-dial{display:block;width:min(100%,220px);height:auto;margin:0 auto -4px;overflow:visible}',
+    '.h2v-meter-value{text-align:center;font-family:var(--f-mono,monospace);font-size:18px;font-weight:800;letter-spacing:.015em;color:#f3e6c4;min-height:25px}',
+    '.h2v-meter-detail{text-align:center;color:#97abaa;font-size:10px;line-height:1.45;min-height:29px;margin-top:3px}',
+    '.h2v-lower-grid{display:grid;grid-template-columns:1.25fr .75fr;gap:10px}',
+    '.h2v-data-card,.h2v-clock-card{padding:16px;border:1px solid var(--line);border-radius:14px;background:var(--surface);color:var(--ink);min-width:0}',
+    '.h2v-data-list{display:grid;gap:0;margin-top:10px}',
+    '.h2v-data-list>div{display:flex;justify-content:space-between;gap:12px;align-items:center;padding:8px 0;border-bottom:1px solid var(--line);font-size:11px}',
+    '.h2v-data-list>div:last-child{border-bottom:0}.h2v-data-list b{font-size:9px;letter-spacing:.07em;color:var(--good)}.h2v-data-list .h2v-muted-text{color:var(--muted)}',
+    '.h2v-note{margin:8px 0 0;font-size:10px;line-height:1.55;color:var(--muted)}',
+    '.h2v-clock-card{text-align:center}.h2v-clock{width:110px;height:110px;margin:4px auto 0}.h2v-clock svg{width:100%;height:100%;overflow:visible}',
+    '.h2v-time{font-family:var(--f-mono,monospace);font-size:20px;font-weight:800;letter-spacing:.1em;color:var(--ink);margin:0 0 2px}.h2v-clock-card small{font-size:9px;color:var(--muted)}',
+    '.h2v-footnote{font-size:10px;line-height:1.55;color:var(--muted);padding:0 3px}',
+    '@media(max-width:900px){.h2v-meter-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.h2v-intro{grid-template-columns:1fr}.h2v-status-stack{grid-template-columns:repeat(3,minmax(0,1fr));min-width:0}}',
+    '@media(max-width:560px){.h2v-intro{padding:16px;border-radius:13px}.h2v-status-stack{grid-template-columns:1fr}.h2v-photo-grid{grid-template-columns:1fr}.h2v-photo{min-height:0}.h2v-photo img{height:auto;max-height:230px;aspect-ratio:16/9}.h2v-photo figcaption{display:grid;gap:4px}.h2v-meter-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}.h2v-meter{padding:9px 7px}.h2v-meter-top{font-size:8px}.h2v-meter-value{font-size:15px}.h2v-meter-detail{font-size:9px}.h2v-lower-grid{grid-template-columns:1fr}.h2v-section-head{align-items:flex-start}.h2v-section-head p{max-width:100%}}',
+    '@media(max-width:360px){.h2v-meter-grid{grid-template-columns:1fr}.h2v-photo img{max-height:190px}}',
+    '@media(prefers-reduced-motion:reduce){.h2v-led{box-shadow:none}}'
+  ].join('');
+  document.head.appendChild(css);
+
+  function update(){
+    var root=document.getElementById('s28root');
+    if(!root||!root.querySelector('.h2v-visual'))return;
+    var st=window.SI28&&window.SI28.state||{},strategies=window.SI28&&window.SI28.strategies||[];
+    var rows=Array.isArray(st.rows)?st.rows:[],scanned=!!st.lastScan&&rows.length>0,total=strategies.length||29;
+    var buy=rows.filter(function(r){return r.dir==='buy'}).length,sell=rows.filter(function(r){return r.dir==='sell'}).length;
+    var wait=Math.max(0,rows.length-buy-sell),coverage=scanned?clamp(rows.length/total):0,bias=(buy+sell)>0?clamp(buy/(buy+sell)):.5;
+    function val(id,txt){var n=root.querySelector('[data-h2v-value="'+id+'"]');if(n)n.textContent=txt;}
+    function det(id,txt){var n=root.querySelector('[data-h2v-detail="'+id+'"]');if(n)n.textContent=txt;}
+    function arc(id,p){var n=root.querySelector('[data-h2v-arc="'+id+'"]');if(n)n.setAttribute('stroke-dasharray',(clamp(p)*254).toFixed(1)+' 254');}
+    function needle(id,p){var n=root.querySelector('[data-h2v-needle="'+id+'"]');if(n)n.setAttribute('transform','rotate('+(-90+clamp(p)*180).toFixed(1)+' 110 111)');}
+    arc('coverage',coverage);needle('coverage',coverage);val('coverage',scanned?rows.length+' / '+total:'WAITING');
+    det('coverage',scanned?'29 underlying rule IDs across 28 display families.':'Run a scan to populate rule coverage.');
+    arc('bias',bias);needle('bias',bias);val('bias',scanned?buy+' BUY · '+sell+' SELL':'NEUTRAL');
+    det('bias',scanned?wait+' WAIT · counts are rule outputs, not win probability.':'No completed scan data yet.');
+    var raw=st.raw&&Array.isArray(st.raw.a)?st.raw.a:[],bars=raw.slice(-64),trs=[];
+    for(var i=1;i<bars.length;i++){var h=Number(bars[i].h),l=Number(bars[i].l),pc=Number(bars[i-1].c);if(!isFinite(h)||!isFinite(l)||!isFinite(pc))continue;trs.push(Math.max(h-l,Math.abs(h-pc),Math.abs(l-pc)));}
+    var avg=function(a){return a.length?a.reduce(function(x,y){return x+y;},0)/a.length:0;},cur=avg(trs.slice(-14)),prior=avg(trs.slice(-50,-14)),ratio=prior>0?cur/prior:0;
+    if(ratio>0){var pAtr=clamp((ratio-.5)/1.5);arc('volatility',pAtr);needle('volatility',pAtr);val('volatility',ratio.toFixed(2)+'× ATR');det('volatility','Current 14-bar ATR vs preceding sample · research feed.');}
+    else{arc('volatility',0);needle('volatility',0);val('volatility','WAITING');det('volatility','A longer completed-candle sample is required.');}
+    arc('liquidity',.5);needle('liquidity',.5);val('liquidity','NOT MEASURED');det('liquidity','Requires verified Level-2 depth or volume-at-price.');
+    var scanLabel=root.querySelector('[data-h2v-scanner]');if(scanLabel)scanLabel.textContent=st.busy?'SCANNING':scanned?'PAGE-OPEN PREVIEW':'AWAITING SCAN';
+    var ohlc=root.querySelector('[data-h2v-ohlc]');if(ohlc)ohlc.textContent=raw.length?(st.raw.real?'DELAYED / RESEARCH':'UNVERIFIED / SAMPLE'):'AWAITING SCAN';
+    var tm=root.querySelector('[data-h2v-time]');if(tm)tm.textContent=new Intl.DateTimeFormat('en-ZA',{timeZone:'Africa/Johannesburg',hour:'2-digit',minute:'2-digit',second:'2-digit',hour12:false}).format(new Date());
+    var parts=new Intl.DateTimeFormat('en-GB',{timeZone:'Africa/Johannesburg',hour:'2-digit',minute:'2-digit',second:'2-digit',hour12:false}).format(new Date()).split(':').map(Number);
+    var hh=parts[0]%12,mm=parts[1],ss=parts[2],hn=root.querySelector('[data-h2v-clock-h]'),mn=root.querySelector('[data-h2v-clock-m]'),sn=root.querySelector('[data-h2v-clock-s]');
+    if(hn)hn.setAttribute('transform','rotate('+(hh*30+mm*.5)+' 80 80)');if(mn)mn.setAttribute('transform','rotate('+(mm*6+ss*.1)+' 80 80)');if(sn)sn.setAttribute('transform','rotate('+(ss*6)+' 80 80)');
+  }
+
+  var brokerCheckAt=0,brokerBusy=false;
+  function pollBroker(){
+    if(document.hidden||brokerBusy||Date.now()-brokerCheckAt<15000)return;
+    brokerCheckAt=Date.now();brokerBusy=true;
+    var node=document.querySelector('#s28root [data-h2v-broker]');
+    if(!node){brokerBusy=false;return;}
+    fetch('/api/x?a=mt5dashboard',{credentials:'same-origin',cache:'no-store'})
+      .then(function(r){return r.json().then(function(j){return {ok:r.ok,data:j};});})
+      .then(function(result){
+        var d=result.data||{},accounts=Array.isArray(d.accounts)?d.accounts:[];
+        var connected=accounts.some(function(a){return a.status==='connected';});
+        var label=!result.ok?(String(d.error||'').toLowerCase().indexOf('sign in')>=0?'SIGN IN REQUIRED':'STATUS UNAVAILABLE')
+          :connected?'DEMO CONNECTED':accounts.length?'PENDING HEARTBEAT':'NOT LINKED';
+        var current=document.querySelector('#s28root [data-h2v-broker]');
+        if(current)current.textContent=label;
+      })
+      .catch(function(){
+        var current=document.querySelector('#s28root [data-h2v-broker]');
+        if(current)current.textContent='STATUS UNAVAILABLE';
+      })
+      .finally(function(){brokerBusy=false;});
+  }
+
+  window.setInterval(update,2500);
+  window.setInterval(pollBroker,15000);
+  setTimeout(pollBroker,1500);
+  document.addEventListener('visibilitychange',function(){if(!document.hidden)update();});
+  setTimeout(update,250);setTimeout(update,1200);
+}catch(e){console.error('Home 2 visual instrument layer:',e);}
+})();
+</script>
+
 </body></html>

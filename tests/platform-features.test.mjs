@@ -341,3 +341,34 @@ test('auto-staking: credits land in the staking wallet and yield is capped by th
   assert.match(worker, /stkPaid/);
   assert.match(worker, /function tkPull\(u, a\)/);
 });
+
+
+test('Headway MT5 dashboard is backed by fresh owner-only demo telemetry and does not enable execution', () => {
+  assert.match(worker, /a === 'mt5dashboard'/);
+  assert.match(worker, /a === 'mt5bridge'/);
+  assert.ok(worker.includes("body.tradeMode !== 'DEMO'"));
+  assert.match(worker, /autoExecutionEnabled: false/);
+  assert.match(html, /MT5 Account Dashboard/);
+  assert.match(html, /Auto-execution: OFF/);
+});
+
+test('Headway telemetry EA reports verified demo metrics but contains no order execution calls', () => {
+  const ea = readFileSync(new URL('../mt5/SuperIntelligenceHeadwayTelemetry.mq5', import.meta.url), 'utf8');
+  assert.match(ea, /ACCOUNT_TRADE_MODE_DEMO/);
+  assert.ok(ea.includes('WebRequest("POST"'));
+  assert.match(ea, /DEAL_POSITION_ID/);
+  assert.doesNotMatch(ea, /OrderSend|CTrade|PositionOpen/);
+});
+
+
+test('MT5 telemetry sharing has its own consent and does not require automated-trading risk acknowledgement', () => {
+  const bridgeStart = worker.indexOf("else if (op === 'bridge')");
+  const bridgeEnd = worker.indexOf("x.upd = Date.now()", bridgeStart);
+  const bridge = worker.slice(bridgeStart, bridgeEnd);
+  assert.match(worker, /op === 'telemetryack'/);
+  assert.match(worker, /telemetryAck: !!acct\.telemetryAck/);
+  assert.match(bridge, /x\.telemetryAck/);
+  assert.doesNotMatch(bridge, /x\.ack/);
+  assert.match(html, /Allow demo telemetry/);
+  assert.match(html, /data-mtdash="telemetry"/);
+});
