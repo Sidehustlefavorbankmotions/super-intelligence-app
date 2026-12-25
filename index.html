@@ -6034,22 +6034,24 @@ function explain(){modal('<h3>How mining and minting work</h3><p class="small mu
 '<p><b>Like Pi or Grass.</b> You keep sessions running by showing up. No guaranteed profits. Visitors who are not logged in add to the community reserves.</p>'+
 '<div class="row" style="gap:8px;flex-wrap:wrap"><button class="btn pri" data-act="hgo" data-v="signup" data-m41="x">Sign up free</button><button class="btn" data-m41="x">Close</button></div>')}
 /* ---------- bell ---------- */
-const NK='si_n41';let ANN=[],TH=null,UNREAD=0;
+const NK='si_n41',NM2='si_m41';let ANN=[],TH=null,UNREAD=0,UNREADM=0;const seenM=()=>{try{return +localStorage.getItem(NM2)||0}catch(e){return 0}};
 const seen=()=>{try{return +localStorage.getItem(NK)||0}catch(e){return 0}};
 const setSeen=t=>{try{localStorage.setItem(NK,String(t))}catch(e){}};
-async function pullN(){if(!xapi||!isMem())return;try{try{const g=await xapi('tvev');window.__sigev=(g&&g.l)||[]}catch(e){}const a=await xapi('ann');ANN=(a&&a.l)||[];if(S.role==='client'){const t=await xapi('mthread');TH=t&&t.thread}}catch(e){}
+async function pullN(){if(!xapi||!isMem())return;try{try{const g=await xapi('tvev');window.__sigev=(g&&g.l)||[]}catch(e){}try{const g2=await xapi('tvsig');window.__sigtop=(g2&&g2.list)||[];newSig()}catch(e){}const a=await xapi('ann');ANN=(a&&a.l)||[];if(S.role==='client'){const t=await xapi('mthread');TH=t&&t.thread}}catch(e){}
  const sn=seen();let n=ANN.filter(x=>x.at>sn).length+(window.__sigev||[]).filter(x=>x.t>sn).length;if(TH&&TH.m)n+=TH.m.filter(x=>x.f==='a'&&x.at>sn).length;
  if(n>UNREAD){const el=document.getElementById('ai40');if(el){const d=document.createElement('div');d.className='rl c5';d.innerHTML='<span>'+new Date().toISOString().slice(11,19)+'</span>🔔 '+n+' new notification'+(n>1?'s':'');el.appendChild(d)}}
- UNREAD=n;paintBM()}
-function paintBM(){const bm=document.getElementById('bm41');if(!bm)return;const b=bm.querySelector('[data-m41=bell] i');if(b){b.hidden=!UNREAD;b.textContent=UNREAD>9?'9+':UNREAD}}
+ UNREAD=n;UNREADM=TH&&TH.m?TH.m.filter(x=>x.f==='a'&&x.at>seenM()).length:0;paintBM()}
+function top3(){const L=(window.__sigtop||[]).filter(x=>!x.locked);if(!L.length)return'';const run=L.filter(x=>x.running).sort((a,b)=>((b.inProfit===true)-(a.inProfit===true))||((b.liveR||0)-(a.liveR||0))),cl=L.filter(x=>!x.running).sort((a,b)=>(b.closedAt||0)-(a.closedAt||0)),t=run.concat(cl).slice(0,3),nw=L.slice().sort((a,b)=>b.openedAt-a.openedAt)[0],ln=x=>'<div class="nt41"><b>'+(x.dir==='buy'?'▲ BUY ':'▼ SELL ')+esc(x.sym)+' · '+(x.running?(x.inProfit===true?'running in profit':x.inProfit===false?'running in drawdown':'running'):(x.status==='won'?'closed in profit':'closed at stop'))+'</b><small>opened '+new Date(x.openedAt).toLocaleString()+(x.closedAt?' · closed '+new Date(x.closedAt).toLocaleString():'')+'</small>'+esc(x.name||'')+(x.liveR!=null&&x.running?' · '+(x.liveR>0?'+':'')+x.liveR+'R':'')+(!x.running&&x.r!=null?' · '+(x.r>0?'+':'')+x.r+'R':'')+'</div>';return'<div class="sb152"><b>Top 3 signals</b>'+t.map(ln).join('')+(nw?'<b>Newest signal</b>'+ln(nw):'')+'</div>'}
+function newSig(){const L=(window.__sigtop||[]).filter(x=>!x.locked);if(!L.length)return;const nw=L.slice().sort((a,b)=>b.openedAt-a.openedAt)[0];let last='';try{last=localStorage.getItem('si_ls152')||''}catch(e){}if(nw.id===last)return;try{localStorage.setItem('si_ls152',nw.id)}catch(e){}if(!last||Date.now()-nw.openedAt>3600000)return;let c=document.getElementById('ns152');if(!c){c=document.createElement('button');c.id='ns152';c.type='button';document.body.appendChild(c);c.onclick=()=>{c.classList.remove('on');bell()}}c.innerHTML='🔔 New signal: '+(nw.dir==='buy'?'▲ BUY ':'▼ SELL ')+esc(nw.sym);c.classList.add('on');clearTimeout(c._t);c._t=setTimeout(()=>c.classList.remove('on'),9000)}
+function paintBM(){const bm=document.getElementById('bm41');if(!bm)return;const mb=bm.querySelector('[data-m41=msg] i');if(mb){mb.hidden=!UNREADM;mb.textContent=UNREADM>9?'9+':UNREADM}const b=bm.querySelector('[data-m41=bell] i');if(b){b.hidden=!UNREAD;b.textContent=UNREAD>9?'9+':UNREAD}}
 function ensureBM(){const el=document.getElementById('live40');if(!el||!isMem()){const o=document.getElementById('bm41');if(o)o.remove();return}
- if(document.getElementById('bm41'))return;el.style.position='relative';const d=document.createElement('div');d.id='bm41';d.innerHTML='<button data-m41="bell" aria-label="Notifications">🔔<i hidden>0</i></button><button data-m41="msg" aria-label="Messages">✉️</button>';el.appendChild(d);paintBM()}
+ if(document.getElementById('bm41'))return;el.style.position='relative';const d=document.createElement('div');d.id='bm41';d.innerHTML='<button data-m41="bell" aria-label="Notifications">🔔<i hidden>0</i></button><button data-m41="msg" aria-label="Messages">✉️<i hidden>0</i></button>';el.appendChild(d);paintBM()}
 async function bell(){await pullN();const sn=seen();const items=[].concat((window.__sigev||[]).map(x=>({t:x.t,h:x.h,b:x.b})),ANN.map(x=>({t:x.at,h:'📢 Announcement',b:x.t})),(TH&&TH.m||[]).filter(x=>x.f==='a').map(x=>({t:x.at,h:'💬 Support replied',b:x.t}))).sort((a,b)=>b.t-a.t).slice(0,20);
- modal('<h3>Notifications</h3>'+(items.length?items.map(x=>'<div class="nt41"><b>'+x.h+(x.t>sn?' · new':'')+'</b><small>'+new Date(x.t).toLocaleString()+'</small>'+esc(x.b)+'</div>').join(''):'<p class="muted">Nothing yet. Announcements and support replies appear here.</p>')+
+ modal('<h3>Notifications</h3>'+top3()+(items.length?items.map(x=>'<div class="nt41"><b>'+x.h+(x.t>sn?' · new':'')+'</b><small>'+new Date(x.t).toLocaleString()+'</small>'+esc(x.b)+'</div>').join(''):'<p class="muted">Nothing yet. Announcements and support replies appear here.</p>')+
  (S.role==='admin'?'<hr><b>Post an announcement</b><textarea id="an41" rows="2" maxlength="300" placeholder="Visible to every member"></textarea><button class="btn pri sm" data-m41="post" style="margin-top:6px">Post</button>':''));setSeen(Date.now());UNREAD=0;paintBM()}
 /* ---------- messenger ---------- */
 function thHtml(t){return '<div class="msg41">'+((t&&t.m||[]).map(x=>'<div class="'+(S.role==='admin'?(x.f==='a'?'u':'a'):(x.f==='u'?'u':'a'))+'">'+esc(x.t)+'</div>').join('')||'<p class="muted small">No messages yet. Ask anything about your account, mining or payments.</p>')+'</div>'}
-async function msg(){if(!isMem()){say('Log in to message support.');return}
+async function msg(){if(!isMem()){say('Log in to message support.');return}try{localStorage.setItem(NM2,String(Date.now()))}catch(e){}UNREADM=0;paintBM();
  if(S.role==='admin'){const r=await xapi('minbox'),l=(r&&r.inbox)||[];modal('<h3>Support inbox</h3>'+(l.length?l.map(x=>'<div class="nt41" data-m41="open" data-ek="'+esc(x.ek)+'" style="cursor:pointer"><b>'+esc(x.name||x.email)+(x.unA?' · 🔴 '+x.unA:'')+'</b><small>'+esc(x.email)+' · '+new Date(x.upd).toLocaleString()+'</small>'+esc(x.last||'')+'</div>').join(''):'<p class="muted">No messages yet.</p>'));return}
  const r=await xapi('mthread');TH=r&&r.thread;modal('<h3>Support</h3><p class="small muted">Message the admin team. Replies appear here and in the bell.</p><div id="th41">'+thHtml(TH)+'</div><textarea id="tx41" rows="2" maxlength="1000" placeholder="Write a message"></textarea><button class="btn pri sm" data-m41="send" style="margin-top:6px">Send</button>');const d=document.getElementById('th41');if(d)d.scrollTop=1e5}
 let OPEN=null;
@@ -7352,7 +7354,7 @@ var e76=function(x){return String(x==null?'':x).replace(/[&<>"]/g,function(c){re
 function vidId(){var v=window.__LAY76.video||'';var m=String(v).match(/(?:youtu\.be\/|v=|embed\/|shorts\/)([A-Za-z0-9_-]{11})/);return m?m[1]:(/^[A-Za-z0-9_-]{11}$/.test(v)?v:DEFVID)}
 function mkVid(){var d=document.createElement('section');d.id='vid76';d.className='vid76';var id=vidId();
  d.innerHTML='<div class="hd"><span class="chip">Video</span><h2>Super Intelligence in action</h2></div><div class="vw"><iframe src="https://www.youtube-nocookie.com/embed/'+id+'?rel=0&modestbranding=1&playsinline=1&enablejsapi=1" title="Featured video" loading="lazy" allow="accelerometer; encrypted-media; gyroscope; picture-in-picture; fullscreen" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe></div>';return d}
-var KIND={FOMC:'Rates',CPI:'CPI',NFP:'Jobs',GDP:'GDP',PCE:'PCE',ECB:'ECB',BOE:'BoE',BOJ:'BoJ',OTHER:'Event'};
+window.__mkVid76=mkVid;var KIND={FOMC:'Rates',CPI:'CPI',NFP:'Jobs',GDP:'GDP',PCE:'PCE',ECB:'ECB',BOE:'BoE',BOJ:'BoJ',OTHER:'Event'};
 function ago(t){if(!t)return'';var m=Math.max(0,(Date.now()-t)/6e4);return m<60?Math.round(m)+' min ago':m<1440?Math.round(m/60)+' h ago':Math.round(m/1440)+' d ago'}
 function paintEvJ(j){var el=document.getElementById('mkev76');if(!el)return;var b=el.querySelector('.bd');
  try{var ev=(j.events||[]).slice().sort(function(a,b){return String(a.at).localeCompare(String(b.at))});
@@ -9204,7 +9206,7 @@ var open=false;try{open=localStorage.getItem('si_home119')==='1'}catch(e){}
 var GK={qn120:1,vid76:1,vs46:1,ag77:1,menu42:1,sig76:1,liq84:1,yt91:1,ps88:1,t119:1,pm:1,hm132:1,mid132:1,bots142:1,open138:1,best137:1,hook136:1,rec140:1,tv86:1,tvp143:1,ict145:1,sc141:1,win141:1,lb141:1};
 function gkeep(e){return !!GK[e.id]||/\bhero\b/.test(String(e.className))||/\bfoot\b/.test(String(e.className))}
 function keep(e){var id=e.id||'',c=String(e.className||''),t=(e.innerText||'').trim();
- if(id==='td115'||id==='edu32'||id==='t119'||id==='hm132'||id==='mid132'||id==='bots142'||id==='open138'||id==='rec140'||id==='tvp143'||id==='ict145'||id==='sc141'||id==='win141'||id==='lb141')return true;
+ if(id==='vid76'||id==='td115'||id==='edu32'||id==='t119'||id==='hm132'||id==='mid132'||id==='bots142'||id==='open138'||id==='rec140'||id==='tvp143'||id==='ict145'||id==='sc141'||id==='win141'||id==='lb141')return true;
  if(/\bwstrip\b/.test(c))return true;
  if(/^Hello,/.test(t))return true;
  if(/^My prop firm seats/.test(t))return true;
@@ -10983,5 +10985,10 @@ setInterval(paint,1500);window.__desk149=function(){return{lanes:lanes,paint:pai
 /* r151 admin menu: signals, bots, results first; old pages last */
 (function(){function run(){try{var N=window.NAV&&NAV.admin;if(!N||N.__r151)return;var O=N.filter(function(g){return g[0]==='Overview'})[0];if(!O)return;var first=['a-floor','tvp','ict','timebased','board','s28','allsig','aisig','tech','scalpsig','intrasig','swingsig','sentsig','instsig','fedsig','bots','srobots','robotlab','rescenter','perf','lboard','jrnl','a-sigpub','a-sigjournal','a-signals','a-robots','a-reports','a-stats','a-risk'],pick=[];first.forEach(function(id){for(var i=0;i<N.length;i++){var j=N[i][1].findIndex(function(t){return t[0]===id});if(j>=0){pick.push(N[i][1].splice(j,1)[0]);break}}});O[1]=pick.concat(O[1]);var PR=['Overview','Accounts','People','Money','Content','System','Super Intelligence token','Earn','Menu'];N.sort(function(a,b){var x=PR.indexOf(a[0]),y=PR.indexOf(b[0]);return(x<0?50:x)-(y<0?50:y)});N.__r151=1}catch(e){}}
 setInterval(run,700);run();})();
+</script>
+<style>#app main>#vid76{order:-100000!important;display:block!important}#ns152{position:fixed;top:44px;right:8px;z-index:9998;background:#0f172a;color:#fff;border:1px solid #60a5fa;border-radius:99px;padding:4px 10px;font-size:12px;opacity:0;transform:translateY(-6px);pointer-events:none;transition:.25s}#ns152.on{opacity:1;transform:none;pointer-events:auto}.sb152{border:1px solid rgba(96,165,250,.4);border-radius:10px;padding:6px 8px;margin-bottom:8px}.sb152>b{display:block;font-size:11px;letter-spacing:.08em;text-transform:uppercase;opacity:.75;margin-top:4px}</style>
+<script>
+/* r153 featured YouTube video as the first Home section for members too */
+(function(){setInterval(function(){try{var m=document.querySelector('#app main');if(!m||!(S.role==='client'&&S.tab==='overview'))return;if(!document.getElementById('vid76')&&window.__mkVid76)m.appendChild(window.__mkVid76())}catch(e){}},900)})();
 </script>
 </body></html>
