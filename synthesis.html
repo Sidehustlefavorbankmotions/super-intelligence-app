@@ -313,7 +313,7 @@ function rotateDerivBanner(){
  var hooks=[
   ['Explore 24/7 synthetic markets with Deriv.','Discover synthetic indices and explore the broker platform independently.'],
   ['Start with a demo. Build your market knowledge.','Explore the official Deriv platform and practise risk awareness before considering live markets.'],
-  ['Boom, Crash, Step and Volatility — study the differences.','Compare instrument behaviour in Synthesis Deriv, then inspect the broker's own product information.'],
+  ['Boom, Crash, Step and Volatility — study the differences.','Compare instrument behaviour in Synthesis Deriv, then inspect Deriv's official product information.'],
   ['A better trading decision starts with better research.','Use our research laboratory alongside the official Deriv platform. No performance promise is made.'],
   ['Discover Deriv synthetic markets.','Explore the official broker platform. Synthesis Deriv keeps its research and paper testing separate.']
  ];
@@ -350,7 +350,7 @@ function contractsLabel(types,err,candidate){
 }
 function scanOneSymbol(x,done){
  var code=symbolCode(x),cost=clamp(Number($('costR').value)||0,0,1);
- scanRequest({ticks_history:code,count:700,end:'latest',style:'candles',granularity:TF},function(err,msg){
+ scanRequest({ticks_history:code,count:2500,end:'latest',style:'candles',granularity:TF},function(err,msg){
   if(err){done({symbol:code,name:symbolName(x),family:familyOf(x),error:err.message});return}
   var raw=msg.candles||(msg.history&&msg.history.candles)||[];
   var candles=raw.map(function(c){return{t:Number(c.epoch),o:Number(c.open),h:Number(c.high),l:Number(c.low),c:Number(c.close)}}).filter(function(c){return c.t&&[c.o,c.h,c.l,c.c].every(Number.isFinite)});
