@@ -1,5 +1,16 @@
 name: Validate Cloudflare Worker
 on:
+  push:
+    branches:
+      - 'feat/**'
+      - 'feature/**'
+      - 'fix/**'
+    paths:
+      - 'cf/worker-with-site.js'
+      - 'index.html'
+      - 'tests/**'
+      - 'scripts/**'
+      - '.github/workflows/validate-worker.yml'
   pull_request:
     branches:
       - main
@@ -9,6 +20,7 @@ on:
       - 'tests/**'
       - 'scripts/**'
       - '.github/workflows/validate-worker.yml'
+  workflow_dispatch:
 jobs:
   syntax:
     runs-on: ubuntu-latest
