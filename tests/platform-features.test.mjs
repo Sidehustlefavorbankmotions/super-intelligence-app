@@ -16,7 +16,7 @@ function embeddedHomepage(source) {
     const ch = source[i];
     if (quoted) {
       if (escaped) escaped = false;
-      else if (ch === '\\') escaped = true;
+      else if (ch === '\') escaped = true;
       else if (ch === '"') quoted = false;
       continue;
     }
@@ -356,15 +356,15 @@ test('Synthesis Intelligence has public synthetic-market discovery, research gat
   assert.match(synthesis, /localStorage\.setItem\(BOTKEY/);
   assert.match(synthesis, /\/api\/x\?a=s28/);
   assert.match(synthesis, /MT5 BRIDGE REQUIRED/);
-  assert.match(synthesis, /function symbolCode\\(x\\).*underlying_symbol.*symbol/);
-  assert.match(synthesis, /function symbolName\\(x\\).*underlying_symbol_name.*display_name/);
-  assert.match(synthesis, /function marketGroup\\(x\\).*submarket.*market/);
+  assert.match(synthesis, /function symbolCode\(x\).*underlying_symbol.*symbol/);
+  assert.match(synthesis, /function symbolName\(x\).*underlying_symbol_name.*display_name/);
+  assert.match(synthesis, /function marketGroup\(x\).*submarket.*market/);
   assert.match(synthesis, /active_symbols:'brief'/);
-  assert.match(synthesis, /symbolCode\\(S\\.symbols\\[0\\]\\)/);
-  assert.match(synthesis, /symbolCode\\(z\\)===code/);
-  assert.match(synthesis, /ticks_history:symbolCode\\(S\\.symbol\\)/);
-  assert.match(synthesis, /symbolName\\(S\\.symbol\\)/);
-  assert.doesNotMatch(synthesis, /S\\.symbol\\.symbol/);
+  assert.match(synthesis, /symbolCode\(S\.symbols\[0\]\)/);
+  assert.match(synthesis, /symbolCode\(z\)===code/);
+  assert.match(synthesis, /ticks_history:symbolCode\(S\.symbol\)/);
+  assert.match(synthesis, /symbolName\(S\.symbol\)/);
+  assert.doesNotMatch(synthesis, /S\.symbol\.symbol/);
   assert.match(assetSync, /'\/synthesis\.html', 'synthesis\.html'/);
 });
 
