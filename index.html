@@ -11042,4 +11042,39 @@ var o=(window.VIEWS||VIEWS).bots;(window.VIEWS||VIEWS).bots=function(){setTimeou
 setInterval(function(){if(document.getElementById('rb156')){paint();load()}},2000);
 var st=document.createElement('style');st.textContent='.rb156{margin:8px 0 18px;padding:12px;border-radius:14px;border:1px solid #2b6f5a;background:linear-gradient(160deg,#07140f,#0b2018);color:#e6f5ee}.rb156 h2{margin:0 0 6px}.rb156 h3{margin:14px 0 6px}.kp156{display:grid;grid-template-columns:repeat(auto-fit,minmax(86px,1fr));gap:6px;margin:6px 0}.kp156>div,.ch156>div{border:1px solid #2b5646;border-radius:8px;padding:5px;text-align:center}.kp156 small,.ch156 small{display:block;font-size:10px;opacity:.7}.ch156{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin:6px 0}.ch156 em{display:block;font-style:normal;font-size:11px;opacity:.8}.ch156 .up b,.up{color:#34d399}.ch156 .dn b,.dn{color:#f87171}.bg156{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,340px),1fr));gap:10px;margin-top:10px}.bc156{border:1px solid #2b5646;border-radius:12px;padding:9px;background:rgba(255,255,255,.03)}.bc156.all{border-color:#34d399}.bh156{display:flex;justify-content:space-between;gap:8px;align-items:center}.tg156{font-size:11px;border-radius:99px;padding:1px 8px;border:1px solid #6d54c4}.tg156.tvp{border-color:#3b6cb5}.tw156{overflow:auto}.tw156 table{width:100%;font-size:12px;min-width:640px}.tw156 th,.tw156 td{text-align:left;padding:4px 6px;border-bottom:1px solid rgba(255,255,255,.08)}.mu{opacity:.7}';document.head.appendChild(st)})();
 </script>
+<script>
+/* r157 shared economic calendar card (TradingView events widget + next red folder from the fundamentals feed) */
+(function(){
+var CUR=['USD','EUR','GBP','JPY','AUD','CAD','CHF','NZD'],ST={cur:'ALL',imp:'high',w:null},CARD=null,HOST=null;
+function esc(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
+function cd(ms){var m=Math.round(ms/6e4);if(m<=0)return'now';if(m<60)return'in '+m+' min';var h=Math.floor(m/60);if(h<48)return'in '+h+'h '+(m%60)+'m';return'in '+Math.round(h/24)+' days'}
+function build(){
+ CARD=document.createElement('section');CARD.id='eco157';CARD.className='eco157';
+ CARD.innerHTML='<div class="eh157"><div><b>Economic calendar</b><small> Releases that move forex, gold, indices and crypto. Times follow your device.</small></div><button type="button" class="btn sm ghost" data-act="go" data-v="fundai">Fundamentals AI ▶</button></div>'
+  +'<div class="en157" id="en157"></div><div class="et157" id="et157"></div><div class="ei157"><button type="button" data-imp="high" class="on">Red folder only</button><button type="button" data-imp="all">All releases</button></div><div class="ew157" id="ew157"></div>'
+  +'<p class="ef157">Calendar widget by TradingView. Forecast, previous and actual figures are shown as published. Information only, not financial advice.</p>';
+ var t=CARD.querySelector('#et157');t.innerHTML=['ALL'].concat(CUR).map(function(c){return'<button type="button" data-cur="'+c+'"'+(c===ST.cur?' class="on"':'')+'>'+(c==='ALL'?'All majors':c)+'</button>'}).join('');
+ CARD.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('button');if(!b)return;if(b.dataset.cur){ST.cur=b.dataset.cur;[].forEach.call(CARD.querySelectorAll('#et157 button'),function(x){x.classList.toggle('on',x.dataset.cur===ST.cur)});widget()}else if(b.dataset.imp){ST.imp=b.dataset.imp;[].forEach.call(CARD.querySelectorAll('.ei157 button'),function(x){x.classList.toggle('on',x.dataset.imp===ST.imp)});widget()}});
+ widget();
+}
+function widget(){var h=CARD.querySelector('#ew157');h.innerHTML='<div class="tradingview-widget-container"></div>';var s=document.createElement('script');s.src='https://s3.tradingview.com/external-embedding/embed-widget-events.js';s.async=true;
+ s.text=JSON.stringify({colorTheme:'dark',isTransparent:true,width:'100%',height:460,locale:'en',importanceFilter:ST.imp==='high'?'1':'-1,0,1',currencyFilter:ST.cur==='ALL'?CUR.join(','):ST.cur});h.firstChild.appendChild(s)}
+function next(){try{if(window.__fx&&window.__fx.load)window.__fx.load();var d=window.__fxD,n=CARD&&CARD.querySelector('#en157');if(!n)return;var v=d&&window.__fx&&window.__fx.nextEv(d);n.innerHTML=v?'<b>Next red folder:</b> '+esc(v.title)+' <span>'+cd(v.t0-Date.now())+(v.forecast?' · forecast '+esc(v.forecast):'')+(v.previous?' · previous '+esc(v.previous):'')+'</span>':'<span>Next red-folder release will show here when the feed has it.</span>'}catch(x){}}
+function place(){
+ var anchor=null,where='after';
+ var d=document.getElementById('desk149');
+ if(d){anchor=d}
+ else{var f=document.getElementById('fund105')||document.getElementById('fd111');if(f){anchor=f.querySelector('p.muted')||f.firstElementChild}
+  else{var s=document.querySelector('[data-eco157-slot]');if(s){anchor=s;where='in'}}}
+ if(!anchor){return}
+ if(!CARD)build();
+ if(where==='in'){if(CARD.parentNode!==anchor)anchor.appendChild(CARD)}
+ else if(CARD.previousElementSibling!==anchor||CARD.parentNode!==anchor.parentNode){anchor.parentNode.insertBefore(CARD,anchor.nextSibling)}
+ next()
+}
+setInterval(place,1500);setTimeout(place,600);
+var V=window.VIEWS||VIEWS,o=V.calendar;if(o)V.calendar=function(){return'<div data-eco157-slot></div>'+o.apply(this,arguments)};
+var st=document.createElement('style');st.textContent='.eco157{margin:12px 0;padding:12px;border-radius:14px;border:1px solid #3b4a7a;background:linear-gradient(160deg,#0a1020,#101a33);color:#e6ecff}.eh157{display:flex;justify-content:space-between;gap:8px;align-items:center;flex-wrap:wrap}.eh157 small{display:block;opacity:.7;font-size:11px}.en157{margin:8px 0;padding:6px 8px;border-radius:8px;background:rgba(255,255,255,.05);font-size:13px}.en157 span{opacity:.75}.et157,.ei157{display:flex;gap:5px;overflow-x:auto;margin:6px 0;-webkit-overflow-scrolling:touch}.et157 button,.ei157 button{flex:0 0 auto;border:1px solid #3b4a7a;background:transparent;color:inherit;border-radius:99px;padding:3px 11px;font-size:12px}.et157 button.on,.ei157 button.on{background:#3b6cb5;border-color:#3b6cb5;color:#fff}.ew157{min-height:460px;width:100%;overflow:hidden}.ef157{font-size:10px;opacity:.6;margin:6px 0 0}';document.head.appendChild(st);
+})();
+</script>
 </body></html>
