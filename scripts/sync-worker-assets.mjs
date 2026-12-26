@@ -3,8 +3,9 @@ import { resolve } from 'node:path';
 
 const workerPath = resolve('cf/worker-with-site.js');
 const homepagePath = resolve('index.html');
-const worker = await readFile(workerPath, 'utf8');
+let worker = await readFile(workerPath, 'utf8');
 const homepage = await readFile(homepagePath, 'utf8');
+const serviceWorker = await readFile(resolve('sw.js'), 'utf8');
 
 const marker = 'const ASSETS =';
 const markerAt = worker.indexOf(marker);
@@ -63,10 +64,35 @@ for (const [route, file] of pages) {
   try { text = await readFile(resolve(file), 'utf8'); } catch (e) { continue; }
   if (!assets[route] || assets[route][1] !== text) { assets[route] = ['text/html; charset=utf-8', text]; changed.push(route); }
 }
-if (!changed.length) {
-  process.stdout.write('Cloudflare Worker page assets are already in sync.\n');
+let output = worker;
+if (changed.length) {
+  output = worker.slice(0, objectStart) + JSON.stringify(assets) + worker.slice(objectEnd + 1);
+}
+
+const pwaMarker = 'const PWA =';
+const pwaMarkerAt = output.indexOf(pwaMarker);
+if (pwaMarkerAt < 0) {
+  throw new Error('Could not locate the embedded Cloudflare Worker PWA assets.');
+}
+const pwaSource = output.slice(pwaMarkerAt);
+const swEntryPattern = /(['"]\/sw\.js['"]\s*:\s*\['application\/javascript; charset=utf-8',\s*)("(?:\\.|[^"\\])*")(?=\s*\])/s;
+const swEntry = swEntryPattern.exec(pwaSource);
+if (!swEntry) {
+  throw new Error('Could not locate the embedded /sw.js PWA asset.');
+}
+let pwaChanged = false;
+if (JSON.parse(swEntry[2]) !== serviceWorker) {
+  const replacement = swEntry[1] + JSON.stringify(serviceWorker);
+  output = output.slice(0, pwaMarkerAt) + pwaSource.replace(swEntry[0], replacement);
+  pwaChanged = true;
+}
+
+if (changed.length || pwaChanged) {
+  await writeFile(workerPath, output, 'utf8');
+  const parts = [];
+  if (changed.length) parts.push('pages: ' + changed.join(', '));
+  if (pwaChanged) parts.push('PWA: /sw.js');
+  process.stdout.write('Synced into cf/worker-with-site.js: ' + parts.join('; ') + '\n');
 } else {
-  const updated = worker.slice(0, objectStart) + JSON.stringify(assets) + worker.slice(objectEnd + 1);
-  await writeFile(workerPath, updated, 'utf8');
-  process.stdout.write('Synced into cf/worker-with-site.js: ' + changed.join(', ') + '\n');
+  process.stdout.write('Cloudflare Worker page and PWA assets are already in sync.\\n');
 }
