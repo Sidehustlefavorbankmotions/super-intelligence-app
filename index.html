@@ -11321,10 +11321,25 @@ function recordQuality(x){
  if(rate!=null&&rate>=52&&avg>0)return {status:'PRELIMINARY CANDIDATE',tone:'warn'};
  return {status:'WATCH / NOT QUALIFIED',tone:'bad'}
 }
+function timeBasedGroups(key){
+ var groups={};
+ (state.tb&&state.tb.list||[]).forEach(function(x){
+  if(x.status==='nosetup')return;
+  var k=key==='pair'?(x.pair||x.sym):(x.win||x.winName||'Time window');
+  if(!k)return;(groups[k]=groups[k]||[]).push(x)
+ });
+ return Object.keys(groups).map(function(k){
+  var L=groups[k].filter(function(x){return ['win','loss','closed'].indexOf(x.status)>=0});
+  var won=L.filter(function(x){return x.status==='win'||(x.status==='closed'&&Number(x.r)>0)}).length;
+  var R=L.reduce(function(z,x){return z+(Number(x.r)||0)},0);
+  return{id:k,name:key==='pair'?k:((groups[k][0]&&groups[k][0].winName)||k),family:'Time-Based Bots',n:L.length,won:won,lost:L.length-won,rate:L.length?100*won/L.length:null,R:R,avgR:L.length?R/L.length:null,tp:[0,0,0,0]}
+ })
+}
 function allRecords(){
  var a=familyRecords('tvp').map(function(x){return Object.assign({},x,{family:'Time vs Price'})});
  var b=familyRecords('ict').map(function(x){return Object.assign({},x,{family:'ICT / SMC'})});
- return a.concat(b).sort(function(x,y){
+ var tb=timeBasedGroups('win');
+ return a.concat(b,tb).sort(function(x,y){
   var qx=recordQuality(x),qy=recordQuality(y);
   var rank={ 'STRONGER HISTORICAL CANDIDATE':4,'PRELIMINARY CANDIDATE':3,'INSUFFICIENT SAMPLE':2,'WATCH / NOT QUALIFIED':1,'NO POSITIVE EDGE':0};
   return (rank[qy.status]-rank[qx.status])||((Number(y.rate)||0)-(Number(x.rate)||0))||((Number(y.avgR)||0)-(Number(x.avgR)||0))||((Number(y.n)||0)-(Number(x.n)||0))
@@ -11333,7 +11348,8 @@ function allRecords(){
 function bestMarkets(){
  var a=(state.tvp&&state.tvp.bySym||[]).map(function(x){return Object.assign({},x,{family:'Time vs Price'})});
  var b=(state.ict&&state.ict.bySym||[]).map(function(x){return Object.assign({},x,{family:'ICT / SMC'})});
- return a.concat(b).filter(function(x){return Number(x.n)>=30&&Number(x.avgR)>0&&Number(x.R)>0})
+ var c=timeBasedGroups('pair');
+ return a.concat(b,c).filter(function(x){return Number(x.n)>=30&&Number(x.avgR)>0&&Number(x.R)>0})
   .sort(function(x,y){return (Number(y.rate)||0)-(Number(x.rate)||0)||(Number(y.avgR)||0)-(Number(x.avgR)||0)}).slice(0,8)
 }
 function currentSignals(){
@@ -11386,6 +11402,7 @@ function registryCards(){
  r.tvp.forEach(function(q){arr.push({id:q[0],name:q[1],family:'Time vs Price',group:q[2],tf:q[4],entry:q[6],confirm:q[7],stop:q[8],target:q[9],window:q[3],scanner:'tvp'})});
  r.ict.forEach(function(q){arr.push({id:q[0],name:q[1],family:'ICT / SMC',group:q[2],tf:q[5],entry:q[6],confirm:q[7],stop:q[8],target:q[9],invalid:q[10],scanner:'ict'})});
  r.tech.forEach(function(q){arr.push({id:q.id,name:q.name,family:'Technical AI',group:q.group,tf:'Multi-timeframe',entry:'See the Technical AI strategy analysis.',confirm:'Rule details and candle evidence are shown in the Technical AI desk.',stop:'Use the model-specific invalidation from its trade plan.',target:'Use the model-specific risk plan.',scanner:'tech'})});
+ (state.tb&&state.tb.windows||[]).forEach(function(q){arr.push({id:q.id,name:q.name,family:'Time-Based Bots',group:'Scheduled time window',tf:'M15',entry:'Existing scheduled time-window paper model. Time filters are not standalone signals.',confirm:'Use stored paper outcomes and completed candle conditions; do not enter merely because a clock window opens.',stop:'Existing Time-Based paper stop logic.',target:'Existing Time-Based paper target logic.',window:q})});
  return arr
 }
 function getStatsForStrategy(q){
