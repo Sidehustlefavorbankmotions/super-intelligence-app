@@ -208,6 +208,14 @@ function init(){
  botPaint();published();connect();
  setInterval(function(){if(S.ws&&S.ws.readyState===1)send({ping:1})},25000);
 }
+
+function syncHeight(){
+ try{if(window.parent!==window)window.parent.postMessage({type:'si-synthesis-height',height:document.documentElement.scrollHeight},location.origin)}catch(e){}
+}
+window.addEventListener('load',syncHeight);
+try{new ResizeObserver(syncHeight).observe(document.body)}catch(e){}
+setTimeout(syncHeight,250);
+
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init);else init();
 })();
 </script>
