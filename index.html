@@ -9203,10 +9203,10 @@ setInterval(function(){if(!S.role||(S.tab!=='aisig'&&S.tab!=='tech'&&S.tab!=='sc
 /* r119 calm Home: five blocks, the rest behind one toggle */
 var st=document.createElement('style');st.textContent='body.h119 #app main>.x119{display:none!important}@media(max-width:760px){.top .brand{order:-4;flex:0 0 auto;white-space:nowrap}.top [data-v=login]{order:-3}.top [data-v=signup]{order:-2}.top .mn32{order:-1}}.t119{display:flex;justify-content:center;margin:14px 0}.t119 button{border:1px solid var(--line,#8886);background:transparent;color:inherit;border-radius:999px;padding:10px 18px;font:inherit;font-size:13px;cursor:pointer}';document.head.appendChild(st);
 var open=false;try{open=localStorage.getItem('si_home119')==='1'}catch(e){}
-var GK={mw153:1,qn120:1,vid76:1,vs46:1,ag77:1,menu42:1,sig76:1,liq84:1,yt91:1,ps88:1,t119:1,pm:1,hm132:1,mid132:1,bots142:1,open138:1,best137:1,hook136:1,rec140:1,tv86:1,tvp143:1,ict145:1,sc141:1,win141:1,lb141:1};
+var GK={ss158:1,mw153:1,qn120:1,vid76:1,vs46:1,ag77:1,menu42:1,sig76:1,liq84:1,yt91:1,ps88:1,t119:1,pm:1,hm132:1,mid132:1,bots142:1,open138:1,best137:1,hook136:1,rec140:1,tv86:1,tvp143:1,ict145:1,sc141:1,win141:1,lb141:1};
 function gkeep(e){return !!GK[e.id]||/\bhero\b/.test(String(e.className))||/\bfoot\b/.test(String(e.className))}
 function keep(e){var id=e.id||'',c=String(e.className||''),t=(e.innerText||'').trim();
- if(id==='mw153'||id==='vid76'||id==='td115'||id==='edu32'||id==='t119'||id==='hm132'||id==='mid132'||id==='bots142'||id==='open138'||id==='rec140'||id==='tvp143'||id==='ict145'||id==='sc141'||id==='win141'||id==='lb141')return true;
+ if(id==='ss158'||id==='mw153'||id==='vid76'||id==='td115'||id==='edu32'||id==='t119'||id==='hm132'||id==='mid132'||id==='bots142'||id==='open138'||id==='rec140'||id==='tvp143'||id==='ict145'||id==='sc141'||id==='win141'||id==='lb141')return true;
  if(/\bwstrip\b/.test(c))return true;
  if(/^Hello,/.test(t))return true;
  if(/^My prop firm seats/.test(t))return true;
@@ -11076,5 +11076,34 @@ setInterval(place,1500);setTimeout(place,600);
 var V=window.VIEWS||VIEWS,o=V.calendar;if(o)V.calendar=function(){return'<div data-eco157-slot></div>'+o.apply(this,arguments)};
 var st=document.createElement('style');st.textContent='.eco157{margin:12px 0;padding:12px;border-radius:14px;border:1px solid #3b4a7a;background:linear-gradient(160deg,#0a1020,#101a33);color:#e6ecff}.eh157{display:flex;justify-content:space-between;gap:8px;align-items:center;flex-wrap:wrap}.eh157 small{display:block;opacity:.7;font-size:11px}.en157{margin:8px 0;padding:6px 8px;border-radius:8px;background:rgba(255,255,255,.05);font-size:13px}.en157 span{opacity:.75}.et157,.ei157{display:flex;gap:5px;overflow-x:auto;margin:6px 0;-webkit-overflow-scrolling:touch}.et157 button,.ei157 button{flex:0 0 auto;border:1px solid #3b4a7a;background:transparent;color:inherit;border-radius:99px;padding:3px 11px;font-size:12px}.et157 button.on,.ei157 button.on{background:#3b6cb5;border-color:#3b6cb5;color:#fff}.ew157{min-height:460px;width:100%;overflow:hidden}.ef157{font-size:10px;opacity:.6;margin:6px 0 0}';document.head.appendChild(st);
 })();
+</script>
+<script>
+/* r158 Time and session engine block on guest and member Home: market sessions, killzones, lights, countdowns, per-window results */
+(function(){
+var D={tvp:null,ict:null,at:0,busy:0};
+var SES=[['Sydney','Australia/Sydney',8,17],['Tokyo','Asia/Tokyo',9,18],['London','Europe/London',8,17],['New York','America/New_York',8,17]];
+var KZ=[['Asian range','20:00','00:00'],['London killzone','02:00','05:00'],['London Silver Bullet','03:00','04:00'],['New York killzone','07:00','10:00'],['NY AM Silver Bullet','10:00','11:00'],['NY PM Silver Bullet','14:00','15:00']];
+function esc(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
+function parts(tz,t){var o={};new Intl.DateTimeFormat('en-GB',{timeZone:tz,hourCycle:'h23',hour:'2-digit',minute:'2-digit',weekday:'short'}).formatToParts(new Date(t)).forEach(function(p){o[p.type]=p.value});return{m:(+o.hour)*60+(+o.minute),wd:o.weekday}}
+function mm(s){var a=s.split(':');return(+a[0])*60+(+a[1])}
+function fm(m){m=Math.max(0,Math.round(m));var h=Math.floor(m/60);return h?h+'h '+(m%60)+'m':m+' min'}
+function marketOpen(t){var d=new Date(t),w=d.getUTCDay(),h=d.getUTCHours()+d.getUTCMinutes()/60;if(w===6)return false;if(w===0)return h>=22;if(w===5)return h<22;return true}
+function state(tz,a,b,t){var p=parts(tz,t),open=a<b?(p.m>=a&&p.m<b):(p.m>=a||p.m<b),wk=p.wd!=='Sat'&&p.wd!=='Sun';if(!marketOpen(t))return{open:false,txt:'Market closed for the weekend',left:0};
+ if(open){var rem=a<b?b-p.m:(p.m>=a?1440-p.m+b:b-p.m);return{open:true,txt:'Closes in '+fm(rem),left:rem}}
+ var nx=p.m<a?a-p.m:1440-p.m+a;return{open:false,txt:'Opens in '+fm(nx),left:nx}}
+function inW(t,a,b){var p=parts('America/New_York',t),w=p.wd;if(w==='Sat'||w==='Sun')return false;return a<b?(p.m>=a&&p.m<b):(p.m>=a||p.m<b)}
+function sigs(){var l=[];['tvp','ict'].forEach(function(k){var d=D[k];if(d&&d.list)l=l.concat(d.list)});return l}
+function stat(a,b){var n=0,w=0,run=0;sigs().forEach(function(s){if(!s.openedAt)return;if(!inW(s.openedAt,a,b))return;if(s.running)run++;if(s.status==='won'||s.status==='lost'){n++;if(s.status==='won')w++}});return{n:n,rate:n?Math.round(100*w/n):null,run:run}}
+function load(){if(D.busy||Date.now()-D.at<60000)return;D.busy=1;var c=0,fin=function(){if(++c===2){D.busy=0;D.at=Date.now()}};['tvp','ict'].forEach(function(f){fetch('/api/x?a=tvsig&fam='+f,{credentials:'same-origin'}).then(function(r){return r.json()}).then(function(j){if(j&&j.list)D[f]=j}).catch(function(){}).finally(fin)})}
+function html(){var t=Date.now(),z=function(tz){return new Intl.DateTimeFormat('en-GB',{timeZone:tz,hour:'2-digit',minute:'2-digit',hourCycle:'h23'}).format(new Date(t))};
+ var all=sigs(),runN=all.filter(function(s){return s.running}).length;
+ var h='<div class="h158"><div><h2>Time and session engine</h2><small>Which sessions and windows are open, what is coming, and how each window has performed.</small></div><div class="c158"><b>'+z('Africa/Johannesburg')+'</b> SAST<br><small>'+z('UTC')+' UTC · '+z('America/New_York')+' New York</small></div></div>';
+ h+='<div class="s158">'+SES.map(function(s){var st=state(s[1],s[2]*60,s[3]*60,t);return'<div class="p158'+(st.open?' on':'')+'"><i class="l158"></i><b>'+s[0]+'</b><small>'+esc(st.open?'OPEN':'CLOSED')+'</small><em>'+esc(st.txt)+'</em></div>'}).join('')+'</div>';
+ h+='<div class="k158"><b>'+runN+'</b> signals running now · lights flash while a window is open</div>';
+ h+='<div class="z158">'+KZ.map(function(k){var a=mm(k[1]),b=mm(k[2]),st=state('America/New_York',a,b,t),r=stat(a,b);return'<div class="w158'+(st.open?' on':'')+'"><div class="wh158"><i class="l158"></i><b>'+esc(k[0])+'</b></div><small>'+k[1]+'–'+k[2]+' New York</small><em>'+esc(st.txt)+'</em><div class="r158">'+(r.n?'<b>'+r.rate+'%</b> win · '+r.n+' closed':'<span>No closed signals yet</span>')+(r.run?' · <b>'+r.run+'</b> running':'')+'</div></div>'}).join('')+'</div>';
+ h+='<div class="b158"><button type="button" class="btn sm" data-g154="ict">ICT page ▶</button> <button type="button" class="btn sm" data-g154="tvp">Time vs Price page ▶</button></div><p class="f158">Win rate is the share of closed paper signals that reached the first target, grouped by the New York time they opened. Small samples are not proof. Information only.</p>';return h}
+function paint(){var m=document.querySelector('#app main');if(!m)return;var home=(S.role==='client'&&S.tab==='overview')||(!S.role&&S.page==='home'),o=document.getElementById('ss158');if(!home){if(o)o.remove();return}load();var h=html();if(o){if(o.__h!==h){o.innerHTML=h;o.__h=h}}else{o=document.createElement('section');o.id='ss158';o.className='ss158';o.innerHTML=h;o.__h=h;m.appendChild(o)}o.style.setProperty('order','-89996','important');o.style.setProperty('display','block','important')}
+setInterval(function(){try{paint()}catch(e){}},1000);
+var st=document.createElement('style');st.textContent='.ss158{margin:12px 0;padding:14px;border-radius:16px;border:1px solid #0f766e;background:linear-gradient(160deg,#061a1a,#0a2626);color:#e3f4f2}.h158{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;align-items:flex-end}.h158 h2{margin:0;font-size:18px}.h158 small{opacity:.7}.c158{text-align:right;font-size:12px}.c158 b{font-size:22px}.s158,.z158{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px;margin:10px 0}.p158,.w158{border:1px solid #1f4d49;border-radius:12px;padding:8px;background:rgba(255,255,255,.03);display:flex;flex-direction:column;gap:2px;font-size:12px}.p158.on,.w158.on{border-color:#34d399;background:rgba(52,211,153,.1)}.p158 em,.w158 em{font-style:normal;opacity:.8}.l158{display:inline-block;width:10px;height:10px;border-radius:50%;background:#64748b;margin-right:6px}.on .l158{background:#34d399;animation:st158 1s infinite}@keyframes st158{0%,100%{box-shadow:0 0 0 0 rgba(52,211,153,.8);opacity:1}50%{box-shadow:0 0 10px 4px rgba(52,211,153,.6);opacity:.45}}.k158{font-size:13px;margin:4px 0}.r158{margin-top:4px;font-size:12px}.r158 span{opacity:.6}.b158{margin-top:6px}.f158{font-size:10px;opacity:.6;margin:8px 0 0}';document.head.appendChild(st)})();
 </script>
 </body></html>
