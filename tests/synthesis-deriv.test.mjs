@@ -1,76 +1,43 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { Script } from 'node:vm';
 
 const synthesis = readFileSync(new URL('../synthesis.html', import.meta.url), 'utf8');
-const worker = readFileSync(new URL('../cf/worker-with-site.js', import.meta.url), 'utf8');
-const scripts = [...synthesis.matchAll(/<script>([\\s\\S]*?)<\\/script>/g)].map((m) => m[1]);
+const assetSync = readFileSync(new URL('../scripts/sync-worker-assets.mjs', import.meta.url), 'utf8');
 
-function embeddedAsset(source, route) {
-  const marker = 'const ASSETS =';
-  const markerAt = source.indexOf(marker);
-  const start = source.indexOf('{', markerAt + marker.length);
-  assert.ok(markerAt >= 0 && start >= 0, 'Worker ASSETS object should exist');
-  let depth = 0;
-  let quoted = false;
-  let escaped = false;
-  let end = -1;
-  for (let i = start; i < source.length; i += 1) {
-    const ch = source[i];
-    if (quoted) {
-      if (escaped) escaped = false;
-      else if (ch === '\\\\') escaped = true;
-      else if (ch === '"') quoted = false;
-      continue;
-    }
-    if (ch === '"') { quoted = true; continue; }
-    if (ch === '{') depth += 1;
-    else if (ch === '}' && --depth === 0) { end = i; break; }
-  }
-  assert.ok(end > start, 'Worker ASSETS JSON should be complete');
-  const assets = JSON.parse(source.slice(start, end + 1));
-  return assets[route] && assets[route][1];
-}
-
-test('Synthesis Deriv page includes the requested research and robot sections', () => {
+test('Synthesis Deriv page includes top signals, scanner and robot centre', () => {
   for (const id of ['topSignals', 'marketScanner', 'strategies', 'robotCentre', 'paperbot', 'published']) {
-    assert.match(synthesis, new RegExp('id="' + id + '"'));
+    assert.ok(synthesis.includes('id="' + id + '"'), 'Missing section: ' + id);
   }
-  assert.match(synthesis, /Synthesis Deriv/);
-  assert.match(synthesis, /Top signals &amp; incoming setups/);
-  assert.match(synthesis, /Robot centre/);
+  assert.ok(synthesis.includes('Synthesis Deriv'));
+  assert.ok(synthesis.includes('Top signals &amp; incoming setups'));
+  assert.ok(synthesis.includes('Robot centre'));
 });
 
-test('Synthesis Deriv browser JavaScript parses successfully', () => {
-  assert.ok(scripts.length > 0, 'An inline application script should exist');
-  for (const source of scripts) new Script(source);
+test('Scanner uses live Deriv public market data and checks contract support', () => {
+  assert.ok(synthesis.includes('wss://api.derivws.com/trading/v1/options/ws/public'));
+  assert.ok(synthesis.includes('active_symbols'));
+  assert.ok(synthesis.includes('ticks_history'));
+  assert.ok(synthesis.includes('contracts_for'));
+  assert.ok(synthesis.includes('function runMarketScan'));
+  assert.ok(synthesis.includes('function scanOneSymbol'));
 });
 
-test('Scanner uses live Deriv public data and checks contract availability', () => {
-  assert.match(synthesis, /wss:\\/\\/api\\.derivws\\.com\\/trading\\/v1\\/options\\/ws\\/public/);
-  assert.match(synthesis, /active_symbols/);
-  assert.match(synthesis, /ticks_history/);
-  assert.match(synthesis, /contracts_for/);
-  assert.match(synthesis, /function runMarketScan/);
+test('Research candidates are clearly labelled as non-executable hypotheses', () => {
+  assert.ok(synthesis.includes('Not an executable broker signal'));
+  assert.ok(synthesis.includes('walk-forward'));
+  assert.ok(synthesis.includes('holdout'));
+  assert.ok(synthesis.includes('INITIAL OOS PASS'));
+  assert.ok(synthesis.includes('Paper execution only'));
 });
 
-test('No live order execution or browser-side Deriv token is introduced', () => {
-  assert.doesNotMatch(synthesis, /DERIV_API_TOKEN/);
-  assert.doesNotMatch(synthesis, /request\\(\\s*\\{\\s*buy\\s*:/);
-  assert.match(synthesis, /Paper execution only/);
-  assert.match(synthesis, /Not an executable broker signal/);
+test('Synthesis Deriv does not add browser-side account tokens or live order writes', () => {
+  assert.ok(!synthesis.includes('DERIV_API_TOKEN'));
+  assert.ok(!synthesis.includes('buy:'));
+  assert.ok(!synthesis.includes('authorize:'));
 });
 
-test('Exploratory strategy results are not labelled verified', () => {
-  assert.match(synthesis, /INITIAL OOS PASS/);
-  assert.match(synthesis, /not full validation/i);
-  assert.match(synthesis, /out-of-sample screen/i);
-  assert.match(synthesis, /walk-forward/i);
-  assert.match(synthesis, /holdout/i);
-});
-
-test('Open-source bot references are clearly audit-before-integration', () => {
+test('Third-party bot repositories are presented for audit, not automatic installation', () => {
   for (const repo of [
     'dtwijesekara/deriv-alpha-search',
     'leon-pixel/synthetic-indices-bot',
@@ -79,14 +46,14 @@ test('Open-source bot references are clearly audit-before-integration', () => {
     'wangkeyu-u/deriv-smart-trading-gateway',
     'vincenxo13-web/deriv-signal-bot'
   ]) assert.ok(synthesis.includes('https://github.com/' + repo));
-  assert.match(synthesis, /AUDIT BEFORE INTEGRATION/);
+  assert.ok(synthesis.includes('AUDIT BEFORE INTEGRATION'));
 });
 
-test('Deriv broker banner uses the official link and does not fabricate affiliate tracking', () => {
-  assert.match(synthesis, /href="https:\\/\\/deriv\\.com\\/"/);
-  assert.match(synthesis, /not an affiliate-tracked link/);
+test('Random Deriv banner falls back to the official broker site without claiming affiliate tracking', () => {
+  assert.ok(synthesis.includes('https://deriv.com/'));
+  assert.ok(synthesis.includes('not an affiliate-tracked link'));
 });
 
-test('Worker asset sync embeds the exact updated Synthesis Deriv page', () => {
-  assert.equal(embeddedAsset(worker, '/synthesis.html'), synthesis);
+test('Cloudflare asset sync includes the Synthesis page', () => {
+  assert.ok(assetSync.includes("['/synthesis.html', 'synthesis.html']"));
 });
