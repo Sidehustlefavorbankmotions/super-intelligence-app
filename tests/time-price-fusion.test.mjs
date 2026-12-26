@@ -26,6 +26,7 @@ test('Fusion connects all existing strategy registries and the Time-Based signal
   assert.ok(moduleSource.includes('window.__ict145'));
   assert.ok(moduleSource.includes('window.SI28'));
   assert.ok(moduleSource.includes("a=tbsignals"));
+  assert.ok(moduleSource.includes('state.tb=r[6]||state.tb'));
   assert.ok(moduleSource.includes("a=tvstats&fam=tvp"));
   assert.ok(moduleSource.includes("a=tvstats&fam=ict"));
   assert.ok(moduleSource.includes('Time-Based Bots'));
