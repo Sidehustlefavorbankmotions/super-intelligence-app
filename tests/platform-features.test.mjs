@@ -367,6 +367,18 @@ test('Synthesis Intelligence has public synthetic-market discovery, research gat
   assert.match(assetSync, /'\/synthesis\.html', 'synthesis\.html'/);
 });
 
+test('PWA caches every primary page and the Worker embeds the repository service worker', () => {
+  const sw = readFileSync(new URL('../sw.js', import.meta.url), 'utf8');
+  assert.match(sw, /const V='si-v4'/);
+  for (const page of ['./index.html', './option2.html', './synthesis.html', './crypto.html', './legal.html', './whitepaper.html']) {
+    assert.ok(sw.includes(page), 'offline shell should include ' + page);
+  }
+  assert.match(sw, /caches\.match\(e\.request,\{ignoreSearch:true\}\)/);
+  assert.match(assetSync, /const serviceWorker = await readFile\(resolve\('sw\.js'\), 'utf8'\)/);
+  assert.match(assetSync, /const PWA =/);
+  assert.ok(worker.includes(JSON.stringify(sw)), 'Worker PWA /sw.js must match sw.js after the sync step');
+});
+
 test('Synthesis Intelligence is highlighted on member Home, guest Home and Home 2', () => {
   assert.match(html, /Synthesis Intelligence/);
   assert.match(html, /si-synth-home-highlight/);
