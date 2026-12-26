@@ -11492,6 +11492,12 @@ function page(){
  return buildPage()
 }
 V.timepricefusion=page;
+try{
+ var fusionOpen=new URLSearchParams(location.search).get('open');
+ if(fusionOpen==='timepricefusion')setTimeout(function(){
+  try{if(S.role){S.tab='timepricefusion';render()}else{S.page='try';S.tryKey='timepricefusion';render()}}catch(e){}
+ },250);
+}catch(e){}
 if(N&&N.client){var nav=N.client.find(function(x){return x[0]==='Intelligence'});if(nav&&!nav[1].some(function(x){return x[0]==='timepricefusion'}))nav[1].push(['timepricefusion','Time × Price Fusion'])}
 if(N&&N.admin){var ag=N.admin.find(function(x){return x[0]==='Content'});if(ag&&!ag[1].some(function(x){return x[0]==='timepricefusion'}))ag[1].push(['timepricefusion','Time × Price Fusion'])}
 function paintIfMounted(){
