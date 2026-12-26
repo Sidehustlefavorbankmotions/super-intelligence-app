@@ -4,24 +4,58 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#101720">
-<title>Synthesis Intelligence · Super Intelligence</title>
-<meta name="description" content="Broker synthetic markets, live public market data, pair-specific strategy research and paper trading.">
+<title>Synthesis Deriv · Super Intelligence</title>
+<meta name="description" content="Synthesis Deriv: live synthetic markets, pair-specific strategy research, backtesting, paper robots and published intelligence.">
 <style>
 :root{--bg:#0b1118;--panel:#121c26;--panel2:#172431;--line:#2a3b48;--ink:#f4f0e7;--muted:#9aabb7;--gold:#d2a451;--gold2:#f0d28f;--teal:#64d5c4;--green:#63c98d;--red:#f07878;--blue:#78b7e8;--radius:16px}
 *{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;background:radial-gradient(ellipse at 80% -10%,#24414b44,transparent 36%),var(--bg);color:var(--ink);font:14px/1.55 Inter,system-ui,-apple-system,"Segoe UI",sans-serif}a{color:var(--gold2)}button,input,select{font:inherit;color:inherit}button{cursor:pointer}.wrap{width:min(1440px,calc(100% - 32px));margin:auto}.top{position:sticky;top:0;z-index:20;background:#0b1118ed;border-bottom:1px solid #d2a4512c;backdrop-filter:blur(15px)}.topin{min-height:65px;display:flex;gap:16px;align-items:center;flex-wrap:wrap}.brand{display:flex;align-items:center;gap:10px;text-decoration:none;margin-right:auto}.mark{width:36px;height:36px;border-radius:11px;display:grid;place-items:center;background:linear-gradient(145deg,#f1d18b,#a9752d);color:#111820;font-weight:950}.brand b{display:block;font-size:12px;letter-spacing:.1em}.brand small{display:block;font-size:9px;color:var(--gold);letter-spacing:.18em}.nav{display:flex;gap:5px;overflow:auto}.nav a{white-space:nowrap;text-decoration:none;color:var(--muted);font-size:11px;padding:8px 10px;border:1px solid transparent;border-radius:30px}.nav a:hover{color:var(--gold2);border-color:#725a32}.hero{padding:28px 0 16px;display:grid;grid-template-columns:1.2fr .8fr;gap:18px;align-items:stretch}.eyebrow{color:var(--gold);font-size:10px;letter-spacing:.18em;font-weight:900;text-transform:uppercase}.hero h1{font-size:clamp(30px,4.5vw,58px);line-height:1.02;letter-spacing:-.05em;margin:8px 0 12px}.hero h1 em{font-style:normal;color:var(--gold2)}.hero p{color:#b4c1c9;max-width:720px;margin:0}.card{background:linear-gradient(145deg,#182632,#101922);border:1px solid var(--line);border-radius:var(--radius);padding:15px;min-width:0}.hero-side{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}.mini{border:1px solid #344653;border-radius:12px;padding:11px;background:#0d1821}.mini small{display:block;color:var(--muted);font-size:9px;letter-spacing:.12em;text-transform:uppercase}.mini b{display:block;font-size:17px;margin-top:3px}.status{display:inline-flex;align-items:center;gap:7px;border:1px solid #3c515d;border-radius:30px;padding:5px 9px;font-size:10px;color:var(--muted)}.dot{width:7px;height:7px;border-radius:50%;background:#88949d}.dot.ok{background:var(--green);box-shadow:0 0 0 4px #63c98d20}.dot.wait{background:var(--gold)}.dot.bad{background:var(--red)}.section{padding:15px 0 23px;scroll-margin-top:82px}.head{display:flex;align-items:end;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:12px}.head h2{font-size:22px;letter-spacing:-.03em;margin:3px 0}.head p{font-size:11px;color:var(--muted);margin:0}.grid2{display:grid;grid-template-columns:1fr 1fr;gap:12px}.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}.grid4{display:grid;grid-template-columns:repeat(4,1fr);gap:9px}.provider{border:1px solid var(--line);border-radius:14px;padding:14px;background:#111c26;min-width:0}.provider h3{margin:2px 0 5px;font-size:15px}.provider p{margin:0;color:var(--muted);font-size:10px}.provider .state{margin-top:11px;font-size:10px;color:var(--gold2)}.tag{font-size:9px;letter-spacing:.12em;text-transform:uppercase;color:var(--gold)}.btn{border:1px solid #715a35;background:linear-gradient(135deg,#d8ae62,#a97730);color:#111820;border-radius:999px;padding:9px 13px;font-weight:850;font-size:11px;text-decoration:none;display:inline-flex;align-items:center;justify-content:center;gap:7px}.btn.ghost{background:transparent;color:var(--gold2);border-color:#5d4c32}.btn:disabled{opacity:.45;cursor:not-allowed}.btn.sm{padding:6px 10px;font-size:10px}.field{background:#0c151d;border:1px solid #40515d;border-radius:9px;padding:8px 10px;min-width:0;font-size:11px}.muted{color:var(--muted)}.small{font-size:10px}.chart-card{padding:12px}.charttop{display:flex;gap:8px;align-items:center;flex-wrap:wrap;justify-content:space-between}.charttop label{font-size:10px;color:var(--muted)}#priceChart{display:block;width:100%;height:260px;margin-top:8px;background:#0a141c;border:1px solid #243744;border-radius:11px}.price{font-size:22px;font-weight:900;font-variant-numeric:tabular-nums}.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:9px}.stat{background:#0d1821;border:1px solid #2c414e;border-radius:10px;padding:10px}.stat small{display:block;color:var(--muted);font-size:8px;letter-spacing:.12em;text-transform:uppercase}.stat b{display:block;font-size:16px;margin-top:4px}.tablewrap{overflow:auto;border:1px solid var(--line);border-radius:12px}.tbl{width:100%;border-collapse:collapse;min-width:650px;font-size:10px}.tbl th,.tbl td{padding:9px 8px;border-bottom:1px solid #283945;text-align:left}.tbl th{color:var(--muted);font-size:8px;letter-spacing:.1em;text-transform:uppercase;background:#101b24;position:sticky;top:0}.tbl tr:last-child td{border-bottom:0}.good{color:var(--green)}.bad{color:var(--red)}.warn{color:var(--gold2)}.pill{display:inline-flex;align-items:center;border:1px solid #41545f;border-radius:30px;padding:3px 7px;font-size:8px;color:var(--muted);white-space:nowrap}.pill.good{border-color:#357c5d;background:#143527}.pill.bad{border-color:#7b4145;background:#351b20}.note{border:1px solid #5b4a2e;background:#201d17;border-radius:11px;padding:10px 12px;color:#d5c49d;font-size:10px;line-height:1.55}.empty{border:1px dashed #44545e;border-radius:11px;padding:15px;text-align:center;color:var(--muted);font-size:11px}.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.right{margin-left:auto}.botbox{display:grid;grid-template-columns:1fr 1fr;gap:8px}.botmetric{border:1px solid #2c414e;background:#0d1821;border-radius:10px;padding:9px}.botmetric small{display:block;color:var(--muted);font-size:8px;text-transform:uppercase}.botmetric b{font-size:15px}.signal{border:1px solid var(--line);border-left:4px solid var(--gold);border-radius:12px;background:#101a23;padding:11px;margin-bottom:8px}.signal.buy{border-left-color:var(--green)}.signal.sell{border-left-color:var(--red)}.signal h3{font-size:12px;margin:0}.signal p{font-size:10px;color:var(--muted);margin:6px 0}.signalgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}.signalgrid div{background:#0b151d;padding:7px;border-radius:8px}.signalgrid small{display:block;font-size:8px;color:var(--muted)}.signalgrid b{font-size:10px}.footer{border-top:1px solid var(--line);padding:18px 0 36px;color:var(--muted);font-size:9px;margin-top:15px}.footer a{color:var(--gold2)}.hidden{display:none!important}
 @media(max-width:900px){.hero{grid-template-columns:1fr}.grid4{grid-template-columns:repeat(2,1fr)}.grid3{grid-template-columns:repeat(2,1fr)}.grid2{grid-template-columns:1fr}}
 @media(max-width:600px){.wrap{width:calc(100% - 20px)}.topin{gap:8px;padding:8px 0}.nav{order:3;width:100%;padding-bottom:7px}.hero h1{font-size:38px}.grid3{grid-template-columns:1fr}.grid4{grid-template-columns:repeat(2,minmax(0,1fr))}.stats{grid-template-columns:repeat(2,1fr)}#priceChart{height:220px}.botbox{grid-template-columns:1fr}.head h2{font-size:19px}}
+
+.deriv-banner{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;background:radial-gradient(ellipse at 90% 0%,#d2a45120,transparent 48%),linear-gradient(120deg,#172832,#101922);border:1px solid #8b6b37;border-radius:16px;padding:16px}
+.deriv-banner h2{font-size:19px;margin:5px 0;color:var(--gold2)}
+.deriv-banner p{font-size:10px;color:var(--muted);margin:0;max-width:760px}
+.scan-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+.scan-card,.robot-card{background:#0d1821;border:1px solid #2c414e;border-radius:12px;padding:11px;min-width:0}
+.scan-card h3,.robot-card h3{font-size:12px;margin:0 0 5px}
+.scan-card p,.robot-card p{font-size:10px;color:var(--muted);margin:5px 0}
+.scan-meta{display:flex;gap:6px;flex-wrap:wrap;margin:7px 0}
+.scan-grid small,.robot-card small{font-size:9px;color:var(--muted)}
+.scan-numbers{display:grid;grid-template-columns:repeat(3,1fr);gap:5px;margin-top:8px}
+.scan-numbers div{background:#101f2a;border-radius:8px;padding:7px}
+.scan-numbers b{display:block;font-size:11px}
+.scan-numbers small{display:block;font-size:8px}
+.robot-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px}
+.source-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.source-item{border:1px solid #2b3f4c;border-radius:10px;padding:10px;background:#101b25;min-width:0}
+.source-item b{font-size:11px;display:block}
+.source-item p{font-size:9px;color:var(--muted);margin:4px 0}
+.source-item a{font-size:10px}
+@media(max-width:700px){.scan-grid,.robot-grid,.source-list{grid-template-columns:1fr}.deriv-banner .btn{width:100%}}
 </style>
 </head>
 <body>
 <header class="top"><div class="wrap topin">
-<a class="brand" href="/"><span class="mark">SI</span><span><b>SUPER INTELLIGENCE</b><small>SYNTHESIS INTELLIGENCE</small></span></a>
-<nav class="nav"><a href="#overview">Overview</a><a href="#providers">Providers</a><a href="#live">Live markets</a><a href="#strategies">Strategy lab</a><a href="#paperbot">Paper bot</a><a href="#published">Published signals</a></nav>
+<a class="brand" href="/"><span class="mark">SI</span><span><b>SUPER INTELLIGENCE</b><small>SYNTHESIS DERIV</small></span></a>
+<nav class="nav"><a href="#overview">Overview</a><a href="#topSignals">Top signals</a><a href="#live">Live markets</a><a href="#marketScanner">Scanner</a><a href="#strategies">Strategy lab</a><a href="#robotCentre">Robot centre</a><a href="#paperbot">Paper bot</a><a href="#published">Published signals</a></nav>
 </div></header>
 <main class="wrap">
 <section class="hero" id="overview">
-<div><div class="eyebrow">BROKER SYNTHETICS · PAIR-SPECIFIC RESEARCH</div><h1>Study the synthetic market.<br><em>Test every edge.</em></h1><p>One research desk for Deriv synthetic indices, Headway synthetic markets and Weltrade SyntX. Discover available symbols, stream public data, test strategies on each instrument and monitor paper bots. No simulated quote is presented as a broker feed.</p><div class="row" style="margin-top:14px"><span class="status"><i class="dot wait" id="apiDot"></i><span id="apiStatus">Connecting to Deriv public market data…</span></span><span class="status">Paper execution only</span></div></div>
+<div><div class="eyebrow">DERIV SYNTHETICS · PAIR-SPECIFIC QUANT RESEARCH</div><h1>Synthesis Deriv.<br><em>Discover. Test. Validate.</em></h1><p>A dedicated intelligence desk for Boom, Crash, Volatility, Step, Jump and Range Break markets. Discover the instruments Deriv actually returns, inspect live prices, compare pair-specific strategy hypotheses and monitor research-only paper robots. No simulated quote is presented as a broker feed, and no live order is placed here.</p><div class="row" style="margin-top:14px"><span class="status"><i class="dot wait" id="apiDot"></i><span id="apiStatus">Connecting to Deriv public market data…</span></span><span class="status">Paper execution only</span></div></div>
 <div class="card hero-side"><div class="mini"><small>Public feed</small><b id="feedName">Deriv</b><span class="small muted" id="feedSource">Public WebSocket</span></div><div class="mini"><small>Symbols discovered</small><b id="symbolCount">—</b><span class="small muted">API returned list</span></div><div class="mini"><small>Selected market</small><b id="selectedName">—</b><span class="small muted" id="selectedClass">Waiting for symbol</span></div><div class="mini"><small>Latest quote</small><b class="price" id="lastPrice">—</b><span class="small muted" id="quoteTime">No tick received</span></div></div>
+
+</section>
+
+<section class="section" id="derivBanner">
+<div class="deriv-banner">
+ <div><span class="tag">RECOMMENDED BROKER · DERIV</span><h2 id="derivHook">Explore 24/7 synthetic markets with Deriv.</h2><p id="derivHookSub">Explore the official broker platform separately. Synthesis Deriv provides independent research and paper-testing tools; this link is not an affiliate-tracked link.</p></div>
+ <a class="btn" id="derivBrokerLink" href="https://deriv.com/" target="_blank" rel="noopener noreferrer">Explore Deriv ↗</a>
+</div>
+</section>
+
+<section class="section" id="topSignals">
+<div class="head"><div><div class="eyebrow">RANKED RESEARCH OPPORTUNITIES</div><h2>Top signals &amp; incoming setups</h2><p>Highest-ranked current research candidates from the latest market scan. These are hypotheses, not executable trade instructions.</p></div><div class="row"><span class="status"><i class="dot wait" id="topSignalDot"></i><span id="topSignalStatus">Waiting for market scan</span></span><button class="btn sm" id="scanTopBtn">Scan markets</button></div></div>
+<div id="topSignalList" class="grid2"><div class="empty">WAITING FOR INCOMING SETUPS · Run a market scan to rank available instruments.</div></div>
 </section>
 
 <section class="section" id="providers">
@@ -52,6 +86,17 @@
 </div>
 <p class="small muted" id="dataFoot" style="margin:9px 2px 0">Waiting for historical candles. Public market data only; account trading is not connected.</p>
 </div>
+
+</section>
+
+<section class="section" id="marketScanner">
+<div class="head"><div><div class="eyebrow">MULTI-INSTRUMENT MARKET SCANNER</div><h2>Scan Deriv markets</h2><p>Sequentially downloads temporary public candle history, tests each market independently and checks contract availability for candidates.</p></div><div class="row"><span class="status"><i class="dot wait" id="scannerDot"></i><span id="scannerStatus">Not started</span></span></div></div>
+<div class="card">
+ <div class="row"><button class="btn" id="startMarketScan">Scan first markets</button><button class="btn ghost sm" id="scanNextBatch">Scan next batch</button><span class="small muted" id="scanProgress">No scan has run.</span></div>
+ <div class="tablewrap" style="margin-top:10px"><table class="tbl"><thead><tr><th>Instrument</th><th>Research model</th><th>OOS trades</th><th>Win rate</th><th>Expectancy</th><th>Profit factor</th><th>Max DD</th><th>Contract check</th><th>Status</th></tr></thead><tbody id="marketScanRows"><tr><td colspan="9" class="muted">Waiting for scan…</td></tr></tbody></table></div>
+ <p class="small muted" style="margin:9px 0 0">The scanner keeps only session-memory summaries. Raw tick/candle data is not saved to a permanent archive. Contract checks do not validate a contract's net payout, fees or live execution.</p>
+ <div class="note" style="margin-top:9px">A passing result means only that the current exploratory out-of-sample screen passed. It is NOT a verified edge. Walk-forward validation, untouched holdout testing, actual contract pricing and demo execution checks are still required.</div>
+</div>
 </section>
 
 <section class="section" id="strategies">
@@ -64,12 +109,28 @@
 <div class="mini"><small>Current-bar setup</small><b id="currentSetup">WAIT</b><span class="small muted" id="currentSetupReason">A live signal requires a confirmed candle and a qualifying strategy.</span><button class="btn sm ghost" id="publishCandidate" style="margin-top:8px">Publish candidate · admin only</button></div>
 </div>
 <div class="row" style="margin-top:10px"><label class="small muted" for="costR">Cost haircut per round trip (R)</label><input id="costR" class="field" type="number" min="0" max="1" step="0.01" value="0.10" style="width:90px"><span class="small muted">Stress-test assumption. Replace with verified broker spread, commission and slippage when connected.</span></div>
-<p class="small muted" id="scoreMethod" style="margin:8px 0 0">Research score uses out-of-sample expectancy, a matched-time random-direction control, profit factor, drawdown and sample size. Minimum qualification: 30 out-of-sample trades, positive expectancy, at least +0.05R over the random control and profit factor above 1.15. Costs are a user-set R haircut.</p>
+<p class="small muted" id="scoreMethod" style="margin:8px 0 0">Exploratory 70/30 chronological screen using expectancy, a matched-time random-direction control, profit factor, drawdown and sample size. Initial screen: at least 30 OOS trades, positive expectancy, +0.05R over random and PF above 1.15. This single split is not full validation; no candidate is VERIFIED until walk-forward, untouched holdout and contract-specific costs also pass.</p>
 </div>
 <div class="grid3" style="margin-top:10px">
 <div class="provider"><span class="tag">STEP INDEX</span><h3>Test the step process</h3><p>Compare trend pullbacks, range breakouts and short-horizon mean reversion on the actual discovered Step symbol.</p></div>
 <div class="provider"><span class="tag">BOOM / CRASH</span><h3>Test event behaviour</h3><p>Measure spike-aware entries and post-event responses against a random-entry control. Do not infer a fixed spike timer.</p></div>
 <div class="provider"><span class="tag">VOLATILITY / OTHER</span><h3>Test by symbol</h3><p>Compare momentum, range and breakout models separately for every volatility family and timeframe.</p></div>
+</div>
+
+</section>
+
+<section class="section" id="robotCentre">
+<div class="head"><div><div class="eyebrow">PAIR-SPECIFIC ROBOT LAB</div><h2>Robot centre</h2><p>Instrument-specific research and paper-bot profiles. Live execution is not enabled.</p></div><span class="pill">RESEARCH / PAPER ONLY</span></div>
+<div id="robotFleet" class="robot-grid"><div class="empty">Waiting for symbol discovery.</div></div>
+<div class="card" style="margin-top:10px">
+ <div class="row"><b style="font-size:12px">Existing open-source bots and engines</b><span class="pill right">AUDIT BEFORE INTEGRATION</span></div>
+ <div id="botSourceList" class="source-list" style="margin-top:9px"></div>
+ <p class="small muted" style="margin-top:9px">Repository claims are not proof of profitability. Code is not automatically imported or executed. Licence, dependencies, logic, API compatibility and backtests must be audited first.</p>
+</div>
+<div class="card" style="margin-top:10px">
+ <div class="row"><b style="font-size:12px">Native Deriv automation</b><span class="pill">ACCOUNT AUTHENTICATION REQUIRED</span></div>
+ <p class="small muted" style="margin:7px 0">Deriv's native strategy catalogue and automation endpoints can be evaluated after secure OAuth/account connection. This public page does not request or store an API token and cannot start authenticated bots.</p>
+ <div class="row"><a href="https://developers.deriv.com/" target="_blank" rel="noopener noreferrer">Official Deriv developer portal ↗</a><a href="https://github.com/deriv-com/deriv-trading-cli" target="_blank" rel="noopener noreferrer">Official Deriv CLI ↗</a></div>
 </div>
 </section>
 
@@ -112,7 +173,7 @@
 </div>
 </section>
 
-<div class="footer">Super Intelligence · Synthesis Intelligence · Educational research and development. Historical performance is not a guarantee of future results. Spread and execution costs can materially change results. <a href="/">Return to Super Intelligence ↗</a></div>
+<div class="footer">Super Intelligence · Synthesis Deriv · Educational research and development. Historical performance is not a guarantee of future results. Spread and execution costs can materially change results. <a href="/">Return to Super Intelligence ↗</a></div>
 </main>
 <script>
 (function(){
@@ -167,12 +228,18 @@ var STRATS=[
 {id:'ema',name:'EMA trend pullback',desc:'20/50 EMA trend alignment with a pullback reclaim.'},
 {id:'rsi2',name:'RSI(2) trend pullback',desc:'Short-term exhaustion filtered by the 50 EMA regime.'},
 {id:'donchian',name:'Donchian 20 breakout',desc:'Close beyond the prior 20-bar range with trend confirmation.'},
-{id:'bb',name:'Bollinger mean reversion',desc:'Two-standard-deviation excursion with an RSI confirmation.'}
+{id:'bb',name:'Bollinger mean reversion',desc:'Two-standard-deviation excursion with an RSI confirmation.'},
+{id:'spike',name:'Spike aftermath hypothesis',desc:'Tests continuation after a large, directional range event; not a fixed-spike timer.'},
+{id:'compression',name:'ATR compression breakout',desc:'Tests range expansion after a low-volatility compression period.'},
+{id:'streak',name:'Three-bar sequence hypothesis',desc:'Tests short streak continuation against a matched-time random control.'}
 ];
 function signalAt(a,I,i,id){if(i<205||i>=a.length)return 0;var c=a[i],p=a[i-1];if(id==='ema'){if(I.e50[i]>I.e200[i]&&p.c<=I.e20[i-1]&&c.c>I.e20[i])return 1;if(I.e50[i]<I.e200[i]&&p.c>=I.e20[i-1]&&c.c<I.e20[i])return -1}
 if(id==='rsi2'){if(I.e50[i]>I.e200[i]&&I.r2[i]<5&&c.c>p.c)return 1;if(I.e50[i]<I.e200[i]&&I.r2[i]>95&&c.c<p.c)return -1}
 if(id==='donchian'){var hh=highest(a,i,20,'h',false),ll=highest(a,i,20,'l',true);if(c.c>hh&&c.c>I.e50[i])return 1;if(c.c<ll&&c.c<I.e50[i])return -1}
 if(id==='bb'){var arr=I.cl.slice(Math.max(0,i-20),i),mean=arr.reduce(function(x,y){return x+y},0)/Math.max(1,arr.length),variance=arr.reduce(function(x,y){return x+Math.pow(y-mean,2)},0)/Math.max(1,arr.length),sd=Math.sqrt(variance);if(c.c<mean-2*sd&&I.r14[i]<35)return 1;if(c.c>mean+2*sd&&I.r14[i]>65)return -1}
+if(id==='spike'){var base=I.atr.slice(Math.max(1,i-10),i).reduce(function(x,y){return x+y},0)/Math.max(1,Math.min(10,i-1)),range=Math.max(c.h-c.l,0),body=Math.abs(c.c-c.o);if(base>0&&body>=base*2.5&&range>0&&body/range>=.65)return c.c>c.o?1:-1}
+if(id==='compression'){var base2=I.atr.slice(Math.max(1,i-20),i).reduce(function(x,y){return x+y},0)/Math.max(1,Math.min(20,i-1)),hh2=highest(a,i,12,'h',false),ll2=highest(a,i,12,'l',true);if(base2>0&&I.atr[i]>base2*1.35&&c.c>hh2)return 1;if(base2>0&&I.atr[i]>base2*1.35&&c.c<ll2)return -1}
+if(id==='streak'){var up=true,down=true;for(var k=i-2;k<=i;k++){if(k<=0){up=false;down=false;break}if(a[k].c<=a[k].o)up=false;if(a[k].c>=a[k].o)down=false}if(up)return 1;if(down)return -1}
 return 0}
 function clamp(x,a,b){return Math.max(a,Math.min(b,x))}
 function backtest(a,id,cost){
@@ -206,14 +273,14 @@ var eligible=n>=30&&exp>0&&edge>0.05&&pf>=1.15&&ddR<=25;
 var score=n>=30?Math.round(clamp(50+exp*20+edge*20+(Math.min(pf,3)-1)*10-ddR*.65+Math.min(n,60)*.15,0,100)):null;
 return{n:n,w:w,rate:n?w/n*100:0,exp:exp,randomExp:randomExp,edge:edge,pf:pf,dd:ddR,score:score,eligible:eligible,reason:eligible?'Beats matched-time random-direction control and passes research gates':'Does not beat baseline or meet sample / expectancy / profit-factor / drawdown gates',trades:trades}
 }
-function runBacktest(){if(!S.candles||S.candles.length<250){setText('btStatus','Insufficient candle history');dot('btDot','wait');return}var a=S.candles.slice(0,-1),cost=clamp(Number($('costR').value)||0,0,1);S.bt=STRATS.map(function(st){return Object.assign({},st,backtest(a,st.id,cost))}).sort(function(x,y){return(x.score==null?-1:x.score)-(y.score==null?-1:y.score)}).reverse();var rows=$('strategyRows');rows.innerHTML=S.bt.map(function(x){return'<tr><td><b>'+x.name+'</b><div class="muted">'+x.desc+'</div></td><td>'+x.n+'</td><td>'+x.rate.toFixed(1)+'%</td><td class="'+(x.exp>0?'good':'bad')+'">'+(x.exp>0?'+':'')+x.exp.toFixed(3)+'R</td><td class="'+(x.edge>0?'good':'bad')+'">'+(x.randomExp>0?'+':'')+x.randomExp.toFixed(3)+'R · Δ '+(x.edge>0?'+':'')+x.edge.toFixed(3)+'R</td><td>'+x.pf.toFixed(2)+'</td><td>'+x.dd.toFixed(1)+'R</td><td>'+(x.score==null?'—':x.score+'/100')+'</td><td><span class="pill '+(x.eligible?'good':'bad')+'">'+(x.eligible?'QUALIFIES':'WATCH / NO EDGE')+'</span></td></tr>'}).join('');var best=S.bt.find(function(x){return x.eligible});setText('bestStrategy',best?best.name+' · '+best.score+'/100':'No qualifying strategy');setText('bestReason',best?best.n+' OOS trades · '+best.exp.toFixed(3)+'R expectancy · '+(best.edge>0?'+':'')+best.edge.toFixed(3)+'R vs random · PF '+best.pf.toFixed(2):'No candidate passed the 30-trade, positive-expectancy and risk gates.');setText('btStatus','Backtest complete · '+a.length+' completed candles');dot('btDot','ok');var sig=best?buildCandidate(best.id,a):null;if(sig){setText('currentSetup',sig.dir.toUpperCase()+' · '+best.name);setText('currentSetupReason','Research candidate on the latest closed candle. Entry '+fmt(sig.entry)+' · stop '+fmt(sig.sl)+'. Admin publication approval required.');S.candidate=Object.assign(sig,{strategy:best.name,strategyId:best.id,score:best.score})}else{S.candidate=null;setText('currentSetup','WAIT');setText('currentSetupReason','No currently qualifying strategy has a confirmed setup on the latest closed candle.')}setText('botStrategy',best?best.name:'No qualifying model · monitor only');}
+function runBacktest(){if(!S.candles||S.candles.length<250){setText('btStatus','Insufficient candle history');dot('btDot','wait');return}var a=S.candles.slice(0,-1),cost=clamp(Number($('costR').value)||0,0,1);S.bt=STRATS.map(function(st){return Object.assign({},st,backtest(a,st.id,cost))}).sort(function(x,y){return(x.score==null?-1:x.score)-(y.score==null?-1:y.score)}).reverse();var rows=$('strategyRows');rows.innerHTML=S.bt.map(function(x){return'<tr><td><b>'+x.name+'</b><div class="muted">'+x.desc+'</div></td><td>'+x.n+'</td><td>'+x.rate.toFixed(1)+'%</td><td class="'+(x.exp>0?'good':'bad')+'">'+(x.exp>0?'+':'')+x.exp.toFixed(3)+'R</td><td class="'+(x.edge>0?'good':'bad')+'">'+(x.randomExp>0?'+':'')+x.randomExp.toFixed(3)+'R · Δ '+(x.edge>0?'+':'')+x.edge.toFixed(3)+'R</td><td>'+x.pf.toFixed(2)+'</td><td>'+x.dd.toFixed(1)+'R</td><td>'+(x.score==null?'—':x.score+'/100')+'</td><td><span class="pill '+(x.eligible?'good':'bad')+'">'+(x.eligible?'INITIAL OOS PASS':'WATCH / NO PASS')+'</span></td></tr>'}).join('');var best=S.bt.find(function(x){return x.eligible});setText('bestStrategy',best?best.name+' · '+best.score+'/100':'No qualifying strategy');setText('bestReason',best?'Initial screen only · '+best.n+' OOS trades · '+best.exp.toFixed(3)+'R expectancy · '+(best.edge>0?'+':'')+best.edge.toFixed(3)+'R vs random · PF '+best.pf.toFixed(2):'No candidate passed the initial sample, expectancy, baseline and risk gates.');setText('btStatus','Backtest complete · '+a.length+' completed candles');dot('btDot','ok');var sig=best?buildCandidate(best.id,a):null;if(sig){setText('currentSetup',sig.dir.toUpperCase()+' · '+best.name);setText('currentSetupReason','Research candidate on the latest closed candle. Entry '+fmt(sig.entry)+' · stop '+fmt(sig.sl)+'. Admin publication approval required.');S.candidate=Object.assign(sig,{strategy:best.name,strategyId:best.id,score:best.score})}else{S.candidate=null;setText('currentSetup','WAIT');setText('currentSetupReason','No currently qualifying strategy has a confirmed setup on the latest closed candle.')}setText('botStrategy',best?best.name:'No qualifying model · monitor only');}
 function buildCandidate(id,a){var I=indicators(a),i=a.length-1,side=signalAt(a,I,i,id);if(!side||!I.atr[i])return null;var entry=a[i].c,dist=I.atr[i]*1.4,sl=entry-side*dist;return{dir:side===1?'buy':'sell',entry:entry,sl:sl,tp1:entry+side*dist,tp2:entry+side*dist*2,tp3:entry+side*dist*3,tp4:entry+side*dist*4,barTime:a[i].t,tf:TF===60?'1m':TF===300?'5m':TF===900?'15m':'1h',reason:'Confirmed candle rule; out-of-sample research gates passed. Cost haircut applied in scorecard.'}}
 function fmt(n){return Number(n).toLocaleString(undefined,{maximumFractionDigits:8})}
 function loadBot(){try{var x=JSON.parse(localStorage.getItem(BOTKEY)||'null');return x||{running:false,equity:10000,closed:[],position:null,lastBar:0,realizedR:0}}catch(e){return{running:false,equity:10000,closed:[],position:null,lastBar:0,realizedR:0}}}
 function saveBot(){try{localStorage.setItem(BOTKEY,JSON.stringify(S.bot))}catch(e){}}
 S.bot=loadBot();
 function botPaint(){var b=S.bot;setText('botState',b.running?'Running · PAPER':'Stopped');dot('botDot',b.running?'ok':'wait');setText('paperEquity','$'+b.equity.toFixed(2));setText('paperTrades',b.closed.length);setText('paperPnl',(b.realizedR>0?'+':'')+b.realizedR.toFixed(2)+'R');var win=b.closed.filter(function(x){return x.r>0}).length;setText('paperWin',b.closed.length?(win/b.closed.length*100).toFixed(1)+'%':'—');setText('paperPosition',b.position?'Open '+b.position.dir.toUpperCase()+' · '+(b.position.symbol||b.symbol||'selected market')+' @ '+fmt(b.position.entry)+' · '+b.position.strategy+' · TP stage '+b.position.hits+'/4':'No open paper position.');$('paperJournal').innerHTML=b.closed.slice(-8).reverse().map(function(x){return'<div style="padding:6px 0;border-bottom:1px solid #2a3b48">'+new Date(x.at*1000).toLocaleString()+' · '+x.dir.toUpperCase()+' · '+x.strategy+' · <b class="'+(x.r>=0?'good':'bad')+'">'+(x.r>0?'+':'')+x.r.toFixed(2)+'R</b></div>'}).join('')||'No paper trades recorded.'}
-function startBot(){if(!S.symbol){setText('botMessage','Select a connected Deriv symbol first.');return}var best=S.bt.find(function(x){return x.eligible});if(!best){setText('botMessage','No strategy passed the current out-of-sample research gates. Bot remains stopped.');return}if(S.bot.position){setText('botMessage','Finish the existing paper position before starting a different pair.');return}S.bot.running=true;S.bot.symbol=symbolCode(S.symbol);S.bot.strategy=best.id;S.bot.lastBar=S.candles.length>1?S.candles[S.candles.length-2].t:0;saveBot();botPaint();setText('botMessage','Paper bot running on '+symbolCode(S.symbol)+'. It only evaluates closed candles and records simulated entries.')}
+function startBot(){if(!S.symbol){setText('botMessage','Select a connected Deriv symbol first.');return}var best=S.bt.find(function(x){return x.eligible});if(!best){setText('botMessage','No strategy passed the initial exploratory out-of-sample screen. Paper bot remains stopped.');return}if(S.bot.position){setText('botMessage','Finish the existing paper position before starting a different pair.');return}S.bot.running=true;S.bot.symbol=symbolCode(S.symbol);S.bot.strategy=best.id;S.bot.lastBar=S.candles.length>1?S.candles[S.candles.length-2].t:0;saveBot();botPaint();setText('botMessage','Paper bot running on '+symbolCode(S.symbol)+'. It only evaluates closed candles and records simulated entries.')}
 function stopBot(){S.bot.running=false;saveBot();botPaint();setText('botMessage','Paper bot stopped. Any open paper position remains in the journal until closed by its simulated rules.')}
 function processPaperBar(bar){var b=S.bot;if(!b.running||!bar||bar.t<=b.lastBar)return;b.lastBar=bar.t;var p=b.position;if(p){var stop=p.dir==='buy'?bar.l<=p.sl:bar.h>=p.sl,hit=p.dir==='buy'?bar.h>=p.tps[p.hits]:bar.l<=p.tps[p.hits];if(stop){var left=1-p.hits*.25,locked=p.hits?((p.hits===1?0:p.tps[p.hits-2])-p.entry)*(p.dir==='buy'?1:-1)/p.risk:0;var r=p.hits===0?-1:p.hits*.25*(p.hits+1)/2+left*locked;b.realizedR+=r;b.equity+=p.riskCash*r;p.realizedR=Math.round(b.realizedR*100)/100;b.closed.push({dir:p.dir,strategy:p.strategy,r:r,at:bar.t});b.position=null}
 else if(hit){p.hits++;if(p.hits===4){var r2=2.5;b.realizedR+=r2;b.equity+=p.riskCash*r2;b.closed.push({dir:p.dir,strategy:p.strategy,r:r2,at:bar.t});b.position=null}else{p.sl=p.hits===1?p.entry:p.tps[p.hits-2]}}}
@@ -223,6 +290,154 @@ function published(){fetch('/api/x?a=s28',{credentials:'same-origin'}).then(func
 function esc(x){return String(x==null?'':x).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
 function isAdmin(){try{return window.parent!==window&&!!window.parent.document.querySelector('.top .chip.admin')}catch(e){return false}}
 function publishCandidate(){var c=S.candidate;if(!c||!S.symbol){setText('currentSetupReason','No confirmed candidate is ready to publish.');return}if(!isAdmin()){setText('currentSetupReason','Publication is restricted to platform admins. This candidate remains local to this browser.');return}var id='synth-'+symbolCode(S.symbol)+'-'+c.strategyId+'-'+c.barTime;var rec={id:id,strategyId:c.strategyId,strategy:c.strategy,pair:symbolCode(S.symbol),tf:c.tf,dir:c.dir,entry:c.entry,sl:c.sl,tp1:c.tp1,tp2:c.tp2,tp3:c.tp3,tp4:c.tp4,status:'running',hits:0,reason:c.reason,source:'Deriv public market feed · Synthesis Intelligence',barTime:c.barTime,openedAt:Date.now(),lastCheckedBar:c.barTime};fetch('/api/x?a=s28',{method:'POST',credentials:'same-origin',headers:{'Content-Type':'application/json'},body:JSON.stringify({signals:[rec]})}).then(function(r){return r.json().then(function(j){if(!r.ok)throw new Error(j.error||'Publication failed');return j})}).then(function(){setText('currentSetupReason','Published to the community strategy feed after admin approval.');published()}).catch(function(e){setText('currentSetupReason','Not published: '+e.message)})}
+
+// Synthesis Deriv expansion: session-only market scanner, research leaderboard and robot profiles.
+var SCAN={busy:false,cursor:0,results:[],batchSize:12,ordered:[]};
+var BOT_PROFILES=[
+ {id:'boom',title:'Boom event monitor',match:/boom/i,desc:'Spike frequency, range expansion, event aftermath and interval distribution. No fixed spike prediction.'},
+ {id:'crash',title:'Crash event monitor',match:/crash/i,desc:'Large downward event analysis, post-event volatility and drift. Not an executable CALL/PUT signal.'},
+ {id:'volatility',title:'Volatility regime bot',match:/volatility|\bvol\b/i,desc:'ATR regime, EMA structure, pullback and momentum hypotheses.'},
+ {id:'step',title:'Step sequence bot',match:/step/i,desc:'Step-range behaviour, three-bar sequences and breakout research.'},
+ {id:'range',title:'Range Break bot',match:/range.?break/i,desc:'Compression, channel breakout and retest research.'},
+ {id:'jump',title:'Jump event monitor',match:/jump/i,desc:'Event frequency, large-range candles and post-event volatility.'}
+];
+var BOT_SOURCES=[
+ {name:'Deriv Alpha Search',url:'https://github.com/dtwijesekara/deriv-alpha-search',detail:'MIT · 1,584 hypotheses across 26 symbols; zero survived its full validation gauntlet. Reuse validation methodology, not failed strategies.'},
+ {name:'Synthetic Indices Bot',url:'https://github.com/leon-pixel/synthetic-indices-bot',detail:'MIT · walk-forward, paper engine and risk controls. Its documented net-cost test was negative; reproduce before reuse.'},
+ {name:'Synthetic Trader',url:'https://github.com/Nxxo31/synthetic-trader',detail:'MIT · FastAPI/Next.js architecture and tick-replay research. Published performance claims are not independently verified.'},
+ {name:'OmashelCap',url:'https://github.com/iamMashel/OmashelCap',detail:'Dashboard, confluence scoring and paper-bot reference. Verify repository licence and implementation before copying.'},
+ {name:'Deriv Smart Trading Gateway',url:'https://github.com/wangkeyu-u/deriv-smart-trading-gateway',detail:'Execution-safety reference: human confirmation, account checks and no blind retries. Check licence before reuse.'},
+ {name:'Crash/Boom Signal Bot',url:'https://github.com/vincenxo13-web/deriv-signal-bot',detail:'Signal-only spike monitor and candle replay reference. Its README acknowledges simplified backtest fills; check licence.'}
+];
+function rotateDerivBanner(){
+ var hooks=[
+  ['Explore 24/7 synthetic markets with Deriv.','Discover synthetic indices and explore the broker platform independently.'],
+  ['Start with a demo. Build your market knowledge.','Explore the official Deriv platform and practise risk awareness before considering live markets.'],
+  ['Boom, Crash, Step and Volatility — study the differences.','Compare instrument behaviour in Synthesis Deriv, then inspect the broker's own product information.'],
+  ['A better trading decision starts with better research.','Use our research laboratory alongside the official Deriv platform. No performance promise is made.'],
+  ['Discover Deriv synthetic markets.','Explore the official broker platform. Synthesis Deriv keeps its research and paper testing separate.']
+ ];
+ var h=hooks[Math.floor(Math.random()*hooks.length)];
+ setText('derivHook',h[0]);setText('derivHookSub',h[1]);
+ var a=$('derivBrokerLink');if(a){a.href='https://deriv.com/';a.textContent='Explore official Deriv ↗'}
+}
+function scanRequest(payload,done,timeoutMs){
+ if(!S.ws||S.ws.readyState!==1){done(new Error('Deriv public feed is disconnected'));return}
+ var id=++S.seq,finished=false,tm=setTimeout(function(){if(finished)return;finished=true;delete S.pending[id];done(new Error('Market data request timed out'))},timeoutMs||14000);
+ S.pending[id]=function(err,msg){if(finished)return;finished=true;clearTimeout(tm);done(err,msg)};
+ payload.req_id=id;send(payload)
+}
+function familyOf(x){
+ var z=(symbolCode(x)+' '+symbolName(x)+' '+marketGroup(x)).toLowerCase();
+ if(/boom/.test(z))return 'boom';if(/crash/.test(z))return 'crash';if(/step/.test(z))return 'step';if(/range.?break/.test(z))return 'range';if(/jump/.test(z))return 'jump';if(/volatility|\bvol\b/.test(z))return 'volatility';if(/drift/.test(z))return 'drift';if(/skew/.test(z))return 'skew';if(/bull|bear/.test(z))return 'bullbear';return 'other'
+}
+function orderedScanSymbols(){
+ var families=['range','step','boom','crash','volatility','jump','drift','skew','bullbear','other'],buckets={};
+ families.forEach(function(f){buckets[f]=[]});
+ S.symbols.forEach(function(x){var f=familyOf(x);(buckets[f]||buckets.other).push(x)});
+ var out=[],max=Math.max.apply(null,families.map(function(f){return buckets[f].length}));
+ for(var i=0;i<max;i++)families.forEach(function(f){if(buckets[f][i])out.push(buckets[f][i])});
+ return out
+}
+function contractsLabel(types,err,candidate){
+ if(!candidate)return 'No current setup';
+ if(err)return 'Contract check failed';
+ if(!types||!types.length)return 'No contract types returned';
+ var needed=candidate.dir==='buy'?'CALL':'PUT';
+ if(types.indexOf(needed)>=0)return needed+' listed · payout not validated';
+ if(types.some(function(t){return /^MULT|^ACCU/.test(t)}))return 'Multiplier/Accumulator only · bespoke payoff test required';
+ return 'No matching '+needed+' contract listed'
+}
+function scanOneSymbol(x,done){
+ var code=symbolCode(x),cost=clamp(Number($('costR').value)||0,0,1);
+ scanRequest({ticks_history:code,count:700,end:'latest',style:'candles',granularity:TF},function(err,msg){
+  if(err){done({symbol:code,name:symbolName(x),family:familyOf(x),error:err.message});return}
+  var raw=msg.candles||(msg.history&&msg.history.candles)||[];
+  var candles=raw.map(function(c){return{t:Number(c.epoch),o:Number(c.open),h:Number(c.high),l:Number(c.low),c:Number(c.close)}}).filter(function(c){return c.t&&[c.o,c.h,c.l,c.c].every(Number.isFinite)});
+  if(candles.length<250){done({symbol:code,name:symbolName(x),family:familyOf(x),candles:candles.length,error:'Insufficient history'});return}
+  var complete=candles.slice(0,-1);
+  var ranked=STRATS.map(function(st){return Object.assign({},st,backtest(complete,st.id,cost))}).sort(function(a,b){return (b.score==null?-1:b.score)-(a.score==null?-1:a.score)});
+  var best=ranked.find(function(y){return y.eligible}),candidate=best?buildCandidate(best.id,complete):null;
+  var result={symbol:code,name:symbolName(x),family:familyOf(x),candles:candles.length,best:best?{id:best.id,name:best.name,score:best.score,n:best.n,rate:best.rate,exp:best.exp,edge:best.edge,pf:best.pf,dd:best.dd}:null,candidate:candidate,contractTypes:[],contractState:candidate?'Checking contract support':'No qualifying current setup',scannedAt:Date.now()};
+  if(!candidate){done(result);return}
+  scanRequest({contracts_for:code},function(contractErr,contractMsg){
+   var av=contractMsg&&contractMsg.contracts_for&&contractMsg.contracts_for.available||contractMsg&&contractMsg.available||[];
+   result.contractTypes=Array.isArray(av)?av.map(function(q){return String(q.contract_type||q.contract_type_name||q.contract||'').toUpperCase()}).filter(Boolean):[];
+   result.contractState=contractsLabel(result.contractTypes,contractErr,candidate);
+   if(contractErr)result.contractError=contractErr.message;
+   // Even a listed directional contract is not execution approval: contract payout/cost testing is separate.
+   result.executable=false;
+   done(result)
+  },12000)
+ },16000)
+}
+function formatSignalCard(r){
+ var c=r.candidate,b=r.best;
+ if(!c||!b)return '';
+ var cls=c.dir==='buy'?'buy':'sell',dir=c.dir==='buy'?'LONG HYPOTHESIS':'SHORT HYPOTHESIS';
+ return '<article class="scan-card"><div class="row"><h3>'+esc(r.name)+' · '+esc(r.symbol)+'</h3><span class="pill '+cls+' right">'+dir+'</span></div><div class="scan-meta"><span class="pill">'+esc(b.name)+'</span><span class="pill">Score '+b.score+'/100</span><span class="pill">PAPER RESEARCH ONLY</span></div><div class="scan-numbers"><div><small>Entry hypothesis</small><b>'+fmt(c.entry)+'</b></div><div><small>Invalidation</small><b class="bad">'+fmt(c.sl)+'</b></div><div><small>OOS expectancy</small><b class="'+(b.exp>0?'good':'bad')+'">'+(b.exp>0?'+':'')+b.exp.toFixed(3)+'R</b></div></div><p>'+b.n+' OOS trades · '+b.rate.toFixed(1)+'% wins · PF '+b.pf.toFixed(2)+' · '+esc(r.contractState)+'.</p><p class="warn">Not an executable broker signal. Contract-specific payout, fees, fills and holdout validation are not yet verified.</p><button class="btn ghost sm" data-focus-symbol="'+esc(r.symbol)+'">Open market in chart</button></article>'
+}
+function renderTopSignals(){
+ var el=$('topSignalList');if(!el)return;
+ var rows=SCAN.results.filter(function(r){return r.candidate&&r.best}).sort(function(a,b){return b.best.score-a.best.score}).slice(0,5);
+ if(!rows.length){el.innerHTML='<div class="empty">WAITING FOR INCOMING SETUPS · No current candidate has passed the initial research screen. More market data can be scanned.</div>';setText('topSignalStatus',SCAN.results.length?'No qualifying current setup':'Waiting for scan');dot('topSignalDot','wait');return}
+ el.innerHTML=rows.map(formatSignalCard).join('');
+ setText('topSignalStatus',rows.length+' research candidates · none execution-approved');dot('topSignalDot','wait')
+}
+function renderScanner(){
+ var el=$('marketScanRows');if(!el)return;
+ if(!SCAN.results.length){el.innerHTML='<tr><td colspan="9" class="muted">No scan results yet.</td></tr>';return}
+ el.innerHTML=SCAN.results.slice().sort(function(a,b){return((b.best&&b.best.score)||-1)-((a.best&&a.best.score)||-1)}).map(function(r){
+  var b=r.best,contract=esc(r.contractState||'Not checked');
+  return '<tr><td><b>'+esc(r.name)+'</b><div class="muted">'+esc(r.symbol)+' · '+esc(r.family)+'</div></td><td>'+(b?esc(b.name):'—')+'</td><td>'+(b?b.n:'—')+'</td><td>'+(b?b.rate.toFixed(1)+'%':'—')+'</td><td>'+(b?(b.exp>0?'+':'')+b.exp.toFixed(3)+'R':'—')+'</td><td>'+(b?b.pf.toFixed(2):'—')+'</td><td>'+(b?b.dd.toFixed(1)+'R':'—')+'</td><td>'+contract+'</td><td><span class="pill '+(b?'warn':'')+'">'+(r.error?esc(r.error):(r.candidate?'CANDIDATE · RESEARCH ONLY':'WAIT / NO PASS'))+'</span></td></tr>'
+ }).join('')
+}
+function renderBotFleet(){
+ var el=$('robotFleet');if(!el)return;
+ el.innerHTML=BOT_PROFILES.map(function(p){
+  var x=S.symbols.find(function(z){return p.match.test(symbolCode(z)+' '+symbolName(z)+' '+marketGroup(z))});
+  var r=x&&SCAN.results.find(function(q){return q.symbol===symbolCode(x)});
+  var status=r&&r.best?'Initial screen passed · '+r.best.score+'/100':r?'No candidate passed initial screen':'Waiting for market scan';
+  return '<article class="robot-card"><div class="row"><span class="tag">'+p.id.toUpperCase()+' BOT PROFILE</span><span class="pill right">'+(r&&r.best?'CANDIDATE':'RESEARCH ONLY')+'</span></div><h3>'+p.title+'</h3><p>'+p.desc+'</p><small>'+(x?esc(symbolName(x))+' · '+esc(symbolCode(x)): 'No matching active symbol returned')+'</small><p>'+esc(status)+'</p>'+(x?'<button class="btn ghost sm" data-focus-symbol="'+esc(symbolCode(x))+'">Open instrument</button>':'<span class="small muted">Awaiting symbol discovery</span>')+'</article>'
+ }).join('');
+}
+function renderBotSources(){
+ var el=$('botSourceList');if(!el)return;
+ el.innerHTML=BOT_SOURCES.map(function(x){return '<article class="source-item"><b>'+esc(x.name)+'</b><p>'+esc(x.detail)+'</p><a href="'+esc(x.url)+'" target="_blank" rel="noopener noreferrer">Inspect source ↗</a></article>'}).join('')
+}
+function runMarketScan(next){
+ if(SCAN.busy){setText('scannerStatus','Scan already running');return}
+ if(!S.connected||!S.symbols.length){setText('scannerStatus','Deriv feed is not ready');dot('scannerDot','bad');return}
+ SCAN.ordered=SCAN.ordered.length?SCAN.ordered:orderedScanSymbols();
+ if(!next){SCAN.cursor=0;SCAN.results=[]}
+ if(SCAN.cursor>=SCAN.ordered.length)SCAN.cursor=0;
+ var start=SCAN.cursor,batch=SCAN.ordered.slice(start,start+SCAN.batchSize);
+ if(!batch.length){setText('scannerStatus','No symbols available');return}
+ SCAN.busy=true;dot('scannerDot','wait');setText('scannerStatus','Scanning '+batch.length+' instruments…');setText('scanProgress','Batch '+(Math.floor(start/SCAN.batchSize)+1)+' · '+start+'–'+(start+batch.length)+' of '+SCAN.ordered.length);
+ var i=0;
+ function step(){
+  if(i>=batch.length){
+   SCAN.cursor=start+batch.length;SCAN.busy=false;
+   setText('scannerStatus','Batch complete · '+SCAN.results.length+' instruments assessed');dot('scannerDot','ok');
+   setText('scanProgress','Completed '+Math.min(SCAN.cursor,SCAN.ordered.length)+' of '+SCAN.ordered.length+' discovered instruments. Select Scan next batch to continue.');
+   renderScanner();renderTopSignals();renderBotFleet();syncHeight();return
+  }
+  var x=batch[i++];
+  scanOneSymbol(x,function(result){
+   var old=SCAN.results.findIndex(function(z){return z.symbol===result.symbol});
+   if(old>=0)SCAN.results[old]=result;else SCAN.results.push(result);
+   setText('scannerStatus','Scanned '+SCAN.results.length+' · latest '+result.symbol);
+   renderScanner();renderTopSignals();
+   setTimeout(step,220)
+  })
+ }
+ step()
+}
+document.addEventListener('click',function(ev){
+ var b=ev.target&&ev.target.closest&&ev.target.closest('[data-focus-symbol]');
+ if(!b)return;var code=b.getAttribute('data-focus-symbol');if(!code)return;
+ if($('symbolSelect')){selectSymbol(code);var live=$('live');if(live)live.scrollIntoView({behavior:'smooth',block:'start'})}
+});
 function init(){
  $('symbolSelect').disabled=true;
  $('symbolSelect').addEventListener('change',function(){selectSymbol(this.value)});
@@ -237,7 +452,11 @@ function init(){
  $('refreshPublished').addEventListener('click',published);
  $('publishCandidate').addEventListener('click',publishCandidate);
  window.addEventListener('resize',drawChart);
- botPaint();published();connect();
+ botPaint();published();renderBotSources();renderBotFleet();renderTopSignals();rotateDerivBanner();
+ $('scanTopBtn').addEventListener('click',function(){var el=$('marketScanner');if(el)el.scrollIntoView({behavior:'smooth',block:'start'});runMarketScan(false)});
+ $('startMarketScan').addEventListener('click',function(){runMarketScan(false)});
+ $('scanNextBatch').addEventListener('click',function(){runMarketScan(true)});
+ connect();
  setInterval(function(){if(S.ws&&S.ws.readyState===1)send({ping:1})},25000);
 }
 
