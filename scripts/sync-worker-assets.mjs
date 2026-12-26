@@ -56,7 +56,7 @@ if (!Array.isArray(assets['/index.html']) || assets['/index.html'].length !== 2)
 }
 
 // Every page the Worker serves is embedded from its own file, so the live site cannot drift from the repo.
-const pages = [['/index.html', 'index.html'], ['/option2.html', 'option2.html'], ['/crypto.html', 'crypto.html'], ['/legal.html', 'legal.html'], ['/whitepaper.html', 'whitepaper.html']];
+const pages = [['/index.html', 'index.html'], ['/option2.html', 'option2.html'], ['/synthesis.html', 'synthesis.html'], ['/crypto.html', 'crypto.html'], ['/legal.html', 'legal.html'], ['/whitepaper.html', 'whitepaper.html']];
 let changed = [];
 for (const [route, file] of pages) {
   let text;

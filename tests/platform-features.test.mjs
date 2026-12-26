@@ -4,6 +4,8 @@ import { readFileSync } from 'node:fs';
 
 const worker = readFileSync(new URL('../cf/worker-with-site.js', import.meta.url), 'utf8');
 const html = readFileSync(new URL('../index.html', import.meta.url), 'utf8');
+const synthesis = readFileSync(new URL('../synthesis.html', import.meta.url), 'utf8');
+const assetSync = readFileSync(new URL('../scripts/sync-worker-assets.mjs', import.meta.url), 'utf8');
 function embeddedHomepage(source) {
   const marker = 'const ASSETS =';
   const markerAt = source.indexOf(marker);
@@ -340,4 +342,28 @@ test('auto-staking: credits land in the staking wallet and yield is capped by th
   assert.match(worker, /const STK_POOL = 1000000/);
   assert.match(worker, /stkPaid/);
   assert.match(worker, /function tkPull\(u, a\)/);
+});
+
+
+test('Synthesis Intelligence has public synthetic-market discovery, research gates and paper-only execution', () => {
+  assert.match(synthesis, /wss:\/\/api\.derivws\.com\/trading\/v1\/options\/ws\/public/);
+  assert.match(synthesis, /active_symbols:\s*'brief'/);
+  assert.match(synthesis, /ticks_history:/);
+  assert.match(synthesis, /subscribe:1/);
+  assert.match(synthesis, /function backtest\(/);
+  assert.match(synthesis, /randomExp/);
+  assert.match(synthesis, /n>=30&&exp>0&&edge>0\.05&&pf>=1\.15/);
+  assert.match(synthesis, /localStorage\.setItem\(BOTKEY/);
+  assert.match(synthesis, /\/api\/x\?a=s28/);
+  assert.match(synthesis, /MT5 BRIDGE REQUIRED/);
+  assert.match(assetSync, /'\/synthesis\.html', 'synthesis\.html'/);
+});
+
+test('Synthesis Intelligence is highlighted on member Home, guest Home and Home 2', () => {
+  assert.match(html, /Synthesis Intelligence/);
+  assert.match(html, /si-synth-home-highlight/);
+  assert.match(html, /\/synthesis\.html\?embed=1/);
+  const home2 = readFileSync(new URL('../option2.html', import.meta.url), 'utf8');
+  assert.match(home2, /href="#synthesis"/);
+  assert.match(home2, /id="synthesis"/);
 });
