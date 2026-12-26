@@ -11406,6 +11406,7 @@ function registryCards(){
  return arr
 }
 function getStatsForStrategy(q){
+ if(q.family==='Time-Based Bots')return timeBasedGroups('win').find(function(x){return String(x.id)===String(q.id)||x.name===q.name})||null;
  var fam=q.family==='ICT / SMC'?'ict':'tvp',d=fam==='ict'?state.ict:state.tvp;
  var rows=d&&d.bySg||[];
  var needle=String(q.id||'').toLowerCase();
@@ -11414,6 +11415,7 @@ function getStatsForStrategy(q){
  var qname=String(q.name||'').toLowerCase().replace(/[^a-z0-9]/g,'');
  return rows.find(function(x){return String(x.name||'').toLowerCase().replace(/[^a-z0-9]/g,'')===qname})||null
 }
+
 function catalogCard(q){
  var stat=q.family==='Technical AI'?null:getStatsForStrategy(q),qual=stat?recordQuality(stat):{status:'NO PER-STRATEGY LEDGER',tone:'warn'};
  var isBuilt=q.family==='ICT / SMC'?!!((window.__ict145&&window.__ict145().BUILT||{})[q.id]):q.family==='Time vs Price'?true:false;
@@ -11463,8 +11465,10 @@ function chatOptions(){
  r.tvp.forEach(function(q){out.push('<option value="tvp|'+esc(q[0])+'">Time vs Price · '+esc(q[1])+'</option>')});
  r.ict.forEach(function(q){out.push('<option value="ict|'+esc(q[0])+'">ICT / SMC · '+esc(q[1])+'</option>')});
  r.tech.forEach(function(q){out.push('<option value="tech|'+esc(q.id)+'">Technical AI · '+esc(q.name)+'</option>')});
+ (state.tb&&state.tb.windows||[]).forEach(function(q){out.push('<option value="tb|'+esc(q.id)+'">Time-Based · '+esc(q.name)+'</option>')});
  return out.join('')
 }
+
 function repoHtml(){
  var a=[
  ['SMC Backtest','https://github.com/frankabingale1111/smc-backtest','MIT · vectorised SMC/ICT liquidity sweep + FVG research; audit its assumptions and reproduce its results.'],
@@ -11504,14 +11508,16 @@ function paintHomeCard(){
 }
 function setText(id,v){var e=$(id);if(e)e.textContent=v}
 function cloneStrategy(fam,id){
- var r=getRegistries(),q=fam==='Time vs Price'?r.tvp.find(x=>x[0]===id):fam==='ICT / SMC'?r.ict.find(x=>x[0]===id):r.tech.find(x=>x.id===id);
+ var r=getRegistries(),q=fam==='Time-Based Bots'?(state.tb&&state.tb.windows||[]).find(function(x){return x.id===id}):fam==='Time vs Price'?r.tvp.find(function(x){return x[0]===id}):fam==='ICT / SMC'?r.ict.find(function(x){return x[0]===id}):r.tech.find(function(x){return x.id===id});
  if(!q)return;
- if(fam==='Time vs Price'){$('tf-name').value=q[1];$('tf-source').value='Time vs Price';$('tf-notes').value='Entry: '+q[6]+'\nConfirmation: '+q[7]+'\nStop: '+q[8]+'\nTargets: '+q[9]}
- else if(fam==='ICT / SMC'){$('tf-name').value=q[1];$('tf-source').value='ICT / SMC';$('tf-notes').value='Model: '+q[6]+'\nEntry: '+q[7]+'\nStop: '+q[8]+'\nTargets: '+q[9]+'\nInvalidation: '+q[10]}
+ if(fam==='Time-Based Bots'){$('tf-name').value=q.name;$('tf-source').value='Time-Based Bots';$('tf-notes').value='Time window: '+q.name+' · '+q.sast+' SAST. Treat the window as a filter; require a separate price trigger and test its stored paper outcomes.'}
+ else if(fam==='Time vs Price'){$('tf-name').value=q[1];$('tf-source').value='Time vs Price';$('tf-notes').value='Entry: '+q[6]+'\nConfirmation: '+q[7]+'\nStop: '+q[8]+'\nTargets: '+q[9]}
+ else if(fam==='ICT / SMC'){$('tf-name').value=q[1];$('tf-source').value='ICT / SMC';$('tf-notes').value='Model: '+q[1]+'\nEntry: '+q[6]+'\nStop: '+q[8]+'\nTargets: '+q[9]+'\nInvalidation: '+q[10]}
  else{$('tf-name').value=q.name;$('tf-source').value='Technical AI';$('tf-notes').value='Technical AI model: '+q.name+'. Group: '+q.group+'. Translate its conditions into a supported research template before backtesting.'}
  $('tf-test-result').textContent='Cloned strategy to the builder. Select a testable template and run a holdout screen.';
  $('tf-builder-form').scrollIntoView({behavior:'smooth',block:'start'})
 }
+
 function saveCustom(){
  var name=$('tf-name').value.trim();if(!name){setText('tf-test-result','Enter a strategy name first.');return}
  var item={id:'custom-'+Date.now(),name:name,family:$('tf-source').value,market:$('tf-market').value,tf:$('tf-timeframe').value,template:$('tf-template').value,stop:$('tf-stop').value,target:Number($('tf-target').value),cost:Number($('tf-cost').value)||0,trend:$('tf-trend').checked,rsi:$('tf-rsi').checked,vol:$('tf-vol').checked,both:true,notes:$('tf-notes').value,status:'DRAFT · NOT VALIDATED',createdAt:Date.now()};
@@ -11612,10 +11618,12 @@ async function scanWatcher(w){
 function watcherTick(){state.watchers.filter(function(x){return x.running}).forEach(function(w){scanWatcher(w)})}
 function strategyByValue(v){
  var p=String(v||'').split('|'),fam=p[0],id=p[1],r=getRegistries(),q=null;
+ if(fam==='tb'){q=(state.tb&&state.tb.windows||[]).find(function(x){return x.id===id});return q?{family:'Time-Based Bots',id:q.id,name:q.name,group:'Session window',tf:'M15',entry:'The server-managed time-window engine measures the move from its opening line and records paper outcomes.',confirm:'A time window is an observation filter, not an automatic BUY or SELL trigger.',stop:'Existing Time-Based paper stop model.',target:'Existing Time-Based paper target model.'}:null}
  if(fam==='tvp'){q=r.tvp.find(function(x){return x[0]===id});return q?{family:'Time vs Price',id:q[0],name:q[1],group:q[2],tf:q[4],entry:q[6],confirm:q[7],stop:q[8],target:q[9],window:q[3]}:null}
  if(fam==='ict'){q=r.ict.find(function(x){return x[0]===id});return q?{family:'ICT / SMC',id:q[0],name:q[1],group:q[2],tf:q[5],entry:q[6],confirm:q[7],stop:q[8],target:q[9],invalid:q[10]}:null}
  q=r.tech.find(function(x){return x.id===id});return q?{family:'Technical AI',id:q.id,name:q.name,group:q.group,entry:'Technical AI registry model',confirm:'See Technical AI chart analysis',stop:'Model-specific invalidation required',target:'Model-specific risk plan'}:null
 }
+
 function answerChat(v,msg){
  var q=strategyByValue(v);if(!q)return 'Select an existing strategy first.';
  var text=String(msg||'').toLowerCase(),stat=q.family==='Technical AI'?null:getStatsForStrategy(q),qual=stat?recordQuality(stat):null;
