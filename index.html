@@ -11322,17 +11322,17 @@ function recordQuality(x){
  return {status:'WATCH / NOT QUALIFIED',tone:'bad'}
 }
 function timeBasedGroups(key){
- var groups={};
- (state.tb&&state.tb.list||[]).forEach(function(x){
-  if(x.status==='nosetup')return;
-  var k=key==='pair'?(x.pair||x.sym):(x.win||x.winName||'Time window');
-  if(!k)return;(groups[k]=groups[k]||[]).push(x)
- });
- return Object.keys(groups).map(function(k){
-  var L=groups[k].filter(function(x){return ['win','loss','closed'].indexOf(x.status)>=0});
-  var won=L.filter(function(x){return x.status==='win'||(x.status==='closed'&&Number(x.r)>0)}).length;
-  var R=L.reduce(function(z,x){return z+(Number(x.r)||0)},0);
-  return{id:k,name:key==='pair'?k:((groups[k][0]&&groups[k][0].winName)||k),family:'Time-Based Bots',n:L.length,won:won,lost:L.length-won,rate:L.length?100*won/L.length:null,R:R,avgR:L.length?R/L.length:null,tp:[0,0,0,0]}
+ var stats=(state.tb&&state.tb.stats)||{};
+ if(key==='win'){
+  return (state.tb&&state.tb.windows||[]).map(function(w){
+   var x=(stats.byWindow||{})[w.id]||{},n=Number(x.done)||0,R=Number(x.r)||0;
+   return{id:w.id,name:w.name||w.id,family:'Time-Based Bots',n:n,won:Number(x.win)||0,lost:Number(x.loss)||0,rate:x.wr==null?null:Number(x.wr),R:R,avgR:n?R/n:null,tp:[0,0,0,0],window:w}
+  })
+ }
+ var by=stats.bySymbol||{};
+ return Object.keys(by).map(function(k){
+  var x=by[k]||{},n=Number(x.done)||0,R=Number(x.r)||0;
+  return{id:k,name:k,family:'Time-Based Bots',n:n,won:Number(x.win)||0,lost:Number(x.loss)||0,rate:x.wr==null?null:Number(x.wr),R:R,avgR:n?R/n:null,tp:[0,0,0,0]}
  })
 }
 function allRecords(){
