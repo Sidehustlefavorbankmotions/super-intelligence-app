@@ -27,6 +27,8 @@ test('Fusion connects all existing strategy registries and the Time-Based signal
   assert.ok(moduleSource.includes('window.SI28'));
   assert.ok(moduleSource.includes("a=tbsignals"));
   assert.ok(moduleSource.includes('state.tb=r[6]||state.tb'));
+  assert.ok(moduleSource.includes('stats.byWindow'));
+  assert.ok(moduleSource.includes('stats.bySymbol'));
   assert.ok(moduleSource.includes("a=tvstats&fam=tvp"));
   assert.ok(moduleSource.includes("a=tvstats&fam=ict"));
   assert.ok(moduleSource.includes('Time-Based Bots'));
@@ -38,6 +40,8 @@ test('Historical strategy ranking requires samples and positive expectancy', () 
   assert.ok(moduleSource.includes('STRONGER HISTORICAL CANDIDATE'));
   assert.ok(moduleSource.includes('INSUFFICIENT SAMPLE'));
   assert.ok(moduleSource.includes('NO PER-STRATEGY LEDGER'));
+  assert.ok(moduleSource.includes("'01':'tv_01'"));
+  assert.ok(moduleSource.includes('I02:\'ict_eq\''));
 });
 
 test('Custom strategy workshop has a chronological holdout test and deterministic paper watchers', () => {
