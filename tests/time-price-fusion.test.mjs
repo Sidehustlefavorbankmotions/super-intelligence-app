@@ -6,6 +6,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
 const html = readFileSync(new URL('../index.html', import.meta.url), 'utf8');
+const home2 = readFileSync(new URL('../option2.html', import.meta.url), 'utf8');
 const marker = '/* Time x Price Fusion Centre:';
 const start = html.indexOf(marker);
 const end = html.lastIndexOf('</script>');
@@ -19,6 +20,14 @@ test('Time x Price Fusion is an additive member and guest page', () => {
   assert.ok(moduleSource.includes("data-v=\"timepricefusion\""));
   assert.ok(moduleSource.includes('tf-home-highlight'));
   assert.ok(html.includes('id="tf-fusion"'));
+});
+
+test('Home 2 links directly to Fusion and the guest/member deep link selects the new page', () => {
+  assert.ok(home2.includes('href="/?open=timepricefusion"'));
+  assert.ok(home2.includes('Open Time × Price Fusion'));
+  assert.ok(moduleSource.includes("new URLSearchParams(location.search).get('open')"));
+  assert.ok(moduleSource.includes("S.tab='timepricefusion'"));
+  assert.ok(moduleSource.includes("S.tryKey='timepricefusion'"));
 });
 
 test('Fusion connects all existing strategy registries and the Time-Based signal engine', () => {
