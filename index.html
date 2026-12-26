@@ -11413,8 +11413,12 @@ function getStatsForStrategy(q){
  if(q.family==='Time-Based Bots')return timeBasedGroups('win').find(function(x){return String(x.id)===String(q.id)||x.name===q.name})||null;
  var fam=q.family==='ICT / SMC'?'ict':'tvp',d=fam==='ict'?state.ict:state.tvp;
  var rows=d&&d.bySg||[];
- var needle=String(q.id||'').toLowerCase();
- var direct=rows.find(function(x){return String(x.id||'').toLowerCase()===needle});
+ var aliases={
+  tvp:{'01':'tv_01','03':'tv_03','04':'tv_04','15':'tv_15','16':'orb5','17':'orb15','18':'orb30','27':'ib60','12':'asw','13':'abr','14':'lbr','19':'tv_19','20':'tv_20','21':'tv_21','24':'tv_24','25':'tv_25','26':'tv_26','28':'tv_28'},
+  ict:{I02:'ict_eq',I03:'ict_pd',I04:'ict_asia',I23:'ict_sblo',I24:'ict_sbny',I22:'ict_kz',I25:'ict_sbpm',I05:'ict_judas',I09:'ict_2022',I21:'ict_po3',I17:'ict_uni',I06:'ict_ts',I07:'ict_sfp',I14:'ict_mit',I15:'ict_rej',I19:'ict_void',I28:'ict_mmbm'}
+ };
+ var raw=String(q.id||''),needle=(aliases[fam]&&aliases[fam][raw])||raw.toLowerCase();
+ var direct=rows.find(function(x){return String(x.id||'').toLowerCase()===String(needle).toLowerCase()});
  if(direct)return direct;
  var qname=String(q.name||'').toLowerCase().replace(/[^a-z0-9]/g,'');
  return rows.find(function(x){return String(x.name||'').toLowerCase().replace(/[^a-z0-9]/g,'')===qname})||null
@@ -11512,7 +11516,7 @@ function paintHomeCard(){
   if(anchor&&anchor.parentElement)anchor.insertAdjacentElement('afterend',old);else main.insertBefore(old,main.firstChild)
  }
  var picks=allRecords().filter(function(x){return recordQuality(x).status==='STRONGER HISTORICAL CANDIDATE'||recordQuality(x).status==='PRELIMINARY CANDIDATE'}).slice(0,3);
- old.innerHTML='<div><span class="tf-eyebrow">NEW · STRATEGY RESEARCH</span><b>Time × Price Fusion</b><p>Compare 84 Time-vs-Price, ICT and Technical AI models, identify evidence-backed historical candidates, build custom rules and monitor paper alerts.</p><div class="tf-home-picks">'+(picks.length?picks.map(function(x){return '<span>'+esc(x.name)+' · '+pct(x.rate)+' · '+x.n+' closed</span>'}).join(''):'<span>No strategy meets the current sample and positive-expectancy gates yet.</span>')+'</div></div><button class="tf-btn primary" data-act="'+(S.role?'tab':'pmi')+'" data-v="timepricefusion">Open Fusion Desk →</button>'
+ old.innerHTML='<div><span class="tf-eyebrow">NEW · STRATEGY RESEARCH</span><b>Time × Price Fusion</b><p>Compare 84 Time-vs-Price, ICT and Technical AI models plus the existing Time-Based bots. Identify evidence-backed historical candidates, build custom rules and monitor paper alerts.</p><div class="tf-home-picks">'+(picks.length?picks.map(function(x){return '<span>'+esc(x.name)+' · '+pct(x.rate)+' · '+x.n+' closed</span>'}).join(''):'<span>No strategy meets the current sample and positive-expectancy gates yet.</span>')+'</div></div><button class="tf-btn primary" data-act="'+(S.role?'tab':'pmi')+'" data-v="timepricefusion">Open Fusion Desk →</button>'
 }
 function setText(id,v){var e=$(id);if(e)e.textContent=v}
 function cloneStrategy(fam,id){
