@@ -11165,4 +11165,57 @@ setInterval(fix,700);
 var st=document.createElement('style');st.textContent='#hm132.hm132{border:1px solid #1e4e6e;border-radius:20px;padding:16px;background:radial-gradient(1200px 400px at 0% 0%,rgba(56,189,248,.13),transparent 60%),radial-gradient(900px 400px at 100% 100%,rgba(94,234,212,.1),transparent 60%),#060d1a;color:#dbeafe;box-shadow:0 0 0 1px rgba(94,234,212,.12),0 12px 40px rgba(0,0,0,.35)}#hm132 .hh132{padding:8px 12px;margin-bottom:12px;border-radius:12px;background:rgba(255,255,255,.04);border:1px solid rgba(125,211,252,.2)}#hm132 .hh132 b{letter-spacing:.06em;font-size:13px;color:#e0f2fe}#hm132 .g132{grid-template-columns:minmax(240px,320px) 1fr;gap:14px;align-items:stretch}#hm132 .ai132.n160{display:flex;flex-direction:column;align-items:center;justify-content:center;border:1px solid rgba(125,211,252,.2);border-radius:16px;background:rgba(2,8,20,.7);padding:8px}#hm132 .ill160{width:100%;max-width:300px;height:auto}.cp160{text-align:center;font-size:12px}.cp160 b{display:block;font-size:13px;color:#5eead4}.cp160 span{display:block;opacity:.9}.cp160 small{display:block;opacity:.55;font-size:10px;margin-top:2px}#hm132 .trm132{background:linear-gradient(180deg,#030712,#06101f);border:1px solid rgba(94,234,212,.25);color:#86efac;box-shadow:inset 0 0 30px rgba(94,234,212,.06);border-radius:16px;position:relative}#hm132 .trm132 .th{color:#38bdf8;letter-spacing:.08em;font-size:11px;border-bottom:1px solid rgba(56,189,248,.2);padding-bottom:4px}#hm132 .nw132{border-color:#5eead4;background:rgba(94,234,212,.06);border-radius:14px}#hm132.sb94,#ss158.sb94,#mw153.sb94{max-height:none!important;overflow:visible!important}#hm132 .sbh94{display:none!important}#hm132 .og155 button,#mw153 .og155 button,#hm132 .btn.ghost,#ss158 .btn.ghost,#ss158 .btn,#mw153 .btn.ghost,.gt159 .btn.ghost{background:rgba(255,255,255,.07)!important;color:#e0f2fe!important;border:1px solid rgba(125,211,252,.55)!important}@media(max-width:720px){#hm132 .g132{grid-template-columns:1fr}#hm132 .ill160{max-width:260px}}';document.head.appendChild(st);
 })();
 </script>
+
+<script>
+/* Synthesis Intelligence: new broker-synthetic research page and additive home/guest highlights. */
+(function(){
+ try{
+  var V=typeof VIEWS!=='undefined'?VIEWS:window.VIEWS;
+  var N=typeof NAV!=='undefined'?NAV:window.NAV;
+  if(!V||!N)return;
+  function add(group,label){
+   var g=N.client&&N.client.find(function(x){return x[0]===group});
+   if(g&&!g[1].some(function(x){return x[0]==='synthesis'}))g[1].push(['synthesis',label]);
+  }
+  add('Intelligence','Synthesis Intelligence');
+  var ag=N.admin&&N.admin.find(function(x){return x[0]==='Content'});
+  if(ag&&!ag[1].some(function(x){return x[0]==='synthesis'}))ag[1].push(['synthesis','Synthesis Intelligence']);
+  V.synthesis=function(){
+   return '<div class="si-synth-view"><iframe id="siSynthFrame" src="/synthesis.html?embed=1" title="Synthesis Intelligence" loading="eager" style="display:block;width:100%;height:1500px;min-height:calc(100vh - 90px);border:0;border-radius:14px;background:#0b1118"></iframe></div>';
+  };
+  var css=document.createElement('style');
+  css.textContent='.si-synth-highlight{margin:10px 0 16px;padding:15px 16px;border:1px solid rgba(184,134,43,.55);border-radius:15px;background:linear-gradient(120deg,rgba(27,45,51,.98),rgba(16,24,31,.98));color:#f7f0e4;display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap}.si-synth-highlight b{display:block;color:#f0d28f;font-size:14px}.si-synth-highlight p{margin:4px 0 0;color:#c4cfd4;font-size:11px;max-width:720px}.si-synth-highlight .si-synth-actions{display:flex;gap:8px;flex-wrap:wrap}.si-synth-highlight a,.si-synth-highlight button{border-radius:999px;padding:8px 12px;font-size:10px;font-weight:800;text-decoration:none;border:1px solid #b8862b;background:#b8862b;color:#140e08;cursor:pointer}.si-synth-highlight .si-synth-ghost{background:transparent;color:#f0d28f}';
+  document.head.appendChild(css);
+  function card(mode){
+   var d=document.createElement('section');d.className='si-synth-highlight';d.id='si-synth-home-highlight';
+   var action=mode==='guest-home'?'<a href="/synthesis.html">Open public Synthesis desk ↗</a>':'<button type="button" data-act="tab" data-v="synthesis">Open Synthesis Intelligence →</button>';
+   d.innerHTML='<div><span style="font-size:9px;letter-spacing:.16em;color:#d2a451;font-weight:900">NEW MARKET INTELLIGENCE</span><b>Explore Headway, Weltrade and Deriv synthetic markets</b><p>Step Index, Boom/Crash, Volatility and SyntX families · live public Deriv data · pair-specific strategy research · paper bots.</p></div><div class="si-synth-actions">'+action+'<a class="si-synth-ghost" href="/synthesis.html"'+(mode==='guest-home'?'':' target="_blank" rel="noopener"')+'>Guest preview</a></div>';
+   return d;
+  }
+  function inject(){
+   var main=document.querySelector('#app main');if(!main)return;
+   if(!document.getElementById('si-synth-home-highlight')){
+    if(S.role==='client'&&S.tab==='overview'){
+     var d=card('member');var h=main.querySelector('h1');if(h&&h.parentElement)h.parentElement.insertAdjacentElement('afterend',d);else main.insertBefore(d,main.firstChild);
+    }else if(!S.role&&S.page==='home'){
+     var d2=card('guest-home');var anchor=main.querySelector('.hz-strip');if(anchor)anchor.insertAdjacentElement('afterend',d2);else main.insertBefore(d2,main.firstChild);
+    }else if(!S.role&&S.page==='try'&&S.tryKey!=='synthesis'){
+     var d3=card('guest-preview');var ban=main.querySelector('.pv-ban');if(ban)ban.insertAdjacentElement('afterend',d3);else main.insertBefore(d3,main.firstChild);
+    }
+   }
+  }
+  var prev=window.render;
+  if(typeof prev==='function'&&!prev.__siSynthWrapped){
+   var wrapped=function(){prev.apply(this,arguments);setTimeout(inject,80)};
+   wrapped.__siSynthWrapped=true;window.render=wrapped;
+  }
+  window.addEventListener('message',function(e){
+   if(e.origin!==location.origin||!e.data||e.data.type!=='si-synthesis-height')return;
+   var f=document.getElementById('siSynthFrame');if(f&&e.source===f.contentWindow)f.style.height=Math.max(900,Math.min(9000,Number(e.data.height)||1500))+'px';
+  });
+  setTimeout(inject,250);
+ }catch(e){console.error('Synthesis page integration',e)}
+})();
+</script>
+
 </body></html>
