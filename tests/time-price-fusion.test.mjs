@@ -45,7 +45,7 @@ test('Custom strategy workshop has a chronological holdout test and deterministi
   assert.ok(moduleSource.includes('function scanWatcher'));
   assert.ok(moduleSource.includes('function saveCustom'));
   assert.ok(moduleSource.includes('Start paper watcher'));
-  assert.ok(moduleSource.includes('Stop is assumed first'));
+  assert.ok(moduleSource.includes('stop is assumed first'));
 });
 
 test('Strategy chat covers Time-Based, ICT, Time-vs-Price and Technical AI models', () => {
