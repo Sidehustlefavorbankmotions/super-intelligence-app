@@ -1,6 +1,9 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
+import { readFileSync, writeFileSync, mkdtempSync, rmSync } from 'node:fs';
+import { execFileSync } from 'node:child_process';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
 
 const synthesis = readFileSync(new URL('../synthesis.html', import.meta.url), 'utf8');
 const assetSync = readFileSync(new URL('../scripts/sync-worker-assets.mjs', import.meta.url), 'utf8');
@@ -12,6 +15,21 @@ test('Synthesis Deriv page includes top signals, scanner and robot centre', () =
   assert.ok(synthesis.includes('Synthesis Deriv'));
   assert.ok(synthesis.includes('Top signals &amp; incoming setups'));
   assert.ok(synthesis.includes('Robot centre'));
+});
+
+test('Synthesis Deriv inline application JavaScript passes Node syntax validation', () => {
+  const open = synthesis.lastIndexOf('<script>');
+  const close = synthesis.lastIndexOf('</script>');
+  assert.ok(open >= 0 && close > open, 'Inline application script should exist');
+  const source = synthesis.slice(open + '<script>'.length, close);
+  const dir = mkdtempSync(join(tmpdir(), 'synthesis-deriv-'));
+  const file = join(dir, 'inline.cjs');
+  try {
+    writeFileSync(file, source, 'utf8');
+    execFileSync(process.execPath, ['--check', file], { stdio: 'pipe' });
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
 });
 
 test('Scanner uses live Deriv public market data and checks contract support', () => {
@@ -49,7 +67,7 @@ test('Third-party bot repositories are presented for audit, not automatic instal
   assert.ok(synthesis.includes('AUDIT BEFORE INTEGRATION'));
 });
 
-test('Random Deriv banner falls back to the official broker site without claiming affiliate tracking', () => {
+test('Random Deriv banner uses the official broker link and does not claim affiliate tracking', () => {
   assert.ok(synthesis.includes('https://deriv.com/'));
   assert.ok(synthesis.includes('not an affiliate-tracked link'));
 });
