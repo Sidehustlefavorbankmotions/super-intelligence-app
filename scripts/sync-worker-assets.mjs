@@ -75,7 +75,7 @@ if (pwaMarkerAt < 0) {
   throw new Error('Could not locate the embedded Cloudflare Worker PWA assets.');
 }
 const pwaSource = output.slice(pwaMarkerAt);
-const swEntryPattern = /(['"]\\/sw\\.js['"]\\s*:\\s*\\['application\\/javascript; charset=utf-8',\\s*)("(?:\\\\.|[^"\\\\])*")(?=\\s*\\])/s;
+const swEntryPattern = /(['"]\/sw\.js['"]\s*:\s*\['application\/javascript; charset=utf-8',\s*)("(?:\\.|[^"\\])*")(?=\s*\])/s;
 const swEntry = swEntryPattern.exec(pwaSource);
 if (!swEntry) {
   throw new Error('Could not locate the embedded /sw.js PWA asset.');
@@ -92,7 +92,7 @@ if (changed.length || pwaChanged) {
   const parts = [];
   if (changed.length) parts.push('pages: ' + changed.join(', '));
   if (pwaChanged) parts.push('PWA: /sw.js');
-  process.stdout.write('Synced into cf/worker-with-site.js: ' + parts.join('; ') + '\\n');
+  process.stdout.write('Synced into cf/worker-with-site.js: ' + parts.join('; ') + '\n');
 } else {
   process.stdout.write('Cloudflare Worker page and PWA assets are already in sync.\\n');
 }
