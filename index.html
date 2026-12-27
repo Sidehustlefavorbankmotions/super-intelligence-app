@@ -9258,10 +9258,10 @@ setInterval(function(){if(!S.role||(S.tab!=='aisig'&&S.tab!=='tech'&&S.tab!=='sc
 /* r119 calm Home: five blocks, the rest behind one toggle */
 var st=document.createElement('style');st.textContent='body.h119 #app main>.x119{display:none!important}@media(max-width:760px){.top .brand{order:-4;flex:0 0 auto;white-space:nowrap}.top [data-v=login]{order:-3}.top [data-v=signup]{order:-2}.top .mn32{order:-1}}.t119{display:flex;justify-content:center;margin:14px 0}.t119 button{border:1px solid var(--line,#8886);background:transparent;color:inherit;border-radius:999px;padding:10px 18px;font:inherit;font-size:13px;cursor:pointer}';document.head.appendChild(st);
 var open=false;try{open=localStorage.getItem('si_home119')==='1'}catch(e){}
-var GK={ss158:1,mw153:1,qn120:1,vid76:1,vs46:1,ag77:1,menu42:1,sig76:1,liq84:1,yt91:1,ps88:1,t119:1,pm:1,hm132:1,mid132:1,bots142:1,open138:1,best137:1,hook136:1,rec140:1,tv86:1,tvp143:1,ict145:1,sc141:1,win141:1,lb141:1};
+var GK={ss158:1,mw153:1,qn120:1,vid76:1,vs46:1,ag77:1,menu42:1,sig76:1,liq84:1,yt91:1,ps88:1,t119:1,pm:1,hm132:1,mid132:1,bots142:1,open138:1,best137:1,hook136:1,rec140:1,tv86:1,tvp143:1,ict145:1,si171:1,sc141:1,win141:1,lb141:1};
 function gkeep(e){return !!GK[e.id]||/\bhero\b/.test(String(e.className))||/\bfoot\b/.test(String(e.className))}
 function keep(e){var id=e.id||'',c=String(e.className||''),t=(e.innerText||'').trim();
- if(id==='ss158'||id==='mw153'||id==='vid76'||id==='td115'||id==='edu32'||id==='t119'||id==='hm132'||id==='mid132'||id==='bots142'||id==='open138'||id==='rec140'||id==='tvp143'||id==='ict145'||id==='sc141'||id==='win141'||id==='lb141')return true;
+ if(id==='ss158'||id==='mw153'||id==='vid76'||id==='td115'||id==='edu32'||id==='t119'||id==='hm132'||id==='mid132'||id==='bots142'||id==='open138'||id==='rec140'||id==='tvp143'||id==='ict145'||id==='si171'||id==='sc141'||id==='win141'||id==='lb141')return true;
  if(/\bwstrip\b/.test(c))return true;
  if(/^Hello,/.test(t))return true;
  if(/^My prop firm seats/.test(t))return true;
@@ -11380,5 +11380,21 @@ function svg(){var W=300,H=300,cx=150,cy=150,R=100,P=AG.map(function(a,i){var t=
 function fix(){try{var h=document.getElementById('hm132');if(!h)return;var a=h.querySelector('.ai132');if(!a||a.classList.contains('n170'))return;a.classList.add('n170');a.classList.add('n160');a.innerHTML=svg()+'<div class="cp160"><b>AI engine at work</b><span>6 agents · 28 strategies · 12 markets</span><small>Illustration: Data, Analysis, Strategy, Risk, News and Execution agents pass what they find to each other. Each colour is one agent. Simulated, not live.</small></div>'}catch(e){}}
 setInterval(fix,700);
 }catch(x){console.error('r170',x)}})();
+</script>
+<script>
+/* r171 Strategy Intelligence: guest page land-stratint and a Home card */
+(function(){try{
+var D={st:null,at:0,busy:0};
+function esc(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
+function load(){if(D.busy||Date.now()-D.at<45000)return;D.busy=1;fetch('/api/x?a=tvstats&fam=si',{credentials:'same-origin'}).then(function(r){return r.json()}).then(function(j){if(j&&j.all)D.st=j}).catch(function(){}).finally(function(){D.busy=0;D.at=Date.now();paint()})}
+function home(){return(S.role==='client'&&S.tab==='overview')||(!S.role&&S.page==='home')}
+function card(){var a=D.st&&D.st.all,txt=a&&a.n?a.n+' closed · '+a.rate+'% won · net '+(a.R>=0?'+':'')+a.R+'R'+(a.n<30?' · preliminary':''):'Tracking starts with the first closed trade. Nothing is back-filled.';
+ return'<div class="in171"><span class="ey171">STRATEGY INTELLIGENCE</span><h3>28 classic strategies, 8 live</h3><p>Trend, breakout, mean-reversion and structure strategies, each tracked on its own with paper signals on hourly data.</p><div class="st171">'+esc(txt)+'</div><button type="button" class="bt171" data-g154="stratint">Open Strategy Intelligence</button></div>'}
+function paint(){try{var m=document.querySelector('#app main');if(!m)return;var o=document.getElementById('si171');if(!home()){if(o)o.remove();return}var h=card();if(o){if(o.__h!==h){o.innerHTML=h;o.__h=h}}else{o=document.createElement('section');o.id='si171';o.innerHTML=h;o.__h=h;var ref=document.getElementById('tvp143')||document.getElementById('open138');if(ref&&ref.parentElement===m)m.insertBefore(o,ref.nextSibling);else m.appendChild(o)}o.style.setProperty('order','-89954','important')}catch(e){}}
+function deco(){try{var m=document.querySelector('#app main');if(S.role||!m||m.querySelector('.si164'))return;var ft=m.querySelector('.foot'),V=window.VIEWS||VIEWS;m.innerHTML=(V.stratint?V.stratint():'')+'<p style="text-align:center"><button class="btn" data-act="hgo" data-v="signup">Join free</button> <button class="btn ghost" data-act="hgo" data-v="home">Back to Home</button></p>'+(ft?ft.outerHTML:'')}catch(e){}}
+var r0=render;render=function(){var pg=!S.role&&S.page==='land-stratint';if(pg)S.page='land-about';try{r0.apply(this,arguments)}finally{if(pg)S.page='land-stratint'}if(pg)deco();paint()};
+setTimeout(function(){load();paint()},1200);setInterval(function(){load();paint();if(!S.role&&S.page==='land-stratint')deco()},1500);
+var st=document.createElement('style');st.textContent='#si171{margin:10px 0}.in171{background:linear-gradient(135deg,#f7f5ef,#e6f2ec);color:#1b2a2a;border:1px solid #0f4c45;border-radius:16px;padding:14px}.in171 h3{margin:2px 0 4px;color:#0f4c45;font-size:18px}.in171 p{margin:0 0 8px;font-size:13px}.ey171{font-size:10px;letter-spacing:.18em;font-weight:800;color:#b7791f}.st171{font-size:12px;background:#fff;border:1px solid #cfe3da;border-radius:10px;padding:6px 10px;margin-bottom:8px}.bt171{background:#0f4c45;color:#fff;border:0;border-radius:10px;padding:10px 14px;font-weight:700}';document.head.appendChild(st);
+}catch(x){console.error('r171',x)}})();
 </script>
 </body></html>
