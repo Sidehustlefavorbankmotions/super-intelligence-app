@@ -11343,4 +11343,24 @@ document.addEventListener('click',function(e){var b=e.target.closest&&e.target.c
 var st=document.createElement('style');st.textContent='.lb167{background:#101820;color:#e8eef0;border-radius:16px;padding:14px;border:1px solid #243441}.lb167 h1{margin:2px 0 4px;font-size:24px;color:#f4c95d}.ey167{font-size:10px;letter-spacing:.18em;font-weight:800;color:#6fd3b6}.lb167 p{font-size:13px;opacity:.85;margin:0 0 8px}.tb167{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0}.tb167 button{background:#1b2a36;color:#cfe0e6;border:1px solid #2f4757;border-radius:20px;padding:7px 12px;font-size:13px}.tb167.sm button{font-size:12px;padding:5px 10px}.tb167 button.on{background:#f4c95d;color:#101820;border-color:#f4c95d;font-weight:700}.r167{display:flex;gap:10px;align-items:center;background:#16232d;border-radius:12px;padding:10px;margin:6px 0;border-left:4px solid #5b6b75}.r167.hi{border-left-color:#3fcf8e}.r167.mid{border-left-color:#f4c95d}.r167.lo{border-left-color:#ef6b6b}.k167{font-weight:800;font-size:16px;min-width:34px;color:#f4c95d}.m167{flex:1;min-width:0}.m167 b{display:block;font-size:14px}.st167{color:#f4c95d;font-size:14px;letter-spacing:2px}.m167 small{display:block;font-size:11px;opacity:.75;margin-top:2px}.sc167{font-size:24px;font-weight:800;color:#6fd3b6}.nt167{padding:12px;opacity:.8}.how167{margin-top:10px;font-size:13px}.how167 summary{cursor:pointer;color:#6fd3b6;font-weight:700}.how167 li{margin:4px 0}.f167{font-size:11px!important;opacity:.7!important;margin-top:10px!important}';document.head.appendChild(st);
 }catch(x){console.error('r167',x)}})();
 </script>
+<script>
+/* r169 guest page preview: 60 seconds per page, then the page blurs and a coloured card sends the visitor to sign up or log in. Counted per page, kept for the browser session. */
+(function(){try{
+var LIM=60,EX={login:1,signup:1,reset:1,verify:1};
+function key(){return'pg169_'+(S.page||'home')}
+function get(){try{return+sessionStorage.getItem(key())||0}catch(e){return 0}}
+function put(v){try{sessionStorage.setItem(key(),String(v))}catch(e){}}
+function off(){document.body.classList.remove('pg169');var g=document.getElementById('pgate169');if(g)g.remove();var p=document.getElementById('ppill169');if(p)p.remove()}
+function tick(){try{
+ if(S.role||EX[S.page]||!document.querySelector('#app main')){off();return}
+ var n=get();if(n<LIM&&!document.hidden){n++;put(n)}
+ if(n<LIM){document.body.classList.remove('pg169');var g0=document.getElementById('pgate169');if(g0)g0.remove();
+  var p=document.getElementById('ppill169');if(!p){p=document.createElement('div');p.id='ppill169';document.body.appendChild(p)}p.innerHTML='Free preview · <b>'+(LIM-n)+'</b> s left';return}
+ var pl=document.getElementById('ppill169');if(pl)pl.remove();document.body.classList.add('pg169');
+ if(!document.getElementById('pgate169')){var g=document.createElement('div');g.id='pgate169';g.innerHTML='<div class="cd169"><span class="ey169">PREVIEW ENDED</span><h3>Keep exploring Super Intelligence</h3><p>You have used your free 60 second look at this page. Join free to open it fully: live signals, results, bots and learning.</p><button type="button" class="b1" data-act="hgo" data-v="signup">Sign up free</button><button type="button" class="b2" data-act="hgo" data-v="login">Log in</button><button type="button" class="b3" data-act="hgo" data-v="home">Back to Home</button><small>No card needed. Paper trading and education only, not financial advice.</small></div>';document.body.appendChild(g)}
+}catch(x){}}
+setInterval(tick,1000);
+var st=document.createElement('style');st.textContent='#ppill169{position:fixed;right:10px;bottom:12px;z-index:9990;background:#3b1c6e;color:#ffe9a8;border:1px solid #f4b942;border-radius:99px;padding:6px 12px;font-size:12px;box-shadow:0 4px 14px rgba(0,0,0,.35)}body.pg169 #app main>*:not(.foot){filter:blur(8px);pointer-events:none;user-select:none}#pgate169{position:fixed;left:0;right:0;bottom:0;z-index:9991;padding:12px;display:flex;justify-content:center}.cd169{width:min(460px,100%);text-align:center;padding:18px 16px;border-radius:20px;background:linear-gradient(145deg,#2b1055,#7b2cbf 55%,#c9184a);color:#fff;box-shadow:0 -6px 30px rgba(0,0,0,.45);border:1px solid #f4b942}.cd169 h3{margin:4px 0 6px;font-size:20px}.cd169 p{margin:0 0 12px;font-size:13px;opacity:.92}.ey169{font-size:10px;letter-spacing:.2em;font-weight:800;color:#ffd166}.cd169 button{display:block;width:100%;margin:6px 0;padding:12px;border-radius:12px;border:0;font-size:15px;font-weight:700}.cd169 .b1{background:#ffd166;color:#2b1055}.cd169 .b2{background:#fff;color:#7b2cbf}.cd169 .b3{background:transparent;color:#fff;border:1px solid rgba(255,255,255,.5)}.cd169 small{display:block;margin-top:6px;font-size:11px;opacity:.75}';document.head.appendChild(st);
+}catch(x){console.error('r169',x)}})();
+</script>
 </body></html>
