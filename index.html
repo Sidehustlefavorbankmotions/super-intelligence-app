@@ -11270,16 +11270,22 @@ var st=document.createElement('style');st.textContent='#hm132.hm132{border:1px s
 </script>
 
 <script>
-/* r161 scroll stability: when content above the reader changes (banners, repaints, live blocks), keep what the reader is looking at in place */
+/* r168 scroll lock: the page only moves when the reader moves it (touch, wheel, keys, taps). Any other jump, or content changing above the reader, is undone. */
 (function(){
-var anc=null,sel=null,off=0,lastY=window.scrollY,touchT=0;
-function pick(){try{var el=document.elementFromPoint(window.innerWidth/2,Math.min(140,window.innerHeight/3));if(!el)return;var a=el.closest('[id]')||el;anc=a;sel=a.id||null;off=a.getBoundingClientRect().top}catch(e){}}
-['touchstart','touchmove','wheel','keydown','mousedown'].forEach(function(n){window.addEventListener(n,function(){touchT=Date.now()},{passive:true,capture:true})});
+var anc=null,off=0,sel=null,offId=0,lastY=window.scrollY,lockY=window.scrollY,touchT=0,touching=0;
+function pick(){try{var el=document.elementFromPoint(window.innerWidth/2,Math.min(160,window.innerHeight/3));if(!el)return;var q=el;while(q.parentElement&&q.getBoundingClientRect().height>500&&q.parentElement!==document.body)q=q.parentElement;if(q.getBoundingClientRect().height>500)q=el;anc=q;off=q.getBoundingClientRect().top;var a=el.closest('[id]');sel=a&&a.id||null;offId=a?a.getBoundingClientRect().top:0}catch(e){}}
+['touchmove','wheel','keydown','mousedown','pointerdown','click'].forEach(function(n){window.addEventListener(n,function(){touchT=Date.now()},{passive:true,capture:true})});
+window.addEventListener('touchstart',function(){touching=1;touchT=Date.now()},{passive:true,capture:true});
+['touchend','touchcancel'].forEach(function(n){window.addEventListener(n,function(){touching=0;touchT=Date.now()},{passive:true,capture:true})});
 function loop(){requestAnimationFrame(loop);if(document.hidden)return;var y=window.scrollY;
- if(Math.abs(y-lastY)>0.5||Date.now()-touchT<350){pick();lastY=y;return}
- if(y<4){anc=null;return}
- var a=anc&&anc.isConnected?anc:(sel?document.getElementById(sel):null);if(!a){pick();return}anc=a;
- var d=a.getBoundingClientRect().top-off;if(Math.abs(d)>1&&Math.abs(d)<4000){window.scrollBy(0,d);lastY=window.scrollY}}
+ if(touching||Date.now()-touchT<2500){pick();lastY=y;lockY=y;return}
+ if(y<4&&lockY<4){anc=null;return}
+ var d=null;
+ if(anc&&anc.isConnected)d=anc.getBoundingClientRect().top-off;
+ else{var a=sel?document.getElementById(sel):null;if(a)d=a.getBoundingClientRect().top-offId}
+ if(d===null){if(Math.abs(y-lockY)>2){window.scrollTo(0,lockY)}pick();return}
+ if(Math.abs(d)>1&&Math.abs(d)<30000){window.scrollBy(0,d)}
+ lastY=window.scrollY;lockY=lastY;pick()}
 requestAnimationFrame(loop);
 document.documentElement.style.overflowAnchor='auto';
 })();
