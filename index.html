@@ -11429,4 +11429,103 @@ setTimeout(function(){load();paint()},1500);setInterval(function(){load();paint(
 var s=document.createElement('style');s.textContent='#t6s165,#t11s165{margin:10px 0;border-radius:16px;padding:12px;color:#e9f1f5}#t6s165{background:linear-gradient(160deg,#0b1d33,#112f4a);border:1px solid #1f6fb2}#t11s165{background:linear-gradient(160deg,#1a1033,#2a1650);border:1px solid #8b5cf6}.hd172 h3{margin:2px 0 8px;font-size:17px}.ey172{font-size:10px;letter-spacing:.18em;font-weight:800;color:#5eead4}.ey172.b{color:#fbbf24}.g172{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:8px}.c172{background:rgba(255,255,255,.06);border-radius:12px;padding:10px;border-left:4px solid #64748b}.c172.inc{border-left-color:#38bdf8}.c172.run{border-left-color:#fbbf24}.c172.prof,.c172.won{border-left-color:#34d399}.c172.draw,.c172.lost{border-left-color:#fb7185}.t172{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.t172 b{font-size:15px}.t172 em{margin-left:auto;font-style:normal;font-size:11px;font-weight:700}.c172.inc em{color:#38bdf8}.c172.run em{color:#fbbf24}.c172.prof em,.c172.won em{color:#34d399}.c172.draw em{color:#fb7185}.up{color:#34d399;font-weight:700}.dn{color:#fb7185;font-weight:700}.m172{font-size:12px;opacity:.85;margin:4px 0}.lv172{display:flex;flex-wrap:wrap;gap:4px;margin:4px 0;font-size:11px}.lv172 span{background:rgba(255,255,255,.08);border-radius:6px;padding:2px 6px}.lv172 .sl{color:#fb7185}.lv172 .hit{color:#34d399;font-weight:700}.lv172.lk{filter:none;opacity:.8;font-size:12px}.lv172.lk a{color:#fbbf24}.bt172{width:100%;margin-top:6px;padding:9px;border-radius:10px;border:0;font-weight:700;background:#38bdf8;color:#04121f}#t11s165 .bt172{background:#fbbf24;color:#241047}.ls172{width:10px;height:10px;border-radius:50%;display:inline-block;background:#64748b}.ls172.inc{background:#38bdf8;animation:fl172 1.2s infinite}.ls172.run{background:#fbbf24;animation:fl172 1s infinite}.ls172.prof{background:#34d399;animation:fl172 1.4s infinite}.ls172.draw{background:#fb7185;animation:fl172 .8s infinite}.ls172.won{background:#34d399}@keyframes fl172{50%{opacity:.25}}.gh172{margin:10px 0 6px;font-weight:800;font-size:12px;letter-spacing:.1em;display:flex;gap:6px;align-items:center}.gh172.inc{color:#38bdf8}.gh172.run{color:#fbbf24}.gh172.prof,.gh172.won{color:#34d399}.gh172.draw{color:#fb7185}.ags172{display:flex;flex-wrap:wrap;gap:4px;margin:4px 0}.ag172{font-size:10px;border:1px solid #475569;border-radius:99px;padding:1px 7px;opacity:.5}.ag172.on{opacity:1;border-color:#34d399;color:#34d399}.f172{font-size:11px;opacity:.7;margin:8px 0 0}.wait172{padding:10px;border:1px dashed #64748b;border-radius:10px;font-size:13px;display:flex;gap:8px;align-items:center}';document.head.appendChild(s);
 }catch(x){console.error('r172',x)}})();
 </script>
+<script>
+/* r173 strategy lesson illustrations: the whole setup drawn on the chart, step by step (bias, range, sweep, shift, entry, stop, four targets, trailing stop, autotrader). Educational example with illustrative prices, not a live signal. */
+(function(){try{
+var TH={gold:{b1:'#0a1020',b2:'#1b2238',up:'#34d3a6',dn:'#ef6a7a',acc:'#e5c15d',ac2:'#7aa2f7',tx:'#f3efe4',mu:'#9aa4b8'},
+emerald:{b1:'#03130f',b2:'#0d2a22',up:'#4ade80',dn:'#fb7185',acc:'#5eead4',ac2:'#e9d18a',tx:'#e8f6f0',mu:'#8fb3a6'},
+plum:{b1:'#120820',b2:'#2b1346',up:'#5eead4',dn:'#fb7185',acc:'#e9b8ff',ac2:'#fbbf24',tx:'#f5ecff',mu:'#b3a0cc'},
+cyan:{b1:'#090d12',b2:'#1a2430',up:'#4ade80',dn:'#f87171',acc:'#22d3ee',ac2:'#f5b95f',tx:'#e6eef5',mu:'#8a9bb0'},
+ivory:{b1:'#fbf7ec',b2:'#ece3cc',up:'#0f766e',dn:'#b91c1c',acc:'#0f4c45',ac2:'#b7791f',tx:'#1c2a2a',mu:'#5b6b66',light:1}};
+var MK={XAUUSD:[2650,1,1],NAS100:[21500,12,0],US30:[44200,28,0],EURUSD:[1.085,.0006,4],GBPUSD:[1.27,.0007,4],BTC:[97000,160,0],USDJPY:[154.2,.07,2]};
+var OSC=[.3,-.8,.6,1.4,.5,-.6,-1.4,-.4,.8,1.5,.2,-.9,-.3,.4];
+function rng(s){return function(){s=(s*16807)%2147483647;return(s-1)/2147483646}}
+/* T1: liquidity sweep, structure shift, gap entry. u = price units in the trade direction */
+function T1(p){var cl=OSC.concat([-.9,-1.8,-2.4,-2.9,-1.9,-.6,.6,2.4,3.2,3.8,3.0,2.4,1.9,2.6,4.2,5.6,6.8,8.0,6.2,5.0,6.8,9.0,11.0,12.6,14.0,12.2,10.2,12.5,14.8,16.4,17.8,19.4,18.0,16.0,18.4,20.6,22.4,23.6,25.0,24.3,24.8,24.5]);
+ var ex={17:{l:-3.4},20:{h:1.1},22:{l:2.2},26:{l:1.6},31:{h:7.6},38:{h:13.3},45:{h:19.0},52:{h:24.7}},R=5.7,E=1.8;
+ return{N:56,cl:cl,ex:ex,sp:.5,lo:-10.5,hi:27.5,E:E,R:R,SL:-3.9,hits:[31,38,45,52],entryAt:26,rng:[0,13,-2,2],
+ ph:[[0,'Bias','Top-down: the higher timeframe sets the direction to trade'],[3,'Range','Mark the session range: stops rest beyond its edge'],[15,'Sweep','Price spikes through the edge and takes those stops'],[21,'Shift','Strong move back through structure confirms the turn'],[26,'Entry','Limit entry inside the fair value gap, stop beyond the sweep'],[28,'Targets','Four targets at 1R, 2R, 3R and 4R. Won once TP1 is hit'],[32,'Trail','Stop to break-even, then trails behind each target']],
+ el:[{k:'panel',a:0,b:14,t:'D1'},{k:'zone',a:4,x1:0,x2:13,y1:-2,y2:2,c:'ac2',t:p.rng},{k:'lvl',a:5,x1:0,y:-2,c:'dn',t:p.edge,d:1},{k:'note',a:18,x:17,y:-3.4,dx:-70,dy:22,c:'dn',t:p.sweep,al:'l'},{k:'seg',a:21,x1:13,y1:1.2,x2:21,y2:1.2,c:'acc',t:'Structure shift'},{k:'zone',a:23,x1:20,x2:29,y1:1.1,y2:2.2,c:'acc',t:'Fair value gap'},{k:'trade',a:26},{k:'end',a:52,t:'TP4 reached · +4R'}],
+ stops:[[31,1.8,'Stop to break-even'],[38,7.5,'Stop trails to TP1'],[45,13.2,'Stop trails to TP2']],
+ auto:[[0,'Autotrader watching the setup'],[26,'Limit order placed in the gap'],[27,'Filled · stop and 4 targets set'],[31,'TP1 hit · stop to break-even'],[38,'TP2 hit · partial profit, stop trails'],[45,'TP3 hit · stop trails to TP2'],[52,'TP4 hit · trade closed +4R']]}}
+/* T2: range breakout, retest, entry */
+function T2(p){var cl=OSC.concat([1.0,3.2,4.1,3.5,2.9,2.4,2.7,3.3,4.0,4.7,4.1,3.9,4.8,5.6,6.4,5.7,5.3,6.0,6.9,7.6,8.2,7.5,7.0,7.8,8.6,9.2,9.95,9.6,9.8,9.7]),ex={15:{h:3.6},19:{l:2.1},23:{h:4.55},28:{h:6.45},34:{h:8.25},40:{h:10.0}};
+ return{N:44,cl:cl,ex:ex,sp:.35,lo:-2.6,hi:11.6,E:2.7,R:1.8,SL:.9,hits:[23,28,34,40],entryAt:20,rng:[0,13,-2,2.2],ema:p.ema,
+ ph:[[0,'Bias','Top-down: higher timeframe trend gives the direction'],[3,'Range','Mark the '+p.rngS+' that price must leave'],[15,'Break','A candle closes beyond the level: the move is confirmed'],[18,'Retest','Price returns to the broken level and holds'],[20,'Entry','Entry on the retest, stop back inside the range'],[21,'Targets','Four targets at 1R, 2R, 3R and 4R. Won once TP1 is hit'],[24,'Trail','Stop to break-even, then trails behind each target']],
+ el:[{k:'panel',a:0,b:14,t:'D1'},{k:'zone',a:4,x1:0,x2:13,y1:-2,y2:2.2,c:'ac2',t:p.rng},{k:'lvl',a:5,x1:0,y:2.2,c:'acc',t:p.edge,d:0},{k:'note',a:16,x:15,y:3.6,dx:-6,dy:-26,c:'up',t:p.brk,al:'l'},{k:'note',a:19,x:19,y:2.1,dx:-4,dy:34,c:'acc',t:p.ret,al:'l'},{k:'trade',a:20},{k:'end',a:40,t:'TP4 reached · +4R'}].concat(p.ema?[{k:'ema',a:2,n:8}]:[]),
+ stops:[[23,2.7,'Stop to break-even'],[28,4.5,'Stop trails to TP1'],[34,6.3,'Stop trails to TP2']],
+ auto:[[0,'Autotrader watching the level'],[20,'Order placed on the retest'],[21,'Filled · stop and 4 targets set'],[23,'TP1 hit · stop to break-even'],[28,'TP2 hit · partial profit, stop trails'],[34,'TP3 hit · stop trails to TP2'],[40,'TP4 hit · trade closed +4R']]}}
+var SC=[
+ {id:'judas',pool:'ict',th:['gold','plum'],ti:'ICT · Judas Swing',mk:'XAUUSD',tf:'M5',b:T1,p:{rng:'Asia range',edge:'Range edge · resting stops',sweep:'Judas swing: false break to trap traders'},dir:1,bias:'Daily bias: bullish'},
+ {id:'raid',pool:'ict',th:['plum','gold'],ti:'ICT · Liquidity Raid',mk:'NAS100',tf:'M5',b:T1,p:{rng:'Equal highs/lows',edge:'Equal level · resting stops',sweep:'Raid takes the stops, then reverses'},dir:-1,bias:'Daily bias: bearish'},
+ {id:'bullet',pool:'ict',th:['cyan','gold'],ti:'ICT · Silver Bullet',mk:'EURUSD',tf:'M1',b:T1,p:{rng:'Pre-window range',edge:'Range edge · resting stops',sweep:'Window sweep before the 10:00 move'},dir:1,bias:'H4 bias: bullish'},
+ {id:'orb',pool:'tvp',th:['emerald','cyan'],ti:'Time vs Price · Opening Range',mk:'US30',tf:'M5',b:T2,p:{rng:'Opening range (first 15 min)',rngS:'opening range',edge:'Range high',brk:'Close above the range: breakout',ret:'Retest of the range high holds',ema:0},dir:1,bias:'Daily bias: bullish'},
+ {id:'open',pool:'tvp',th:['cyan','emerald'],ti:'Time vs Price · Session Open',mk:'GBPUSD',tf:'M15',b:T1,p:{rng:'Pre-open range',edge:'Session open range edge',sweep:'Open sweep takes the early stops'},dir:-1,bias:'Daily bias: bearish'},
+ {id:'ema',pool:'si',th:['ivory','cyan'],ti:'Strategy Intelligence · EMA Pullback',mk:'XAUUSD',tf:'H1',b:T2,p:{rng:'Consolidation',rngS:'trend base',edge:'Breakout level',brk:'Trend resumes: close above level',ret:'Pullback to EMA and level holds',ema:1},dir:1,bias:'Trend: price above 50 EMA'},
+ {id:'don',pool:'si',th:['ivory','emerald'],ti:'Strategy Intelligence · Donchian 20',mk:'BTC',tf:'H1',b:T2,p:{rng:'20-bar channel',rngS:'20-bar channel',edge:'20-bar high',brk:'Close above the 20-bar high',ret:'Retest holds the channel top',ema:0},dir:1,bias:'Trend: higher highs'}];
+function hex(c,a){var n=parseInt(c.slice(1),16);return'rgba('+(n>>16)+','+(n>>8&255)+','+(n&255)+','+a+')'}
+function build(sc,seed){var B=sc.b(sc.p),m=MK[sc.mk],r=rng(seed||7),C=[],pv=0;for(var i=0;i<B.N;i++){var c=B.cl[i],o=pv,wk=B.sp,h=Math.max(o,c)+r()*wk,l=Math.min(o,c)-r()*wk,e=B.ex[i];if(i<=13){h=Math.min(h,2);l=Math.max(l,-2)}if(e){if(e.h!=null)h=e.h;if(e.l!=null)l=e.l}C.push({o:o,c:c,h:h,l:l});pv=c}B.C=C;B.sc=sc;B.m=m;return B}
+function px(B,u){var m=B.m,v=m[0]+B.sc.dir*u*m[1];return v.toFixed(m[2])}
+var DT=.22,HOLD=4;
+function draw(cv,B,tm){var dp=Math.min(window.devicePixelRatio||1,2),w=cv.clientWidth||320,h=cv.clientHeight||250;if(cv.width!==Math.round(w*dp)||cv.height!==Math.round(h*dp)){cv.width=Math.round(w*dp);cv.height=Math.round(h*dp)}var g=cv.getContext('2d');g.setTransform(dp,0,0,dp,0,0);
+ var T=TH[B.th],N=B.N,dir=B.sc.dir,idx=Math.min(N,tm/DT),fs=w<360?8:9,pl=8,pr=8,top=56,bot=h-30,pw=w-pl-pr,ph=bot-top,sx=pw/N;
+ function X(i){return pl+i*sx}function Y(u){return top+(B.hi-u)/(B.hi-B.lo)*ph}function YY(u){return dir>0?Y(u):top+bot-Y(u)}
+ /* with dir<0 prices mirror: u is always favourable, so flip the axis */ function Yd(u){return dir>0?Y(u):Y(B.hi+B.lo-u)}
+ var bg=g.createLinearGradient(0,0,w,h);bg.addColorStop(0,T.b1);bg.addColorStop(1,T.b2);g.fillStyle=bg;g.fillRect(0,0,w,h);
+ g.strokeStyle=hex(T.mu,.12);g.lineWidth=1;for(var k=0;k<5;k++){var gy=top+ph*k/4;g.beginPath();g.moveTo(pl,gy);g.lineTo(w-pr,gy);g.stroke()}
+ g.font='600 '+fs+'px ui-sans-serif,system-ui,-apple-system,Segoe UI,sans-serif';g.textBaseline='middle';
+ function pill(t,x,y,col,al,bgc){var tw=g.measureText(t).width+10,xx=al==='r'?x-tw:al==='c'?x-tw/2:x;g.fillStyle=hex(bgc||T.b1,T.light?.85:.82);rr(xx,y-8,tw,16,8);g.fill();g.strokeStyle=hex(col,.75);g.lineWidth=.8;rr(xx,y-8,tw,16,8);g.stroke();g.fillStyle=col;g.textAlign='left';g.fillText(t,xx+5,y+.5);return[xx,tw]}
+ function rr(x,y,w2,h2,r2){g.beginPath();g.moveTo(x+r2,y);g.arcTo(x+w2,y,x+w2,y+h2,r2);g.arcTo(x+w2,y+h2,x,y+h2,r2);g.arcTo(x,y+h2,x,y,r2);g.arcTo(x,y,x+w2,y,r2);g.closePath()}
+ function fade(a){return Math.max(0,Math.min(1,(idx-a)/1.6))}
+ /* header */
+ g.textAlign='left';g.fillStyle=T.acc;g.font='700 '+(fs+3)+'px ui-sans-serif,system-ui,sans-serif';g.fillText(B.sc.ti,pl+2,13);
+ g.font='600 '+fs+'px ui-sans-serif,system-ui,sans-serif';g.fillStyle=T.mu;g.textAlign='right';g.fillText(B.sc.mk+' · '+B.sc.tf+' · '+(dir>0?'LONG':'SHORT'),w-pr-2,13);g.textAlign='left';
+ var pw2=(w-pl-pr)/B.ph.length,act=0;B.ph.forEach(function(p,i){if(idx>=p[0])act=i});
+ B.ph.forEach(function(p,i){var x=pl+i*pw2,on=i===act,past=idx>=p[0];g.fillStyle=on?hex(T.acc,.95):past?hex(T.acc,.16):hex(T.mu,.08);rr(x+1,24,pw2-3,15,7);g.fill();g.fillStyle=on?(T.light?'#fff':T.b1):past?T.tx:T.mu;g.textAlign='center';g.fillText((i+1)+' '+p[1],x+pw2/2-.5,32);g.textAlign='left'});
+ g.fillStyle=T.tx;g.globalAlpha=.9;var cap=B.ph[act][2];g.fillText(cap.length>(w/5.2)?cap.slice(0,Math.floor(w/5.2)-1)+'…':cap,pl+2,50);g.globalAlpha=1;
+ /* candles */
+ var ev=function(i){return B.C[i]};var cw=Math.max(2,sx*.62),full=Math.floor(idx),fr=idx-full;
+ if(B.ema){var ea=[],kk=2/(B.ema.n||8+1),e0=0;g.strokeStyle=hex(T.ac2,.8);g.setLineDash([4,3]);g.lineWidth=1.2;g.beginPath();for(var i=0;i<Math.min(N,full+1);i++){e0=i?e0+kk*(B.C[i].c-e0):B.C[i].c;var ye=Yd(e0),xe=X(i)+sx/2;i?g.lineTo(xe,ye):g.moveTo(xe,ye)}g.stroke();g.setLineDash([]);if(idx>6)pill('EMA',X(Math.min(full,N-1))+sx/2+4,Yd(e0)-12,T.ac2,'l')}
+ for(var i=0;i<N&&i<=full;i++){var c=B.C[i],part=i===full&&full<N,o=c.o,cc=part?c.o+(c.c-c.o)*fr:c.c,hh=part?Math.max(o,cc)+(c.h-Math.max(c.o,c.c))*fr:c.h,ll=part?Math.min(o,cc)-(Math.min(c.o,c.c)-c.l)*fr:c.l,up=(dir>0?cc>=o:cc<=o)===true?(cc>=o):(cc>=o);var col=(cc>=o)===(dir>0)?T.up:T.dn;
+  /* colour by real price direction: favourable direction up when dir>0 */
+  var pup=dir>0?cc>=o:cc<=o;col=pup?T.up:T.dn;var cx=X(i)+sx/2;g.strokeStyle=col;g.lineWidth=1;g.beginPath();g.moveTo(cx,Yd(hh));g.lineTo(cx,Yd(ll));g.stroke();var y1=Yd(o),y2=Yd(cc);g.fillStyle=col;g.fillRect(cx-cw/2,Math.min(y1,y2),cw,Math.max(1.5,Math.abs(y1-y2)))}
+ var tr=B.el.filter(function(e){return e.k==='trade'})[0],tA=tr?tr.a:999;
+ /* annotations */
+ B.el.forEach(function(e){var a=fade(e.a);if(a<=0)return;g.globalAlpha=a;
+  if(e.k==='zone'){var xa=X(e.x1),xb=X(Math.min(N,e.x2+1)),ya=Yd(e.y2),yb=Yd(e.y1);g.fillStyle=hex(T[e.c],.13);g.fillRect(xa,Math.min(ya,yb),xb-xa,Math.abs(yb-ya));g.strokeStyle=hex(T[e.c],.7);g.setLineDash([3,3]);g.lineWidth=1;g.strokeRect(xa,Math.min(ya,yb),xb-xa,Math.abs(yb-ya));g.setLineDash([]);pill(e.t,xa+3,Math.min(ya,yb)-9,T[e.c],'l')}
+  else if(e.k==='lvl'){var y=Yd(e.y),xe2=X(N);g.strokeStyle=hex(T[e.c],.75);g.setLineDash([5,3]);g.lineWidth=1;g.beginPath();g.moveTo(X(e.x1),y);g.lineTo(xe2,y);g.stroke();g.setLineDash([]);pill(e.t,pl+4,y+(e.d?11:-11),T[e.c],'l')}
+  else if(e.k==='note'){var nx=X(e.x)+sx/2,ny=Yd(e.y),bx=Math.max(pl+4,Math.min(w-pr-90,nx+e.dx)),by=ny+(dir>0?e.dy:-e.dy);g.strokeStyle=hex(T[e.c],.8);g.lineWidth=1;g.beginPath();g.moveTo(nx,ny);g.lineTo(bx+8,by-(by>ny?8:-8));g.stroke();g.fillStyle=T[e.c];g.beginPath();g.arc(nx,ny,3,0,6.3);g.fill();pill(e.t,bx,by,T[e.c],'l')}
+  else if(e.k==='seg'){var ya2=Yd(e.y1);g.strokeStyle=hex(T[e.c],.9);g.setLineDash([2,3]);g.lineWidth=1.3;g.beginPath();g.moveTo(X(e.x1),ya2);g.lineTo(X(e.x2)+sx,Yd(e.y2));g.stroke();g.setLineDash([]);g.fillStyle=T[e.c];g.beginPath();g.arc(X(e.x2)+sx/2,Yd(e.y2),3,0,6.3);g.fill();pill(e.t,X(e.x2)+6,Yd(e.y2)+(dir>0?14:-14),T[e.c],'l')}
+  else if(e.k==='panel'){if(idx>e.b+1.6)return;var px0=pl+4,py0=top+3,pw3=Math.min(84,w*.24);g.globalAlpha=a*(idx>e.b?Math.max(0,1-(idx-e.b)/1.6):1);g.fillStyle=hex(T.b1,.7);rr(px0,py0,pw3,40,6);g.fill();g.strokeStyle=hex(T.acc,.6);g.lineWidth=.8;rr(px0,py0,pw3,40,6);g.stroke();g.fillStyle=T.acc;g.fillText(e.t+' · '+B.sc.bias.split(':')[1].trim(),px0+4,py0+8);for(var q=0;q<6;q++){var bx=px0+8+q*(pw3-16)/6,by=py0+34-(dir>0?q:5-q)*3.2;g.fillStyle=dir>0?T.up:T.dn;g.strokeStyle=g.fillStyle;g.beginPath();g.moveTo(bx+2,by-10);g.lineTo(bx+2,by+2);g.stroke();g.fillRect(bx,by-7,4.5,7)}}
+  g.globalAlpha=1});
+ /* trade */
+ if(tr&&idx>=tA){var a2=fade(tA),xs=X(B.entryAt)+sx/2,xe=X(N),lv=[['SL','dn',B.SL],['ENTRY','tx',B.E]];g.globalAlpha=a2;var ys=Yd(B.SL),ye2=Yd(B.E),hit=0;B.hits.forEach(function(hi,k){if(idx>hi)hit=k+1});
+  g.fillStyle=hex(T.dn,.1);g.fillRect(xs,Math.min(ys,ye2),xe-xs,Math.abs(ys-ye2));
+  var ytp4=Yd(B.E+4*B.R);g.fillStyle=hex(T.up,.07);g.fillRect(xs,ytp4,xe-xs,ye2-ytp4);
+  /* current stop line */
+  var sl=B.SL,sat=0;B.stops.forEach(function(s){if(idx>=s[0]){sl=s[1];sat=s[0]}});
+  if(sl!==B.SL){g.strokeStyle=hex(T.acc,.95);g.lineWidth=1.6;g.beginPath();g.moveTo(X(sat),Yd(sl));g.lineTo(xe,Yd(sl));g.stroke();pill(B.stops.filter(function(s){return s[1]===sl})[0][2],X(sat)-4,Yd(sl)+(dir>0?-11:11),T.acc,'r')}
+  [[B.SL,'SL','dn'],[B.E,'ENTRY '+px(B,B.E),'tx']].forEach(function(r){var y=Yd(r[0]);g.strokeStyle=hex(T[r[2]],.85);g.lineWidth=1.1;if(r[1]==='SL')g.setLineDash([4,3]);g.beginPath();g.moveTo(xs,y);g.lineTo(xe,y);g.stroke();g.setLineDash([]);pill(r[1]==='SL'?'SL '+px(B,r[0])+' · −1R':r[1],w-pr-2,y+(r[1]==='SL'?(dir>0?-0:0):0),T[r[2]],'r')});
+  for(var t2=1;t2<=4;t2++){var yt=Yd(B.E+t2*B.R),done=hit>=t2;g.strokeStyle=hex(T.up,done?.95:.5);g.lineWidth=done?1.6:1;g.setLineDash(done?[]:[5,3]);g.beginPath();g.moveTo(xs,yt);g.lineTo(xe,yt);g.stroke();g.setLineDash([]);if(done){g.fillStyle=hex(T.up,.1);g.fillRect(xs,Math.min(ye2,yt),xe-xs,Math.abs(ye2-yt))}pill((done?'✓ ':'')+'TP'+t2+' '+px(B,B.E+t2*B.R)+' · +'+t2+'R',w-pr-2,yt,T.up,'r')}
+  g.globalAlpha=1;g.fillStyle=T.tx;g.beginPath();g.arc(xs,ye2,3.5,0,6.3);g.fill()}
+ var en=B.el.filter(function(e){return e.k==='end'})[0];if(en&&idx>=en.a){var aa=fade(en.a);g.globalAlpha=aa;pill(en.t,w/2,top+ph*.5,T.acc,'c');g.globalAlpha=1}
+ /* autotrader strip */
+ var au=B.auto[0][1];B.auto.forEach(function(a){if(idx>=a[0])au=a[1]});g.fillStyle=hex(T.b1,T.light?.55:.6);rr(pl,h-24,w-pl-pr,18,9);g.fill();g.strokeStyle=hex(T.acc,.55);g.lineWidth=.8;rr(pl,h-24,w-pl-pr,18,9);g.stroke();g.fillStyle=T.acc;g.textAlign='left';g.font='700 '+(fs-1)+'px ui-sans-serif,system-ui,sans-serif';g.fillText('AUTOTRADER',pl+8,h-14.5);g.font='600 '+fs+'px ui-sans-serif,system-ui,sans-serif';g.fillStyle=T.tx;g.fillText(au,pl+72,h-14.5);g.fillStyle=T.mu;g.textAlign='right';g.font='600 '+(fs-1)+'px ui-sans-serif,system-ui,sans-serif';if(w>340)g.fillText('Illustration · illustrative prices, not live',w-pr-8,h-14.5);g.textAlign='left'}
+function pickSc(pool,not){var L=SC.filter(function(s){return s.pool===pool&&s.id!==not});return L[Math.floor(Math.random()*L.length)]}
+var ST={},items=[];
+function mount(sec,pool){var id=sec.id,s=ST[id];if(!s){var sc=pickSc(pool);s={sc:sc,B:null,t0:performance.now(),n:0,pool:pool};s.B=build(sc,11+Math.floor(Math.random()*90));s.B.th=sc.th[0];ST[id]=s}
+ [].slice.call(sec.querySelectorAll(':scope > .ill97:not(.les173)')).forEach(function(o){o.remove()});
+ var d=sec.querySelector(':scope > .les173');if(d)return;d=document.createElement('div');d.className='ill97 les173';d.setAttribute('role','img');d.setAttribute('aria-label','Animated lesson showing a full trade setup drawn on a chart. Illustration, not live.');d.innerHTML='<canvas></canvas>';sec.insertBefore(d,sec.firstChild);s.cv=d.firstChild;if(io)io.observe(d.firstChild);s.cv.__s=s;items=items.filter(function(x){return x.cv.isConnected});if(items.indexOf(s)<0)items.push(s)}
+var vis=new Set(),io=('IntersectionObserver' in window)?new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting)vis.add(e.target);else vis.delete(e.target)})},{rootMargin:'60px'}):null;
+var red=matchMedia&&matchMedia('(prefers-reduced-motion:reduce)').matches;
+function loop(now){requestAnimationFrame(loop);items.forEach(function(s){if(!s.cv||!s.cv.isConnected)return;if(io&&!vis.has(s.cv))return;var tm=(now-s.t0)/1000,dur=s.B.N*DT+HOLD;if(red)tm=s.B.N*DT;if(tm>dur){var nx=pickSc(s.pool,s.sc.id);s.sc=nx;s.B=build(nx,11+Math.floor(Math.random()*90));s.B.th=nx.th[Math.floor(Math.random()*nx.th.length)];s.t0=now;tm=0}draw(s.cv,s.B,tm)})}
+requestAnimationFrame(loop);
+var MAPS={ict145:'ict',tvp143:'tvp',si171:'si'};
+function scan(){try{Object.keys(MAPS).forEach(function(id){var e=document.getElementById(id);if(e&&e.parentElement&&e.parentElement.tagName==='MAIN')mount(e,MAPS[id])})}catch(x){}}
+setInterval(scan,700);
+var st=document.createElement('style');st.textContent='.les173{height:auto!important;min-height:0!important;aspect-ratio:auto!important;padding:0!important;border-radius:14px;overflow:hidden;margin:0 0 10px!important;box-shadow:0 6px 24px rgba(0,0,0,.28)}.les173 canvas{display:block;width:100%;height:250px}@media(min-width:760px){.les173 canvas{height:290px}}';document.head.appendChild(st);
+window.__les173={SC:SC,build:build,draw:draw,TH:TH};
+}catch(x){console.error('r173',x)}})();
+
+</script>
 </body></html>
