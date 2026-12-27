@@ -11600,4 +11600,23 @@ var st=document.createElement('style');st.textContent='.cf175{background:linear-
 }catch(x){console.error('r175',x)}})();
 
 </script>
+<script>
+/* r176 Session highs and lows: Asian and London ranges per market, where price is now, and whether the range edges were swept */
+(function(){try{
+var D={j:null,at:0};
+function esc(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
+function fx(v){var n=+v;return isFinite(n)&&v!=null?(Math.abs(n)>=100?n.toFixed(2):n.toFixed(4)):'•••'}
+function hhmm(ms){var d=new Date(ms+2*36e5);return(d.getUTCHours()<10?'0':'')+d.getUTCHours()+':'+(d.getUTCMinutes()<10?'0':'')+d.getUTCMinutes()}
+function load(){if(Date.now()-D.at<60000)return;D.at=Date.now();fetch('/api/x?a=sesrange',{credentials:'same-origin'}).then(function(r){return r.json()}).then(function(j){if(j&&j.rows){D.j=j;if(S.role&&S.tab==='sess176'||!S.role&&S.page==='land-sess176')try{render()}catch(e){}}}).catch(function(){})}
+function box(n,x){if(!x)return'<div class="bx176 off"><b>'+n+'</b><small>no data yet</small></div>';var sw=(x.sh?'<span class="sw176">High swept '+hhmm(x.sh)+'</span>':'')+(x.sl?'<span class="sw176">Low swept '+hhmm(x.sl)+'</span>':'');return'<div class="bx176"><b>'+n+(x.done?'':' · forming')+'</b><div class="lv176"><span class="h">High '+fx(x.hi)+'</span><span class="l">Low '+fx(x.lo)+'</span></div>'+sw+'</div>'}
+function page(){load();var j=D.j,guest=!S.role,h='<div class="sr176"><span class="ey176">SESSION HIGHS AND LOWS</span><h1>Asian and London ranges</h1><p>Stops rest above session highs and below session lows. Price often visits them before the real move. Seeing which levels were already taken is part of reading the day.</p>';
+ if(!j)h+='<div class="nt176">Loading the ranges…</div>';else{h+='<div class="g176">'+j.rows.map(function(r){var pos=r.pos?'<em class="'+(/above/.test(r.pos)?'up':/below/.test(r.pos)?'dn':'in')+'">'+esc(r.pos)+'</em>':'<em class="in">no data</em>';return'<div class="c176"><div class="t176"><b>'+esc(r.sym)+'</b>'+pos+'</div>'+(r.last!=null?'<div class="p176">Price '+fx(r.last)+'</div>':'')+'<div class="two176">'+box('Asia',r.asia)+box('London',r.london)+'</div></div>'}).join('')+'</div>';if(guest)h+='<p class="nt176">Exact levels are for members. <a href="#" data-act="hgo" data-v="signup">Sign up free</a></p>';h+='<p class="f176">'+esc(j.win)+'. '+esc(j.note)+'</p>'}
+ return h+'</div>'}
+var V=window.VIEWS||VIEWS;V.sess176=page;
+try{var g=NAV.client&&NAV.client[0];if(g&&!g[1].some(function(y){return y[0]==='sess176'}))g[1].splice(Math.min(7,g[1].length),0,['sess176','Session highs/lows'])}catch(e){}
+var r0=render;render=function(){var pg=!S.role&&S.page==='land-sess176';if(pg)S.page='land-about';try{r0.apply(this,arguments)}finally{if(pg)S.page='land-sess176'}if(pg)try{var m=document.querySelector('#app main');if(m&&!m.querySelector('.sr176')){var ft=m.querySelector('.foot');m.innerHTML=page()+'<p style="text-align:center"><button class="btn" data-act="hgo" data-v="signup">Join free</button> <button class="btn ghost" data-act="hgo" data-v="home">Back to Home</button></p>'+(ft?ft.outerHTML:'')}}catch(e){}};
+var st=document.createElement('style');st.textContent='.sr176{background:linear-gradient(160deg,#1a1408,#2b2210);color:#f6efdc;border-radius:16px;padding:14px;border:1px solid #8a6d1f}.sr176 h1{margin:2px 0 4px;color:#f0cf74;font-size:24px}.ey176{font-size:10px;letter-spacing:.18em;font-weight:800;color:#5eead4}.sr176 p{font-size:13px;opacity:.88;margin:0 0 10px}.g176{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:8px}.c176{background:rgba(255,255,255,.06);border-radius:12px;padding:10px}.t176{display:flex;gap:8px;align-items:center}.t176 b{font-size:16px}.t176 em{margin-left:auto;font-style:normal;font-size:11px;font-weight:700}.t176 em.up{color:#34d399}.t176 em.dn{color:#fb7185}.t176 em.in{color:#f0cf74}.p176{font-size:12px;opacity:.8;margin:2px 0 6px}.two176{display:grid;grid-template-columns:1fr 1fr;gap:6px}.bx176{background:rgba(0,0,0,.25);border-radius:10px;padding:8px;font-size:12px}.bx176 b{display:block;margin-bottom:4px;color:#f0cf74}.lv176 span{display:block}.lv176 .h{color:#34d399}.lv176 .l{color:#fb7185}.sw176{display:block;margin-top:4px;font-size:11px;color:#f0cf74;font-weight:700}.bx176 small{opacity:.6}.nt176{padding:10px;border:1px dashed #8a6d1f;border-radius:10px;font-size:13px;margin:8px 0}.nt176 a{color:#f0cf74}.f176{font-size:11px!important;opacity:.7!important;margin-top:10px!important}';document.head.appendChild(st);
+}catch(x){console.error('r176',x)}})();
+
+</script>
 </body></html>
