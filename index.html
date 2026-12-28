@@ -11630,4 +11630,29 @@ setInterval(function(){add();[].forEach.call(document.querySelectorAll('.les173'
 var st=document.createElement('style');st.textContent='.lp177{display:flex;gap:6px;overflow-x:auto;padding:7px 8px;background:rgba(0,0,0,.35);align-items:center;-webkit-overflow-scrolling:touch}.lp177 span{font-size:10px;font-weight:800;letter-spacing:.08em;color:#e5c15d;white-space:nowrap}.lp177 button{flex:none;border:1px solid rgba(255,255,255,.25);background:transparent;color:#f3efe4;border-radius:999px;padding:5px 10px;font-size:11px;font-weight:600;cursor:pointer;min-height:30px}.lp177 button.on{background:#e5c15d;color:#1a1408;border-color:#e5c15d}';document.head.appendChild(st)}catch(x){console.error('r177',x)}})();
 
 </script>
+<script>
+/* r178 Deriv synthetic indices: best-scoring strategy per index (backtest, paper only) */
+(function(){try{
+var D={j:null,at:0};
+function esc(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
+function stars(n){return n?'★★★★★'.slice(0,n)+'☆☆☆☆☆'.slice(0,5-n):'—'}
+function load(){if(Date.now()-D.at<120000)return;D.at=Date.now();fetch('/api/x?a=deriv',{credentials:'same-origin'}).then(function(r){return r.json()}).then(function(j){if(j&&j.rows){D.j=j;if(S.role&&S.tab==='deriv178'||!S.role&&S.page==='land-deriv178')try{render()}catch(e){}}}).catch(function(){})}
+function page(){load();var j=D.j,g=!S.role,h='<div class="dv178"><span class="ey178">DERIV SYNTHETIC INDICES</span><h1>Best strategy per index</h1><p>Boom, Crash, Volatility 75 and Step Index are simulated markets that trade 24/7. Each strategy is tested on recent candles and rated by the same 0–100 score as the Leaderboard. Paper only.</p>';
+ if(!j)h+='<div class="nt178">Loading…</div>';else{h+='<div class="g178">'+j.rows.map(function(r){var b=r.best,x='<div class="c178"><div class="t178"><b>'+esc(r.name)+'</b><span>'+esc(r.sym)+'</span></div>';
+  if(r.err)x+='<div class="nt178">Feed unavailable right now. Nothing is shown rather than guessing.</div>';
+  else if(!b)x+='<div class="nt178">WAIT: no strategy has a positive tested edge on this index right now.</div>';
+  else{x+='<div class="b178"><em>Best now</em><b>'+esc(b.name)+'</b><span class="st178">'+stars(b.stars)+'</span></div>';
+   if(!g&&b.trades!=null)x+='<div class="m178"><span>Score '+b.score+'</span><span>Win '+b.winPct+'%</span><span>Exp '+b.expR+'R</span><span>PF '+b.pf+'</span><span>DD '+b.maxDD+'R</span><span>'+b.trades+' trades</span></div>';
+   if(!g)x+='<div class="o178">'+(r.list||[]).slice(1).map(function(o){return'<span>'+esc(o.name)+' · '+(o.score==null?'n/a':o.score)+'</span>'}).join('')+'</div>'}
+  return x+'</div>'}).join('')+'</div>';
+  if(g)h+='<p class="nt178">Scores and the full ranking are for members. <a href="#" data-act="hgo" data-v="signup">Sign up free</a></p>';
+  h+='<p class="f178">'+esc(j.note)+'</p>'}
+ return h+'</div>'}
+VIEWS.deriv178=page;
+try{var gr=NAV.client&&NAV.client[0];if(gr&&!gr[1].some(function(y){return y[0]==='deriv178'}))gr[1].splice(Math.min(8,gr[1].length),0,['deriv178','Deriv indices'])}catch(e){}
+var r0=render;render=function(){var pg=!S.role&&S.page==='land-deriv178';if(pg)S.page='land-about';try{r0.apply(this,arguments)}finally{if(pg)S.page='land-deriv178'}if(pg)try{var m=document.querySelector('#app main');if(m&&!m.querySelector('.dv178')){var ft=m.querySelector('.foot');m.innerHTML=page()+'<p style="text-align:center"><button class="btn" data-act="hgo" data-v="signup">Join free</button> <button class="btn ghost" data-act="hgo" data-v="home">Back to Home</button></p>'+(ft?ft.outerHTML:'')}}catch(e){}};
+var st=document.createElement('style');st.textContent='.dv178{background:linear-gradient(160deg,#0a1a1a,#10282b);color:#e8f6f3;border-radius:16px;padding:14px;border:1px solid #1f6f68}.dv178 h1{margin:2px 0 4px;color:#5eead4;font-size:24px}.ey178{font-size:10px;letter-spacing:.18em;font-weight:800;color:#f0cf74}.dv178 p{font-size:13px;opacity:.88;margin:0 0 10px}.g178{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:8px}.c178{background:rgba(255,255,255,.06);border-radius:12px;padding:10px}.t178{display:flex;justify-content:space-between;align-items:center}.t178 b{font-size:16px}.t178 span{font-size:10px;opacity:.6}.b178{margin-top:8px}.b178 em{display:block;font-style:normal;font-size:10px;letter-spacing:.1em;color:#f0cf74;font-weight:800}.b178 b{font-size:14px}.st178{margin-left:8px;color:#f0cf74}.m178,.o178{display:flex;flex-wrap:wrap;gap:4px;margin-top:6px}.m178 span,.o178 span{font-size:11px;background:rgba(0,0,0,.28);border-radius:999px;padding:3px 8px}.o178 span{opacity:.75}.nt178{padding:10px;border:1px dashed #1f6f68;border-radius:10px;font-size:13px;margin:8px 0}.nt178 a{color:#5eead4}.f178{font-size:11px!important;opacity:.7!important;margin-top:10px!important}';document.head.appendChild(st);
+}catch(x){console.error('r178',x)}})();
+
+</script>
 </body></html>
