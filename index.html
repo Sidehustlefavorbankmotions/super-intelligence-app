@@ -11754,6 +11754,7 @@ var st=document.createElement('style');st.textContent='#desk179{margin:10px 0}.h
 /* r180 What's new: a change log with buttons to every new page. Add one line to UPD for each new feature. */
 (function(){try{
 var UPD=[
+['2026-12-28','SMT divergence and currency strength','Pairs of correlated markets (Nasdaq/S&P, EUR/GBP, gold/silver, BTC/ETH) flagged when one makes a new extreme and the other fails, plus EUR, GBP, JPY and USD strength.','smt181','New page'],
 ['2026-12-28','Signal Desk','Every paper signal sorted into New, Running, In profit, Waiting, Incoming, In drawdown, Won, Loss and BE. Situation room, KPIs, live stream, lights.','desk179','New page'],
 ['2026-12-28','Deriv indices','Best-scoring strategy for Boom 1000, Crash 1000, Volatility 75 and Step Index (paper backtest).','deriv178','New page'],
 ['2026-12-28','Session highs/lows with New York and charts','Asia, London and New York ranges with midpoints, premium/discount shading, sweep markers, written analysis and the live session-strategy signals.','sess176','Updated'],
@@ -11767,7 +11768,7 @@ var UPD=[
 ['2026-12-27','Page no longer jumps while reading','Scroll lock: the page moves only when you scroll, touch or click.','','Fix'],
 ['2026-12-27','Guest preview','Guests see each page for 60 seconds (Signal Desk 66), then a coloured card asks them to sign up or log in.','','Guests'],
 ['2026-12-27','Charts and banners','Lesson charts with entry, SL, 4 TPs, trailing stop and autotrader; refined banners; real-clock market sessions banner.','overview','Updated']];
-var GUEST={desk179:1,deriv178:1,sess176:1,stratint:1,conf175:1,ict:1,tvp:1,upd180:1};
+var GUEST={smt181:1,desk179:1,deriv178:1,sess176:1,stratint:1,conf175:1,ict:1,tvp:1,upd180:1};
 function esc(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
 var seen='';try{seen=localStorage.getItem('upd180')||''}catch(e){}
 function page(){var guest=!S.role,nw=0,h='<div class="up180"><span class="ey180">WHAT\'S NEW</span><h1>Latest updates</h1><p>Every new page and change, newest first. Tap a button to open it.</p>',day='';
@@ -11784,6 +11785,26 @@ function paint(){try{var m=document.querySelector('#app main');if(!m)return;var 
 setTimeout(paint,1500);setInterval(paint,2500);
 var st=document.createElement('style');st.textContent='#upd180{margin:10px 0}.hc180{background:linear-gradient(135deg,#1a1408,#33270c);color:#f6efdc;border:1px solid #8a6d1f;border-radius:16px;padding:12px}.hc180 ul{margin:6px 0 8px;padding-left:18px;font-size:13px}.up180{background:linear-gradient(160deg,#1a1408,#2b2210);color:#f6efdc;border-radius:16px;padding:14px;border:1px solid #8a6d1f}.up180 h1{margin:2px 0 4px;color:#f0cf74;font-size:24px}.up180 h2{font-size:12px;letter-spacing:.12em;color:#5eead4;margin:14px 0 4px}.up180>p{font-size:13px;opacity:.88}.ey180{font-size:10px;letter-spacing:.18em;font-weight:800;color:#5eead4}.i180{display:flex;gap:8px;align-items:center;justify-content:space-between;background:rgba(255,255,255,.06);border-radius:10px;padding:8px 10px;margin-top:5px}.i180 p{margin:2px 0 0;font-size:12px;opacity:.8}.i180 em{font-style:normal;font-size:10px;background:rgba(255,255,255,.14);border-radius:999px;padding:1px 7px;margin-left:4px}.n180{font-style:normal;font-size:10px;font-weight:800;background:#34d399;color:#06281c;border-radius:999px;padding:1px 7px}.b180{flex:none;border:1px solid #f0cf74;background:#f0cf74;color:#1a1408;border-radius:999px;padding:6px 14px;font-size:12px;font-weight:700;cursor:pointer;min-height:32px}.m180{flex:none;font-size:11px;opacity:.6}';document.head.appendChild(st);
 }catch(x){console.error('r180',x)}})();
+
+</script>
+<script>
+/* r181 SMT divergence and currency strength */
+(function(){try{
+var D={j:null,at:0};
+function esc(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
+function ago(t){var m=Math.max(0,Math.round((Date.now()-t)/6e4));return m<60?m+' min ago':m<1440?Math.round(m/60)+' h ago':Math.round(m/1440)+' d ago'}
+function load(){if(Date.now()-D.at<120000)return;D.at=Date.now();fetch('/api/x?a=smt',{credentials:'same-origin'}).then(function(r){return r.json()}).then(function(j){if(j&&j.rows){D.j=j;if(S.role&&S.tab==='smt181'||!S.role&&S.page==='land-smt181')try{render()}catch(e){}}}).catch(function(){})}
+function page(){load();var j=D.j,g=!S.role,h='<div class="sm181"><span class="ey181">SMT DIVERGENCE</span><h1>SMT and currency strength</h1><p>Smart money divergence compares two markets that normally move together. When one makes a new high or low and the other fails to, the move is suspect and a reversal becomes more likely.</p>';
+ if(!j)return h+'<div class="nt181">Loading…</div></div>';
+ h+='<h2>Divergence by pair</h2><div class="g181">'+j.rows.map(function(r){var k=r.state==='Bearish SMT'?'dn':r.state==='Bullish SMT'?'up':'in';return'<div class="c181"><div class="t181"><b>'+esc(r.a)+' vs '+esc(r.b)+'</b><em class="'+k+'">'+esc(r.state)+'</em></div>'+(r.dir?'<div class="s181">Lean: '+(r.dir==='buy'?'BUY':'SELL')+' bias on the weaker market once its own setup confirms</div>':'')+(g?(r.dir?'<div class="s181">Explanation for members</div>':''):'<div class="s181">'+esc(r.det||'')+(r.t?' <small>('+ago(r.t)+')</small>':'')+'</div>')+'</div>'}).join('')+'</div>';
+ h+='<h2>Currency strength, last 24 hours</h2><div class="cs181">'+(j.strength.length?j.strength.map(function(x,i){var w=x.v==null?50:Math.min(100,50+x.v*80);return'<div class="b181"><b>'+x.c+'</b><div><i style="width:'+w+'%;background:'+(i<2?'#34d399':'#fb7185')+'"></i></div><span>'+(x.v==null?'•••':(x.v>0?'+':'')+x.v+'%')+'</span></div>'}).join(''):'<div class="nt181">No data right now.</div>')+'<p class="f181">Strongest first. Buy the strongest against the weakest only when a strategy signal agrees.</p></div>';
+ if(g)h+='<p class="nt181">Details and values are for members. <a href="#" data-act="hgo" data-v="signup">Sign up free</a></p>';
+ return h+'<p class="f181">'+esc(j.note)+'</p></div>'}
+VIEWS.smt181=page;
+try{var gr=NAV.client&&NAV.client[0];if(gr&&!gr[1].some(function(y){return y[0]==='smt181'}))gr[1].splice(Math.min(9,gr[1].length),0,['smt181','SMT and strength'])}catch(e){}
+var r0=render;render=function(){var pg=!S.role&&S.page==='land-smt181';if(pg)S.page='land-about';try{r0.apply(this,arguments)}finally{if(pg)S.page='land-smt181'}if(pg)try{var m=document.querySelector('#app main');if(m&&!m.querySelector('.sm181')){var ft=m.querySelector('.foot');m.innerHTML=page()+'<p style="text-align:center"><button class="btn" data-act="hgo" data-v="signup">Join free</button> <button class="btn ghost" data-act="hgo" data-v="home">Back to Home</button></p>'+(ft?ft.outerHTML:'')}}catch(e){}};
+var st=document.createElement('style');st.textContent='.sm181{background:linear-gradient(160deg,#150d24,#241640);color:#efe8fb;border-radius:16px;padding:14px;border:1px solid #6d4bb0}.sm181 h1{margin:2px 0 4px;color:#d8c2ff;font-size:24px}.sm181 h2{font-size:14px;margin:14px 0 6px;color:#f0cf74}.sm181>p{font-size:13px;opacity:.88}.ey181{font-size:10px;letter-spacing:.18em;font-weight:800;color:#5eead4}.g181{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:8px}.c181{background:rgba(255,255,255,.07);border-radius:12px;padding:10px}.t181{display:flex;justify-content:space-between;align-items:center;gap:6px}.t181 em{font-style:normal;font-size:11px;font-weight:700;border-radius:999px;padding:2px 9px;background:rgba(255,255,255,.12)}.t181 em.up{color:#34d399}.t181 em.dn{color:#fb7185}.s181{font-size:12px;opacity:.85;margin-top:5px}.cs181{background:rgba(255,255,255,.06);border-radius:12px;padding:8px}.b181{display:grid;grid-template-columns:44px 1fr 60px;gap:6px;align-items:center;margin:5px 0;font-size:12px}.b181>div{height:9px;background:rgba(255,255,255,.12);border-radius:6px;overflow:hidden}.b181>div i{display:block;height:100%}.b181 span{text-align:right}.nt181{padding:10px;border:1px dashed #6d4bb0;border-radius:10px;font-size:13px;margin:8px 0}.nt181 a{color:#f0cf74}.f181{font-size:11px!important;opacity:.7!important;margin-top:8px!important}';document.head.appendChild(st);
+}catch(x){console.error('r181',x)}})();
 
 </script>
 </body></html>
