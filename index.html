@@ -11619,4 +11619,15 @@ var st=document.createElement('style');st.textContent='.sr176{background:linear-
 }catch(x){console.error('r176',x)}})();
 
 </script>
+<script>
+/* r177 lesson picker: chips under each lesson chart to play a chosen strategy lesson */
+(function(){try{var L=window.__les173;if(!L)return;
+var NM={judas:'Judas Swing',raid:'Liquidity Raid',bullet:'Silver Bullet',orb:'Opening Range',open:'Session Open',ema:'EMA Pullback',don:'Donchian 20'};
+function add(){[].slice.call(document.querySelectorAll('.les173')).forEach(function(d){if(d.querySelector('.lp177'))return;var cv=d.firstChild;if(!cv||!cv.__s)return;var w=document.createElement('div');w.className='lp177';w.innerHTML='<span>Lesson:</span>'+L.SC.map(function(s){return'<button type="button" data-lp="'+s.id+'">'+(NM[s.id]||s.id)+'</button>'}).join('');d.appendChild(w);mark(d)})}
+function mark(d){var cv=d.firstChild,s=cv&&cv.__s;if(!s)return;[].forEach.call(d.querySelectorAll('[data-lp]'),function(b){b.classList.toggle('on',b.getAttribute('data-lp')===s.sc.id)})}
+document.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('[data-lp]');if(!b)return;e.preventDefault();e.stopPropagation();var d=b.closest('.les173'),s=d&&d.firstChild&&d.firstChild.__s;if(!s)return;var sc=L.SC.filter(function(x){return x.id===b.getAttribute('data-lp')})[0];if(!sc)return;s.sc=sc;s.B=L.build(sc,11+Math.floor(Math.random()*90));s.B.th=sc.th[0];s.t0=performance.now();mark(d)},true);
+setInterval(function(){add();[].forEach.call(document.querySelectorAll('.les173'),mark)},900);
+var st=document.createElement('style');st.textContent='.lp177{display:flex;gap:6px;overflow-x:auto;padding:7px 8px;background:rgba(0,0,0,.35);align-items:center;-webkit-overflow-scrolling:touch}.lp177 span{font-size:10px;font-weight:800;letter-spacing:.08em;color:#e5c15d;white-space:nowrap}.lp177 button{flex:none;border:1px solid rgba(255,255,255,.25);background:transparent;color:#f3efe4;border-radius:999px;padding:5px 10px;font-size:11px;font-weight:600;cursor:pointer;min-height:30px}.lp177 button.on{background:#e5c15d;color:#1a1408;border-color:#e5c15d}';document.head.appendChild(st)}catch(x){console.error('r177',x)}})();
+
+</script>
 </body></html>
