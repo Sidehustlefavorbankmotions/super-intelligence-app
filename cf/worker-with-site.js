@@ -2645,10 +2645,11 @@ function tv4Scan(D, sg, ev) {
   }
   return out.sort((a, b) => b.t - a.t);
 }
-const SI1 = { si_02: '20/50 EMA pullback', si_03: '50/200 average crossover', si_04: 'Donchian / Turtle breakout', si_07: 'ADX and directional movement', si_13: 'Bollinger squeeze breakout', si_17: 'RSI-2 mean reversion', si_18: 'Bollinger band re-entry', si_23: 'Liquidity sweep / swing failure' };
+const SI1 = { si_02: '20/50 EMA pullback', si_03: '50/200 average crossover', si_04: 'Donchian / Turtle breakout', si_07: 'ADX and directional movement', si_13: 'Bollinger squeeze breakout', si_17: 'RSI-2 mean reversion', si_18: 'Bollinger band re-entry', si_23: 'Liquidity sweep / swing failure', si_01: '150-bar average trend filter', si_05: 'Ichimoku cloud crossover', si_06: 'Inside bar / NR7 breakout', si_08: 'ATR expansion breakout', si_09: 'Support/resistance breakout and retest', si_10: 'Support/resistance rejection', si_11: 'Candlestick reversal (engulfing)', si_16: 'Fair value gap retracement' };
 Object.assign(TVP_SG, SI1);
 function siScan(D, sg) {
   const T = D.t.map(x => x * 1000), n = T.length, out = [], c = D.c, atr = tkAtr(D, 14); let last = -99;
+  const hh = (a, b) => { let m = -1e18; for (let q = a; q < b; q++) m = Math.max(m, D.h[q]); return m; }, ll = (a, b) => { let m = 1e18; for (let q = a; q < b; q++) m = Math.min(m, D.l[q]); return m; }, s150 = sg === 'si_01' ? tkSma(c, 150) : null, tk = sg === 'si_05' ? c.map((_, i) => i >= 9 ? (hh(i - 8, i + 1) + ll(i - 8, i + 1)) / 2 : null) : null, kj = sg === 'si_05' ? c.map((_, i) => i >= 26 ? (hh(i - 25, i + 1) + ll(i - 25, i + 1)) / 2 : null) : null;
   const e20 = tkEma(c, 20), e50 = tkEma(c, 50), s50 = tkSma(c, 50), s200 = tkSma(c, 200), sm20 = tkSma(c, 20), sd20 = tkStd(c, 20, sm20), rs2 = tkRsi(c, 2), ax = tkAdx(D, 14);
   const bw = c.map((_, i) => sm20[i] && sd20[i] != null ? 4 * sd20[i] / sm20[i] : null);
   const push = (i, dir, sl, ex) => { const entry = c[i], risk = Math.abs(entry - sl); if (!(risk > 0) || risk / entry > 0.05 || i - last < 8) return; last = i; out.push(tvpSim(D, T, Object.assign({ i, t: T[i], dir, entry, sl }, ex || {}))); };
@@ -2679,6 +2680,32 @@ function siScan(D, sg) {
     } else if (sg === 'si_23') {
       let hi = -1e18, lo = 1e18; for (let q = i - 20; q < i; q++) { hi = Math.max(hi, D.h[q]); lo = Math.min(lo, D.l[q]); }
       if (D.h[i] > hi && c[i] < hi && dn) push(i, 'sell', D.h[i] + 0.1 * a); else if (D.l[i] < lo && c[i] > lo && up) push(i, 'buy', D.l[i] - 0.1 * a);
+    } else if (sg === 'si_01' && s150[i] && s150[i - 5]) {
+      if (c[i - 1] <= s150[i - 1] && c[i] > s150[i] && s150[i] > s150[i - 5]) push(i, 'buy', c[i] - 2 * a); else if (c[i - 1] >= s150[i - 1] && c[i] < s150[i] && s150[i] < s150[i - 5]) push(i, 'sell', c[i] + 2 * a);
+    } else if (sg === 'si_05' && i > 80 && kj[i - 1] != null) {
+      const sa = (tk[i - 26] + kj[i - 26]) / 2, sb = (hh(i - 77, i - 25) + ll(i - 77, i - 25)) / 2, top = Math.max(sa, sb), bot = Math.min(sa, sb);
+      if (tk[i - 1] <= kj[i - 1] && tk[i] > kj[i] && c[i] > top) push(i, 'buy', Math.min(kj[i], bot) - 0.2 * a); else if (tk[i - 1] >= kj[i - 1] && tk[i] < kj[i] && c[i] < bot) push(i, 'sell', Math.max(kj[i], top) + 0.2 * a);
+    } else if (sg === 'si_06') {
+      const rg = q => D.h[q] - D.l[q]; let nr = true; for (let q = i - 7; q < i - 1; q++) if (rg(i - 1) >= rg(q)) nr = false;
+      const ins = D.h[i - 1] <= D.h[i - 2] && D.l[i - 1] >= D.l[i - 2];
+      if ((nr || ins) && c[i] > D.h[i - 1] && up) push(i, 'buy', D.l[i - 1] - 0.1 * a); else if ((nr || ins) && c[i] < D.l[i - 1] && dn) push(i, 'sell', D.h[i - 1] + 0.1 * a);
+    } else if (sg === 'si_08') {
+      const rg = D.h[i] - D.l[i];
+      if (rg > 1.6 * a && c[i] > D.l[i] + 0.75 * rg && up) push(i, 'buy', D.l[i] + 0.5 * rg - 0.1 * a); else if (rg > 1.6 * a && c[i] < D.l[i] + 0.25 * rg && dn) push(i, 'sell', D.l[i] + 0.5 * rg + 0.1 * a);
+    } else if (sg === 'si_09') {
+      const hi = hh(i - 40, i - 6), lo = ll(i - 40, i - 6); let bu = false, be = false; for (let q = i - 5; q < i; q++) { if (c[q] > hi) bu = true; if (c[q] < lo) be = true; }
+      if (bu && !be && D.l[i] <= hi + 0.2 * a && c[i] > hi && up) push(i, 'buy', Math.min(D.l[i], hi) - 0.3 * a); else if (be && !bu && D.h[i] >= lo - 0.2 * a && c[i] < lo && dn) push(i, 'sell', Math.max(D.h[i], lo) + 0.3 * a);
+    } else if (sg === 'si_10') {
+      const hi = hh(i - 50, i), lo = ll(i - 50, i), bd = Math.abs(c[i] - D.o[i]) || 0.01 * a, uw = D.h[i] - Math.max(c[i], D.o[i]), lw = Math.min(c[i], D.o[i]) - D.l[i];
+      if (D.h[i] >= hi - 0.1 * a && uw >= 2 * bd && uw > a * 0.6 && c[i] < hi) push(i, 'sell', D.h[i] + 0.1 * a); else if (D.l[i] <= lo + 0.1 * a && lw >= 2 * bd && lw > a * 0.6 && c[i] > lo) push(i, 'buy', D.l[i] - 0.1 * a);
+    } else if (sg === 'si_11') {
+      const f = c[i - 1] < D.o[i - 1] && c[i - 2] < c[i - 3] && c[i - 3] < c[i - 4], r = c[i - 1] > D.o[i - 1] && c[i - 2] > c[i - 3] && c[i - 3] > c[i - 4];
+      if (f && up && c[i] > D.o[i - 1] && D.o[i] <= c[i - 1]) push(i, 'buy', Math.min(D.l[i], D.l[i - 1]) - 0.1 * a); else if (r && dn && c[i] < D.o[i - 1] && D.o[i] >= c[i - 1]) push(i, 'sell', Math.max(D.h[i], D.h[i - 1]) + 0.1 * a);
+    } else if (sg === 'si_16') {
+      for (let k = i - 12; k <= i - 2; k++) {
+        if (D.l[k] > D.h[k - 2] && D.l[k] - D.h[k - 2] > 0.3 * a && up && D.l[i] <= D.l[k] && c[i] > D.h[k - 2]) { let ok = true; for (let q = k + 1; q < i; q++) if (D.l[q] <= D.h[k - 2]) ok = false; if (ok) { push(i, 'buy', D.h[k - 2] - 0.2 * a); break; } }
+        if (D.h[k] < D.l[k - 2] && D.l[k - 2] - D.h[k] > 0.3 * a && dn && D.h[i] >= D.h[k] && c[i] < D.l[k - 2]) { let ok = true; for (let q = k + 1; q < i; q++) if (D.h[q] >= D.l[k - 2]) ok = false; if (ok) { push(i, 'sell', D.l[k - 2] + 0.2 * a); break; } }
+      }
     }
   }
   return out.sort((x, y) => y.t - x.t);
