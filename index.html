@@ -11787,6 +11787,7 @@ var UPD=[
 ['2026-12-28','Partner banners and preview notifications','Deriv, Atlas Funded and Headway banners on the guest Home page and inside the preview-ended card. Guests also get a notification 10 seconds before and when the preview time is reached.','','Guests'],
 ['2026-12-28','Steadier page','Scroll lock now uses three anchors that vote, and live pages update in place instead of re-rendering the whole screen.','','Fix'],
 ['2026-12-28','SMT divergence and currency strength','Pairs of correlated markets (Nasdaq/S&P, EUR/GBP, gold/silver, BTC/ETH) flagged when one makes a new extreme and the other fails, plus EUR, GBP, JPY and USD strength.','smt181','New page'],
+['2026-12-30','Prop-firm trading floor','Run a bot on every account at once, from $1k to $400k. Copy accounts follow a master with their own size, rules differ per account, and a demo floor adds eight varied simulated accounts. Paper simulation from real closed signals.','prop195','New'],
 ['2026-12-30','Bots and strategies per account','In the Prop-firm guard each account now shows which bot or strategy fits its rules, with trades, win rate, net R, worst day, max drawdown and the highest safe risk, from real closed paper signals.','prop195','New'],
 ['2026-12-29','Prop-firm rule guard','Enter account size, daily loss, max drawdown, target and risk per trade. Shows risk in dollars, losses left before a rule breaks and progress to target. Stays on your device.','prop195','New'],
 ['2026-12-29','Build room pages','Robot health (which engines publish), Order flow, Quant bot, Prop-firm bot and Trading floor pages. Light status pages first; engines connect one at a time.','health195','New page'],
@@ -12100,7 +12101,7 @@ function all(){if(A.length<2)return '';return '<div class="cd195"><b>All account
 function page(){return '<div class="bp195"><span class="ey195">PROP-FIRM BOT</span><h1>Prop-firm rule guard</h1><p>Add each challenge account with its own size and rules. The guard shows what fits before a rule breaks. Values stay on this device. No login, account number or trading password is ever asked.</p><div id="pfw196">'+body()+'</div><p class="ft195">Paper planning tool. Check each firm\'s exact rules, since some count the daily limit from balance and others from equity. Not financial advice and no profit promise.</p></div>'}
 function redraw(){var w=document.getElementById('pfw196');if(w)w.innerHTML=body()}
 function live(){var o=document.getElementById('pfo196');if(o)o.innerHTML=calc(A[SEL])}
-window.__pf196=function(){return A[SEL]};VIEWS.prop195=page;
+window.__pf196=function(){return A[SEL]};window.__pf196all=function(){return A};window.__pf196save=save;VIEWS.prop195=page;
 document.addEventListener('change',function(e){var t=e.target;if(!t)return;if(t.id==='pfa196'){SEL=+t.value||0;save();redraw()}else if(t.id==='pfs196'){var p=PF[+t.value];if(p&&p[1]){for(var k in p[1])A[SEL][k]=p[1][k];save();redraw()}}});
 document.addEventListener('click',function(e){var t=e.target&&e.target.closest&&e.target.closest('[data-pfb]');if(!t)return;var b=t.getAttribute('data-pfb');if(b==='add'){A.push(mk());SEL=A.length-1}else if(b==='del'&&A.length>1){A.splice(SEL,1);SEL=0}save();redraw()});
 document.addEventListener('input',function(e){var t=e.target;if(!t||!t.getAttribute)return;var k=t.getAttribute('data-pf');if(k){A[SEL][k]=n(t.value);save();live();return}if(t.getAttribute('data-pfn')){A[SEL].name=t.value.slice(0,24)||'Account';save()}});
@@ -12130,11 +12131,55 @@ function sec(){var A=window.__pf196&&window.__pf196();if(!A)return '';var S0=sta
  h+='<table class="tb195"><tr><th>Bot / strategy</th><th>Trades</th><th>Win</th><th>Net R</th><th>Worst day</th><th>Max DD</th><th>Fit</th></tr>'+R.map(function(b){return '<tr><td>'+esc(b.name)+'</td><td>'+b.n+'</td><td>'+b.win+'%</td><td class="'+(b.tot>0?'g':'r')+'195">'+b.tot+'</td><td>'+b.f.dayPct+'%</td><td>'+b.f.ddPct+'%</td><td class="'+(b.f.ok?'g':'r')+'195">'+(b.f.ok?'Fits':'Max '+b.f.sug+'%')+'</td></tr>'}).join('')+'</table>';
  h+='<p class="nt195" style="font-size:12px">Worst day and Max DD are the account percentages this bot would have used at your risk. "Max x%" is the highest risk per trade that keeps it inside 80% of your limits. Small samples are weak and past paper results do not promise future results.</p></div>';
  return h}
+function seq(nm){var d=window.__dk179,L=[];try{L=d.all()}catch(e){return []}return L.filter(function(x){return !x.running&&x.r!=null&&x.name===nm&&x.status!=='analysing'}).sort(function(a,b){return (a.closedAt||0)-(b.closedAt||0)})}
+window.__bs197={stats:stats,seq:seq};
 function paint(){var o=document.getElementById('pfb197');if(o)o.innerHTML=sec()}
 var p0=VIEWS.prop195;
 VIEWS.prop195=function(){try{window.__dk179&&window.__dk179.load()}catch(e){}var t=0,iv=setInterval(function(){paint();if(++t>6||!document.getElementById('pfb197'))clearInterval(iv)},2500);var h=p0();var i=h.lastIndexOf('<p class="ft195">');return h.slice(0,i)+'<div id="pfb197">'+sec()+'</div>'+h.slice(i)};
 ['change','input'].forEach(function(e){document.addEventListener(e,function(ev){var t=ev.target;if(t&&t.getAttribute&&(t.id==='pfa196'||t.id==='pfs196'||t.getAttribute('data-pf')))setTimeout(paint,50)})});
 document.addEventListener('click',function(ev){if(ev.target&&ev.target.closest&&ev.target.closest('[data-pfb]'))setTimeout(paint,50)});
 }catch(x){console.error('r197',x)}})();
+</script>
+<script>
+/* r198 Prop-firm trading floor: accounts from $1k to $400k, copy trading between accounts, varied rules, and a paper simulation of a bot on every account using real closed paper signals. */
+(function(){try{
+function esc(x){return String(x==null?'':x).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
+function f2(v){return Math.round(v*100)/100}
+function m(v){return (v<0?'-':'')+'$'+Math.abs(Math.round(v)).toLocaleString('en-US')}
+function A(){return window.__pf196all?window.__pf196all():[]}
+function ids(){A().forEach(function(a){if(!a.id)a.id='a'+Math.random().toString(36).slice(2,8)})}
+function byId(i){return A().filter(function(a){return a.id===i})[0]}
+var SZ=[1000,5000,10000,25000,50000,100000,200000,400000];
+var DEMO=[['Sim 1k · Alpha',1000,4,8,10,1],['Sim 5k · Beta phase 1',5000,5,10,8,1],['Sim 10k · Gamma strict',10000,3,6,8,0.5],['Sim 25k · Alpha',25000,4,8,10,0.75],['Sim 50k · Beta phase 2',50000,5,10,5,0.5],['Sim 100k · Master',100000,5,10,10,0.5],['Sim 200k · Copy of master',200000,5,10,10,0.5,'Sim 100k · Master',1],['Sim 400k · Copy of master x0.5',400000,5,10,10,0.5,'Sim 100k · Master',0.5]];
+function sim(a,sq,rk){var eq=0,day={},n=0,st=sq.length?'Running':'No trades yet';for(var i=0;i<sq.length;i++){var x=sq[i],dk=new Date((x.closedAt||0)+72e5).toISOString().slice(0,10),p=x.r*rk;day[dk]=(day[dk]||0)+p;eq+=p;n++;if(day[dk]<=-a.dl){st='Breached daily loss';break}if(eq<=-a.dd){st='Breached max drawdown';break}if(a.tg>0&&eq>=a.tg){st='Target reached';break}}
+ return {st:st,eq:eq,n:n}}
+function sel(att,i,opts,cur){return '<select class="sl196" data-fl198="'+att+'" data-i="'+i+'">'+opts.map(function(o){return '<option value="'+esc(o[0])+'"'+(String(o[0])===String(cur)?' selected':'')+'>'+esc(o[1])+'</option>'}).join('')+'</select>'}
+function floor(){ids();var L=A(),B=window.__bs197,S0=B?B.stats():null;if(!L.length)return '';
+ var bots=(S0||[]).filter(function(b){return b.n>=5});
+ var h='<div class="cd195"><b>Prop-firm trading floor</b><p class="nt195" style="font-size:12px">Runs a bot on every account at once, using the real closed paper signals of the last 7 days. A copy account follows its master\'s bot and risk, scaled by its own size. Simulated, so no real account is touched.</p><div class="bt196"><button data-fb198="demo">Add demo floor ($1k to $400k)</button></div>';
+ if(!bots.length)return h+'<p class="nt195">Not enough closed signals yet to run a floor. Nothing is estimated.</p></div>';
+ var pass=0,br=0,rows=L.map(function(a,i){var mst=a.cp?byId(a.cp):null,bot=mst?mst.bt:a.bt,rk=mst?(+mst.rk||0)*(+a.mx||1):(+a.rk||0);
+  if(!bot||!bots.some(function(b){return b.name===bot})){var bb=bots.slice().sort(function(x,y){return y.tot-x.tot})[0];bot=bb.name}
+  var r=sim({dl:+a.dl||0,dd:+a.dd||0,tg:+a.tg||0},B.seq(bot),rk),bad=/Breached/.test(r.st);if(bad)br++;if(r.st==='Target reached')pass++;
+  var ops=[['','Auto (best result)']].concat(bots.map(function(b){return [b.name,b.name]})),cps=[['','No copy']].concat(L.filter(function(o){return o!==a&&!o.cp}).map(function(o){return [o.id,'Copies '+o.name]}));
+  return '<div class="fr198"><div class="hd195"><b>'+esc(a.name)+' · '+m(a.size)+'</b><span class="'+(r.st==='Target reached'?'on':bad?'bd198':'')+'">'+esc(r.st)+'</span></div><div class="gr198">'+(mst?'<em>Bot follows '+esc(mst.name)+'</em>':sel('bt',i,ops,a.bt||''))+sel('cp',i,cps,a.cp||'')+(a.cp?sel('mx',i,[[0.5,'x0.5 size'],[1,'x1 size'],[2,'x2 size']],a.mx||1):'')+'</div><div class="nt195" style="font-size:12px">'+esc(bot)+' at '+f2(rk)+'% risk: '+r.n+' trades, result '+(r.eq>=0?'+':'')+f2(r.eq)+'% = '+m(r.eq/100*a.size)+(a.tg?' (target '+a.tg+'%)':'')+'</div></div>'}).join('');
+ return h+'<div class="vd195 '+(br?'warn':'good')+'">'+pass+' reached target, '+br+' breached a rule, '+(L.length-pass-br)+' still running, of '+L.length+' accounts.</div>'+rows+'<p class="nt195" style="font-size:12px">Static drawdown from the start balance and daily loss by closing day (Johannesburg time). Real firms differ, so check each firm\'s rules. Past paper results do not promise future results.</p></div>'}
+function paint(){var o=document.getElementById('pfl198');if(o)o.innerHTML=floor()}
+function szrow(){return '<label class="fl196"><span>Quick size</span><select id="pfz198" class="sl196"><option value="">Pick a size</option>'+SZ.map(function(z){return '<option value="'+z+'">'+m(z)+'</option>'}).join('')+'</select></label>'}
+var p0=VIEWS.prop195;
+VIEWS.prop195=function(){var h=p0(),k='<label class="fl196"><span>Account size',i=h.indexOf(k);if(i>=0)h=h.slice(0,i)+szrow()+h.slice(i);var j=h.lastIndexOf('<p class="ft195">');if(j>=0)h=h.slice(0,j)+'<div id="pfl198">'+floor()+'</div>'+h.slice(j);setTimeout(paint,1500);setTimeout(paint,4500);return h};
+function redraw(){var e=document.getElementById('pfa196');if(e)e.dispatchEvent(new Event('change',{bubbles:true}));setTimeout(paint,80)}
+document.addEventListener('change',function(ev){var t=ev.target;if(!t||!t.getAttribute)return;
+ if(t.id==='pfz198'&&t.value){var inp=document.querySelector('[data-pf=size]');if(inp){inp.value=t.value;inp.dispatchEvent(new Event('input',{bubbles:true}))}redraw();return}
+ var k=t.getAttribute('data-fl198');if(k){var a=A()[+t.getAttribute('data-i')];if(!a)return;a[k]=(k==='mx')?+t.value:t.value;if(k==='cp'&&!t.value)delete a.mx;if(k==='cp'&&t.value&&!a.mx)a.mx=1;window.__pf196save&&window.__pf196save();paint()}
+ else if(t.id==='pfa196'||t.id==='pfs196'||t.getAttribute('data-pf'))setTimeout(paint,80)});
+document.addEventListener('input',function(ev){var t=ev.target;if(t&&t.getAttribute&&t.getAttribute('data-pf'))setTimeout(paint,80)});
+document.addEventListener('click',function(ev){var t=ev.target&&ev.target.closest&&ev.target.closest('[data-fb198]');if(!t){if(ev.target&&ev.target.closest&&ev.target.closest('[data-pfb]'))setTimeout(paint,80);return}
+ var L=A(),have={};L.forEach(function(a){have[a.name]=a});ids();
+ DEMO.forEach(function(d){if(have[d[0]])return;var a={id:'a'+Math.random().toString(36).slice(2,8),name:d[0],size:d[1],dl:d[2],dd:d[3],tg:d[4],rk:d[5],pl:0,eq:0};L.push(a);have[d[0]]=a});
+ DEMO.forEach(function(d){if(d[6]&&have[d[0]]&&!have[d[0]].cp){have[d[0]].cp=have[d[6]].id;have[d[0]].mx=d[7]}});
+ window.__pf196save&&window.__pf196save();redraw()});
+var st=document.createElement('style');st.textContent='.fr198{border-top:1px solid rgba(255,255,255,.1);padding:8px 0}.gr198{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0}.gr198 em{font-size:12px;opacity:.8}.hd195 span.bd198{background:#b91c1c}';document.head.appendChild(st);
+}catch(x){console.error('r198',x)}})();
 </script>
 </body></html>
