@@ -11764,7 +11764,7 @@ function page(){load();var guest=!S.role,L=all(),h='<div class="dk179"><span cla
  h+='<h2>Latest results</h2>'+(L.filter(function(x){return!x.running}).sort(function(a,b){return(b.closedAt||0)-(a.closedAt||0)}).slice(0,8).map(function(x){return row(x,guest)}).join('')||'<div class="e179">No closed signals yet.</div>');
  if(guest)h+='<p class="e179">Strategy names, levels and the original pages are for members. <a href="#" data-act="hgo" data-v="signup">Sign up free</a></p>';
  return h+'<p class="f179">Paper signals on delayed free data. Education only, not financial advice. Past results do not predict future ones.</p></div>'}
-VIEWS.desk179=page;
+window.__dk179={all:all,load:load};VIEWS.desk179=page;
 try{var g=NAV.client&&NAV.client[0];if(g&&!g[1].some(function(y){return y[0]==='desk179'}))g[1].splice(1,0,['desk179','Signal Desk'])}catch(e){}
 var r0=render;render=function(){var pg=!S.role&&S.page==='land-desk179';if(pg)S.page='land-about';try{r0.apply(this,arguments)}finally{if(pg)S.page='land-desk179'}if(pg)try{var m=document.querySelector('#app main');if(m&&!m.querySelector('.dk179')){var ft=m.querySelector('.foot');m.innerHTML=page()+'<p style="text-align:center"><button class="btn" data-act="hgo" data-v="signup">Join free</button> <button class="btn ghost" data-act="hgo" data-v="home">Back to Home</button></p>'+(ft?ft.outerHTML:'')}}catch(e){}};
 /* Home card for guests and members */
@@ -11787,6 +11787,7 @@ var UPD=[
 ['2026-12-28','Partner banners and preview notifications','Deriv, Atlas Funded and Headway banners on the guest Home page and inside the preview-ended card. Guests also get a notification 10 seconds before and when the preview time is reached.','','Guests'],
 ['2026-12-28','Steadier page','Scroll lock now uses three anchors that vote, and live pages update in place instead of re-rendering the whole screen.','','Fix'],
 ['2026-12-28','SMT divergence and currency strength','Pairs of correlated markets (Nasdaq/S&P, EUR/GBP, gold/silver, BTC/ETH) flagged when one makes a new extreme and the other fails, plus EUR, GBP, JPY and USD strength.','smt181','New page'],
+['2026-12-30','Bots and strategies per account','In the Prop-firm guard each account now shows which bot or strategy fits its rules, with trades, win rate, net R, worst day, max drawdown and the highest safe risk, from real closed paper signals.','prop195','New'],
 ['2026-12-29','Prop-firm rule guard','Enter account size, daily loss, max drawdown, target and risk per trade. Shows risk in dollars, losses left before a rule breaks and progress to target. Stays on your device.','prop195','New'],
 ['2026-12-29','Build room pages','Robot health (which engines publish), Order flow, Quant bot, Prop-firm bot and Trading floor pages. Light status pages first; engines connect one at a time.','health195','New page'],
 ['2026-12-28','Signal Desk','Every paper signal sorted into New, Running, In profit, Waiting, Incoming, In drawdown, Won, Loss and BE. Situation room, KPIs, live stream, lights.','desk179','New page'],
@@ -12099,11 +12100,41 @@ function all(){if(A.length<2)return '';return '<div class="cd195"><b>All account
 function page(){return '<div class="bp195"><span class="ey195">PROP-FIRM BOT</span><h1>Prop-firm rule guard</h1><p>Add each challenge account with its own size and rules. The guard shows what fits before a rule breaks. Values stay on this device. No login, account number or trading password is ever asked.</p><div id="pfw196">'+body()+'</div><p class="ft195">Paper planning tool. Check each firm\'s exact rules, since some count the daily limit from balance and others from equity. Not financial advice and no profit promise.</p></div>'}
 function redraw(){var w=document.getElementById('pfw196');if(w)w.innerHTML=body()}
 function live(){var o=document.getElementById('pfo196');if(o)o.innerHTML=calc(A[SEL])}
-VIEWS.prop195=page;
+window.__pf196=function(){return A[SEL]};VIEWS.prop195=page;
 document.addEventListener('change',function(e){var t=e.target;if(!t)return;if(t.id==='pfa196'){SEL=+t.value||0;save();redraw()}else if(t.id==='pfs196'){var p=PF[+t.value];if(p&&p[1]){for(var k in p[1])A[SEL][k]=p[1][k];save();redraw()}}});
 document.addEventListener('click',function(e){var t=e.target&&e.target.closest&&e.target.closest('[data-pfb]');if(!t)return;var b=t.getAttribute('data-pfb');if(b==='add'){A.push(mk());SEL=A.length-1}else if(b==='del'&&A.length>1){A.splice(SEL,1);SEL=0}save();redraw()});
 document.addEventListener('input',function(e){var t=e.target;if(!t||!t.getAttribute)return;var k=t.getAttribute('data-pf');if(k){A[SEL][k]=n(t.value);save();live();return}if(t.getAttribute('data-pfn')){A[SEL].name=t.value.slice(0,24)||'Account';save()}});
 var st=document.createElement('style');st.textContent='.fl196{display:flex;align-items:center;gap:8px;margin:6px 0;font-size:13px}.fl196 span{flex:1}.fl196 input{width:110px;padding:7px;border-radius:8px;border:1px solid #334155;background:#0b1220;color:#fff;font-size:15px}.fl196 em{width:14px;opacity:.7;font-style:normal}.sl196{max-width:200px;padding:7px;border-radius:8px;background:#0b1220;color:#fff;border:1px solid #334155}.bt196{display:flex;gap:8px;margin:6px 0}.bt196 button{flex:1;padding:8px;border-radius:8px;border:1px solid #5eead4;background:transparent;color:#5eead4;font-size:13px;min-height:36px}.bt196 button:disabled{opacity:.35}.vd195{border-radius:10px;padding:10px;margin:10px 0;font-weight:600}.vd195.good{background:#14532d}.vd195.warn{background:#713f12}.vd195.bad{background:#7f1d1d}.g195{color:#4ade80}.r195{color:#fbbf24}.nt195{opacity:.8}';document.head.appendChild(st);
 }catch(x){console.error('r196',x)}})();
+</script>
+<script>
+/* r197 Bots and strategies inside the Prop-firm guard: which bot fits the selected account, with analysis from real closed paper signals (last 7 days). */
+(function(){try{
+function esc(x){return String(x==null?'':x).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
+function f1(v){return Math.round(v*100)/100}
+function stats(){var d=window.__dk179;if(!d)return null;var L=[];try{L=d.all()}catch(e){return null}var g={};
+ L.filter(function(x){return !x.running&&x.r!=null&&x.status!=='analysing'}).sort(function(a,b){return (a.closedAt||0)-(b.closedAt||0)}).forEach(function(x){var k=x.name||'Signal';(g[k]=g[k]||[]).push(x)});
+ return Object.keys(g).map(function(k){var a=g[k],n=a.length,w=a.filter(function(x){return x.r>.15}).length,tot=0,eq=0,pk=0,dd=0,cl=0,mcl=0,day={},wd=0;
+  a.forEach(function(x){tot+=x.r;eq+=x.r;if(eq>pk)pk=eq;if(pk-eq>dd)dd=pk-eq;if(x.r<-.15){cl++;if(cl>mcl)mcl=cl}else cl=0;var dk=new Date((x.closedAt||0)+72e5).toISOString().slice(0,10);day[dk]=(day[dk]||0)+x.r});
+  Object.keys(day).forEach(function(k2){if(-day[k2]>wd)wd=-day[k2]});
+  return {name:k,n:n,win:Math.round(w/n*100),avg:f1(tot/n),tot:f1(tot),dd:f1(dd),mcl:mcl,wd:f1(wd)}})}
+function fit(b,A){var rk=+A.rk||0,dl=+A.dl||0,dd=+A.dd||0,dayPct=b.wd*rk,ddPct=b.dd*rk,ok=dayPct<=dl*0.8&&ddPct<=dd*0.8,sug=Math.min(b.wd?dl/b.wd:99,b.dd?dd/b.dd:99)*0.8;sug=Math.floor(Math.min(sug,2)*20)/20;return {ok:ok,dayPct:f1(dayPct),ddPct:f1(ddPct),sug:sug}}
+function sec(){var A=window.__pf196&&window.__pf196();if(!A)return '';var S0=stats();
+ var h='<div class="cd195"><b>Bots and strategies for '+esc(A.name)+'</b><p class="nt195" style="font-size:12px">Built from real closed paper signals of the last 7 days, tested at this account\'s risk of '+(+A.rk||0)+'% per trade against its limits (daily '+(+A.dl||0)+'%, drawdown '+(+A.dd||0)+'%).</p>';
+ if(!S0)return h+'<p class="nt195">Loading signals…</p></div>';
+ var R=S0.filter(function(b){return b.n>=5});
+ if(!R.length)return h+'<p class="nt195">Not enough closed signals yet (a bot needs at least 5). Nothing is estimated.</p></div>';
+ R.forEach(function(b){b.f=fit(b,A)});R.sort(function(a,b){return (b.f.ok-a.f.ok)||(b.tot-a.tot)});
+ var best=R.filter(function(b){return b.f.ok&&b.tot>0})[0];
+ h+=best?'<div class="vd195 good">Best fit now: '+esc(best.name)+'. Net '+best.tot+' R over '+best.n+' trades, and it stays inside this account\'s limits at your risk.</div>':'<div class="vd195 warn">No bot is both profitable and inside this account\'s limits at this risk. Lower the risk or wait for more data.</div>';
+ h+='<table class="tb195"><tr><th>Bot / strategy</th><th>Trades</th><th>Win</th><th>Net R</th><th>Worst day</th><th>Max DD</th><th>Fit</th></tr>'+R.map(function(b){return '<tr><td>'+esc(b.name)+'</td><td>'+b.n+'</td><td>'+b.win+'%</td><td class="'+(b.tot>0?'g':'r')+'195">'+b.tot+'</td><td>'+b.f.dayPct+'%</td><td>'+b.f.ddPct+'%</td><td class="'+(b.f.ok?'g':'r')+'195">'+(b.f.ok?'Fits':'Max '+b.f.sug+'%')+'</td></tr>'}).join('')+'</table>';
+ h+='<p class="nt195" style="font-size:12px">Worst day and Max DD are the account percentages this bot would have used at your risk. "Max x%" is the highest risk per trade that keeps it inside 80% of your limits. Small samples are weak and past paper results do not promise future results.</p></div>';
+ return h}
+function paint(){var o=document.getElementById('pfb197');if(o)o.innerHTML=sec()}
+var p0=VIEWS.prop195;
+VIEWS.prop195=function(){try{window.__dk179&&window.__dk179.load()}catch(e){}var t=0,iv=setInterval(function(){paint();if(++t>6||!document.getElementById('pfb197'))clearInterval(iv)},2500);var h=p0();var i=h.lastIndexOf('<p class="ft195">');return h.slice(0,i)+'<div id="pfb197">'+sec()+'</div>'+h.slice(i)};
+['change','input'].forEach(function(e){document.addEventListener(e,function(ev){var t=ev.target;if(t&&t.getAttribute&&(t.id==='pfa196'||t.id==='pfs196'||t.getAttribute('data-pf')))setTimeout(paint,50)})});
+document.addEventListener('click',function(ev){if(ev.target&&ev.target.closest&&ev.target.closest('[data-pfb]'))setTimeout(paint,50)});
+}catch(x){console.error('r197',x)}})();
 </script>
 </body></html>
