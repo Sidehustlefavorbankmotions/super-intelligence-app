@@ -11,6 +11,8 @@ Use neutral, descriptive trading terms only. Do not publish guest names, source-
 - /api/x?a=board28: existing multi-strategy board and history.
 - /api/x?a=homefeed: existing platform activity feed.
 - /api/x?a=perfpub: existing technical performance summary.
+- /api/x?a=fundsig: existing economic event monitor, event phases, macro context and delayed market snapshots.
+- /api/x?a=fundhist: stored release history, surprise statistics and reaction summaries.
 - /api/x?a=candles&sym=...&tf=...: existing delayed candle service.
 
 The page keeps data ledgers separate. It must not combine win rates, R results, exit rules or sample sizes.
@@ -31,7 +33,7 @@ The page includes 60 neutral templates grouped into seven families. Many are fil
 Sixteen scanner families and fourteen trade-management modules are described as a registry. They are not represented as active execution bots. Existing services are labelled as existing services; missing dependencies are stated.
 
 ## Illustrations
-A same-origin SVG sprite contains ten section illustrations. No external image host is required.
+A same-origin SVG sprite provides fallback icon geometry and an original AI-generated WebP sprite provides ten distinct section illustrations. Both are served from the same origin and included in the PWA cache.
 
 ## Delivery
 Add the page and illustration asset; add one Home 2 navigation link; update asset synchronisation and PWA cache; add regression tests; validate Worker syntax, asset sync and tests on a feature branch. Do not merge or deploy to production until reviewed.
