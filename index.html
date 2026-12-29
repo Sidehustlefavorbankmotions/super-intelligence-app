@@ -10836,7 +10836,7 @@ function page(){var L=Q.filter(function(q){return(ST.g==='All'||q[2]===ST.g)&&(!
  +'<h3>Agent monitor</h3><div id="ag145">'+agentsH()+'</div>'
  +'<h3>Strategy library · rules, lesson and what is missing</h3><div class="tb145">'+GR.map(function(g){return'<button type="button" data-g145="'+esc(g)+'" class="'+(ST.g===g?'on':'')+'">'+esc(g)+'</button>'}).join('')+'</div><div class="g145">'+L.map(card).join('')+'</div>'
  +'<h3>Time and session engine</h3><div class="nt">Reference time is New York, shown in South African time, daylight saving automatic. Time models only publish inside their window.</div><div class="tw145"><table><tr><th>Window</th><th>New York</th><th>South Africa next</th><th>State</th></tr>'+Q.filter(function(q){return q[3]}).map(function(q){var w=win(q);return'<tr><td>'+esc(q[1])+'</td><td>'+q[3].s+' to '+q[3].e+'</td><td>'+(w?esc(w.txt):'')+'</td><td>'+(w&&w.open?'OPEN':'closed')+'</td></tr>'}).join('')+'</table></div>'
- +'<div class="nt"><b>What is live and what is not.</b> Built: 13 scanners (equal highs and lows, previous-day raid, Asian range raid, London and New York AM and PM Silver Bullet, killzone sweep, Judas swing, 2022 model, power of 3, unicorn, turtle soup, swing failure). They publish paper signals from the server every 5 minutes on free delayed candles. Components drawn on the chart but never signalling alone: liquidity sweep, FVG, IFVG, order block, breaker, OTE, BPR, premium/discount, NDOG. Now available: 1M, 5M, 15M, 30M, 1H, 4H, 1D and 1W charts (the 13 scanners were designed for intraday windows, so on 4H and above they mostly show WAIT); SMT divergence as its own page (SMT and strength) and as a vote in Confluence; the red-folder calendar (latest release, next release with countdown) on the Home Market Command card. The news momentum scanner is now live (Strategy Intelligence, after a high-impact USD release). Chart overlays now include mitigation, rejection and void marks. Still not built: the market-maker model, the strategy AI chat, and browser push and email for these signals. Nothing is back-filled and no result is invented.</div></div></div></div>'}
+ +'<div class="nt"><b>What is live and what is not.</b> Built: 13 scanners (equal highs and lows, previous-day raid, Asian range raid, London and New York AM and PM Silver Bullet, killzone sweep, Judas swing, 2022 model, power of 3, unicorn, turtle soup, swing failure). They publish paper signals from the server every 5 minutes on free delayed candles. Components drawn on the chart but never signalling alone: liquidity sweep, FVG, IFVG, order block, breaker, OTE, BPR, premium/discount, NDOG. Now available: 1M, 5M, 15M, 30M, 1H, 4H, 1D and 1W charts (the 13 scanners were designed for intraday windows, so on 4H and above they mostly show WAIT); SMT divergence as its own page (SMT and strength) and as a vote in Confluence; the red-folder calendar (latest release, next release with countdown) on the Home Market Command card. The news momentum scanner is now live (Strategy Intelligence, after a high-impact USD release). Chart overlays now include mitigation, rejection and void marks. The market-maker buy/sell scanner (MMBM) is live, and the Market maker cycle page reads the daily accumulation, manipulation and distribution phases from the Asia, London and New York ranges. Still not built: the strategy AI chat, and browser push and email for these signals. Nothing is back-filled and no result is invented.</div></div></div></div>'}
 function homeHtml(){var op=Q.filter(function(q){var w=win(q);return w&&w.open}),nx=Q.map(function(q){return[q,win(q)]}).filter(function(x){return x[1]&&x[1].next}).sort(function(a,b){return a[1].a-b[1].a}).slice(0,3);
  return'<h3 style="margin:0 0 6px">ICT Strategy Intelligence Centre · 28 models</h3><div class="nt">Liquidity raids, Silver Bullets and price-delivery models, each tracked on its own. Default is WAIT.</div><div id="hb146" data-fam="ict"></div>'
  +(op.length?'<div class="nt"><b>Open now:</b> '+op.slice(0,3).map(function(q){return esc(q[1])}).join(' · ')+'</div>':'')+(nx.length?'<div class="nt"><b>Next windows:</b> '+nx.map(function(x){return esc(x[0][1])+' at '+sast(x[1].a)+' SAST'}).join(' · ')+'</div>':'')
@@ -11791,6 +11791,7 @@ var UPD=[
 ['2026-12-28','Partner banners and preview notifications','Deriv, Atlas Funded and Headway banners on the guest Home page and inside the preview-ended card. Guests also get a notification 10 seconds before and when the preview time is reached.','','Guests'],
 ['2026-12-28','Steadier page','Scroll lock now uses three anchors that vote, and live pages update in place instead of re-rendering the whole screen.','','Fix'],
 ['2026-12-28','SMT divergence and currency strength','Pairs of correlated markets (Nasdaq/S&P, EUR/GBP, gold/silver, BTC/ETH) flagged when one makes a new extreme and the other fails, plus EUR, GBP, JPY and USD strength.','smt181','New page'],
+['2026-12-30','Market maker cycle','Every tracked market shows its phase today: accumulation in the Asia range, manipulation when a side is swept, distribution when price delivers the other way. A reading from the session ranges, not a signal.','mm199','New page'],
 ['2026-12-30','Deriv paper bots','The best-scoring strategy for Boom, Crash, Volatility 75 and Step Index now opens paper trades, managed with the same TP1 to TP4 rules. They show on the Deriv page, the Signal Desk and Robot health.','deriv178','New'],
 ['2026-12-30','Prop-firm trading floor','Run a bot on every account at once, from $1k to $400k. Copy accounts follow a master with their own size, rules differ per account, and a demo floor adds eight varied simulated accounts. Paper simulation from real closed signals.','prop195','New'],
 ['2026-12-30','Bots and strategies per account','In the Prop-firm guard each account now shows which bot or strategy fits its rules, with trades, win rate, net R, worst day, max drawdown and the highest safe risk, from real closed paper signals.','prop195','New'],
@@ -12186,5 +12187,33 @@ document.addEventListener('click',function(ev){var t=ev.target&&ev.target.closes
  window.__pf196save&&window.__pf196save();redraw()});
 var st=document.createElement('style');st.textContent='.fr198{border-top:1px solid rgba(255,255,255,.1);padding:8px 0}.gr198{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0}.gr198 em{font-size:12px;opacity:.8}.hd195 span.bd198{background:#b91c1c}';document.head.appendChild(st);
 }catch(x){console.error('r198',x)}})();
+</script>
+<script>
+/* r199 Market maker cycle: daily accumulation, manipulation, distribution read from the Asia, London and New York ranges. A reading, not a signal. */
+(function(){try{
+var M={j:null,at:0};
+function esc(x){return String(x==null?'':x).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
+function hm(t){var d=new Date(t+72e5);return ('0'+d.getUTCHours()).slice(-2)+':'+('0'+d.getUTCMinutes()).slice(-2)+' SAST'}
+function dp(v){return v==null?'':v>=100?v.toFixed(2):v.toFixed(5)}
+function load(){if(Date.now()-M.at<60000)return;M.at=Date.now();fetch('/api/x?a=sesrange',{credentials:'same-origin'}).then(function(r){return r.json()}).then(function(j){if(j&&j.rows){M.j=j;try{IP('.mm199',page)}catch(e){}}}).catch(function(){})}
+function phase(r){var A=r.asia;if(!A)return {p:'No data',t:'No candles for this pair yet.',c:'n'};
+ if(!A.done)return {p:'Accumulation',t:'The Asia range is still forming. It closes at 09:00 SAST.',c:'a'};
+ var sh=A.sh,sl=A.sl;
+ if(!sh&&!sl)return {p:'Accumulation',t:'Price has stayed inside the Asia range. Waiting for the raid on one side.',c:'a'};
+ if(sh&&sl)return {p:'Both sides swept',t:'The Asia high and low were both taken, so there is no clean cycle. Wait.',c:'n'};
+ var hi=!!sh,tm=hm(hi?sh:sl),side=hi?'Asia high':'Asia low',pos=r.pos;
+ if(!pos)return {p:'Manipulation',t:side+' was swept at '+tm+'. Price position is for members.',c:'m'};
+ var out=hi?pos==='above Asia high':pos==='below Asia low',deliv=hi?pos==='below Asia low':pos==='above Asia high';
+ if(out)return {p:'Manipulation',t:side+' was swept at '+tm+' and price is still outside the range. No reversal yet.',c:'m'};
+ if(deliv)return {p:'Distribution',t:side+' was swept at '+tm+', price returned and is now beyond the other side of the range. The delivery leg is '+(hi?'down':'up')+'.',c:'d'};
+ return {p:'Reversal under way',t:side+' was swept at '+tm+' and price is back inside the range. Bias '+(hi?'bearish':'bullish')+' towards the other side, not confirmed until it leaves the range.',c:'m'}}
+function page(){load();var j=M.j,g=!S.role,h='<div class="bp195 mm199"><span class="ey195">MARKET MAKER CYCLE</span><h1>Accumulation, manipulation, distribution</h1><p>Smart money often builds a position in a quiet range (Asia), raids one side to collect stops (London), then delivers price the other way (New York). This page reads that cycle from today\'s ranges. It is a reading, not a signal.</p>';
+ if(!j)return h+'<p class="nt195">Loading…</p></div>';
+ h+=j.rows.map(function(r){var q=phase(r),A=r.asia;return '<div class="cd195"><div class="hd195"><b>'+esc(r.sym)+'</b><span class="mp199 '+q.c+'">'+esc(q.p)+'</span></div><p style="margin:6px 0">'+esc(q.t)+'</p>'+(!g&&A&&A.hi!=null?'<div class="nt195" style="font-size:12px">Asia range '+dp(A.lo)+' to '+dp(A.hi)+(r.pos?' · price '+esc(r.pos):'')+'</div>':'')+'</div>'}).join('');
+ return h+'<p class="ft195">'+(g?'Levels are for members. ':'')+'Ranges use 15-minute delayed data. A phase is a description of what price did, and many days do not follow the cycle. Paper only, not financial advice.</p></div>'}
+VIEWS.mm199=page;
+try{var gr=NAV.client&&NAV.client[0];if(gr&&!gr[1].some(function(y){return y[0]==='mm199'}))gr[1].push(['mm199','Market maker cycle'])}catch(e){}
+var st=document.createElement('style');st.textContent='.mp199{background:#334155!important}.mp199.a{background:#1d4ed8!important}.mp199.m{background:#b45309!important}.mp199.d{background:#15803d!important}';document.head.appendChild(st);
+}catch(x){console.error('r199',x)}})();
 </script>
 </body></html>
