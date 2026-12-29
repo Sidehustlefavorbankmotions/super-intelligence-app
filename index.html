@@ -11787,6 +11787,7 @@ var UPD=[
 ['2026-12-28','Partner banners and preview notifications','Deriv, Atlas Funded and Headway banners on the guest Home page and inside the preview-ended card. Guests also get a notification 10 seconds before and when the preview time is reached.','','Guests'],
 ['2026-12-28','Steadier page','Scroll lock now uses three anchors that vote, and live pages update in place instead of re-rendering the whole screen.','','Fix'],
 ['2026-12-28','SMT divergence and currency strength','Pairs of correlated markets (Nasdaq/S&P, EUR/GBP, gold/silver, BTC/ETH) flagged when one makes a new extreme and the other fails, plus EUR, GBP, JPY and USD strength.','smt181','New page'],
+['2026-12-29','Prop-firm rule guard','Enter account size, daily loss, max drawdown, target and risk per trade. Shows risk in dollars, losses left before a rule breaks and progress to target. Stays on your device.','prop195','New'],
 ['2026-12-29','Build room pages','Robot health (which engines publish), Order flow, Quant bot, Prop-firm bot and Trading floor pages. Light status pages first; engines connect one at a time.','health195','New page'],
 ['2026-12-28','Signal Desk','Every paper signal sorted into New, Running, In profit, Waiting, Incoming, In drawdown, Won, Loss and BE. Situation room, KPIs, live stream, lights.','desk179','New page'],
 ['2026-12-28','Deriv indices','Best-scoring strategy for Boom 1000, Crash 1000, Volatility 75 and Step Index (paper backtest).','deriv178','New page'],
@@ -12066,5 +12067,43 @@ try{var gr=NAV.client&&NAV.client[0];if(gr)[['health195','Robot health'],['flow1
 var st=document.createElement('style');st.textContent='.bp195{padding:16px;max-width:760px;margin:0 auto;color:#e9edf5;background:linear-gradient(180deg,#0b1220,#0f1b2e);border-radius:14px}.ey195{font-size:11px;letter-spacing:.12em;font-weight:800;color:#5eead4}.bp195 h1{font-size:22px;margin:4px 0 6px}.cd195{border:1px solid rgba(94,234,212,.25);border-radius:12px;padding:12px;margin:10px 0;background:rgba(255,255,255,.03)}.hd195{display:flex;justify-content:space-between;gap:8px}.hd195 span{font-size:11px;border-radius:999px;padding:2px 9px;background:#334155}.hd195 span.on{background:#16a34a}.cd195 ul{margin:6px 0 0 18px;padding:0;font-size:13px}.tb195{width:100%;border-collapse:collapse;font-size:13px}.tb195 td,.tb195 th{padding:7px 6px;border-bottom:1px solid rgba(255,255,255,.1);text-align:left}.ft195{font-size:11px;opacity:.7}';document.head.appendChild(st);
 var U=null;
 }catch(x){console.error('r195',x)}})();
+</script>
+<script>
+/* r196 Prop-firm rule guard with several accounts, each with its own size and rules. Values stay on this device. No account details are asked or stored. */
+(function(){try{
+var K='pf196a',A=[],SEL=0;
+var PF=[['Custom (type your own)',null],['Sim Firm Alpha · 1-step',{dl:4,dd:8,tg:10}],['Sim Firm Beta · 2-step, phase 1',{dl:5,dd:10,tg:8}],['Sim Firm Beta · 2-step, phase 2',{dl:5,dd:10,tg:5}],['Sim Firm Gamma · strict',{dl:3,dd:6,tg:8}],['Sim Firm Delta · instant funded',{dl:3,dd:6,tg:0}]];
+function mk(nm){return {name:nm||'Account '+(A.length+1),size:100000,dl:5,dd:10,tg:10,rk:0.5,pl:0,eq:0}}
+try{var q=JSON.parse(localStorage.getItem(K)||'null');if(q&&q.a&&q.a.length){A=q.a;SEL=Math.min(q.s||0,A.length-1)}}catch(e){}
+if(!A.length)A=[mk('Account 1')];
+function save(){try{localStorage.setItem(K,JSON.stringify({a:A,s:SEL}))}catch(e){}}
+function n(v){v=+v;return isFinite(v)?v:0}
+function esc(x){return String(x==null?'':x).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
+function m(v){return (v<0?'-':'')+'$'+Math.abs(Math.round(v)).toLocaleString('en-US')}
+function ev(D){var z=n(D.size),r=z*n(D.rk)/100,dlim=z*n(D.dl)/100,ddim=z*n(D.dd)/100,tg=z*n(D.tg)/100,dRoom=Math.max(0,dlim-Math.max(0,-n(D.pl))),ddRoom=Math.max(0,ddim-Math.max(0,-n(D.eq))),ld=r?Math.floor(dRoom/r):0,lm=r?Math.floor(ddRoom/r):0;
+ var v=!z||!r?'none':r>dRoom||r>ddRoom?'stop':ld<2?'warn':'good';return {z:z,r:r,dlim:dlim,ddim:ddim,tg:tg,dRoom:dRoom,ddRoom:ddRoom,ld:ld,lm:lm,v:v,prog:tg?Math.max(0,n(D.eq))/tg*100:0}}
+function calc(D){var e=ev(D),rows=[];if(e.v==='none')return '<p class="nt195">Enter the account size and the risk per trade.</p>';
+ function row(t,v,g){rows.push('<tr><td>'+t+'</td><td>'+v+'</td><td class="'+(g?'g':'r')+'195">'+(g?'OK':'Check')+'</td></tr>')}
+ row('Risk per trade',m(e.r)+' ('+n(D.rk)+'% of account)',n(D.rk)<=1);
+ row('Daily loss room left',m(e.dRoom)+' of '+m(e.dlim),e.dRoom>e.r*2);
+ row('Losses in a row to hit the daily limit',String(e.ld),e.ld>=3);
+ row('Max drawdown room left',m(e.ddRoom)+' of '+m(e.ddim),e.ddRoom>e.r*5);
+ row('Losses in a row to hit max drawdown',String(e.lm),e.lm>=6);
+ row('Profit target',e.tg?m(e.tg)+' = '+(Math.round(e.tg/e.r*10)/10)+' R at this risk':'None (instant funded)',true);
+ if(e.tg)row('Progress to target',(Math.round(e.prog*10)/10)+'%',true);
+ var v=e.v==='stop'?'<div class="vd195 bad">Stop for today: one more full loss would break a limit.</div>':e.v==='warn'?'<div class="vd195 warn">Careful: only '+e.ld+' full loss left today. Consider a smaller risk.</div>':'<div class="vd195 good">Within the rules. A signal that risks '+m(e.r)+' or less fits today.</div>';
+ return v+'<table class="tb195">'+rows.join('')+'</table>'}
+function fld(id,l,u,D){return '<label class="fl196"><span>'+l+'</span><input data-pf="'+id+'" type="number" inputmode="decimal" value="'+D[id]+'"><em>'+u+'</em></label>'}
+function body(){var D=A[SEL];return '<div class="cd195"><label class="fl196"><span>Account</span><select id="pfa196" class="sl196">'+A.map(function(x,i){return '<option value="'+i+'"'+(i===SEL?' selected':'')+'>'+esc(x.name)+' · '+m(x.size)+'</option>'}).join('')+'</select></label><div class="bt196"><button data-pfb="add">Add account</button><button data-pfb="del"'+(A.length<2?' disabled':'')+'>Delete this account</button></div><label class="fl196"><span>Name</span><input data-pfn="1" type="text" value="'+esc(D.name)+'" style="width:140px"></label><label class="fl196"><span>Simulated firm rules</span><select id="pfs196" class="sl196">'+PF.map(function(p,i){return '<option value="'+i+'">'+p[0]+'</option>'}).join('')+'</select></label><p class="nt195" style="font-size:12px">Simulated firms use typical challenge rules for practice. They are not any real firm\'s rules. Every account keeps its own size and rules, so type your real ones for each.</p>'+fld('size','Account size','$',D)+fld('dl','Daily loss limit','%',D)+fld('dd','Max drawdown','%',D)+fld('tg','Profit target (0 = none)','%',D)+fld('rk','Risk per trade','%',D)+fld('pl','Today profit or loss','$',D)+fld('eq','Total profit or loss so far','$',D)+'</div><div id="pfo196">'+calc(D)+'</div>'+all()}
+function all(){if(A.length<2)return '';return '<div class="cd195"><b>All accounts</b><table class="tb195"><tr><th>Account</th><th>Risk</th><th>Daily room</th><th>Status</th></tr>'+A.map(function(x){var e=ev(x);return '<tr><td>'+esc(x.name)+'<br><small>'+m(x.size)+'</small></td><td>'+m(e.r)+'</td><td>'+m(e.dRoom)+'</td><td class="'+(e.v==='good'?'g':'r')+'195">'+(e.v==='good'?'OK':e.v==='warn'?'Careful':e.v==='stop'?'Stop':'Set up')+'</td></tr>'}).join('')+'</table></div>'}
+function page(){return '<div class="bp195"><span class="ey195">PROP-FIRM BOT</span><h1>Prop-firm rule guard</h1><p>Add each challenge account with its own size and rules. The guard shows what fits before a rule breaks. Values stay on this device. No login, account number or trading password is ever asked.</p><div id="pfw196">'+body()+'</div><p class="ft195">Paper planning tool. Check each firm\'s exact rules, since some count the daily limit from balance and others from equity. Not financial advice and no profit promise.</p></div>'}
+function redraw(){var w=document.getElementById('pfw196');if(w)w.innerHTML=body()}
+function live(){var o=document.getElementById('pfo196');if(o)o.innerHTML=calc(A[SEL])}
+VIEWS.prop195=page;
+document.addEventListener('change',function(e){var t=e.target;if(!t)return;if(t.id==='pfa196'){SEL=+t.value||0;save();redraw()}else if(t.id==='pfs196'){var p=PF[+t.value];if(p&&p[1]){for(var k in p[1])A[SEL][k]=p[1][k];save();redraw()}}});
+document.addEventListener('click',function(e){var t=e.target&&e.target.closest&&e.target.closest('[data-pfb]');if(!t)return;var b=t.getAttribute('data-pfb');if(b==='add'){A.push(mk());SEL=A.length-1}else if(b==='del'&&A.length>1){A.splice(SEL,1);SEL=0}save();redraw()});
+document.addEventListener('input',function(e){var t=e.target;if(!t||!t.getAttribute)return;var k=t.getAttribute('data-pf');if(k){A[SEL][k]=n(t.value);save();live();return}if(t.getAttribute('data-pfn')){A[SEL].name=t.value.slice(0,24)||'Account';save()}});
+var st=document.createElement('style');st.textContent='.fl196{display:flex;align-items:center;gap:8px;margin:6px 0;font-size:13px}.fl196 span{flex:1}.fl196 input{width:110px;padding:7px;border-radius:8px;border:1px solid #334155;background:#0b1220;color:#fff;font-size:15px}.fl196 em{width:14px;opacity:.7;font-style:normal}.sl196{max-width:200px;padding:7px;border-radius:8px;background:#0b1220;color:#fff;border:1px solid #334155}.bt196{display:flex;gap:8px;margin:6px 0}.bt196 button{flex:1;padding:8px;border-radius:8px;border:1px solid #5eead4;background:transparent;color:#5eead4;font-size:13px;min-height:36px}.bt196 button:disabled{opacity:.35}.vd195{border-radius:10px;padding:10px;margin:10px 0;font-weight:600}.vd195.good{background:#14532d}.vd195.warn{background:#713f12}.vd195.bad{background:#7f1d1d}.g195{color:#4ade80}.r195{color:#fbbf24}.nt195{opacity:.8}';document.head.appendChild(st);
+}catch(x){console.error('r196',x)}})();
 </script>
 </body></html>
