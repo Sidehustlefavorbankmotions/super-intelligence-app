@@ -57,7 +57,7 @@ if (!Array.isArray(assets['/index.html']) || assets['/index.html'].length !== 2)
 }
 
 // Every page the Worker serves is embedded from its own file, so the live site cannot drift from the repo.
-const pages = [['/index.html', 'index.html'], ['/option2.html', 'option2.html'], ['/synthesis.html', 'synthesis.html'], ['/crypto.html', 'crypto.html'], ['/legal.html', 'legal.html'], ['/whitepaper.html', 'whitepaper.html']];
+const pages = [['/index.html', 'index.html'], ['/option2.html', 'option2.html'], ['/signals-bots.html', 'signals-bots.html'], ['/synthesis.html', 'synthesis.html'], ['/crypto.html', 'crypto.html'], ['/legal.html', 'legal.html'], ['/whitepaper.html', 'whitepaper.html']];
 let changed = [];
 for (const [route, file] of pages) {
   let text;
@@ -86,6 +86,47 @@ if (JSON.parse(swEntry[2]) !== serviceWorker) {
   output = output.slice(0, pwaMarkerAt) + pwaSource.replace(swEntry[0], replacement);
   pwaChanged = true;
 }
+
+const artPath = resolve('signals-bots-illustrations.svg');
+const artSvg = await readFile(artPath, 'utf8');
+const artBase64 = Buffer.from(artSvg, 'utf8').toString('base64');
+const pwaIndex = output.indexOf('const PWA =');
+const nextPwaDecl = output.indexOf('const perfBtX', pwaIndex);
+const pwaClose = nextPwaDecl >= 0 ? output.lastIndexOf('}', nextPwaDecl) : -1;
+if (pwaIndex < 0 || pwaClose < 0) throw new Error('Could not locate the PWA asset map for the Signals & Bots illustration sprite.');
+const artKey = "'/signals-bots-illustrations.svg':";
+const artEntry = artKey + " ['image/svg+xml; charset=utf-8', '', " + JSON.stringify(artBase64) + "]";
+const existingArt = output.indexOf(artKey, pwaIndex);
+if (existingArt >= 0) {
+  const entryEnd = output.indexOf(']', existingArt);
+  if (entryEnd < 0) throw new Error('Could not locate the existing Signals & Bots illustration entry.');
+  output = output.slice(0, existingArt) + artEntry + output.slice(entryEnd + 1);
+} else {
+  const prefix = output.slice(0, pwaClose).replace(/\\s*$/, '');
+  const separator = prefix.endsWith('{') ? '' : ',';
+  output = prefix + separator + ' ' + artEntry + ' ' + output.slice(pwaClose);
+}
+
+const aiArtPath = resolve('signals-bots-ai-art.webp');
+const aiArtBuffer = await readFile(aiArtPath);
+const aiArtBase64 = aiArtBuffer.toString('base64');
+const pwaIndex2 = output.indexOf('const PWA =');
+const nextPwaDecl2 = output.indexOf('const perfBtX', pwaIndex2);
+const pwaClose2 = nextPwaDecl2 >= 0 ? output.lastIndexOf('}', nextPwaDecl2) : -1;
+if (pwaIndex2 < 0 || pwaClose2 < 0) throw new Error('Could not locate the PWA map for the AI illustration asset.');
+const aiArtKey = "'/signals-bots-ai-art.webp':";
+const aiArtEntry = aiArtKey + " ['image/webp', '', " + JSON.stringify(aiArtBase64) + "]";
+const existingAiArt = output.indexOf(aiArtKey, pwaIndex2);
+if (existingAiArt >= 0) {
+  const aiArtEnd = output.indexOf(']', existingAiArt);
+  if (aiArtEnd < 0) throw new Error('Could not locate the existing AI illustration entry.');
+  output = output.slice(0, existingAiArt) + aiArtEntry + output.slice(aiArtEnd + 1);
+} else {
+  const aiArtPrefix = output.slice(0, pwaClose2).replace(/\\s*$/, '');
+  const aiArtSeparator = aiArtPrefix.endsWith('{') ? '' : ',';
+  output = aiArtPrefix + aiArtSeparator + ' ' + aiArtEntry + ' ' + output.slice(pwaClose2);
+}
+pwaChanged = true;
 
 if (changed.length || pwaChanged) {
   await writeFile(workerPath, output, 'utf8');

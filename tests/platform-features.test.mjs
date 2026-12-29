@@ -6,7 +6,11 @@ const worker = readFileSync(new URL('../cf/worker-with-site.js', import.meta.url
 const html = readFileSync(new URL('../index.html', import.meta.url), 'utf8');
 const synthesis = readFileSync(new URL('../synthesis.html', import.meta.url), 'utf8');
 const assetSync = readFileSync(new URL('../scripts/sync-worker-assets.mjs', import.meta.url), 'utf8');
-function embeddedHomepage(source) {
+const signalsBots = readFileSync(new URL('../signals-bots.html', import.meta.url), 'utf8');
+const signalsArt = readFileSync(new URL('../signals-bots-illustrations.svg', import.meta.url), 'utf8');
+const signalsAiArt = readFileSync(new URL('../signals-bots-ai-art.webp', import.meta.url), 'base64');
+const serviceWorker = readFileSync(new URL('../sw.js', import.meta.url), 'utf8');
+function embeddedHomepage(source, path = '/index.html') {
   const marker = 'const ASSETS =';
   const markerAt = source.indexOf(marker);
   const start = source.indexOf('{', markerAt + marker.length);
@@ -26,7 +30,7 @@ function embeddedHomepage(source) {
   }
   assert.ok(end > start, 'Worker ASSETS object should be complete');
   const assets = JSON.parse(source.slice(start, end + 1));
-  return assets['/index.html'] && assets['/index.html'][1];
+  return assets[path] && assets[path][1];
 }
 
 
@@ -369,8 +373,8 @@ test('Synthesis Intelligence has public synthetic-market discovery, research gat
 
 test('PWA caches every primary page and the Worker embeds the repository service worker', () => {
   const sw = readFileSync(new URL('../sw.js', import.meta.url), 'utf8');
-  assert.match(sw, /const V='si-v4'/);
-  for (const page of ['./index.html', './option2.html', './synthesis.html', './crypto.html', './legal.html', './whitepaper.html']) {
+  assert.match(sw, /const V='si-v6'/);
+  for (const page of ['./index.html', './option2.html', './signals-bots.html', './signals-bots-illustrations.svg', './signals-bots-ai-art.webp', './synthesis.html', './crypto.html', './legal.html', './whitepaper.html']) {
     assert.ok(sw.includes(page), 'offline shell should include ' + page);
   }
   assert.match(sw, /caches\.match\(e\.request,\{ignoreSearch:true\}\)/);
@@ -386,4 +390,35 @@ test('Synthesis Intelligence is highlighted on member Home, guest Home and Home 
   const home2 = readFileSync(new URL('../option2.html', import.meta.url), 'utf8');
   assert.match(home2, /href="#synthesis"/);
   assert.match(home2, /id="synthesis"/);
+});
+
+
+test('Signals & Bots Lab is a separate read-only neutral-named page', () => {
+  assert.match(signalsBots, /Signals & Bots Lab/);
+  assert.match(signalsBots, /const names=\["tbsignals","board28","homefeed","perfpub","fundsig","fundhist","techtrack"\]/);
+  assert.match(signalsBots, /id="economic"/);
+  assert.match(signalsBots, /function renderEconomics/);
+  assert.match(signalsBots, /techtrack/);
+  assert.match(signalsBots, /techBySymbol/);
+  assert.match(signalsBots, /techByModel/);
+  assert.match(signalsBots, /candles&sym=/);
+  assert.match(signalsBots, /apiCall\(name\)/);
+  assert.match(signalsBots, /DELAYED/);
+  assert.match(signalsBots, /Economic Intelligence/);
+  assert.match(signalsBots, /NOT LIVE/);
+  assert.doesNotMatch(signalsBots, /Sash|Kopano|Mashaya|Tinyiko|Humble FX|Brunoh|Power of Three|Turtle Soup/i);
+  assert.match(signalsBots, /R0 · RESEARCH/);
+  assert.match(signalsArt, /<symbol id="hero"/);
+  assert.match(signalsArt, /<symbol id="journal"/);
+  assert.match(assetSync, /signals-bots\.html/);
+  assert.match(assetSync, /signals-bots-illustrations\.svg/);
+  assert.match(serviceWorker, /signals-bots\.html/);
+  assert.match(serviceWorker, /signals-bots-illustrations\.svg/);
+});
+
+test('Signals & Bots Lab is embedded into the Cloudflare Worker page and PWA assets', () => {
+  assert.equal(embeddedHomepage(worker, '/signals-bots.html'), signalsBots);
+  assert.ok(worker.includes("'/signals-bots-illustrations.svg': ['image/svg+xml; charset=utf-8'"));
+  assert.ok(worker.includes("'/signals-bots-ai-art.webp': ['image/webp'"));
+  assert.ok(worker.includes(signalsAiArt), 'Worker PWA should embed the generated AI artwork');
 });

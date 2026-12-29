@@ -1,0 +1,302 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#0b121b">
+<title>Signals & Bots Lab | Super Intelligence</title><meta name="description" content="Systematic market intelligence, signal monitoring, strategy research, analytics and risk controls.">
+<style>
+:root{color-scheme:dark;--bg:#09111a;--panel:#101c28;--panel2:#152433;--line:#263b4b;--ink:#e9f0f3;--muted:#91a4b1;--gold:#d9b36b;--gold2:#f1d18b;--teal:#51c7c0;--green:#57c68b;--red:#ed7777;--amber:#e7b85d;--blue:#71b6e8;--radius:17px}*{box-sizing:border-box}html{scroll-behavior:smooth;scroll-padding-top:90px}body{margin:0;background:radial-gradient(ellipse at 75% -8%,#17394a66,transparent 36%),var(--bg);color:var(--ink);font:14px/1.55 Inter,system-ui,sans-serif}a{color:inherit}button,input,select{font:inherit}button{cursor:pointer}.shell{width:min(1440px,calc(100% - 32px));margin:auto}.top{position:sticky;top:0;z-index:30;background:#08111bed;border-bottom:1px solid #d9b36b2b;backdrop-filter:blur(18px)}.topin{display:flex;align-items:center;gap:15px;min-height:68px;flex-wrap:wrap}.brand{display:flex;align-items:center;gap:10px;text-decoration:none;margin-right:auto}.mark{height:38px;width:38px;border-radius:12px;display:grid;place-items:center;background:linear-gradient(145deg,#f1d18b,#9e6e29);color:#141b21;font-weight:950}.brand strong{display:block;letter-spacing:.13em;font-size:12px}.brand small{display:block;color:var(--gold);letter-spacing:.2em;font-size:9px}.nav{display:flex;gap:4px;overflow:auto;padding:7px 0}.nav a{white-space:nowrap;text-decoration:none;font-size:10px;color:var(--muted);padding:7px 9px;border:1px solid transparent;border-radius:99px}.nav a:hover{color:var(--gold2);border-color:#735b36;background:#d9b36b12}.btn{border:1px solid #745a31;border-radius:99px;background:linear-gradient(135deg,#e5c178,#ad792e);color:#151b20;font-weight:850;font-size:10px;padding:9px 13px;text-decoration:none;display:inline-flex;align-items:center;justify-content:center}.btn.ghost{background:transparent;color:var(--gold2);border-color:#5e503b}.eyebrow{color:var(--gold);font-size:9px;font-weight:900;letter-spacing:.19em;text-transform:uppercase}.hero{display:grid;grid-template-columns:1.05fr .95fr;gap:24px;align-items:center;padding:30px 0 19px}.hero h1{font-size:clamp(38px,5vw,68px);line-height:.96;letter-spacing:-.06em;margin:9px 0 14px}.hero h1 span{color:var(--gold2)}.hero p{max-width:650px;color:#b3c2cb;font-size:14px}.heroimg{height:245px;border:1px solid #7b633c;border-radius:22px;background:radial-gradient(circle at 70% 36%,#27505d88,transparent 45%),linear-gradient(145deg,#142738,#09121d);overflow:hidden;position:relative}.art{width:100%;height:100%;display:block}.heroimg .art{position:absolute;inset:0}.herocap{position:absolute;bottom:0;left:0;right:0;padding:10px 13px;background:linear-gradient(0deg,#07111df5,#07111d00);display:flex;justify-content:space-between;color:#bdcbd2;font-size:9px}.status{display:flex;align-items:center;gap:9px;flex-wrap:wrap;border:1px solid #294554;background:#11222c;border-radius:12px;padding:10px 12px;margin:4px 0 15px}.dot{width:8px;height:8px;border-radius:50%;background:var(--amber);display:inline-block}.dot.ok{background:var(--green)}.dot.bad{background:var(--red)}.status b{font-size:10px;letter-spacing:.1em}.status span{font-size:10px;color:var(--muted)}.push{margin-left:auto}.section{padding:22px 0}.head{display:flex;align-items:end;justify-content:space-between;gap:13px;flex-wrap:wrap;margin-bottom:12px}.head h2{font-size:23px;letter-spacing:-.04em;margin:3px 0}.head p{margin:0;color:var(--muted);font-size:10px;max-width:720px}.sectitle{display:flex;align-items:center;gap:11px}.miniart{width:58px;height:53px;flex:none;border:1px solid #365165;border-radius:12px;background:#10202d;overflow:hidden}.miniart .art{height:100%}.grid4{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}.grid3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}.grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.card{min-width:0;background:linear-gradient(145deg,#142332,#0e1924);border:1px solid var(--line);border-radius:var(--radius);padding:14px}.kpi label{display:block;color:var(--muted);font-size:9px;letter-spacing:.13em;text-transform:uppercase}.kpi strong{display:block;font-size:26px;letter-spacing:-.04em;margin:5px 0;font-variant-numeric:tabular-nums}.kpi small{font-size:9px;color:var(--muted)}.badge{display:inline-flex;align-items:center;border:1px solid #405362;border-radius:99px;padding:4px 7px;font-size:8px;font-weight:900;letter-spacing:.07em;background:#172735;color:#b6c6ce;white-space:nowrap}.badge.good{border-color:#286346;background:#123324;color:#8ce0b4}.badge.warn{border-color:#735c31;background:#302718;color:#f1ca79}.badge.bad{border-color:#733b43;background:#351c23;color:#ffaaaa}.badge.blue{border-color:#315b78;background:#132b3b;color:#9fd0f2}.feedrow{display:grid;grid-template-columns:34px 1fr auto;gap:9px;align-items:center;border:1px solid #2a4050;border-radius:11px;background:#0c1823;padding:9px;margin-bottom:7px}.feedicon{height:34px;width:34px;border-radius:9px;display:grid;place-items:center;background:#183244;color:var(--teal);font-weight:900}.feedrow b{display:block;font-size:10px}.feedrow small{display:block;color:var(--muted);font-size:8px}.empty{border:1px dashed #405465;border-radius:12px;padding:15px;color:var(--muted);font-size:10px;text-align:center}.artpanel{height:110px;border-radius:12px;overflow:hidden;background:radial-gradient(circle at 65% 34%,#1c566455,transparent 53%),#0b1824;border:1px solid #30495a;margin-bottom:10px}.engine h3{font-size:11px;margin:0 0 4px}.engine p{font-size:9px;color:var(--muted);margin:0 0 8px;min-height:38px}.foot{display:flex;justify-content:space-between;align-items:center;gap:6px}.filters{display:flex;gap:6px;flex-wrap:wrap}.filter{background:#122331;border:1px solid #354b5b;border-radius:99px;color:#a8bbc6;padding:7px 10px;font-size:9px}.filter.active{background:#d9b36b1c;color:var(--gold2);border-color:#8b6b38}.controls{display:flex;gap:7px;align-items:center;flex-wrap:wrap}.field{background:#0d1a25;color:var(--ink);border:1px solid #344b5a;border-radius:9px;padding:8px 10px;font-size:10px;min-width:140px}.strategies{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.strategy{background:#0e1b27;border:1px solid #273e4e;border-radius:12px;padding:11px;min-width:0}.strategy h3{font-size:10px;margin:4px 0}.strategy p{font-size:9px;color:var(--muted);min-height:40px;margin:0 0 8px}.meta{display:flex;justify-content:space-between;align-items:center;gap:5px;flex-wrap:wrap}.type{font-size:8px;color:var(--blue);text-transform:uppercase;letter-spacing:.08em}.panelgrid{display:grid;grid-template-columns:1.1fr .9fr;gap:11px}.chartbox{border:1px solid #2b4152;border-radius:15px;background:#08131d;padding:11px;min-width:0}.charthead{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:7px}.charthead strong{font-size:10px}.canvas{width:100%;height:250px;display:block}.source{font-size:8px;color:var(--muted)}.metriclist{display:grid;gap:7px}.metricrow{display:flex;justify-content:space-between;gap:10px;border-bottom:1px solid #293e4c;padding:7px 0;font-size:9px}.metricrow span{color:var(--muted)}.metricrow b{font-variant-numeric:tabular-nums}.tablewrap{overflow:auto;border:1px solid #2c4251;border-radius:12px}.table{width:100%;border-collapse:collapse;min-width:580px;font-size:9px}.table th,.table td{padding:9px 10px;text-align:left;border-bottom:1px solid #243947}.table th{color:#8ea4b2;background:#122331;font-size:8px;letter-spacing:.09em;text-transform:uppercase}.table td{color:#d8e2e7}.table tr:last-child td{border-bottom:0}.riskgrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px}.riskitem{display:flex;gap:9px;align-items:flex-start}.riskitem .symbol{width:32px;height:32px;border-radius:9px;background:#1b303f;color:var(--gold2);display:grid;place-items:center;flex:none;font-weight:900}.riskitem b{display:block;font-size:9px}.riskitem small{display:block;color:var(--muted);font-size:8px}.disclaimer{border:1px solid #66512e;background:#241f16;border-radius:12px;padding:11px;color:#d9c69d;font-size:9px;line-height:1.6}.footer{border-top:1px solid #263b4a;margin-top:22px;padding:18px 0 30px;color:var(--muted);font-size:9px;display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap}.footer a{color:var(--gold2)}
+@media(max-width:980px){.hero{grid-template-columns:1fr .9fr}.grid4{grid-template-columns:repeat(2,minmax(0,1fr))}.strategies{grid-template-columns:repeat(2,minmax(0,1fr))}.panelgrid{grid-template-columns:1fr}.riskgrid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:650px){.shell{width:calc(100% - 22px)}.topin{gap:8px;padding:7px 0}.nav{order:3;width:100%;padding:2px 0 7px}.hero{grid-template-columns:1fr;padding:20px 0 12px;gap:12px}.hero h1{font-size:42px}.hero p{font-size:12px}.heroimg{height:205px}.section{padding:16px 0}.head h2{font-size:20px}.sectitle .miniart{width:49px;height:47px}.grid4,.grid3,.grid2,.riskgrid{grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}.card{padding:10px}.kpi strong{font-size:21px}.strategies{grid-template-columns:1fr}.strategy p{min-height:0}.canvas{height:215px}.field{min-width:0;flex:1}.feedrow{grid-template-columns:31px 1fr auto;padding:7px}.feedicon{width:31px;height:31px}.table{min-width:540px}}
+@media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important}}
+
+.ai-art-sprite{background-image:url('/signals-bots-ai-art.webp');background-size:500% 200%;background-repeat:no-repeat;background-color:#10202d}
+svg.art:has(use[href$="#hero"]),svg.art:has(use[href$="#network"]),svg.art:has(use[href$="#scan"]),svg.art:has(use[href$="#signals"]),svg.art:has(use[href$="#bots"]),svg.art:has(use[href$="#research"]),svg.art:has(use[href$="#analytics"]),svg.art:has(use[href$="#risk"]),svg.art:has(use[href$="#macro"]),svg.art:has(use[href$="#journal"]){background-image:url('/signals-bots-ai-art.webp');background-size:500% 200%;background-repeat:no-repeat}
+svg.art:has(use[href$="#hero"]){background-position:0% 0%}
+svg.art:has(use[href$="#network"]){background-position:25% 0%}
+svg.art:has(use[href$="#scan"]){background-position:50% 0%}
+svg.art:has(use[href$="#signals"]){background-position:75% 0%}
+svg.art:has(use[href$="#bots"]){background-position:100% 0%}
+svg.art:has(use[href$="#research"]){background-position:0% 100%}
+svg.art:has(use[href$="#analytics"]){background-position:25% 100%}
+svg.art:has(use[href$="#risk"]){background-position:50% 100%}
+svg.art:has(use[href$="#macro"]){background-position:75% 100%}
+svg.art:has(use[href$="#journal"]){background-position:100% 100%}
+svg.art:has(use[href$="#hero"]) use,svg.art:has(use[href$="#network"]) use,svg.art:has(use[href$="#scan"]) use,svg.art:has(use[href$="#signals"]) use,svg.art:has(use[href$="#bots"]) use,svg.art:has(use[href$="#research"]) use,svg.art:has(use[href$="#analytics"]) use,svg.art:has(use[href$="#risk"]) use,svg.art:has(use[href$="#macro"]) use,svg.art:has(use[href$="#journal"]) use{opacity:0}
+.ai-art{width:100%;height:100%;background-image:url('/signals-bots-ai-art.webp');background-size:500% 200%;background-repeat:no-repeat;border-radius:inherit}
+</style></head>
+<body>
+<header class="top"><div class="shell topin">
+<a class="brand" href="/option2.html"><span class="mark">SI</span><span><strong>SUPER INTELLIGENCE</strong><small>MARKET SYSTEMS</small></span></a>
+<nav class="nav" aria-label="Signals and Bots sections"><a href="#overview">Overview</a><a href="#data">Data</a><a href="#signals">Signals</a><a href="#scanners">Scanners</a><a href="#bots">Bots</a><a href="#research">Strategy Library</a><a href="#analytics">Analytics</a><a href="#economic">Economic Intel</a><a href="#risk">Risk</a><a href="#journal">Journal</a></nav>
+<a class="btn ghost" href="/option2.html">Home 2</a></div></header>
+<main class="shell">
+<section class="hero" id="overview"><div><div class="eyebrow">SYSTEMATIC MARKET INTELLIGENCE · NEW WORKSPACE</div><h1>Signals <span>&</span><br>Bots Lab</h1><p>A central workspace for market scanners, research signals, paper records, quantitative testing, execution monitoring and risk analytics. Existing platform services are reused where available; new models remain clearly labelled until validated.</p><div class="controls"><a class="btn" href="#signals">Open signal desk</a><a class="btn ghost" href="#research">Explore strategy library</a></div></div><div class="heroimg"><svg class="art" viewBox="0 0 320 220" role="img" aria-label="Human and AI market research team"><use href="/signals-bots-illustrations.svg#hero"/></svg><div class="herocap"><span>Human + machine market analysis</span><span>READ-ONLY RESEARCH VIEW</span></div></div></section>
+<div class="status"><i class="dot" id="overallDot"></i><b id="overallState">CHECKING SERVICES</b><span id="overallText">Connecting to the platform's current research endpoints.</span><span class="push" id="lastRefresh">Last refresh —</span><button class="btn ghost" id="refreshBtn" type="button">Refresh</button></div>
+<section class="grid4" aria-label="Workspace summary">
+<div class="card kpi"><label>Existing APIs responding</label><strong id="kpiFeeds">—</strong><small>Read-only API services</small></div>
+<div class="card kpi"><label>Current paper records</label><strong id="kpiOpen">—</strong><small>Separate existing ledgers</small></div>
+<div class="card kpi"><label>Closed records available</label><strong id="kpiClosed">—</strong><small>Historical records, not live signals</small></div>
+<div class="card kpi"><label>Strategy templates</label><strong id="kpiTemplates">60</strong><small>Includes filters and context models</small></div>
+</section>
+<section class="section" id="data"><div class="head"><div class="sectitle"><div class="miniart"><svg class="art" viewBox="0 0 320 220"><use href="/signals-bots-illustrations.svg#network"/></svg></div><div><div class="eyebrow">01 · CONNECTIVITY AND PROVENANCE</div><h2>Market Data Network</h2><p>Feed state is measured from existing platform APIs. Delayed data is never shown as live.</p></div></div></div>
+<div class="grid3">
+<div class="card engine"><h3>Time-Based signal ledger</h3><p id="srcTimeText">Waiting for the existing paper ledger.</p><div class="foot"><span class="badge" id="srcTimeBadge">CHECKING</span><span class="source" id="srcTimeAt">—</span></div></div>
+<div class="card engine"><h3>Multi-strategy board</h3><p id="srcBoardText">Waiting for the existing strategy board.</p><div class="foot"><span class="badge" id="srcBoardBadge">CHECKING</span><span class="source" id="srcBoardAt">—</span></div></div>
+<div class="card engine"><h3>Technical performance ledger</h3><p id="srcPerfText">Waiting for the existing performance record.</p><div class="foot"><span class="badge" id="srcPerfBadge">CHECKING</span><span class="source" id="srcPerfAt">—</span></div></div>
+<div class="card engine"><h3>Technical model tracker</h3><p id="srcTechTrackText">Waiting for existing technical-model history.</p><div class="foot"><span class="badge" id="srcTechTrackBadge">CHECKING</span><span class="source" id="srcTechTrackAt">—</span></div></div>
+<div class="card engine"><h3>Home activity feed</h3><p id="srcFeedText">Waiting for the current event feed.</p><div class="foot"><span class="badge" id="srcFeedBadge">CHECKING</span><span class="source" id="srcFeedAt">—</span></div></div>
+<div class="card engine"><h3>Market candle service</h3><p id="srcCandleText">Load a market chart to check candle coverage.</p><div class="foot"><span class="badge" id="srcCandleBadge">NOT CHECKED</span><span class="source" id="srcCandleAt">—</span></div></div>
+<div class="card engine"><h3>Economic event intelligence</h3><p id="srcFundText">Waiting for the existing economic-event service.</p><div class="foot"><span class="badge" id="srcFundBadge">CHECKING</span><span class="source" id="srcFundAt">—</span></div></div>
+<div class="card engine"><h3>Historical release analysis</h3><p id="srcFundHistText">Waiting for historical release statistics.</p><div class="foot"><span class="badge" id="srcFundHistBadge">CHECKING</span><span class="source" id="srcFundHistAt">—</span></div></div>
+<div class="card engine"><h3>Broker execution bridge</h3><p>The existing MT5 panel reports that authenticated account telemetry is not connected. No broker orders are sent from this page.</p><div class="foot"><span class="badge warn">NOT CONNECTED</span><a class="source" href="/option2.html#mt5">View MT5 panel</a></div></div>
+</div></section>
+<section class="section" id="signals"><div class="head"><div class="sectitle"><div class="miniart"><svg class="art" viewBox="0 0 320 220"><use href="/signals-bots-illustrations.svg#signals"/></svg></div><div><div class="eyebrow">02 · EXISTING PAPER RECORDS</div><h2>Signals Desk</h2><p>Displays existing signal-service records. It does not create a signal when no service has qualified a setup.</p></div></div><div class="filters" id="signalFilters"><button class="filter active" data-filter="all">All records</button><button class="filter" data-filter="running">Running / waiting</button><button class="filter" data-filter="closed">Closed</button></div></div>
+<div class="panelgrid"><div class="card"><div class="charthead"><b>Latest records from existing engines</b><span class="badge blue">PAPER / DELAYED</span></div><div id="signalFeed"><div class="empty">Loading signal records…</div></div><p class="source">Time-Based and multi-strategy records retain separate sources. A paper record is not a broker trade.</p></div>
+<div class="card"><div class="artpanel"><svg class="art" viewBox="0 0 320 220"><use href="/signals-bots-illustrations.svg#scan"/></svg></div><div class="eyebrow">SIGNAL QUALIFICATION</div><h3 style="font-size:14px;margin:5px 0">Scanner first. Confirmation second.</h3><p class="source" style="font-size:10px;line-height:1.7">A setup may remain on WATCH or SETUP FORMING. A confirmed signal requires a defined entry, invalidation, stop, targets, fresh prices and risk checks. This overview page does not create Buy/Sell recommendations.</p><div class="metriclist"><div class="metricrow"><span>Active paper records</span><b id="signalActive">—</b></div><div class="metricrow"><span>Latest record time</span><b id="signalLatest">—</b></div><div class="metricrow"><span>Broker execution</span><b class="gold">Disabled</b></div></div></div></div></section>
+<section class="section" id="scanners"><div class="head"><div class="sectitle"><div class="miniart"><svg class="art" viewBox="0 0 320 220"><use href="/signals-bots-illustrations.svg#scan"/></svg></div><div><div class="eyebrow">03 · DETECTION AND CONTEXT</div><h2>Strategy Scanner Network</h2><p>Reusable scanner families. Their presence does not mean every model is implemented or running.</p></div></div></div><div class="grid3" id="scannerGrid"></div></section>
+<section class="section" id="bots"><div class="head"><div class="sectitle"><div class="miniart"><svg class="art" viewBox="0 0 320 220"><use href="/signals-bots-illustrations.svg#bots"/></svg></div><div><div class="eyebrow">04 · AUTOMATION CATALOGUE</div><h2>Trading Bots</h2><p>Signal scanners and trade-management agents are kept separate. New bots remain research or paper-only until independently tested.</p></div></div></div>
+<div class="filters" id="botFilters"><button class="filter active" data-botfilter="scanner">Signal scanners</button><button class="filter" data-botfilter="management">Trade management</button></div><div class="grid3" id="botGrid" style="margin-top:10px"></div><div class="disclaimer" style="margin-top:10px">No live order placement is enabled here. Existing paper services are not proof of live automated execution.</div></section>
+<section class="section" id="research"><div class="head"><div class="sectitle"><div class="miniart"><svg class="art" viewBox="0 0 320 220"><use href="/signals-bots-illustrations.svg#research"/></svg></div><div><div class="eyebrow">05 · NEUTRAL PUBLIC NAMING</div><h2>Strategy Library</h2><p>One canonical name per model. Filters and management overlays are distinguished from entry strategies.</p></div></div></div>
+<div class="controls" style="margin-bottom:10px"><input class="field" id="strategySearch" type="search" placeholder="Search strategy templates" aria-label="Search strategies"><select class="field" id="strategyCategory"><option value="all">All categories</option><option>Time and Sessions</option><option>News and Macro</option><option>Liquidity and Structure</option><option>Supply and Demand</option><option>Trend and Retracement</option><option>Reversal and Range</option><option>Volume and Quantitative</option></select><span class="badge blue" id="strategyCount">60 TEMPLATES</span></div><div class="strategies" id="strategyGrid"></div><p class="source" style="margin-top:9px">Catalogue membership is not validation. Some entries are filters, context modules or confirmation methods, not independent bots.</p></section>
+<section class="section" id="analytics"><div class="head"><div class="sectitle"><div class="miniart"><svg class="art" viewBox="0 0 320 220"><use href="/signals-bots-illustrations.svg#analytics"/></svg></div><div><div class="eyebrow">06 · MEASURED RESULTS ONLY</div><h2>Performance Analytics</h2><p>Existing ledgers remain separate. Their win rates, R results, exit rules and sample sizes are not combined.</p></div></div></div>
+<div class="grid3">
+<div class="card"><div class="eyebrow">TECHNICAL PERFORMANCE</div><div class="metriclist"><div class="metricrow"><span>Closed samples</span><b id="perfN">—</b></div><div class="metricrow"><span>Win rate</span><b id="perfWR">—</b></div><div class="metricrow"><span>Profit factor</span><b id="perfPF">—</b></div><div class="metricrow"><span>Average R</span><b id="perfAvgR">—</b></div><div class="metricrow"><span>Maximum drawdown</span><b id="perfDD">—</b></div></div><p class="source" id="perfSource">No performance payload loaded.</p></div>
+<div class="card"><div class="eyebrow">TIME-BASED PAPER LEDGER</div><div class="metriclist"><div class="metricrow"><span>Records</span><b id="tbN">—</b></div><div class="metricrow"><span>Running</span><b id="tbRunning">—</b></div><div class="metricrow"><span>Closed</span><b id="tbDone">—</b></div><div class="metricrow"><span>Recorded win rate</span><b id="tbWR">—</b></div><div class="metricrow"><span>Recorded R</span><b id="tbR">—</b></div></div><p class="source">Its own paper rules and source feed apply.</p></div>
+<div class="card"><div class="eyebrow">MULTI-STRATEGY BOARD</div><div class="metriclist"><div class="metricrow"><span>Records</span><b id="bdN">—</b></div><div class="metricrow"><span>Running</span><b id="bdRunning">—</b></div><div class="metricrow"><span>Waiting</span><b id="bdWaiting">—</b></div><div class="metricrow"><span>Target stages recorded</span><b id="bdTP">—</b></div><div class="metricrow"><span>Closed</span><b id="bdClosed">—</b></div></div><p class="source">Target-stage count is not a win rate.</p></div>
+<div class="card"><div class="eyebrow">TECHNICAL MODEL TRACKER</div><div class="metriclist"><div class="metricrow"><span>Closed samples</span><b id="techTn">—</b></div><div class="metricrow"><span>Open records</span><b id="techOpen">—</b></div><div class="metricrow"><span>Win rate</span><b id="techWin">—</b></div><div class="metricrow"><span>Average R</span><b id="techAvgR">—</b></div></div><b class="source">Performance by instrument</b><div id="techBySymbol" class="metriclist"></div><b class="source">Performance by model key</b><div id="techByModel" class="metriclist"></div><p class="source" id="techTrackRule">Waiting for the technical tracker definition.</p></div>
+</div></section>
+<section class="section" id="market-chart"><div class="head"><div class="sectitle"><div class="miniart"><svg class="art" viewBox="0 0 320 220"><use href="/signals-bots-illustrations.svg#network"/></svg></div><div><div class="eyebrow">07 · PRICE DATA EXPLORER</div><h2>Market Chart and Feed Quality</h2><p>Uses the existing candle API. Provider and delay labels are shown with the selected instrument.</p></div></div><div class="controls"><select class="field" id="chartSymbol"><option value="XAUUSD">Gold · XAUUSD</option><option value="NAS100">Nasdaq · NAS100</option><option value="US30">US30</option><option value="US500">US500</option><option value="EURUSD">EURUSD</option><option value="GBPUSD">GBPUSD</option><option value="BTC">Bitcoin</option><option value="USDJPY">USDJPY</option><option value="USDZAR">USDZAR</option></select><select class="field" id="chartTf"><option value="5m">M5</option><option value="15m" selected>M15</option><option value="1h">H1</option><option value="4h">H4</option><option value="1d">D1</option><option value="1w">W1</option></select><button class="btn ghost" id="chartRefresh" type="button">Load chart</button></div></div>
+<div class="panelgrid"><div class="chartbox"><div class="charthead"><b id="chartTitle">XAUUSD · M15</b><span class="badge warn" id="chartMode">WAITING FOR DATA</span></div><canvas id="priceCanvas" class="canvas" aria-label="Market candlestick chart"></canvas><div class="source" id="chartSource">No candle response yet.</div></div>
+<div class="card"><div class="eyebrow">DATA QUALITY CHECKS</div><div class="metriclist"><div class="metricrow"><span>Instrument</span><b id="qSymbol">XAUUSD</b></div><div class="metricrow"><span>Candles received</span><b id="qCandles">—</b></div><div class="metricrow"><span>Latest candle</span><b id="qLatest">—</b></div><div class="metricrow"><span>Feed provider</span><b id="qProvider">—</b></div><div class="metricrow"><span>Data mode</span><b id="qMode">—</b></div></div><p class="source">A candle feed is not a broker execution feed. Symbol mapping, spreads, tick quality and contract specifications must be verified separately.</p></div></div></section>
+<section class="section" id="economic"><div class="head"><div class="sectitle"><div class="miniart"><svg class="art" viewBox="0 0 320 220"><use href="/signals-bots-illustrations.svg#macro"/></svg></div><div><div class="eyebrow">08 · ECONOMIC AND EVENT INTELLIGENCE</div><h2>Economic Intelligence</h2><p>Reuses the platform's existing event and historical-release services. Macro context is not an automatic Buy/Sell instruction.</p></div></div></div>
+<div class="grid4">
+<div class="card kpi"><label>Market regime</label><strong id="macroRegime">—</strong><small id="macroTone">No classification returned</small></div>
+<div class="card kpi"><label>Events in coverage window</label><strong id="macroEvents">—</strong><small>Recent and scheduled releases</small></div>
+<div class="card kpi"><label>Fear / greed reading</label><strong id="macroFng">—</strong><small id="macroFngClass">Not returned</small></div>
+<div class="card kpi"><label>Historical releases</label><strong id="macroHistory">—</strong><small>Stored event observations</small></div>
+</div>
+<div class="panelgrid" style="margin-top:11px">
+<div class="card"><div class="charthead"><b>Economic event monitor</b><span class="badge warn" id="macroDataMode">SOURCE CHECKING</span></div><div id="macroEventsList"><div class="empty">Loading economic events…</div></div><p class="source">Values and timestamps are shown only when returned by the connected platform service. Missing actuals remain missing.</p></div>
+<div class="card"><div class="eyebrow">HISTORICAL RELEASE PROFILE</div><div class="metriclist" style="margin-top:8px">
+<div class="metricrow"><span>30-day surprise index</span><b id="macroEsi30">—</b></div>
+<div class="metricrow"><span>90-day surprise index</span><b id="macroEsi90">—</b></div>
+<div class="metricrow"><span>Release categories</span><b id="macroCategories">—</b></div>
+<div class="metricrow"><span>Delayed market snapshots</span><b id="macroPriceCount">—</b></div>
+</div><div id="macroCategoryList" style="margin-top:12px"><div class="empty">Historical categories will appear when available.</div></div><p class="source">Historical surprise statistics are descriptive; they do not establish that a release predicts future prices.</p></div>
+</div></section>
+<section class="section" id="risk"><div class="head"><div class="sectitle"><div class="miniart"><svg class="art" viewBox="0 0 320 220"><use href="/signals-bots-illustrations.svg#risk"/></svg></div><div><div class="eyebrow">09 · ACCOUNT SURVIVAL</div><h2>Risk Centre</h2><p>Global safeguards required before a strategy can connect to a demo or live execution adapter.</p></div></div></div>
+<div class="riskgrid">
+<div class="card riskitem"><div class="symbol">01</div><div><b>Position sizing</b><small>Size from equity, stop distance and configured risk.</small></div></div>
+<div class="card riskitem"><div class="symbol">02</div><div><b>Protective stop validation</b><small>No execution without a valid stop and invalidation.</small></div></div>
+<div class="card riskitem"><div class="symbol">03</div><div><b>Daily and weekly limits</b><small>Hard loss boundaries and stop-new-orders state.</small></div></div>
+<div class="card riskitem"><div class="symbol">04</div><div><b>Correlation control</b><small>Related positions count as combined exposure.</small></div></div>
+<div class="card riskitem"><div class="symbol">05</div><div><b>Spread and slippage</b><small>Reject entries when execution costs exceed limits.</small></div></div>
+<div class="card riskitem"><div class="symbol">06</div><div><b>Emergency shutdown</b><small>Stops new orders when a critical service is unreliable.</small></div></div></div>
+<div class="disclaimer" style="margin-top:10px">Account balance, equity and margin remain unavailable until authorised broker telemetry is connected. Risk thresholds are configuration items; this page does not assume they are already set.</div></section>
+<section class="section" id="journal"><div class="head"><div class="sectitle"><div class="miniart"><svg class="art" viewBox="0 0 320 220"><use href="/signals-bots-illustrations.svg#journal"/></svg></div><div><div class="eyebrow">10 · AUDIT TRAIL</div><h2>Recent Trade Records</h2><p>Historical paper records from separate services retain their own origin and rule set.</p></div></div></div>
+<div class="tablewrap"><table class="table"><thead><tr><th>Instrument</th><th>Direction</th><th>Model / family</th><th>Timeframe</th><th>Status</th><th>Recorded R</th><th>Source</th></tr></thead><tbody id="journalBody"><tr><td colspan="7">Loading records…</td></tr></tbody></table></div></section>
+<section class="section" id="method"><div class="head"><div class="sectitle"><div class="miniart"><svg class="art" viewBox="0 0 320 220"><use href="/signals-bots-illustrations.svg#macro"/></svg></div><div><div class="eyebrow">11 · METHOD AND EVIDENCE POLICY</div><h2>How a model earns approval</h2><p>Catalogue membership is not an endorsement. Each model advances through documented research stages.</p></div></div></div>
+<div class="grid4"><div class="card"><span class="badge">R0 · RESEARCH</span><h3 style="font-size:12px">Rule extraction</h3><p class="source">Conditions, entry, invalidation and exit rules are documented.</p></div><div class="card"><span class="badge blue">R1 · RULE-DEFINED</span><h3 style="font-size:12px">Reproducible model</h3><p class="source">A second researcher can identify the same setup without guesswork.</p></div><div class="card"><span class="badge warn">R2 · PAPER-TESTED</span><h3 style="font-size:12px">Independent testing</h3><p class="source">Out-of-sample, walk-forward and realistic cost checks are complete.</p></div><div class="card"><span class="badge good">R3 · DEMO-ELIGIBLE</span><h3 style="font-size:12px">Execution validation</h3><p class="source">Broker reconciliation, risk limits and emergency shutdown are certified.</p></div></div></section>
+<div class="disclaimer">Super Intelligence Signals & Bots Lab is an educational research and development workspace. Paper records and historical tests are not proof of future performance. No live trading is enabled by this page. Delayed data must not be treated as an executable quote.</div>
+</main><footer class="shell footer"><span>SUPER INTELLIGENCE · SIGNALS & BOTS LAB</span><span><a href="/option2.html">Return to Home 2</a> · Research interface · No live orders</span></footer>
+<script>
+(function(){
+"use strict";
+const API="/api/x?a=", $=id=>document.getElementById(id), arr=v=>Array.isArray(v)?v:[];
+const safe=v=>String(v==null?"":v).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const fmt=(v,n=2)=>Number.isFinite(Number(v))?Number(v).toLocaleString("en-US",{maximumFractionDigits:n}):"—";
+const when=v=>v?new Intl.DateTimeFormat("en-ZA",{timeZone:"Africa/Johannesburg",month:"short",day:"2-digit",hour:"2-digit",minute:"2-digit",hour12:false}).format(new Date(Number(v)<1e12?Number(v)*1000:Number(v))):"—";
+const state={tb:null,board:null,feed:null,perf:null,fund:null,fundhist:null,techtrack:null,candles:null,filter:"all",botFilter:"scanner"};
+const strategies=[
+["T01","Time and Sessions","Timed Range Reversal","Maps a defined trading window and tests whether price rejects or returns through its range.","Entry model"],
+["T02","Time and Sessions","Timed Liquidity Reversal","Detects a price sweep and reclaim during a pre-defined session window.","Entry model"],
+["T03","Time and Sessions","Double-Sweep Reversal","Studies two distinct liquidity raids before a possible structural reversal.","Entry model"],
+["T04","Time and Sessions","Session Opening Range Breakout","Builds an opening range and waits for a confirmed move beyond its boundary.","Entry model"],
+["T05","Time and Sessions","London Session Scanner","Evaluates structure, range and volatility around the London session.","Session filter"],
+["T06","Time and Sessions","New York Session Scanner","Evaluates continuation and reversal conditions around the US session.","Session filter"],
+["T07","Time and Sessions","Gold Afternoon Window","Measures whether a defined afternoon interval has a repeatable Gold setup.","Time filter"],
+["T08","Time and Sessions","Weekday Statistical Filter","Tests weekday effects using a fixed setup and out-of-sample samples.","Statistical filter"],
+["T09","Time and Sessions","Three-Phase Market Movement","Identifies consolidation, a potential false move and subsequent directional expansion.","Market context"],
+["N01","News and Macro","NFP Event Strategy","Evaluates employment-release expectations and price reaction with event safeguards.","Event model"],
+["N02","News and Macro","CPI Event Strategy","Studies inflation releases, surprises and post-release market repricing.","Event model"],
+["N03","News and Macro","Central Bank Decision Strategy","Tracks policy-rate decisions, guidance and post-announcement price behaviour.","Event model"],
+["N04","News and Macro","News Range Expansion","Measures price expansion after scheduled economic announcements.","Volatility model"],
+["N05","News and Macro","Pre-Event Preparation","Maps reference levels, prior ranges and calendar risk before a release.","Event filter"],
+["N06","News and Macro","Post-News Confirmation","Waits for direction and structure to become clearer after an announcement.","Entry filter"],
+["N07","News and Macro","Fundamental Directional Bias","Evaluates rates, inflation, employment and growth for relative market bias.","Context model"],
+["N08","News and Macro","Currency Strength Comparison","Compares fundamental conditions across currency pairs.","Context model"],
+["L01","Liquidity and Structure","Liquidity Sweep and Reclaim","Detects a meaningful high/low breach followed by a return through the level.","Entry model"],
+["L02","Liquidity and Structure","Swing Break Confirmation","Detects a close beyond a pre-defined significant swing point.","Structure filter"],
+["L03","Liquidity and Structure","Market Structure Shift","Tracks changes in successive swing highs and lows.","Structure filter"],
+["L04","Liquidity and Structure","Price Imbalance Retracement","Identifies rapid directional movement and monitors a return into the imbalance.","Entry model"],
+["L05","Liquidity and Structure","Price-Origin Zone Retest","Tracks a return to the origin area of a strong directional move.","Entry model"],
+["L06","Liquidity and Structure","Swing-Structure Reversal","Looks for a failed structure sequence and a confirmed directional change.","Entry model"],
+["L07","Liquidity and Structure","Failed Breakout Reversal","Detects a breakout that fails and price reclaiming the prior range.","Entry model"],
+["L08","Liquidity and Structure","Repeated-Level Reaction","Counts tests of an important level and assesses the resulting response.","Pattern filter"],
+["L09","Liquidity and Structure","Three-Touch Structure","Compares repeated tests of a level with first- and second-touch baselines.","Pattern model"],
+["L10","Liquidity and Structure","Trendline and Level Confluence","Looks for agreement between a trendline and a horizontal reference level.","Confluence filter"],
+["L11","Liquidity and Structure","Range-to-Trend Transition","Detects consolidation shifting into sustained directional movement.","Regime model"],
+["Z01","Supply and Demand","Multi-Timeframe Zone Trading","Maps higher-timeframe zones and waits for a lower-timeframe response.","Entry model"],
+["Z02","Supply and Demand","Supply-Level Rejection","Looks for a confirmed seller response at a pre-defined supply area.","Entry model"],
+["Z03","Supply and Demand","Demand-Level Rejection","Looks for a confirmed buyer response at a pre-defined demand area.","Entry model"],
+["Z04","Supply and Demand","Zone-to-Zone Trading","Maps price movement between important supply and demand areas.","Target model"],
+["Z05","Supply and Demand","Fresh-Zone Retest","Prioritises zones with limited prior testing and a defined invalidation rule.","Entry filter"],
+["Z06","Supply and Demand","Zone Breakout and Acceptance","Measures whether price is accepted beyond a zone rather than briefly piercing it.","Entry model"],
+["R01","Trend and Retracement","Higher-Timeframe Trend Pullback","Establishes directional bias and waits for a corrective price movement.","Entry model"],
+["R02","Trend and Retracement","Retracement Confluence","Combines retracement areas with independent structural price references.","Confluence model"],
+["R03","Trend and Retracement","Impulse-Correction Continuation","Identifies an impulse, corrective structure and potential next leg.","Entry model"],
+["R04","Trend and Retracement","Moving-Average Trend Confirmation","Uses moving averages as a directional filter, not a standalone guarantee.","Trend filter"],
+["R05","Trend and Retracement","Momentum Continuation","Measures sustained momentum and tests for a confirmed continuation entry.","Entry model"],
+["R06","Trend and Retracement","Trendline Break and Retest","Waits for a trendline break and a successful retest of the broken line.","Entry model"],
+["R07","Trend and Retracement","Swing High/Low Trend Model","Uses successive highs and lows to define a market trend.","Trend model"],
+["R08","Trend and Retracement","Selective Swing Positioning","Targets less frequent, longer-duration opportunities with pre-defined risk.","Swing model"],
+["V01","Reversal and Range","Failed-High/Low Reversal","Looks for a breach of an older extreme followed by a reclaim.","Entry model"],
+["V02","Reversal and Range","Double-Top/Bottom Reversal","Detects repeated rejection around similar highs or lows and requires confirmation.","Pattern model"],
+["V03","Reversal and Range","Range-Boundary Reversal","Looks for price rejection at the edge of an established range.","Entry model"],
+["V04","Reversal and Range","Mean-Reversion Trading","Tests whether stretched price returns towards a defined reference value.","Entry model"],
+["V05","Reversal and Range","Volatility-Exhaustion Reversal","Looks for an extreme move followed by weakening momentum and reversal confirmation.","Entry model"],
+["V06","Reversal and Range","Opening-Line Reversal","Studies a cross and hold through a session reference opening price.","Entry model"],
+["V07","Reversal and Range","Multi-Touch Reversal","Compares rejection behaviour across repeated tests of the same price level.","Pattern model"],
+["Q01","Volume and Quantitative","Volume-Weighted Price Pullback","Uses session volume-weighted average price as a trend/pullback reference.","Entry model"],
+["Q02","Volume and Quantitative","Volume-Weighted Price Reversion","Tests reversion from deviations around a volume-weighted value area.","Entry model"],
+["Q03","Volume and Quantitative","Round-Number Confluence","Combines prominent round-number levels with independent price structure.","Confluence filter"],
+["Q04","Volume and Quantitative","Quarter-Level Price Mapping","Partitions price into measured intervals and studies reactions at boundaries.","Price model"],
+["Q05","Volume and Quantitative","Time-and-Volume Statistics","Measures the relationship between time windows, volume and subsequent returns.","Quantitative model"],
+["Q06","Volume and Quantitative","Market Distribution Analysis","Studies return, range and volatility distributions across market regimes.","Quantitative model"],
+["Q07","Volume and Quantitative","Volatility Expansion","Detects changes in realised volatility and tests directional breakouts.","Entry model"],
+["Q08","Volume and Quantitative","Cross-Market Confirmation","Uses related instruments as a confirmation or contradiction filter.","Context filter"],
+["Q09","Volume and Quantitative","Market-Regime Classification","Classifies markets into trend, range, high-volatility and low-liquidity states.","Context model"],
+["Q10","Volume and Quantitative","Statistical Seasonality","Tests time-of-day, weekday and seasonal effects against fixed baselines.","Quantitative model"],
+["Q11","Volume and Quantitative","Multi-Model Ensemble","Combines independent eligible model outputs while controlling correlated exposure.","Portfolio model"]
+];
+const scanners=[
+["Time Intelligence","Session windows, opening ranges and time-price references.","Existing time-based records"],
+["Economic Event","Scheduled releases, pre-event conditions and post-event confirmation.","Calendar connector required for full use"],
+["Liquidity Detection","Sweeps, failed breaks, reclaims and significant levels.","Research rules required"],
+["Market Structure","Swing breaks, structural changes and trend transitions.","Existing technical analysis services"],
+["Imbalance Detection","Large displacement candles and retracement zones.","Research rules required"],
+["Zone Intelligence","Supply, demand, zone freshness and retests.","Research rules required"],
+["Trend Continuation","Higher-timeframe direction and corrective entries.","Research rules required"],
+["Reversal Detection","Failed breakouts, swing failures and exhaustion.","Research rules required"],
+["Retracement Analysis","Retracement levels, confluence and invalidation.","Research rules required"],
+["Volume Intelligence","VWAP, volume distribution and reference-value deviation.","Verified volume source required"],
+["Price-Level Mapping","Round numbers, opening prices and quarter intervals.","Research rules required"],
+["Quantitative Research","Statistical patterns, volatility and regime analysis.","Historical dataset required"],
+["Macro Intelligence","Rates, inflation, employment and cross-market context.","Calendar/data provider required"],
+["Instrument Specialist","Instrument-specific settings and contract constraints.","Broker symbol mapping required"],
+["Performance Monitor","Track outcomes, drawdown, expectancy and degradation.","Existing performance records"],
+["Strategy Selector","Select eligible models by regime and tested performance.","Requires validated model registry"]
+];
+const managementBots=[
+["Position Sizing","Calculates size from equity, stop distance and configured risk."],
+["Entry Validation","Checks signal completeness and duplicate-order rules."],
+["Stop Protection","Rejects an order without a valid protective stop."],
+["Partial Profit","Manages pre-defined staged exits."],
+["Break-Even Protection","Moves stops only under the configured rule set."],
+["Trailing Protection","Applies a strategy-specific trailing rule."],
+["Time Exit","Flags positions exceeding their permitted holding period."],
+["News Protection","Restricts entry during configured event-risk periods."],
+["Spread Protection","Rejects orders when spreads breach configured thresholds."],
+["Slippage Monitor","Compares expected and actual fill prices."],
+["Exposure Control","Limits correlated and combined open risk."],
+["Drawdown Protection","Enforces configured daily and weekly boundaries."],
+["Trade Journal","Records signal, order, modification and closing events."],
+["Emergency Shutdown","Stops new orders when critical services or risk checks fail."]
+];
+function drawStrategies(){
+ const q=$("strategySearch").value.trim().toLowerCase(),cat=$("strategyCategory").value;
+ const rows=strategies.filter(x=>(cat==="all"||x[1]===cat)&&(!q||(x[2]+" "+x[3]+" "+x[1]).toLowerCase().includes(q)));
+ $("strategyCount").textContent=rows.length+" / "+strategies.length+" TEMPLATES";
+ $("strategyGrid").innerHTML=rows.map(x=>'<article class="strategy"><div class="meta"><span class="type">'+safe(x[1])+'</span><span class="badge">'+safe(x[4])+'</span></div><h3>'+safe(x[2])+'</h3><p>'+safe(x[3])+'</p><div class="meta"><span class="source">'+safe(x[0])+'</span><span class="badge warn">RESEARCH</span></div></article>').join("")||'<div class="empty">No matching strategy templates.</div>';
+}
+function drawScanners(){$("scannerGrid").innerHTML=scanners.map((x,i)=>'<article class="card engine"><div class="eyebrow">ENGINE '+String(i+1).padStart(2,"0")+'</div><h3>'+safe(x[0])+'</h3><p>'+safe(x[1])+'</p><div class="foot"><span class="badge">'+(i===0||i===3||i===14?"EXISTING SERVICE":"PLANNED / RESEARCH")+'</span><span class="source">'+safe(x[2])+'</span></div></article>').join("");}
+function drawBots(){
+ const items=state.botFilter==="scanner"?scanners.map(x=>({name:x[0]+" Scanner",desc:x[1],status:x[2]})):managementBots.map(x=>({name:x[0]+" Bot",desc:x[1],status:"Execution adapter not connected"}));
+ $("botGrid").innerHTML=items.map((x,i)=>'<article class="card engine"><div class="eyebrow">'+(state.botFilter==="scanner"?"SCANNER":"MANAGEMENT")+' '+String(i+1).padStart(2,"0")+'</div><h3>'+safe(x.name)+'</h3><p>'+safe(x.desc)+'</p><div class="foot"><span class="badge warn">NOT LIVE</span><span class="source">'+safe(x.status)+'</span></div></article>').join("");
+}
+function badge(id,text,kind){const e=$(id);if(e){e.textContent=text;e.className="badge "+(kind||"");}}
+async function apiCall(action){const r=await fetch(API+action,{cache:"no-store",credentials:"same-origin"});const d=await r.json().catch(()=>({}));if(!r.ok)throw new Error(d.error||("HTTP "+r.status));return d;}
+function setSource(prefix,res,label){
+ if(!res||!res.ok){badge(prefix+"Badge","UNAVAILABLE","bad");$(prefix+"Text").textContent=(res&&res.error)||"No response from this endpoint.";$ (prefix+"At").textContent="—";return;}
+ const d=res.data||{};if(d.error){badge(prefix+"Badge","UNAVAILABLE","bad");$(prefix+"At").textContent="—";$(prefix+"Text").textContent=d.error;return;}badge(prefix+"Badge",label||"RESPONDING","good");$(prefix+"At").textContent=when(d.at||d.now);$(prefix+"Text").textContent=d.note||"Endpoint responded; inspect its timestamp and records.";
+}
+function statusName(s){return ({running:"RUNNING",waiting:"WAITING",analysing:"ANALYSING",win:"CLOSED · PROFIT",won:"CLOSED · PROFIT",loss:"STOPPED",lost:"STOPPED",closed:"CLOSED",protected:"PROTECTED"})[String(s||"").toLowerCase()]||String(s||"RECORDED").toUpperCase();}
+function recordRow(x,source){return {pair:x.pair||x.sym||x.symbol||"—",dir:String(x.dir||x.direction||"—").toUpperCase(),name:x.winName||x.kind||x.group||x.strategy||x.fam||"Strategy record",tf:x.tf||"—",status:x.status||"recorded",r:x.r,source:source,at:x.createdAt||x.openedAt||x.wEnd||x.closedAt||x.updatedAt||0};}
+function allRecords(){const t=state.tb?arr(state.tb.list).filter(x=>x.status!=="nosetup").map(x=>recordRow(x,"Time-Based ledger")):[];const b=state.board?arr(state.board.slots).concat(arr(state.board.history)).map(x=>recordRow(x,"Multi-strategy board")):[];return t.concat(b).sort((a,b)=>Number(b.at||0)-Number(a.at||0));}
+function drawRecords(){
+ const list=allRecords(),filter=state.filter;
+ const rows=list.filter(x=>filter==="all"||(filter==="closed"?["win","won","loss","lost","closed","protected"].includes(String(x.status).toLowerCase()):["running","waiting","analysing"].includes(String(x.status).toLowerCase()))).slice(0,12);
+ $("signalActive").textContent=list.filter(x=>["running","waiting","analysing"].includes(String(x.status).toLowerCase())).length;
+ $("signalLatest").textContent=rows.length?when(rows[0].at):"—";
+ $("signalFeed").innerHTML=rows.length?rows.map(x=>'<div class="feedrow"><div class="feedicon">'+(x.dir==="BUY"?"↑":x.dir==="SELL"?"↓":"·")+'</div><div><b>'+safe(x.pair)+' · '+safe(x.name)+'</b><small>'+safe(x.tf)+' · '+safe(x.source)+' · '+safe(when(x.at))+'</small></div><span class="badge '+(x.dir==="BUY"?"good":x.dir==="SELL"?"bad":"warn")+'">'+safe(statusName(x.status))+'</span></div>').join(""):'<div class="empty">No matching records are available from connected paper ledgers. The page will not invent a signal.</div>';
+ $("journalBody").innerHTML=list.length?list.slice(0,20).map(x=>'<tr><td>'+safe(x.pair)+'</td><td>'+safe(x.dir)+'</td><td>'+safe(x.name)+'</td><td>'+safe(x.tf)+'</td><td>'+safe(statusName(x.status))+'</td><td>'+(Number.isFinite(Number(x.r))?fmt(x.r,2)+"R":"Not reported")+'</td><td>'+safe(x.source)+'</td></tr>').join(""):'<tr><td colspan="7">No trade records returned.</td></tr>';
+ $("kpiOpen").textContent=list.filter(x=>["running","waiting","analysing"].includes(String(x.status).toLowerCase())).length;
+ $("kpiClosed").textContent=list.filter(x=>["win","won","loss","lost","closed","protected"].includes(String(x.status).toLowerCase())).length;
+}
+function setMetric(id,v,suffix){$(id).textContent=v==null||!Number.isFinite(Number(v))?"—":fmt(v,2)+(suffix||"");}
+function renderEconomics(){
+ const f=state.fund||{},h=state.fundhist||{},events=arr(f.events),prices=f.prices||{},stats=arr(h.stats);
+ $("macroRegime").textContent=f.regime||"Unclassified";
+ $("macroTone").textContent=f.tone||((f.locked)?"Detailed bias restricted":"No directional classification");
+ $("macroEvents").textContent=fmt(events.length,0);
+ $("macroFng").textContent=f.fng&&f.fng.v!=null?fmt(f.fng.v,0):"—";
+ $("macroFngClass").textContent=f.fng&&f.fng.cls?f.fng.cls:"No reading returned";
+ $("macroHistory").textContent=h.total==null?"—":fmt(h.total,0);
+ $("macroEsi30").textContent=h.esi&&h.esi.d30!=null?fmt(h.esi.d30,2):"—";
+ $("macroEsi90").textContent=h.esi&&h.esi.d90!=null?fmt(h.esi.d90,2):"—";
+ $("macroCategories").textContent=fmt(stats.length,0);
+ $("macroPriceCount").textContent=fmt(Object.keys(prices).length,0);
+ $("macroDataMode").textContent=f.locked?"PUBLIC EVENT VIEW":"EXISTING EVENT SERVICE";
+ const rows=events.slice(0,10);
+ $("macroEventsList").innerHTML=rows.length?rows.map(e=>'<div class="feedrow"><div class="feedicon">'+safe(String(e.impact||"E").slice(0,1).toUpperCase())+'</div><div><b>'+safe(e.title||"Economic release")+'</b><small>'+safe(String(e.cat||"event").toUpperCase())+' · '+safe(e.phase||"phase unavailable")+' · '+safe(when(e.t0))+'</small><small>Forecast '+safe(e.forecast||"—")+' · Previous '+safe(e.previous||"—")+' · Actual '+safe(e.actual||"—")+'</small></div><span class="badge '+(String(e.impact).toLowerCase()==="high"?"warn":"blue")+'">'+safe(e.impact||"UNRATED")+'</span></div>').join(""):'<div class="empty">No economic events were returned for the current coverage window.</div>';
+ $("macroCategoryList").innerHTML=stats.length?stats.slice(0,8).map(x=>'<div class="metricrow"><span>'+safe(x.cat)+'</span><b>'+fmt(x.n,0)+' releases · '+(x.beats==null?"—":fmt(x.beats,0)+" beats")+'</b></div>').join(""):'<div class="empty">No historical release categories are available yet.</div>';
+}
+function drawAnalytics(){
+ const p=state.perf||{},t=state.tb&&state.tb.stats&&state.tb.stats.all||{},b=state.board&&state.board.stats&&state.board.stats.all||{},tt=state.techtrack||{},ttAll=tt.stats&&tt.stats.all||{};
+ setMetric("perfN",p.n);setMetric("perfWR",p.winRate,"%");setMetric("perfPF",p.pf);setMetric("perfAvgR",p.avgR,"R");setMetric("perfDD",p.maxDD,"%");
+ $("perfSource").textContent=p.n>0?"Existing technical performance ledger · "+(p.since?("since "+when(p.since)):"start date not reported"):"No closed sample returned; performance is not ranked.";
+ [["tbN",t.n,""],["tbRunning",t.running,""],["tbDone",t.done,""],["tbWR",t.wr,"%"],["tbR",t.r,"R"],["bdN",b.n,""],["bdRunning",b.running,""],["bdWaiting",b.waiting,""],["bdTP",b.tp,""],["bdClosed",b.closed,""],["techTn",ttAll.n,""],["techOpen",arr(tt.open).length,""],["techWin",ttAll.win,"%"],["techAvgR",ttAll.avgR,"R"]].forEach(x=>setMetric(x[0],x[1],x[2]));
+ const syms=arr(tt.stats&&tt.stats.bySym),models=arr(tt.stats&&tt.stats.byStrat);
+ $("techBySymbol").innerHTML=syms.slice(0,5).map(x=>'<div class="metricrow"><span>'+safe(x.sym)+' · '+fmt(x.n,0)+' samples</span><b>'+fmt(x.win,1)+'% · '+fmt(x.avgR,2)+'R</b></div>').join("")||'<p class="source">No by-instrument sample data returned.</p>';
+ $("techByModel").innerHTML=models.slice(0,5).map(x=>'<div class="metricrow"><span>'+safe(x.id)+' · '+fmt(x.n,0)+' samples</span><b>'+fmt(x.win,1)+'% · '+fmt(x.avgR,2)+'R</b></div>').join("")||'<p class="source">No model-key sample data returned.</p>';
+ $("techTrackRule").textContent=tt.rule||"Rule definition not returned by this endpoint.";
+}
+function paintChart(d){
+ const c=$("priceCanvas"),ctx=c.getContext("2d"),rect=c.getBoundingClientRect(),ratio=window.devicePixelRatio||1;c.width=Math.max(1,Math.floor(rect.width*ratio));c.height=Math.max(1,Math.floor(rect.height*ratio));ctx.setTransform(ratio,0,0,ratio,0,0);
+ const W=rect.width,H=rect.height;ctx.clearRect(0,0,W,H);const O=arr(d&&d.o),C=arr(d&&d.c),Hi=arr(d&&d.h),Lo=arr(d&&d.l),T=arr(d&&d.t),n=Math.min(O.length,C.length,Hi.length,Lo.length);
+ if(n<2){ctx.fillStyle="#91a4b1";ctx.font="12px system-ui";ctx.fillText("Candles are not available for this instrument.",15,28);return;}
+ const min=Math.min(...Lo.slice(-80)),max=Math.max(...Hi.slice(-80)),pad=(max-min)*.12||1,low=min-pad,high=max+pad,l=12,r=58,top=13,bottom=22,pw=W-l-r,ph=H-top-bottom,step=pw/Math.min(80,n),start=Math.max(0,n-80);
+ ctx.strokeStyle="#243a49";ctx.fillStyle="#8fa4b0";ctx.font="9px system-ui";
+ for(let g=0;g<5;g++){const y=top+ph*g/4;ctx.beginPath();ctx.moveTo(l,y);ctx.lineTo(W-r,y);ctx.stroke();ctx.fillText(fmt(high-(high-low)*g/4,2),W-r+4,y+3);}
+ for(let i=start;i<n;i++){const x=l+(i-start)*step+step/2,y1=top+(high-Hi[i])/(high-low)*ph,y2=top+(high-Lo[i])/(high-low)*ph,yo=top+(high-Math.max(O[i],C[i]))/(high-low)*ph,yc=top+(high-Math.min(O[i],C[i]))/(high-low)*ph,up=C[i]>=O[i],col=up?"#57c68b":"#ed7777";ctx.strokeStyle=col;ctx.fillStyle=col;ctx.beginPath();ctx.moveTo(x,y1);ctx.lineTo(x,y2);ctx.stroke();ctx.fillRect(x-Math.max(1,step*.28),yo,Math.max(2,step*.56),Math.max(1,yc-yo));}
+ ctx.fillStyle="#d9b36b";ctx.font="9px system-ui";ctx.fillText("Latest "+when(T[n-1]),l,H-5);
+}
+async function loadChart(){
+ const sym=$("chartSymbol").value,tf=$("chartTf").value;$("chartTitle").textContent=sym+" · "+tf.toUpperCase();$("qSymbol").textContent=sym;$("chartMode").textContent="FETCHING";badge("srcCandleBadge","FETCHING","");
+ try{
+  const d=await apiCall("candles&sym="+encodeURIComponent(sym)+"&tf="+encodeURIComponent(tf));state.candles=d;paintChart(d);
+  const delayed=!!d.delayed,mode=delayed?"DELAYED":"SOURCE MODE NOT DECLARED";
+  $("chartMode").textContent=mode;badge("chartMode",mode,delayed?"warn":"");$("chartSource").textContent=(d.src||"Source not declared")+" · "+mode;
+  $("qCandles").textContent=arr(d.t).length;$("qLatest").textContent=when(arr(d.t).slice(-1)[0]);$("qProvider").textContent=d.src||"—";$("qMode").textContent=mode;
+  badge("srcCandleBadge",delayed?"DELAYED":"RESPONDING",delayed?"warn":"good");$("srcCandleText").textContent=(d.src||"Candle service")+" returned "+arr(d.t).length+" candles for "+sym+".";$("srcCandleAt").textContent=when(arr(d.t).slice(-1)[0]);
+ }catch(e){state.candles=null;paintChart(null);$("chartMode").textContent="UNAVAILABLE";badge("chartMode","UNAVAILABLE","bad");$("chartSource").textContent=e.message;$("qCandles").textContent="—";$("qLatest").textContent="—";$("qProvider").textContent="—";$("qMode").textContent="OFFLINE";badge("srcCandleBadge","OFFLINE","bad");$("srcCandleText").textContent=e.message;$("srcCandleAt").textContent="—";}
+}
+async function loadAll(){
+ $("refreshBtn").disabled=true;$("overallState").textContent="REFRESHING DATA";
+ const names=["tbsignals","board28","homefeed","perfpub","fundsig","fundhist","techtrack"],results=await Promise.all(names.map(async name=>{try{return {ok:true,data:await apiCall(name)}}catch(e){return {ok:false,error:e.message}}}));
+ state.tb=results[0].ok?results[0].data:null;state.board=results[1].ok?results[1].data:null;state.feed=results[2].ok?results[2].data:null;state.perf=results[3].ok?results[3].data:null;state.fund=results[4].ok?results[4].data:null;state.fundhist=results[5].ok?results[5].data:null;state.techtrack=results[6].ok?results[6].data:null;
+ setSource("srcTime",results[0],state.tb&&state.tb.note&&state.tb.note.toLowerCase().includes("delayed")?"PAPER · DELAYED":"RESPONDING");
+ setSource("srcBoard",results[1],state.board&&state.board.note&&state.board.note.toLowerCase().includes("delayed")?"PAPER · DELAYED":"RESPONDING");
+ setSource("srcPerf",results[3],"HISTORICAL RECORDS");setSource("srcFeed",results[2],"RESPONDING");setSource("srcFund",results[4],"EVENT INTELLIGENCE");setSource("srcFundHist",results[5],"HISTORICAL RELEASES");setSource("srcTechTrack",results[6],"TECHNICAL HISTORY");
+ const connected=results.filter(x=>x.ok).length;$("kpiFeeds").textContent=connected+"/7";$("overallState").textContent=connected===7?"ALL READ-ONLY SERVICES RESPONDING":connected>0?"PARTIAL CONNECTIVITY":"NO DATA SERVICE AVAILABLE";$("overallText").textContent=connected===7?"Seven read-only platform services responded. This does not mean all market prices are live.":"Only returned services are shown; unavailable sources remain clearly marked.";$("overallDot").className="dot "+(connected===7?"ok":connected===0?"bad":"");
+ $("lastRefresh").textContent="Refresh "+new Date().toLocaleTimeString("en-ZA",{hour:"2-digit",minute:"2-digit",second:"2-digit"});$("kpiTemplates").textContent=strategies.length;drawRecords();drawAnalytics();renderEconomics();$("refreshBtn").disabled=false;
+}
+function setup(){
+ $("strategySearch").addEventListener("input",drawStrategies);$("strategyCategory").addEventListener("change",drawStrategies);
+ $("refreshBtn").addEventListener("click",loadAll);$("chartRefresh").addEventListener("click",loadChart);$("chartSymbol").addEventListener("change",loadChart);$("chartTf").addEventListener("change",loadChart);
+ $("signalFilters").addEventListener("click",e=>{const b=e.target.closest("button[data-filter]");if(!b)return;state.filter=b.dataset.filter;document.querySelectorAll("#signalFilters .filter").forEach(x=>x.classList.toggle("active",x===b));drawRecords();});
+ $("botFilters").addEventListener("click",e=>{const b=e.target.closest("button[data-botfilter]");if(!b)return;state.botFilter=b.dataset.botfilter;document.querySelectorAll("#botFilters .filter").forEach(x=>x.classList.toggle("active",x===b));drawBots();});
+ window.addEventListener("resize",()=>{if(state.candles)paintChart(state.candles);});drawStrategies();drawScanners();drawBots();loadAll();loadChart();setInterval(loadAll,60000);
+}
+setup();
+})();
+</script></body></html>
