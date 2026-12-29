@@ -393,7 +393,7 @@ test('Synthesis Intelligence is highlighted on member Home, guest Home and Home 
 
 
 test('Signals & Bots Lab is a separate read-only neutral-named page', () => {
-  assert.match(signalsBots, /Signals &amp; Bots Lab/);
+  assert.match(signalsBots, /Signals & Bots Lab/);
   for (const action of ['tbsignals', 'board28', 'homefeed', 'perfpub', 'candles']) {
     assert.ok(signalsBots.includes('apiCall("' + action + '")'), 'page should reuse existing ' + action + ' endpoint');
   }
@@ -403,10 +403,10 @@ test('Signals & Bots Lab is a separate read-only neutral-named page', () => {
   assert.match(signalsBots, /R0 · RESEARCH/);
   assert.match(signalsArt, /<symbol id="hero"/);
   assert.match(signalsArt, /<symbol id="journal"/);
-  assert.match(assetSync, /signals-bots\\.html/);
-  assert.match(assetSync, /signals-bots-illustrations\\.svg/);
-  assert.match(serviceWorker, /signals-bots\\.html/);
-  assert.match(serviceWorker, /signals-bots-illustrations\\.svg/);
+  assert.match(assetSync, /signals-bots\.html/);
+  assert.match(assetSync, /signals-bots-illustrations\.svg/);
+  assert.match(serviceWorker, /signals-bots\.html/);
+  assert.match(serviceWorker, /signals-bots-illustrations\.svg/);
 });
 
 test('Signals & Bots Lab is embedded into the Cloudflare Worker page and PWA assets', () => {

@@ -104,7 +104,7 @@ if (existingArt >= 0) {
 } else {
   const prefix = output.slice(0, pwaClose).replace(/\\s*$/, '');
   const separator = prefix.endsWith('{') ? '' : ',';
-  output = prefix + separator + '\\n  ' + artEntry + '\\n' + output.slice(pwaClose);
+  output = prefix + separator + ' ' + artEntry + ' ' + output.slice(pwaClose);
 }
 pwaChanged = true;
 if (changed.length || pwaChanged) {
