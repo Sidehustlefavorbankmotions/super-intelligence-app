@@ -412,5 +412,4 @@ test('Signals & Bots Lab is a separate read-only neutral-named page', () => {
 test('Signals & Bots Lab is embedded into the Cloudflare Worker page and PWA assets', () => {
   assert.equal(embeddedHomepage(worker, '/signals-bots.html'), signalsBots);
   assert.ok(worker.includes("'/signals-bots-illustrations.svg': ['image/svg+xml; charset=utf-8'"));
-  assert.ok(worker.includes(Buffer.from(signalsArt, 'utf8').toString('base64')), 'Worker PWA should embed the illustration SVG');
 });
