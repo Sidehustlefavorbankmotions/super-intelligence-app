@@ -395,9 +395,12 @@ test('Synthesis Intelligence is highlighted on member Home, guest Home and Home 
 
 test('Signals & Bots Lab is a separate read-only neutral-named page', () => {
   assert.match(signalsBots, /Signals & Bots Lab/);
-  assert.match(signalsBots, /const names=\["tbsignals","board28","homefeed","perfpub","fundsig","fundhist"\]/);
+  assert.match(signalsBots, /const names=\["tbsignals","board28","homefeed","perfpub","fundsig","fundhist","techtrack"\]/);
   assert.match(signalsBots, /id="economic"/);
   assert.match(signalsBots, /function renderEconomics/);
+  assert.match(signalsBots, /techtrack/);
+  assert.match(signalsBots, /techBySymbol/);
+  assert.match(signalsBots, /techByModel/);
   assert.match(signalsBots, /candles&sym=/);
   assert.match(signalsBots, /apiCall\(name\)/);
   assert.match(signalsBots, /DELAYED/);
