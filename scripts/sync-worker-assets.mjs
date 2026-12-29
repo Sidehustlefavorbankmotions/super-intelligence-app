@@ -57,7 +57,7 @@ if (!Array.isArray(assets['/index.html']) || assets['/index.html'].length !== 2)
 }
 
 // Every page the Worker serves is embedded from its own file, so the live site cannot drift from the repo.
-const pages = [['/index.html', 'index.html'], ['/option2.html', 'option2.html'], ['/synthesis.html', 'synthesis.html'], ['/crypto.html', 'crypto.html'], ['/legal.html', 'legal.html'], ['/whitepaper.html', 'whitepaper.html']];
+const pages = [['/index.html', 'index.html'], ['/option2.html', 'option2.html'], ['/signals-bots.html', 'signals-bots.html'], ['/synthesis.html', 'synthesis.html'], ['/crypto.html', 'crypto.html'], ['/legal.html', 'legal.html'], ['/whitepaper.html', 'whitepaper.html']];
 let changed = [];
 for (const [route, file] of pages) {
   let text;
@@ -87,6 +87,26 @@ if (JSON.parse(swEntry[2]) !== serviceWorker) {
   pwaChanged = true;
 }
 
+const artPath = resolve('signals-bots-illustrations.svg');
+const artSvg = await readFile(artPath, 'utf8');
+const artBase64 = Buffer.from(artSvg, 'utf8').toString('base64');
+const pwaIndex = output.indexOf('const PWA =');
+const nextPwaDecl = output.indexOf('const perfBtX', pwaIndex);
+const pwaClose = nextPwaDecl >= 0 ? output.lastIndexOf('}', nextPwaDecl) : -1;
+if (pwaIndex < 0 || pwaClose < 0) throw new Error('Could not locate the PWA asset map for the Signals & Bots illustration sprite.');
+const artKey = "'/signals-bots-illustrations.svg':";
+const artEntry = artKey + " ['image/svg+xml; charset=utf-8', '', " + JSON.stringify(artBase64) + "]";
+const existingArt = output.indexOf(artKey, pwaIndex);
+if (existingArt >= 0) {
+  const entryEnd = output.indexOf(']', existingArt);
+  if (entryEnd < 0) throw new Error('Could not locate the existing Signals & Bots illustration entry.');
+  output = output.slice(0, existingArt) + artEntry + output.slice(entryEnd + 1);
+} else {
+  const prefix = output.slice(0, pwaClose).replace(/\\s*$/, '');
+  const separator = prefix.endsWith('{') ? '' : ',';
+  output = prefix + separator + '\\n  ' + artEntry + '\\n' + output.slice(pwaClose);
+}
+pwaChanged = true;
 if (changed.length || pwaChanged) {
   await writeFile(workerPath, output, 'utf8');
   const parts = [];

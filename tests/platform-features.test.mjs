@@ -6,6 +6,9 @@ const worker = readFileSync(new URL('../cf/worker-with-site.js', import.meta.url
 const html = readFileSync(new URL('../index.html', import.meta.url), 'utf8');
 const synthesis = readFileSync(new URL('../synthesis.html', import.meta.url), 'utf8');
 const assetSync = readFileSync(new URL('../scripts/sync-worker-assets.mjs', import.meta.url), 'utf8');
+const signalsBots = readFileSync(new URL('../signals-bots.html', import.meta.url), 'utf8');
+const signalsArt = readFileSync(new URL('../signals-bots-illustrations.svg', import.meta.url), 'utf8');
+const serviceWorker = readFileSync(new URL('../sw.js', import.meta.url), 'utf8');
 function embeddedHomepage(source) {
   const marker = 'const ASSETS =';
   const markerAt = source.indexOf(marker);
@@ -386,4 +389,39 @@ test('Synthesis Intelligence is highlighted on member Home, guest Home and Home 
   const home2 = readFileSync(new URL('../option2.html', import.meta.url), 'utf8');
   assert.match(home2, /href="#synthesis"/);
   assert.match(home2, /id="synthesis"/);
+});
+
+
+test('Signals & Bots Lab is a separate read-only neutral-named page', () => {
+  assert.match(signalsBots, /Signals &amp; Bots Lab/);
+  for (const action of ['tbsignals', 'board28', 'homefeed', 'perfpub', 'candles']) {
+    assert.ok(signalsBots.includes('apiCall("' + action + '")'), 'page should reuse existing ' + action + ' endpoint');
+  }
+  assert.match(signalsBots, /DELAYED/);
+  assert.match(signalsBots, /NOT LIVE/);
+  assert.doesNotMatch(signalsBots, /Sash|Kopano|Mashaya|Tinyiko|Humble FX|Brunoh|Power of Three|Turtle Soup/i);
+  assert.match(signalsBots, /R0 · RESEARCH/);
+  assert.match(signalsArt, /<symbol id="hero"/);
+  assert.match(signalsArt, /<symbol id="journal"/);
+  assert.match(assetSync, /signals-bots\\.html/);
+  assert.match(assetSync, /signals-bots-illustrations\\.svg/);
+  assert.match(serviceWorker, /signals-bots\\.html/);
+  assert.match(serviceWorker, /signals-bots-illustrations\\.svg/);
+});
+
+test('Signals & Bots Lab is embedded into the Cloudflare Worker page and PWA assets', () => {
+  const marker = 'const ASSETS =';
+  const markerAt = worker.indexOf(marker);
+  const start = worker.indexOf('{', markerAt + marker.length);
+  let depth = 0, quoted = false, escaped = false, end = -1;
+  for (let i = start; i < worker.length; i += 1) {
+    const ch = worker[i];
+    if (quoted) { if (escaped) escaped = false; else if (ch === '\\\\') escaped = true; else if (ch === '"') quoted = false; continue; }
+    if (ch === '"') { quoted = true; continue; }
+    if (ch === '{') depth += 1;
+    else if (ch === '}' && --depth === 0) { end = i; break; }
+  }
+  const assets = JSON.parse(worker.slice(start, end + 1));
+  assert.equal(assets['/signals-bots.html'][1], signalsBots);
+  assert.ok(worker.includes("'/signals-bots-illustrations.svg': ['image/svg+xml; charset=utf-8'"));
 });
