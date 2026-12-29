@@ -11766,7 +11766,7 @@ var st=document.createElement('style');st.textContent='#desk179{margin:10px 0}.h
 /* r180 What's new: a change log with buttons to every new page. Add one line to UPD for each new feature. */
 (function(){try{
 var UPD=[
-['2026-12-28','Market Command colours, TP4 in blue, gold and silver always in Time based','Latest news turns green or red by its effect on USD, next news is blue, USD, Bitcoin and stocks show green buy, red sell or yellow wait with lights, Fed tone hawkish is green and dovish is red. TP4 is blue. Gold and silver are published in every Time based window.','overview','New'],['2026-12-29','Second video on Home, clearer Time based wording, steadier pages','A second video sits under the first on Home. Time based now says TP2 reached, stop loss moved to TP1. Pages go to the top when you open a new page, keep your place when they refresh, and stop reloading in a loop after an update.','overview','New'],['2026-12-28','Alerts on this device','Press the Alerts button on the Home Market Command card to get notifications for new signals, take-profit hits, closed trades and red-folder news while the site is open or installed.','overview','New'],
+['2026-12-28','Market Command colours, TP4 in blue, gold and silver always in Time based','Latest news turns green or red by its effect on USD, next news is blue, USD, Bitcoin and stocks show green buy, red sell or yellow wait with lights, Fed tone hawkish is green and dovish is red. TP4 is blue. Gold and silver are published in every Time based window.','overview','New'],['2026-12-29','Decision matrix on Home','The animated AI engine picture is replaced by a live table of markets against strategy families, showing which way the running signals lean and where they agree.','overview','New'],['2026-12-29','Second video on Home, clearer Time based wording, steadier pages','A second video sits under the first on Home. Time based now says TP2 reached, stop loss moved to TP1. Pages go to the top when you open a new page, keep your place when they refresh, and stop reloading in a loop after an update.','overview','New'],['2026-12-28','Alerts on this device','Press the Alerts button on the Home Market Command card to get notifications for new signals, take-profit hits, closed trades and red-folder news while the site is open or installed.','overview','New'],
 ['2026-12-28','Scrolling fixed, Time based in Signal Desk, richer ticker, more timeframes','Scroll assist and scrollbar scrolling work again. Signal Desk, Confluence and Home now include the Time based strategy (and SMT in Confluence). The live ticker shows session, red-folder news, bias and top signals. ICT and strategy charts offer 1M, 30M, 4H, 1D and 1W.','desk179','Fix'],
 ['2026-12-28','Market Command card on Home','First-impression card: current session, weekend and holiday state, latest and next red-folder news with countdown, USD, Bitcoin and US stocks bias, Risk On/Off, Fed tone, rate odds and the top 3 signals. A flashing signal strip sits under the live price rows.','overview','New'],
 ['2026-12-28','Less movement on Home','The live price bar, data hub and engine terminal keep their tallest size so changing prices no longer push the page. Open the site with ?shiftdebug=1 to see what still moves.','overview','Fix'],
@@ -11979,5 +11979,25 @@ function mark(){[].forEach.call(document.querySelectorAll('.lv2'),function(r){va
  [].forEach.call(document.querySelectorAll('b,span,small,em,td,th,li'),function(e){if(e.children.length===0&&/^TP4(\s*(✓|HIT|reached|target))?$/i.test(e.textContent.trim())){e.classList.add('tp4x');if(e.tagName==='TD'&&e.nextElementSibling)e.nextElementSibling.classList.add('tp4x')}})}
 setInterval(function(){try{mark()}catch(e){}},1500);
 }catch(x){console.error('r190',x)}})();
+</script>
+
+<script>
+/* r192 Decision matrix: replaces the "AI engine at work" illustration with real data (markets x strategy families) */
+(function(){try{
+var st=document.createElement('style');st.textContent='.mx192{padding:10px!important}.mx192 h4{margin:0 0 2px;font-size:14px}.mx192 .sub{font-size:11px;opacity:.75;margin-bottom:8px}.mx192 table{width:100%;border-collapse:collapse;font-size:12px}.mx192 th{font-weight:600;opacity:.7;font-size:10px;text-align:center;padding:2px}.mx192 th:first-child,.mx192 td:first-child{text-align:left}.mx192 td{padding:3px 2px;text-align:center}.mx192 td.c{border-radius:6px;font-weight:700}.mx192 td.b{background:rgba(52,211,153,.25);color:#34d399}.mx192 td.s{background:rgba(251,113,133,.25);color:#fb7185}.mx192 td.m{background:rgba(250,204,21,.2);color:#facc15}.mx192 td.n{opacity:.35}.mx192 .net{font-weight:800}.mx192 .vd{margin-top:8px;font-size:12px;padding:6px 8px;border-radius:8px;background:rgba(56,189,248,.15)}';document.head.appendChild(st);
+var FAM=[['tvp','Price'],['ict','ICT'],['si','Intel'],['tb','Time']];
+function cellOf(L){var b=0,s=0;L.forEach(function(x){x.dir==='buy'?b++:s++});return!L.length?'<td class="n">·</td>':b&&s?'<td class="c m">'+b+'▲'+s+'▼</td>':b?'<td class="c b">'+b+' ▲</td>':'<td class="c s">'+s+' ▼</td>'}
+function build(){var M=window.__mc186;if(!M||!M.D)return null;var D=M.D,by={};
+ FAM.forEach(function(f){var L=f[0]==='tb'?(D.tb||[]):((D.sig[f[0]]||{}).list||[]);L.forEach(function(x){if(!x.running||!x.sym)return;var o=by[x.sym]=by[x.sym]||{};(o[f[0]]=o[f[0]]||[]).push(x)})});
+ var rows=Object.keys(by).map(function(k){var n=0,t=0;FAM.forEach(function(f){(by[k][f[0]]||[]).forEach(function(x){t++;n+=x.dir==='buy'?1:-1})});return{k:k,n:n,t:t}}).sort(function(a,b){return b.t-a.t}).slice(0,8);
+ var h='<h4>Decision matrix</h4><div class="sub">Running signals by market and strategy family · live data, paper trading</div>';
+ if(!rows.length)return h+'<div class="vd">WAIT · no strategy has a running signal right now. Nothing is forced.</div>';
+ h+='<table><tr><th>Market</th>'+FAM.map(function(f){return'<th>'+f[1]+'</th>'}).join('')+'<th>Net</th></tr>';
+ rows.forEach(function(r){h+='<tr><td><b>'+r.k+'</b></td>'+FAM.map(function(f){return cellOf(by[r.k][f[0]]||[])}).join('')+'<td class="net" style="color:'+(r.n>0?'#34d399':r.n<0?'#fb7185':'#facc15')+'">'+(r.n>0?'+':'')+r.n+'</td></tr>'});
+ h+='</table>';var best=rows.slice().sort(function(a,b){return Math.abs(b.n)-Math.abs(a.n)})[0];
+ h+='<div class="vd">'+(Math.abs(best.n)>=2?'Strongest agreement: <b>'+best.k+'</b> · net '+(best.n>0?'BUY':'SELL')+' ('+Math.abs(best.n)+' signals lean the same way).':'No strong agreement yet: signals are split, so patience is the call.')+'</div>';return h}
+function tick(){try{var a=document.querySelector('#hm132 .ai132');if(!a)return;['n139','n160','n170'].forEach(function(c){a.classList.add(c)});var h=build();if(h==null)return;if(!a.classList.contains('mx192')){a.classList.add('mx192')}if(a.getAttribute('data-h')!==h){a.setAttribute('data-h',h);a.innerHTML=h}}catch(e){}}
+setInterval(tick,1500);
+}catch(x){console.error('r192',x)}})();
 </script>
 </body></html>
