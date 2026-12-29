@@ -9,7 +9,7 @@ const assetSync = readFileSync(new URL('../scripts/sync-worker-assets.mjs', impo
 const signalsBots = readFileSync(new URL('../signals-bots.html', import.meta.url), 'utf8');
 const signalsArt = readFileSync(new URL('../signals-bots-illustrations.svg', import.meta.url), 'utf8');
 const serviceWorker = readFileSync(new URL('../sw.js', import.meta.url), 'utf8');
-function embeddedHomepage(source) {
+function embeddedHomepage(source, path = '/index.html') {
   const marker = 'const ASSETS =';
   const markerAt = source.indexOf(marker);
   const start = source.indexOf('{', markerAt + marker.length);
@@ -29,7 +29,7 @@ function embeddedHomepage(source) {
   }
   assert.ok(end > start, 'Worker ASSETS object should be complete');
   const assets = JSON.parse(source.slice(start, end + 1));
-  return assets['/index.html'] && assets['/index.html'][1];
+  return assets[path] && assets[path][1];
 }
 
 
@@ -372,8 +372,8 @@ test('Synthesis Intelligence has public synthetic-market discovery, research gat
 
 test('PWA caches every primary page and the Worker embeds the repository service worker', () => {
   const sw = readFileSync(new URL('../sw.js', import.meta.url), 'utf8');
-  assert.match(sw, /const V='si-v4'/);
-  for (const page of ['./index.html', './option2.html', './synthesis.html', './crypto.html', './legal.html', './whitepaper.html']) {
+  assert.match(sw, /const V='si-v5'/);
+  for (const page of ['./index.html', './option2.html', './signals-bots.html', './signals-bots-illustrations.svg', './synthesis.html', './crypto.html', './legal.html', './whitepaper.html']) {
     assert.ok(sw.includes(page), 'offline shell should include ' + page);
   }
   assert.match(sw, /caches\.match\(e\.request,\{ignoreSearch:true\}\)/);
@@ -394,9 +394,9 @@ test('Synthesis Intelligence is highlighted on member Home, guest Home and Home 
 
 test('Signals & Bots Lab is a separate read-only neutral-named page', () => {
   assert.match(signalsBots, /Signals & Bots Lab/);
-  for (const action of ['tbsignals', 'board28', 'homefeed', 'perfpub', 'candles']) {
-    assert.ok(signalsBots.includes('apiCall("' + action + '")'), 'page should reuse existing ' + action + ' endpoint');
-  }
+  assert.match(signalsBots, /const names=\["tbsignals","board28","homefeed","perfpub"\]/);
+  assert.match(signalsBots, /candles&sym=/);
+  assert.match(signalsBots, /apiCall\(name\)/);
   assert.match(signalsBots, /DELAYED/);
   assert.match(signalsBots, /NOT LIVE/);
   assert.doesNotMatch(signalsBots, /Sash|Kopano|Mashaya|Tinyiko|Humble FX|Brunoh|Power of Three|Turtle Soup/i);
@@ -410,18 +410,7 @@ test('Signals & Bots Lab is a separate read-only neutral-named page', () => {
 });
 
 test('Signals & Bots Lab is embedded into the Cloudflare Worker page and PWA assets', () => {
-  const marker = 'const ASSETS =';
-  const markerAt = worker.indexOf(marker);
-  const start = worker.indexOf('{', markerAt + marker.length);
-  let depth = 0, quoted = false, escaped = false, end = -1;
-  for (let i = start; i < worker.length; i += 1) {
-    const ch = worker[i];
-    if (quoted) { if (escaped) escaped = false; else if (ch === '\\\\') escaped = true; else if (ch === '"') quoted = false; continue; }
-    if (ch === '"') { quoted = true; continue; }
-    if (ch === '{') depth += 1;
-    else if (ch === '}' && --depth === 0) { end = i; break; }
-  }
-  const assets = JSON.parse(worker.slice(start, end + 1));
-  assert.equal(assets['/signals-bots.html'][1], signalsBots);
+  assert.equal(embeddedHomepage(worker, '/signals-bots.html'), signalsBots);
   assert.ok(worker.includes("'/signals-bots-illustrations.svg': ['image/svg+xml; charset=utf-8'"));
+  assert.ok(worker.includes(Buffer.from(signalsArt, 'utf8').toString('base64')), 'Worker PWA should embed the illustration SVG');
 });
