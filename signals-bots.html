@@ -7,6 +7,21 @@
 @media(max-width:980px){.hero{grid-template-columns:1fr .9fr}.grid4{grid-template-columns:repeat(2,minmax(0,1fr))}.strategies{grid-template-columns:repeat(2,minmax(0,1fr))}.panelgrid{grid-template-columns:1fr}.riskgrid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:650px){.shell{width:calc(100% - 22px)}.topin{gap:8px;padding:7px 0}.nav{order:3;width:100%;padding:2px 0 7px}.hero{grid-template-columns:1fr;padding:20px 0 12px;gap:12px}.hero h1{font-size:42px}.hero p{font-size:12px}.heroimg{height:205px}.section{padding:16px 0}.head h2{font-size:20px}.sectitle .miniart{width:49px;height:47px}.grid4,.grid3,.grid2,.riskgrid{grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}.card{padding:10px}.kpi strong{font-size:21px}.strategies{grid-template-columns:1fr}.strategy p{min-height:0}.canvas{height:215px}.field{min-width:0;flex:1}.feedrow{grid-template-columns:31px 1fr auto;padding:7px}.feedicon{width:31px;height:31px}.table{min-width:540px}}
 @media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important}}
+
+.ai-art-sprite{background-image:url('/signals-bots-ai-art.webp');background-size:500% 200%;background-repeat:no-repeat;background-color:#10202d}
+svg.art:has(use[href$="#hero"]),svg.art:has(use[href$="#network"]),svg.art:has(use[href$="#scan"]),svg.art:has(use[href$="#signals"]),svg.art:has(use[href$="#bots"]),svg.art:has(use[href$="#research"]),svg.art:has(use[href$="#analytics"]),svg.art:has(use[href$="#risk"]),svg.art:has(use[href$="#macro"]),svg.art:has(use[href$="#journal"]){background-image:url('/signals-bots-ai-art.webp');background-size:500% 200%;background-repeat:no-repeat}
+svg.art:has(use[href$="#hero"]){background-position:0% 0%}
+svg.art:has(use[href$="#network"]){background-position:25% 0%}
+svg.art:has(use[href$="#scan"]){background-position:50% 0%}
+svg.art:has(use[href$="#signals"]){background-position:75% 0%}
+svg.art:has(use[href$="#bots"]){background-position:100% 0%}
+svg.art:has(use[href$="#research"]){background-position:0% 100%}
+svg.art:has(use[href$="#analytics"]){background-position:25% 100%}
+svg.art:has(use[href$="#risk"]){background-position:50% 100%}
+svg.art:has(use[href$="#macro"]){background-position:75% 100%}
+svg.art:has(use[href$="#journal"]){background-position:100% 100%}
+svg.art:has(use[href$="#hero"]) use,svg.art:has(use[href$="#network"]) use,svg.art:has(use[href$="#scan"]) use,svg.art:has(use[href$="#signals"]) use,svg.art:has(use[href$="#bots"]) use,svg.art:has(use[href$="#research"]) use,svg.art:has(use[href$="#analytics"]) use,svg.art:has(use[href$="#risk"]) use,svg.art:has(use[href$="#macro"]) use,svg.art:has(use[href$="#journal"]) use{opacity:0}
+.ai-art{width:100%;height:100%;background-image:url('/signals-bots-ai-art.webp');background-size:500% 200%;background-repeat:no-repeat;border-radius:inherit}
 </style></head>
 <body>
 <header class="top"><div class="shell topin">
@@ -17,7 +32,7 @@
 <section class="hero" id="overview"><div><div class="eyebrow">SYSTEMATIC MARKET INTELLIGENCE · NEW WORKSPACE</div><h1>Signals <span>&</span><br>Bots Lab</h1><p>A central workspace for market scanners, research signals, paper records, quantitative testing, execution monitoring and risk analytics. Existing platform services are reused where available; new models remain clearly labelled until validated.</p><div class="controls"><a class="btn" href="#signals">Open signal desk</a><a class="btn ghost" href="#research">Explore strategy library</a></div></div><div class="heroimg"><svg class="art" viewBox="0 0 320 220" role="img" aria-label="Human and AI market research team"><use href="/signals-bots-illustrations.svg#hero"/></svg><div class="herocap"><span>Human + machine market analysis</span><span>READ-ONLY RESEARCH VIEW</span></div></div></section>
 <div class="status"><i class="dot" id="overallDot"></i><b id="overallState">CHECKING SERVICES</b><span id="overallText">Connecting to the platform's current research endpoints.</span><span class="push" id="lastRefresh">Last refresh —</span><button class="btn ghost" id="refreshBtn" type="button">Refresh</button></div>
 <section class="grid4" aria-label="Workspace summary">
-<div class="card kpi"><label>Existing feeds responding</label><strong id="kpiFeeds">—</strong><small>Read-only API services</small></div>
+<div class="card kpi"><label>Existing APIs responding</label><strong id="kpiFeeds">—</strong><small>Read-only API services</small></div>
 <div class="card kpi"><label>Current paper records</label><strong id="kpiOpen">—</strong><small>Separate existing ledgers</small></div>
 <div class="card kpi"><label>Closed records available</label><strong id="kpiClosed">—</strong><small>Historical records, not live signals</small></div>
 <div class="card kpi"><label>Strategy templates</label><strong id="kpiTemplates">60</strong><small>Includes filters and context models</small></div>
@@ -29,6 +44,8 @@
 <div class="card engine"><h3>Technical performance ledger</h3><p id="srcPerfText">Waiting for the existing performance record.</p><div class="foot"><span class="badge" id="srcPerfBadge">CHECKING</span><span class="source" id="srcPerfAt">—</span></div></div>
 <div class="card engine"><h3>Home activity feed</h3><p id="srcFeedText">Waiting for the current event feed.</p><div class="foot"><span class="badge" id="srcFeedBadge">CHECKING</span><span class="source" id="srcFeedAt">—</span></div></div>
 <div class="card engine"><h3>Market candle service</h3><p id="srcCandleText">Load a market chart to check candle coverage.</p><div class="foot"><span class="badge" id="srcCandleBadge">NOT CHECKED</span><span class="source" id="srcCandleAt">—</span></div></div>
+<div class="card engine"><h3>Economic event intelligence</h3><p id="srcFundText">Waiting for the existing economic-event service.</p><div class="foot"><span class="badge" id="srcFundBadge">CHECKING</span><span class="source" id="srcFundAt">—</span></div></div>
+<div class="card engine"><h3>Historical release analysis</h3><p id="srcFundHistText">Waiting for historical release statistics.</p><div class="foot"><span class="badge" id="srcFundHistBadge">CHECKING</span><span class="source" id="srcFundHistAt">—</span></div></div>
 <div class="card engine"><h3>Broker execution bridge</h3><p>The existing MT5 panel reports that authenticated account telemetry is not connected. No broker orders are sent from this page.</p><div class="foot"><span class="badge warn">NOT CONNECTED</span><a class="source" href="/option2.html#mt5">View MT5 panel</a></div></div>
 </div></section>
 <section class="section" id="signals"><div class="head"><div class="sectitle"><div class="miniart"><svg class="art" viewBox="0 0 320 220"><use href="/signals-bots-illustrations.svg#signals"/></svg></div><div><div class="eyebrow">02 · EXISTING PAPER RECORDS</div><h2>Signals Desk</h2><p>Displays existing signal-service records. It does not create a signal when no service has qualified a setup.</p></div></div><div class="filters" id="signalFilters"><button class="filter active" data-filter="all">All records</button><button class="filter" data-filter="running">Running / waiting</button><button class="filter" data-filter="closed">Closed</button></div></div>
@@ -47,6 +64,22 @@
 <section class="section" id="market-chart"><div class="head"><div class="sectitle"><div class="miniart"><svg class="art" viewBox="0 0 320 220"><use href="/signals-bots-illustrations.svg#network"/></svg></div><div><div class="eyebrow">07 · PRICE DATA EXPLORER</div><h2>Market Chart and Feed Quality</h2><p>Uses the existing candle API. Provider and delay labels are shown with the selected instrument.</p></div></div><div class="controls"><select class="field" id="chartSymbol"><option value="XAUUSD">Gold · XAUUSD</option><option value="NAS100">Nasdaq · NAS100</option><option value="US30">US30</option><option value="US500">US500</option><option value="EURUSD">EURUSD</option><option value="GBPUSD">GBPUSD</option><option value="BTC">Bitcoin</option><option value="USDJPY">USDJPY</option><option value="USDZAR">USDZAR</option></select><select class="field" id="chartTf"><option value="5m">M5</option><option value="15m" selected>M15</option><option value="1h">H1</option><option value="4h">H4</option><option value="1d">D1</option><option value="1w">W1</option></select><button class="btn ghost" id="chartRefresh" type="button">Load chart</button></div></div>
 <div class="panelgrid"><div class="chartbox"><div class="charthead"><b id="chartTitle">XAUUSD · M15</b><span class="badge warn" id="chartMode">WAITING FOR DATA</span></div><canvas id="priceCanvas" class="canvas" aria-label="Market candlestick chart"></canvas><div class="source" id="chartSource">No candle response yet.</div></div>
 <div class="card"><div class="eyebrow">DATA QUALITY CHECKS</div><div class="metriclist"><div class="metricrow"><span>Instrument</span><b id="qSymbol">XAUUSD</b></div><div class="metricrow"><span>Candles received</span><b id="qCandles">—</b></div><div class="metricrow"><span>Latest candle</span><b id="qLatest">—</b></div><div class="metricrow"><span>Feed provider</span><b id="qProvider">—</b></div><div class="metricrow"><span>Data mode</span><b id="qMode">—</b></div></div><p class="source">A candle feed is not a broker execution feed. Symbol mapping, spreads, tick quality and contract specifications must be verified separately.</p></div></div></section>
+<section class="section" id="economic"><div class="head"><div class="sectitle"><div class="miniart"><svg class="art" viewBox="0 0 320 220"><use href="/signals-bots-illustrations.svg#macro"/></svg></div><div><div class="eyebrow">08 · ECONOMIC AND EVENT INTELLIGENCE</div><h2>Economic Intelligence</h2><p>Reuses the platform's existing event and historical-release services. Macro context is not an automatic Buy/Sell instruction.</p></div></div></div>
+<div class="grid4">
+<div class="card kpi"><label>Market regime</label><strong id="macroRegime">—</strong><small id="macroTone">No classification returned</small></div>
+<div class="card kpi"><label>Events in coverage window</label><strong id="macroEvents">—</strong><small>Recent and scheduled releases</small></div>
+<div class="card kpi"><label>Fear / greed reading</label><strong id="macroFng">—</strong><small id="macroFngClass">Not returned</small></div>
+<div class="card kpi"><label>Historical releases</label><strong id="macroHistory">—</strong><small>Stored event observations</small></div>
+</div>
+<div class="panelgrid" style="margin-top:11px">
+<div class="card"><div class="charthead"><b>Economic event monitor</b><span class="badge warn" id="macroDataMode">SOURCE CHECKING</span></div><div id="macroEventsList"><div class="empty">Loading economic events…</div></div><p class="source">Values and timestamps are shown only when returned by the connected platform service. Missing actuals remain missing.</p></div>
+<div class="card"><div class="eyebrow">HISTORICAL RELEASE PROFILE</div><div class="metriclist" style="margin-top:8px">
+<div class="metricrow"><span>30-day surprise index</span><b id="macroEsi30">—</b></div>
+<div class="metricrow"><span>90-day surprise index</span><b id="macroEsi90">—</b></div>
+<div class="metricrow"><span>Release categories</span><b id="macroCategories">—</b></div>
+<div class="metricrow"><span>Delayed market snapshots</span><b id="macroPriceCount">—</b></div>
+</div><div id="macroCategoryList" style="margin-top:12px"><div class="empty">Historical categories will appear when available.</div></div><p class="source">Historical surprise statistics are descriptive; they do not establish that a release predicts future prices.</p></div>
+</div></section>
 <section class="section" id="risk"><div class="head"><div class="sectitle"><div class="miniart"><svg class="art" viewBox="0 0 320 220"><use href="/signals-bots-illustrations.svg#risk"/></svg></div><div><div class="eyebrow">08 · ACCOUNT SURVIVAL</div><h2>Risk Centre</h2><p>Global safeguards required before a strategy can connect to a demo or live execution adapter.</p></div></div></div>
 <div class="riskgrid">
 <div class="card riskitem"><div class="symbol">01</div><div><b>Position sizing</b><small>Size from equity, stop distance and configured risk.</small></div></div>
@@ -69,7 +102,7 @@ const API="/api/x?a=", $=id=>document.getElementById(id), arr=v=>Array.isArray(v
 const safe=v=>String(v==null?"":v).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const fmt=(v,n=2)=>Number.isFinite(Number(v))?Number(v).toLocaleString("en-US",{maximumFractionDigits:n}):"—";
 const when=v=>v?new Intl.DateTimeFormat("en-ZA",{timeZone:"Africa/Johannesburg",month:"short",day:"2-digit",hour:"2-digit",minute:"2-digit",hour12:false}).format(new Date(Number(v)<1e12?Number(v)*1000:Number(v))):"—";
-const state={tb:null,board:null,feed:null,perf:null,candles:null,filter:"all",botFilter:"scanner"};
+const state={tb:null,board:null,feed:null,perf:null,fund:null,fundhist:null,candles:null,filter:"all",botFilter:"scanner"};
 const strategies=[
 ["T01","Time and Sessions","Timed Range Reversal","Maps a defined trading window and tests whether price rejects or returns through its range.","Entry model"],
 ["T02","Time and Sessions","Timed Liquidity Reversal","Detects a price sweep and reclaim during a pre-defined session window.","Entry model"],
@@ -197,6 +230,23 @@ function drawRecords(){
  $("kpiClosed").textContent=list.filter(x=>["win","won","loss","lost","closed","protected"].includes(String(x.status).toLowerCase())).length;
 }
 function setMetric(id,v,suffix){$(id).textContent=v==null||!Number.isFinite(Number(v))?"—":fmt(v,2)+(suffix||"");}
+function renderEconomics(){
+ const f=state.fund||{},h=state.fundhist||{},events=arr(f.events),prices=f.prices||{},stats=arr(h.stats);
+ $("macroRegime").textContent=f.regime||"Unclassified";
+ $("macroTone").textContent=f.tone||((f.locked)?"Detailed bias restricted":"No directional classification");
+ $("macroEvents").textContent=fmt(events.length,0);
+ $("macroFng").textContent=f.fng&&f.fng.v!=null?fmt(f.fng.v,0):"—";
+ $("macroFngClass").textContent=f.fng&&f.fng.cls?f.fng.cls:"No reading returned";
+ $("macroHistory").textContent=h.total==null?"—":fmt(h.total,0);
+ $("macroEsi30").textContent=h.esi&&h.esi.d30!=null?fmt(h.esi.d30,2):"—";
+ $("macroEsi90").textContent=h.esi&&h.esi.d90!=null?fmt(h.esi.d90,2):"—";
+ $("macroCategories").textContent=fmt(stats.length,0);
+ $("macroPriceCount").textContent=fmt(Object.keys(prices).length,0);
+ $("macroDataMode").textContent=f.locked?"PUBLIC EVENT VIEW":"EXISTING EVENT SERVICE";
+ const rows=events.slice(0,10);
+ $("macroEventsList").innerHTML=rows.length?rows.map(e=>'<div class="feedrow"><div class="feedicon">'+safe(String(e.impact||"E").slice(0,1).toUpperCase())+'</div><div><b>'+safe(e.title||"Economic release")+'</b><small>'+safe(String(e.cat||"event").toUpperCase())+' · '+safe(e.phase||"phase unavailable")+' · '+safe(when(e.t0))+'</small><small>Forecast '+safe(e.forecast||"—")+' · Previous '+safe(e.previous||"—")+' · Actual '+safe(e.actual||"—")+'</small></div><span class="badge '+(String(e.impact).toLowerCase()==="high"?"warn":"blue")+'">'+safe(e.impact||"UNRATED")+'</span></div>').join(""):'<div class="empty">No economic events were returned for the current coverage window.</div>';
+ $("macroCategoryList").innerHTML=stats.length?stats.slice(0,8).map(x=>'<div class="metricrow"><span>'+safe(x.cat)+'</span><b>'+fmt(x.n,0)+' releases · '+(x.beats==null?"—":fmt(x.beats,0)+" beats")+'</b></div>').join(""):'<div class="empty">No historical release categories are available yet.</div>';
+}
 function drawAnalytics(){
  const p=state.perf||{},t=state.tb&&state.tb.stats&&state.tb.stats.all||{},b=state.board&&state.board.stats&&state.board.stats.all||{};
  setMetric("perfN",p.n);setMetric("perfWR",p.winRate,"%");setMetric("perfPF",p.pf);setMetric("perfAvgR",p.avgR,"R");setMetric("perfDD",p.maxDD,"%");
@@ -225,13 +275,13 @@ async function loadChart(){
 }
 async function loadAll(){
  $("refreshBtn").disabled=true;$("overallState").textContent="REFRESHING DATA";
- const names=["tbsignals","board28","homefeed","perfpub"],results=await Promise.all(names.map(async name=>{try{return {ok:true,data:await apiCall(name)}}catch(e){return {ok:false,error:e.message}}}));
- state.tb=results[0].ok?results[0].data:null;state.board=results[1].ok?results[1].data:null;state.feed=results[2].ok?results[2].data:null;state.perf=results[3].ok?results[3].data:null;
+ const names=["tbsignals","board28","homefeed","perfpub","fundsig","fundhist"],results=await Promise.all(names.map(async name=>{try{return {ok:true,data:await apiCall(name)}}catch(e){return {ok:false,error:e.message}}}));
+ state.tb=results[0].ok?results[0].data:null;state.board=results[1].ok?results[1].data:null;state.feed=results[2].ok?results[2].data:null;state.perf=results[3].ok?results[3].data:null;state.fund=results[4].ok?results[4].data:null;state.fundhist=results[5].ok?results[5].data:null;
  setSource("srcTime",results[0],state.tb&&state.tb.note&&state.tb.note.toLowerCase().includes("delayed")?"PAPER · DELAYED":"RESPONDING");
  setSource("srcBoard",results[1],state.board&&state.board.note&&state.board.note.toLowerCase().includes("delayed")?"PAPER · DELAYED":"RESPONDING");
- setSource("srcPerf",results[3],"HISTORICAL RECORDS");setSource("srcFeed",results[2],"RESPONDING");
- const connected=results.filter(x=>x.ok).length;$("kpiFeeds").textContent=connected+"/4";$("overallState").textContent=connected===4?"EXISTING SERVICES RESPONDING":connected>0?"PARTIAL CONNECTIVITY":"NO DATA SERVICE AVAILABLE";$("overallText").textContent=connected===4?"Read-only paper and performance endpoints returned data. Market candles are checked separately.":"Only returned services are shown; unavailable sources remain clearly marked.";$("overallDot").className="dot "+(connected===4?"ok":connected===0?"bad":"");
- $("lastRefresh").textContent="Refresh "+new Date().toLocaleTimeString("en-ZA",{hour:"2-digit",minute:"2-digit",second:"2-digit"});$("kpiTemplates").textContent=strategies.length;drawRecords();drawAnalytics();$("refreshBtn").disabled=false;
+ setSource("srcPerf",results[3],"HISTORICAL RECORDS");setSource("srcFeed",results[2],"RESPONDING");setSource("srcFund",results[4],"EVENT INTELLIGENCE");setSource("srcFundHist",results[5],"HISTORICAL RELEASES");
+ const connected=results.filter(x=>x.ok).length;$("kpiFeeds").textContent=connected+"/6";$("overallState").textContent=connected===4?"EXISTING SERVICES RESPONDING":connected>0?"PARTIAL CONNECTIVITY":"NO DATA SERVICE AVAILABLE";$("overallText").textContent=connected===4?"Read-only paper and performance endpoints returned data. Market candles are checked separately.":"Only returned services are shown; unavailable sources remain clearly marked.";$("overallDot").className="dot "+(connected===4?"ok":connected===0?"bad":"");
+ $("lastRefresh").textContent="Refresh "+new Date().toLocaleTimeString("en-ZA",{hour:"2-digit",minute:"2-digit",second:"2-digit"});$("kpiTemplates").textContent=strategies.length;drawRecords();drawAnalytics();renderEconomics();$("refreshBtn").disabled=false;
 }
 function setup(){
  $("strategySearch").addEventListener("input",drawStrategies);$("strategyCategory").addEventListener("change",drawStrategies);
