@@ -13,9 +13,10 @@ Use neutral, descriptive trading terms only. Do not publish guest names, source-
 - /api/x?a=perfpub: existing technical performance summary.
 - /api/x?a=fundsig: existing economic event monitor, event phases, macro context and delayed market snapshots.
 - /api/x?a=fundhist: stored release history, surprise statistics and reaction summaries.
+- /api/x?a=techtrack: existing technical-model records and performance by instrument/model key.
 - /api/x?a=candles&sym=...&tf=...: existing delayed candle service.
 
-The page keeps data ledgers separate. It must not combine win rates, R results, exit rules or sample sizes.
+The page keeps Time-Based, multi-strategy-board, technical-model and fundamental-history records separate. It must not combine win rates, R results, exit rules or sample sizes. The technical-model tracker has its own published rule definition; its statistics are not merged into the other ledgers.
 
 ## Data and execution boundaries
 - Candle data is labelled delayed when the API marks it delayed.
