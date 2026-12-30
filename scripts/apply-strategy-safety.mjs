@@ -529,7 +529,17 @@ replaceOnce(
   'strategy lab health metrics'
 );
 
-const replacementEngineTracker = `async function trackEngine(store, id, run) {
+const replacementEngineTracker = `let engineHealthLogReady = false;
+async function ensureEngineHealthLog(env) {
+  if (!env || !env.DB) return false;
+  if (engineHealthLogReady) return true;
+  await env.DB.prepare('CREATE TABLE IF NOT EXISTS si_engine_health_log (id INTEGER PRIMARY KEY AUTOINCREMENT, engine_id TEXT NOT NULL, recorded_at INTEGER NOT NULL, state TEXT NOT NULL, last_attempt_at INTEGER NOT NULL, last_success_at INTEGER, last_error_at INTEGER, error TEXT, latency_ms INTEGER, detail_json TEXT NOT NULL DEFAULT \'{}\')').run();
+  await env.DB.prepare('CREATE INDEX IF NOT EXISTS idx_si_engine_health_time ON si_engine_health_log(engine_id, recorded_at DESC)').run();
+  engineHealthLogReady = true;
+  return true;
+}
+
+async function trackEngine(store, id, run, env) {
   const started = Date.now(), key = 'engine-health:' + id;
   const record = async (result, error) => {
     try {
@@ -551,12 +561,24 @@ const replacementEngineTracker = `async function trackEngine(store, id, run) {
           typeof result[k] === 'boolean')) detail[k] = result[k];
       }
       if (result && Array.isArray(result.checked)) detail.checked = result.checked.length;
-      await store.put(key, {
+      const recordData = {
         state, lastAttemptAt: started,
         lastSuccessAt: error ? (prev.lastSuccessAt || 0) : now,
         lastErrorAt: error ? now : (prev.lastErrorAt || 0),
         error: message, latencyMs: now - started, recordedAt: now, detail
-      });
+      };
+      await store.put(key, recordData);
+      try {
+        if (await ensureEngineHealthLog(env)) {
+          await env.DB.prepare('INSERT INTO si_engine_health_log (engine_id, recorded_at, state, last_attempt_at, last_success_at, last_error_at, error, latency_ms, detail_json) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)')
+            .bind(id, now, state, started,
+              recordData.lastSuccessAt || null, recordData.lastErrorAt || null,
+              message, recordData.latencyMs, JSON.stringify(detail)).run();
+        }
+      } catch (historyError) {
+        // D1 history failures never block paper engines; latest state remains in KV.
+        try { await store.put(key, { ...recordData, historyWriteError: String(historyError && historyError.message || historyError).slice(0, 120) }); } catch (e) {}
+      }
     } catch (e) { /* telemetry must never block a market engine */ }
   };
   try {
@@ -577,27 +599,27 @@ source = source.slice(0, engineTrackerAt) + replacementEngineTracker + String.fr
 
 replaceOnce(
   "if (mn % 5 === 4) ctx.waitUntil(__x.tbStep(kvStore(env)).catch(e => console.error('time based', e && e.message)));",
-  "if (mn % 5 === 4) { const st = kvStore(env); ctx.waitUntil(trackEngine(st, 'time-based', () => __x.tbStep(st)).catch(e => console.error('time based', e && e.message))); }",
+  "if (mn % 5 === 4) { const st = kvStore(env); ctx.waitUntil(trackEngine(st, 'time-based', () => __x.tbStep(st), env).catch(e => console.error('time based', e && e.message))); }",
   'time-based engine health tracking'
 );
 replaceOnce(
   "if (mn % 5 === 0) ctx.waitUntil(tvpStep(kvStore(env)).catch(e => console.error('strategy lab', e && e.message)));",
-  "if (mn % 5 === 0) { const st = kvStore(env); ctx.waitUntil(trackEngine(st, 'strategy-lab', () => tvpStep(st)).catch(e => console.error('strategy lab', e && e.message))); }",
+  "if (mn % 5 === 0) { const st = kvStore(env); ctx.waitUntil(trackEngine(st, 'strategy-lab', () => tvpStep(st), env).catch(e => console.error('strategy lab', e && e.message))); }",
   'strategy lab engine health tracking'
 );
 replaceOnce(
   "if (mn % 5 === 3) ctx.waitUntil(__x.dvStep(kvStore(env)).catch(e => console.error('deriv paper', e && e.message)));",
-  "if (mn % 5 === 3) { const st = kvStore(env); ctx.waitUntil(trackEngine(st, 'deriv-paper', () => __x.dvStep(st)).catch(e => console.error('deriv paper', e && e.message))); }",
+  "if (mn % 5 === 3) { const st = kvStore(env); ctx.waitUntil(trackEngine(st, 'deriv-paper', () => __x.dvStep(st), env).catch(e => console.error('deriv paper', e && e.message))); }",
   'deriv paper engine health tracking'
 );
 replaceOnce(
   "if (mn % 5 === 1) ctx.waitUntil(__x.boardStep(kvStore(env)).catch(e => console.error('signal board', e && e.message)));",
-  "if (mn % 5 === 1) { const st = kvStore(env); ctx.waitUntil(trackEngine(st, 'signal-board', () => __x.boardStep(st)).catch(e => console.error('signal board', e && e.message))); }",
+  "if (mn % 5 === 1) { const st = kvStore(env); ctx.waitUntil(trackEngine(st, 'signal-board', () => __x.boardStep(st), env).catch(e => console.error('signal board', e && e.message))); }",
   'signal board engine health tracking'
 );
 replaceOnce(
   "if (mn % 5 === 2) ctx.waitUntil(sigAuto(env, kvStore(env)).catch(e => console.error('signal tracker', e && e.message)));",
-  "if (mn % 5 === 2) { const st = kvStore(env); ctx.waitUntil(trackEngine(st, 'signal-tracker', () => sigAuto(env, st)).catch(e => console.error('signal tracker', e && e.message))); }",
+  "if (mn % 5 === 2) { const st = kvStore(env); ctx.waitUntil(trackEngine(st, 'signal-tracker', () => sigAuto(env, st), env).catch(e => console.error('signal tracker', e && e.message))); }",
   'signal tracker engine health tracking'
 );
 
