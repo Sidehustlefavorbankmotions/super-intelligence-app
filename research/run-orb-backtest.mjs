@@ -47,11 +47,6 @@ const rightsStatus = arg('rights-status', 'unknown');
 const rightsReference = arg('rights-reference');
 const interval = parsed.metadata.intervalMs || 60_000;
 const quality = candleQualityReport(parsed.candles, { expectedIntervalMs: interval });
-const report = buildOpeningRangeResearchReport(parsed.candles, {
-  executionPlan,
-  roundTripCostR,
-  maxHoldingMinutes
-});
 const provenance = createDataProvenance({
   inputPath: input,
   inputBuffer,
@@ -67,6 +62,11 @@ const provenance = createDataProvenance({
     roundTripCostR,
     maxHoldingMinutes
   }
+});
+const report = buildOpeningRangeResearchReport(parsed.candles, {
+  executionPlan,
+  roundTripCostR,
+  maxHoldingMinutes
 });
 const rightsWarning = rightsStatus === 'permission-confirmed'
   ? 'Permission is operator-declared and has not been independently verified by this tool.'
