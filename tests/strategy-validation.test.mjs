@@ -105,7 +105,7 @@ test('partial-scale-out resolver rechecks breakeven after TP1 within the same ca
 
 test('partial-scale-out resolver keeps the remaining half open when breakeven is not touched', () => {
   const result = advancePartialTargetsBar({
-    direction: 'buy', entry: 100, stop: 99, high: 102, low: 100.2,
+    direction: 'buy', entry: 100, stop: 99, high: 103, low: 100.2,
     targets: [101.5, 102.5, 104]
   });
   assert.deepEqual(result.hitIndexes, [0, 1]);
