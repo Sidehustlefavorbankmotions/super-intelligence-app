@@ -1,7 +1,7 @@
 import { readFileSync, writeFileSync } from 'node:fs';
 
 const workerPath = new URL('../cf/worker-with-site.js', import.meta.url);
-const importLine = "import { advanceFourLegBar, advancePartialTargetsBar, filterCompletedCandles, findPreviousAvailableSession } from './strategy-validation-core.mjs';";
+const importLine = "import { advanceFourLegBar, advancePartialTargetsBar, advanceTimeWindowPlan1Bar, advanceTimeWindowPlan2Bar, filterCompletedCandles, findPreviousAvailableSession } from './strategy-validation-core.mjs';";
 let source = readFileSync(workerPath, 'utf8');
 
 function assertContainsOnce(text, label) {
@@ -28,6 +28,10 @@ if (source.includes(importLine)) {
     "filterCompletedCandles((await techCandles(s, '1h')).d, 60 * 60e3, now)",
     'function pfStep(o, cd, now) {',
     'advancePartialTargetsBar({',
+    'advanceTimeWindowPlan1Bar({',
+    'advanceTimeWindowPlan2Bar({',
+    'function tbAdvance2(o, d, now) {',
+    'function tbAdvance(o, d, now) {',
     'breakEvenAfterFirst: n > 1'
   ];
   for (const marker of required) {
@@ -252,6 +256,96 @@ const oldNote = 'Paper calls from delayed Yahoo Finance candles, checked every f
 const newNote = 'Paper calls from delayed Yahoo Finance candles, checked every few minutes. Four equal-risk legs: legs 1–3 close at TP1–TP3; TP4 closes half of leg 4 and the other half trails. Remaining stops move to breakeven after TP1, to TP1 after TP2 and to TP2 after TP3. Same-candle ambiguous stops are resolved conservatively. Swing calls use H4, daily, weekly and monthly charts. Not financial advice.';
 replaceOnce(oldNote, newNote, 'signal board public execution explanation');
 
+
+const legacy2Start = source.indexOf('function tbAdvance2(o, d, now) {');
+const legacy2End = source.indexOf('\n/* trade management plan 3', legacy2Start);
+if (legacy2Start < 0 || legacy2End < 0) throw new Error('Could not locate tbAdvance2 boundaries.');
+const replacementLegacy2 = `function tbAdvance2(o, d, now) {
+  const dir = o.dir === 'sell' ? 'sell' : 'buy', sign = dir === 'buy' ? 1 : -1;
+  const risk = Math.abs(o.entry - o.sl), pip = TB_PIP[o.sym] || 1;
+  let ch = false;
+  if (!Array.isArray(o.px) || o.px.length !== 4) { o.px = [null, null, null, null]; o.hits = 0; o.ext = o.entry; }
+  o.hits = Math.max(0, Math.min(2, Number(o.hits) || 0));
+  o.ext = Number.isFinite(o.ext) ? o.ext : o.entry;
+  const open = () => o.px.some(v => v == null);
+
+  for (let j = 0; j < d.t.length; j++) {
+    const t = d.t[j] * 1000;
+    if (t < o.wEnd || t <= (o.lastT || 0) || !open()) continue;
+    const before = JSON.stringify([o.px, o.hits, o.ext]);
+    const step = advanceTimeWindowPlan2Bar({
+      direction: dir, high: d.h[j], low: d.l[j], entry: o.entry,
+      initialStop: o.sl, tp1: o.tp1, tp: o.tp, ext: o.ext,
+      pip, hits: o.hits, px: o.px
+    });
+    o.px = step.px; o.hits = step.hits; o.ext = step.ext;
+    if (step.ambiguous) o.ambiguous = true;
+    if (step.stopHit) o.stopHit = true;
+    if (before !== JSON.stringify([o.px, o.hits, o.ext])) ch = true;
+    o.lastT = t;
+  }
+
+  if (d.c.length) o.last = +d.c[d.c.length - 1];
+  if (open() && now - o.wEnd > 24 * 36e5) {
+    for (let i = 0; i < 4; i++) if (o.px[i] == null) o.px[i] = o.last;
+    o.expired = true; ch = true;
+  }
+  const cl = !open(); o.tpsHit = o.hits;
+  if (o.hits >= 1) o.be = true;
+  o.trail = o.hits >= 2 && !cl;
+  const liveStops = o.hits >= 2
+    ? [o.ext - sign * 15 * pip, dir === 'buy' ? Math.max(o.tp1, o.ext - 20 * pip) : Math.min(o.tp1, o.ext + 20 * pip)]
+    : [o.hits >= 1 ? o.entry : o.sl, o.hits >= 1 ? o.entry : o.sl];
+  o.stopAt = cl ? null : liveStops[0];
+  const px = o.px.map(v => v == null ? o.last : v);
+  const r = risk ? px.reduce((sum, v) => sum + 0.25 * sign * (v - o.entry) / risk, 0) : 0;
+  if (cl) {
+    o.closePx = o.px[3]; o.closedAt = o.closedAt || (o.lastT || now);
+    o.status = o.hits === 0 ? 'loss' : r > 0 ? 'win' : 'closed';
+    o.r = +r.toFixed(2); ch = true;
+  } else o.rLive = +r.toFixed(2);
+  return ch;
+}`;
+source = source.slice(0, legacy2Start) + replacementLegacy2 + source.slice(legacy2End);
+
+const legacy1Start = source.indexOf('function tbAdvance(o, d, now) {');
+const legacy1End = source.indexOf('\nasync function tbStep', legacy1Start);
+if (legacy1Start < 0 || legacy1End < 0) throw new Error('Could not locate legacy tbAdvance boundaries.');
+const replacementLegacy1 = `function tbAdvance(o, d, now) {
+  if (o.pl === 3) return tbAdvance3(o, d, now);
+  if (o.pl === 2) return tbAdvance2(o, d, now);
+  const dir = o.dir === 'sell' ? 'sell' : 'buy';
+  let ch = false;
+
+  for (let j = 0; j < d.t.length; j++) {
+    const t = d.t[j] * 1000;
+    if (t < o.wEnd || t <= (o.lastT || 0) || o.status !== 'running') continue;
+    const step = advanceTimeWindowPlan1Bar({
+      direction: dir, high: d.h[j], low: d.l[j], entry: o.entry,
+      initialStop: o.sl, target: o.tp, breakEven: !!o.be
+    });
+    if (step.changed) {
+      o.be = step.breakEven;
+      if (step.ambiguous) o.ambiguous = true;
+      if (step.closed) {
+        o.status = step.status; o.closePx = step.closePx;
+        o.closedAt = t; ch = true;
+      } else ch = true;
+    }
+    o.lastT = t;
+  }
+
+  if (d.c.length) o.last = +d.c[d.c.length - 1];
+  if (o.status === 'running' && now - o.wEnd > 24 * 36e5) {
+    o.status = 'closed'; o.closePx = o.last; o.closedAt = now; o.expired = true; ch = true;
+  }
+  if (o.status !== 'running') {
+    const risk = Math.abs(o.entry - o.sl), x = risk ? (dir === 'buy' ? 1 : -1) * (o.closePx - o.entry) / risk : 0;
+    o.r = +((o.be || o.status === 'win') ? 0.5 + 0.5 * x : x).toFixed(2);
+  }
+  return ch;
+}`;
+source = source.slice(0, legacy1Start) + replacementLegacy1 + source.slice(legacy1End);
 
 const tbStart = source.indexOf('function tbAdvance3(o, d, now) {');
 const tbEnd = source.indexOf('\nfunction tbAdvance(o, d, now)', tbStart);
