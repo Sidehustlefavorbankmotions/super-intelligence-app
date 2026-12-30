@@ -19,6 +19,29 @@ npx --yes wrangler@3 deploy
 The patch script fails closed if expected source blocks do not match exactly once. It is designed to be repeatable and refuses to patch unknown source drift. Legacy time-window plans 1 and 2 remain separate and now have deterministic unit tests for same-candle stop/target ordering. These tests validate code paths only; stored-trade replay against original historical bars and broker execution details is still outstanding. Do not deploy the unpatched source through a separate Cloudflare upload path.
 
 
+## Paper-engine health recording
+
+The guarded release build wraps the scheduled Strategy Lab, time-based paper engine, signal board, Deriv paper bots and signal outcome tracker. When released, each run updates a latest-state KV key and appends a row to the existing D1 database's `si_engine_health_log` table when the state changes or at least every 15 minutes.
+
+Recorded fields: engine ID, timestamp, health state, attempt/success/error timestamps, compact error text, run latency and compact scan/readiness metrics. The table is append-only; it is not a candle archive, a full trade journal or a profitability report. A D1 write failure does not stop an engine; the latest KV state remains available and records the history-write error.
+
+Example D1 queries after deployment:
+
+```sql
+SELECT engine_id, state, COUNT(*) AS events,
+       MAX(recorded_at) AS last_recorded_at
+FROM si_engine_health_log
+GROUP BY engine_id, state
+ORDER BY engine_id, state;
+
+SELECT engine_id, state, recorded_at, latency_ms, error, detail_json
+FROM si_engine_health_log
+ORDER BY recorded_at DESC
+LIMIT 100;
+```
+
+The Worker cron runs once per minute; the five paper-engine jobs are staggered on five-minute offsets. The health record write throttle is at most one row per engine per 15 minutes unless the engine state/error changes. No live broker order execution is enabled by this recorder.
+
 ## Local historical research (not deployed)
 
 A separate local-only toolkit now lives under `research/`:
