@@ -11793,6 +11793,7 @@ var UPD=[
 ['2026-12-28','SMT divergence and currency strength','Pairs of correlated markets (Nasdaq/S&P, EUR/GBP, gold/silver, BTC/ETH) flagged when one makes a new extreme and the other fails, plus EUR, GBP, JPY and USD strength.','smt181','New page'],
 ['2026-12-30','New video on Home','A new video sits under the featured video on Home, with its own YouTube title as the heading.','overview','New'],
 ['2026-12-30','New top banner and tidier header','The top banner now shows Earth in space with a light singularity. The menu, theme and sign-out buttons sit in their own row below Super Intelligence, and the bell, messages and settings joined that row instead of covering the banner.','overview','Updated'],
+['2026-12-31','Bigger reminder pop-up with video','The small free-preview tab is gone. When free time ends, one big pop-up shows a video, partner links and a Maybe later button. Maybe later gives 60 seconds, then the page blurs again and the reminder returns.','overview','New'],
 ['2026-12-31','Plans and billing','Choose a monthly plan, enter billing details and an optional promo code, then pay with NOWPayments. Your free time credit and days left are shown at the top.','plans209','New'],
 ['2026-12-30','Signal board and latest signals','The mining ticker at the top is replaced by a live signal board (incoming, running, in profit, in drawdown, TP1 to TP4 hit, stop loss hit, won, by strategy family). The surprise login card is replaced by the 3 latest running, in-profit or won signals with an Open button.','overview','New'],
 ['2026-12-30','Strobe signal alerts and sounds','New signals pop up at the top with strobe lights (red, white, orange for sell, green, white, orange for buy), an arrow and the New York opening bell, for 28 seconds. Choose sound, volume, light style, size and events in Notification settings.','nf205','New'],
@@ -12481,5 +12482,26 @@ document.addEventListener('click',function(e){var t=e.target.closest&&e.target.c
 VIEWS.plans209=view;
 try{var gr=NAV.client&&NAV.client[0];if(gr&&!gr[1].some(function(y){return y[0]==='plans209'}))gr[1].push(['plans209','Plans and billing'])}catch(e){}
 }catch(x){console.error('r209',x)}})();
+</script>
+<script>
+/* r210 one big reminder: removes the small preview tab, adds video, partner links and a repeating Maybe later reminder to the guest and member pop-ups */
+(function(){try{
+var D=document,VID='lnLDjXy2kRA',grace=0,later=0;
+function E(x){return String(x==null?'':x).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
+var st=D.createElement('style');st.textContent='#ppill169{display:none!important}.x210{margin-top:10px;text-align:left}.x210 button{display:block;width:100%;margin:6px 0;padding:10px;border-radius:12px;font:700 13px system-ui;cursor:pointer;border:1px solid rgba(255,255,255,.45);background:rgba(255,255,255,.12);color:#fff}.x210 .pt{background:#0ea5e9;border-color:#0ea5e9}.x210 iframe{width:100%;aspect-ratio:16/9;border:0;border-radius:10px;margin-top:6px}.x210 small{display:block;opacity:.75;font-size:11px;text-align:center;margin-top:4px}#lk194{max-height:88vh;overflow:auto}';D.head.appendChild(st);
+function partners(){var a=[];try{if(S.cfg&&Array.isArray(S.cfg.partners))a=S.cfg.partners}catch(e){}if(Array.isArray(window.PARTNERS210))a=a.concat(window.PARTNERS210);return a.filter(function(p){return p&&/^https:\/\//.test(p.url||'')&&p.name}).slice(0,4)}
+function extras(card,kind){if(card.querySelector('.x210'))return;var x=D.createElement('div');x.className='x210';
+ var pl=partners().map(function(p){return'<a href="'+E(p.url)+'" target="_blank" rel="noopener sponsored" style="text-decoration:none"><button type="button" class="pt">'+E(p.name)+'</button></a>'}).join('');
+ x.innerHTML='<button type="button" data-v210="vid">Watch a short video</button><div data-vbox210></div>'+pl+(pl?'<small>Partner links. We may earn a commission at no cost to you. Not financial advice.</small>':'')+'<button type="button" data-v210="later">Maybe later (reminds again in 60 seconds)</button>';
+ card.appendChild(x)}
+D.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('[data-v210]');if(!b)return;e.stopPropagation();var k=b.getAttribute('data-v210'),card=b.closest('.x210');
+ if(k==='vid'){var bx=card.querySelector('[data-vbox210]');if(bx.firstChild){bx.innerHTML='';b.textContent='Watch a short video'}else{bx.innerHTML='<iframe src="https://www.youtube-nocookie.com/embed/'+VID+'" allow="encrypted-media; picture-in-picture" allowfullscreen loading="lazy" title="Super Intelligence video"></iframe>';b.textContent='Hide video'}}
+ if(k==='later'){later++;grace=Date.now()+60000}},true);
+function apply(){try{var g=D.getElementById('pgate169'),m=D.getElementById('lk194'),on=Date.now()<grace;
+ if(g){var c=g.querySelector('.cd169');if(c)extras(c,'g');g.style.display=on?'none':''}
+ if(m){extras(m,'m');m.style.display=on?'none':''}
+ if(on){D.body.classList.remove('pg169');D.body.classList.remove('lk194')}}catch(e){}}
+setInterval(apply,500);
+}catch(x){console.error('r210',x)}})();
 </script>
 </body></html>
