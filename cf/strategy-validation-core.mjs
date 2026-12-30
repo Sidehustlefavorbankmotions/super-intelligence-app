@@ -124,3 +124,55 @@ export function advanceFourLegBar({
     stopStage: null
   };
 }
+
+/**
+ * Resolve a partial-scale-out bar. The first target can activate breakeven
+ * protection for the remaining position; that new stop is rechecked in-bar.
+ */
+export function advancePartialTargetsBar({
+  direction, high, low, stop, entry, targets, nextTargetIndex = 0,
+  breakEvenAfterFirst = true
+}) {
+  if (!['buy', 'sell'].includes(direction) ||
+      ![high, low, stop, entry].every(Number.isFinite) ||
+      !Array.isArray(targets) || targets.length < 1 ||
+      !targets.every(Number.isFinite) ||
+      !Number.isInteger(nextTargetIndex) || nextTargetIndex < 0 || nextTargetIndex > targets.length ||
+      typeof breakEvenAfterFirst !== 'boolean') {
+    throw new TypeError('Invalid partial-target bar input');
+  }
+  const isLong = direction === 'buy';
+  const stopCrossed = level => isLong ? low <= level : high >= level;
+  const targetCrossed = index => isLong ? high >= targets[index] : low <= targets[index];
+  const targetAlsoCrossed = from => {
+    for (let i = from; i < targets.length; i++) if (targetCrossed(i)) return true;
+    return false;
+  };
+
+  if (stopCrossed(stop)) {
+    return {
+      hitIndexes: [], nextTargetIndex, stop, stopHit: true,
+      ambiguous: targetAlsoCrossed(nextTargetIndex), stopStage: 'active'
+    };
+  }
+
+  const hitIndexes = [];
+  let next = nextTargetIndex, activeStop = stop;
+  while (next < targets.length && targetCrossed(next)) {
+    hitIndexes.push(next);
+    next++;
+    if (breakEvenAfterFirst && next === 1) {
+      activeStop = entry;
+      if (stopCrossed(activeStop)) {
+        return {
+          hitIndexes, nextTargetIndex: next, stop: activeStop,
+          stopHit: true, ambiguous: true, stopStage: 'after-first-target'
+        };
+      }
+    }
+  }
+  return {
+    hitIndexes, nextTargetIndex: next, stop: activeStop,
+    stopHit: false, ambiguous: false, stopStage: null
+  };
+}
