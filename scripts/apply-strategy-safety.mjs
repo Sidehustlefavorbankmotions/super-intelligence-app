@@ -533,7 +533,7 @@ const replacementEngineTracker = `let engineHealthLogReady = false;
 async function ensureEngineHealthLog(env) {
   if (!env || !env.DB) return false;
   if (engineHealthLogReady) return true;
-  await env.DB.prepare('CREATE TABLE IF NOT EXISTS si_engine_health_log (id INTEGER PRIMARY KEY AUTOINCREMENT, engine_id TEXT NOT NULL, recorded_at INTEGER NOT NULL, state TEXT NOT NULL, last_attempt_at INTEGER NOT NULL, last_success_at INTEGER, last_error_at INTEGER, error TEXT, latency_ms INTEGER, detail_json TEXT NOT NULL DEFAULT \'{}\')').run();
+  await env.DB.prepare('CREATE TABLE IF NOT EXISTS si_engine_health_log (id INTEGER PRIMARY KEY AUTOINCREMENT, engine_id TEXT NOT NULL, recorded_at INTEGER NOT NULL, state TEXT NOT NULL, last_attempt_at INTEGER NOT NULL, last_success_at INTEGER, last_error_at INTEGER, error TEXT, latency_ms INTEGER, detail_json TEXT NOT NULL)').run();
   await env.DB.prepare('CREATE INDEX IF NOT EXISTS idx_si_engine_health_time ON si_engine_health_log(engine_id, recorded_at DESC)').run();
   engineHealthLogReady = true;
   return true;
