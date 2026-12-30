@@ -1,7 +1,7 @@
 import { readFileSync, writeFileSync } from 'node:fs';
 
 const workerPath = new URL('../cf/worker-with-site.js', import.meta.url);
-const importLine = "import { advanceFourLegBar, filterCompletedCandles, findPreviousAvailableSession } from './strategy-validation-core.mjs';";
+const importLine = "import { advanceFourLegBar, advancePartialTargetsBar, filterCompletedCandles, findPreviousAvailableSession } from './strategy-validation-core.mjs';";
 let source = readFileSync(workerPath, 'utf8');
 
 function assertContainsOnce(text, label) {
@@ -25,7 +25,10 @@ if (source.includes(importLine)) {
     'function tbAdvance3(o, d, now) {',
     "filterCompletedCandles(cd.d, 15 * 60e3, now)",
     "filterCompletedCandles(cd.d, F.tf === '1mo' ? '1mo' : F.bar, now)",
-    "filterCompletedCandles((await techCandles(s, '1h')).d, 60 * 60e3, now)"
+    "filterCompletedCandles((await techCandles(s, '1h')).d, 60 * 60e3, now)",
+    'function pfStep(o, cd, now) {',
+    'advancePartialTargetsBar({',
+    'breakEvenAfterFirst: n > 1'
   ];
   for (const marker of required) {
     if (!source.includes(marker)) throw new Error('Strategy-safety patch appears partial; missing ' + marker);
@@ -337,6 +340,56 @@ replaceOnce(
   "const cd = filterCompletedCandles((await techCandles(sym, '1d')).d, 24 * 60 * 60e3, Date.now()), N = cd.t.length, q =",
   'backtest completed daily candles'
 );
+
+const pfStart = source.indexOf('function pfStep(o, cd, now) {');
+const pfEnd = source.indexOf('\nasync function pfLoadW(store)', pfStart);
+if (pfStart < 0 || pfEnd < 0) throw new Error('Could not locate pfStep boundaries.');
+const replacementPfStep = `function pfStep(o, cd, now) {
+  const dir = o.dir === 'buy' ? 1 : -1, tps = o.tps || [o.tp1], rs = o.rs || [1.5];
+  const n = tps.length, risk = Math.abs(o.entry - o.sl) || 1;
+  let st = Math.max(0, Math.min(n, o.tpHit || 0)), mfe = o.mfe || 0, mae = o.mae || 0, mt = o.mt || o.t, closed = null;
+  for (let i = 0; i < cd.t.length && !closed; i++) {
+    const ct = cd.t[i] * 1000; if (ct <= mt) continue; mt = ct;
+    const fav = dir > 0 ? (cd.h[i] - o.entry) / risk : (o.entry - cd.l[i]) / risk;
+    const adv = dir > 0 ? (o.entry - cd.l[i]) / risk : (cd.h[i] - o.entry) / risk;
+    const step = advancePartialTargetsBar({
+      direction: o.dir, high: cd.h[i], low: cd.l[i],
+      stop: st >= 1 && n > 1 ? o.entry : o.sl,
+      entry: o.entry, targets: tps, nextTargetIndex: st,
+      breakEvenAfterFirst: n > 1
+    });
+    if (step.ambiguous) o.ambiguous = true;
+    st = step.nextTargetIndex;
+    mfe = Math.max(mfe, fav); mae = Math.max(mae, adv);
+    if (step.stopHit) {
+      mae = Math.max(mae, Math.min(adv, 1));
+      closed = st >= 1 && n > 1
+        ? { r: +(.5 * rs[0]).toFixed(2), out: 'breakeven after TP1' }
+        : { r: -1, out: 'stop loss' };
+      break;
+    }
+    if (st >= n) {
+      closed = { r: n > 1 ? +(.5 * rs[0] + .5 * rs[n - 1]).toFixed(2) : rs[0], out: 'TP' + n };
+    }
+  }
+  const last = cd.c[cd.c.length - 1], open = dir * (last - o.entry) / risk;
+  const be2 = st >= 1 && n > 1, cr = pfCostPct(o.sym) / 100 * o.entry / risk;
+  const pnl = (be2 ? .5 * rs[0] : 0) + (be2 ? .5 : 1) * open;
+  if (!closed && now - o.t > pfExp(o) * 864e5) closed = { r: +pnl.toFixed(2), out: 'expired at market' };
+  if (closed) { closed.rg = closed.r; closed.r = +(closed.r - cr).toFixed(2); }
+  o.cost = +cr.toFixed(3);
+  const before = JSON.stringify([o.pnl, o.tpHit, o.mt]);
+  o.tpHit = st; o.mfe = +mfe.toFixed(2); o.mae = +mae.toFixed(2); o.mt = mt;
+  o.pnl = +(closed ? closed.r : pnl - cr).toFixed(2);
+  if (closed) {
+    o.r = closed.r; o.rg = closed.rg; o.out = closed.out;
+    o.res = /expired/.test(closed.out) ? 'expired' : closed.r > 0 ? 'win' : 'loss';
+    o.closed = now; o.note = pfNote(o); return 2;
+  }
+  return before !== JSON.stringify([o.pnl, o.tpHit, o.mt]) ? 1 : 0;
+}`;
+source = source.slice(0, pfStart) + replacementPfStep + source.slice(pfEnd);
+
 source = importLine + '\n' + source;
 writeFileSync(workerPath, source, 'utf8');
 console.log('Applied strategy-safety patch: completed candles, session safety, conservative four-leg execution and signal-board payout accounting.');
