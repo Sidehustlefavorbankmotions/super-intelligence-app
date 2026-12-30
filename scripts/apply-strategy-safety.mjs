@@ -26,6 +26,10 @@ if (source.includes(importLine)) {
     "filterCompletedCandles(cd.d, 15 * 60e3, now)",
     "filterCompletedCandles(cd.d, F.tf === '1mo' ? '1mo' : F.bar, now)",
     "filterCompletedCandles((await techCandles(s, '1h')).d, 60 * 60e3, now)",
+    "const M5c = await techCandles(sym, '5m')",
+    "sg === 'orb5' ? (M5 ? scanFor(M5, sg, cev) : [])",
+    "tf: sg === 'orb5' ? '5m' : SI1[sg] ? '1h' : '15m'",
+    "src: sg === 'orb5' ? m5src : cd.src",
     'function pfStep(o, cd, now) {',
     'advancePartialTargetsBar({',
     'advanceTimeWindowPlan1Bar({',
@@ -101,6 +105,26 @@ replaceOnce(
   "let H1 = null; try { const c1 = await techCandles(sym, '1h'); H1 = { t: c1.d.t, o: c1.d.o, h: c1.d.h, l: c1.d.l, c: c1.d.c }; } catch (e) { }",
   "let H1 = null; try { const c1 = await techCandles(sym, '1h'); const c1d = filterCompletedCandles(c1.d, 60 * 60e3, now); if (c1d.c.length >= 60) H1 = c1d; } catch (e) { }",
   'completed hourly candle ingestion'
+);
+replaceOnce(
+  "let H1 = null; try { const c1 = await techCandles(sym, '1h'); const c1d = filterCompletedCandles(c1.d, 60 * 60e3, now); if (c1d.c.length >= 60) H1 = c1d; } catch (e) { }",
+  "let H1 = null; try { const c1 = await techCandles(sym, '1h'); const c1d = filterCompletedCandles(c1.d, 60 * 60e3, now); if (c1d.c.length >= 60) H1 = c1d; } catch (e) { } let M5 = null, m5src = null; if (!(fl0.paused && fl0.paused.orb5)) { try { const M5c = await techCandles(sym, '5m'); const M5d = filterCompletedCandles(M5c.d, 5 * 60e3, now); if (M5d.c.length >= 60) { M5 = M5d; m5src = M5c.src; } } catch (e) { } }",
+  'dedicated completed five-minute ORB feed'
+);
+replaceOnce(
+  "SI1[sg] ? (H1 ? siScan(H1, sg, cev) : []) : scanFor(D, sg, cev)",
+  "SI1[sg] ? (H1 ? siScan(H1, sg, cev) : []) : (sg === 'orb5' ? (M5 ? scanFor(M5, sg, cev) : []) : scanFor(D, sg, cev))",
+  'ORB5 strict M5-only routing'
+);
+replaceOnce(
+  "tf: SI1[sg] ? '1h' : '15m'",
+  "tf: sg === 'orb5' ? '5m' : SI1[sg] ? '1h' : '15m'",
+  'ORB5 signal timeframe attribution'
+);
+replaceOnce(
+  "src: cd.src, live: true",
+  "src: sg === 'orb5' ? m5src : cd.src, live: true",
+  'ORB5 source attribution'
 );
 replaceOnce(
   "Object.assign(ex, { status: s.status, hn: s.hn, hits: s.hits, r: s.r, closedAt: s.closedAt || 0, running: s.running, stopHit: s.stopHit });",
