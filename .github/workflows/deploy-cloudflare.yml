@@ -17,11 +17,13 @@ jobs:
       - uses: actions/checkout@v4
       - name: Sync homepage into Worker assets
         run: node scripts/sync-worker-assets.mjs
+      - name: Apply guarded strategy safety patch
+        run: node scripts/apply-strategy-safety.mjs
       - name: Validate Worker JavaScript
         working-directory: cf
         run: node --check worker-with-site.js
       - name: Run payment, rewards and staking regression tests
-        run: node --test tests/platform-features.test.mjs
+        run: node --test tests/platform-features.test.mjs tests/strategy-validation.test.mjs
       - name: Check Cloudflare deployment credentials
         id: credentials
         shell: bash
