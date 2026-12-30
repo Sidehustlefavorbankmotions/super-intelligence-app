@@ -100,10 +100,11 @@ test('quality report identifies duplicate, out-of-order and malformed rows', () 
     'EURUSD,202607060830,1.10,1.11,1.09,1.10,0',
     'EURUSD,202607060832,1.10,1.11,1.09,1.10,0',
     'EURUSD,202607060832,1.10,1.11,1.09,1.10,0',
-    'EURUSD,202607060831,1.10,1.09,1.11,1.10,0',
-    'EURUSD,202607060833,1.10,1.11,1.09,1.10,0'
+    'EURUSD,202607060831,1.10,1.11,1.09,1.10,0',
+    'EURUSD,202607060833,1.10,1.09,1.11,1.10,0',
+    'EURUSD,202607060834,1.10,1.11,1.09,1.10,0'
   ].join('\n'));
-  assert.equal(parsed.quality.bars, 3);
+  assert.equal(parsed.quality.bars, 4);
   assert.equal(parsed.quality.duplicates, 1);
   assert.equal(parsed.quality.invalidRows, 1);
   assert.equal(parsed.quality.unsortedRows, 1);
