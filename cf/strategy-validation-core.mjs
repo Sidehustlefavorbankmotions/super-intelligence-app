@@ -5,8 +5,9 @@
  */
 
 export function filterCompletedCandles(data, intervalMs, nowMs = Date.now()) {
-  if (!data || !Array.isArray(data.t) || !Number.isFinite(intervalMs) || intervalMs <= 0) {
-    throw new TypeError('Expected candle data and a positive intervalMs');
+  const monthly = intervalMs === '1mo';
+  if (!data || !Array.isArray(data.t) || (!monthly && (!Number.isFinite(intervalMs) || intervalMs <= 0))) {
+    throw new TypeError('Expected candle data and a positive intervalMs or 1mo');
   }
   const out = { t: [], o: [], h: [], l: [], c: [] };
   const hasVolume = Array.isArray(data.v);
@@ -22,7 +23,10 @@ export function filterCompletedCandles(data, intervalMs, nowMs = Date.now()) {
     const l = Number(data.l[i]);
     const c = Number(data.c[i]);
     if (![rawTime, startMs, o, h, l, c].every(Number.isFinite)) continue;
-    if (startMs + intervalMs > nowMs) continue;
+    const endMs = monthly
+      ? Date.UTC(new Date(startMs).getUTCFullYear(), new Date(startMs).getUTCMonth() + 1, 1)
+      : startMs + intervalMs;
+    if (endMs > nowMs) continue;
     if (h < Math.max(o, c, l) || l > Math.min(o, c, h)) continue;
     out.t.push(data.t[i]);
     out.o.push(o);
