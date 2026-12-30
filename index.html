@@ -11791,6 +11791,7 @@ var UPD=[
 ['2026-12-28','Partner banners and preview notifications','Deriv, Atlas Funded and Headway banners on the guest Home page and inside the preview-ended card. Guests also get a notification 10 seconds before and when the preview time is reached.','','Guests'],
 ['2026-12-28','Steadier page','Scroll lock now uses three anchors that vote, and live pages update in place instead of re-rendering the whole screen.','','Fix'],
 ['2026-12-28','SMT divergence and currency strength','Pairs of correlated markets (Nasdaq/S&P, EUR/GBP, gold/silver, BTC/ETH) flagged when one makes a new extreme and the other fails, plus EUR, GBP, JPY and USD strength.','smt181','New page'],
+['2026-12-30','New video on Home','A new video sits under the featured video on Home, with its own YouTube title as the heading.','overview','New'],
 ['2026-12-30','New top banner and tidier header','The top banner now shows Earth in space with a light singularity. The menu, theme and sign-out buttons sit in their own row below Super Intelligence, and the bell, messages and settings joined that row instead of covering the banner.','overview','Updated'],
 ['2026-12-30','Strobe signal alerts and sounds','New signals pop up at the top with strobe lights (red, white, orange for sell, green, white, orange for buy), an arrow and the New York opening bell, for 28 seconds. Choose sound, volume, light style, size and events in Notification settings.','nf205','New'],
 ['2026-12-30','Bell now gets every engine','The bell and the terminal now receive new signals and TP or stop updates from the Strategy Board, Time based, Deriv paper bots and published signals, checked every minute. The bell turns red and pulses with a count when something is unread.','overview','Updated'],
@@ -12399,5 +12400,18 @@ function tidy(){var top=document.querySelector('#app .top')||document.querySelec
  var bm=document.getElementById('bm41');if(bm&&bm.parentElement!==w){w.insertBefore(bm,w.firstChild);bm.classList.add('in206')}}
 setInterval(tidy,600);
 }catch(x){console.error('r206',x)}})();
+</script>
+<script>
+/* r207 Extra video on Home. The heading is the video's own YouTube title, read when the page loads (saved on the device afterwards). */
+(function(){try{
+var ID='lnLDjXy2kRA',K='yt207t',T='';try{T=localStorage.getItem(K)||''}catch(e){}
+function esc(x){return String(x==null?'':x).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
+function head(){var h=document.getElementById('vh207');if(h)h.textContent=T||'Watch the video'}
+function title(){if(T)return;fetch('https://www.youtube.com/oembed?url='+encodeURIComponent('https://youtu.be/'+ID)+'&format=json').then(function(r){return r.json()}).then(function(j){if(j&&j.title){T=j.title;try{localStorage.setItem(K,T)}catch(e){}head()}}).catch(function(){})}
+function put(){var base=document.getElementById('vid76');if(!base||document.getElementById('vid207'))return;var d=document.createElement('section');d.id='vid207';d.className='vid76';
+ d.innerHTML='<div class="hd"><span class="chip">Video</span><h2 id="vh207">'+esc(T||'Watch the video')+'</h2></div><div class="vw"><iframe src="https://www.youtube-nocookie.com/embed/'+ID+'?rel=0&modestbranding=1&playsinline=1" title="'+esc(T||'Video')+'" loading="lazy" allow="accelerometer; encrypted-media; picture-in-picture; fullscreen" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe></div>';
+ var after=document.getElementById('vs46')||base;after.after(d);title()}
+setInterval(put,1000);
+}catch(x){console.error('r207',x)}})();
 </script>
 </body></html>
