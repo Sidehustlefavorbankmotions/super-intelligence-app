@@ -35,7 +35,7 @@ test('Home 2 labels candle source and last completed candle', () => {
 });
 
 test('Home 2 does not convert a missing signal direction into BUY', () => {
-  assert.match(html, /indexOf\(String\(x\.dir\|\|''\)\.toLowerCase\(\)\)>=0/);
+  assert.ok(html.includes("['buy','sell'].indexOf(String(x.dir||'').toLowerCase())>=0"));
   assert.match(html, /No verified BUY \/ SELL signal is published/);
 });
 
