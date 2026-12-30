@@ -99,6 +99,149 @@ replaceOnce(
   'new-signal ambiguity persistence'
 );
 
+
+const bdStart = source.indexOf('function bdAdvance(o, d, F, now) {');
+const bdEnd = source.indexOf('\nasync function dvStep(store)', bdStart);
+if (bdStart < 0 || bdEnd < 0) throw new Error('Could not locate bdAdvance boundaries.');
+const replacementBoardAdvance = \`function bdAdvance(o, d, F, now) {
+  const dir = o.dir === 'sell' ? -1 : 1, N = d.t.length;
+  if (!N) return false;
+  let ch = false;
+  for (let j = 0; j < N; j++) {
+    const t = d.t[j] * 1000, hi = d.h[j], lo = d.l[j];
+    if (t <= o.lastT || ['win', 'loss', 'closed', 'cancelled'].includes(o.status)) continue;
+    if (o.status === 'waiting') {
+      if (dir > 0 ? lo <= o.entry : hi >= o.entry) {
+        o.status = 'running'; o.openedAt = t;
+        o.hist.push([t, 'Entry reached at ' + o.entry]); ch = true;
+      } else {
+        if (j < N - 1) o.lastT = t;
+        continue;
+      }
+    }
+
+    const same = o.openedAt === t;
+    const rk = Math.abs(o.entry - o.sl);
+    const sl = o.tpsHit < 1 ? o.sl : o.tpsHit === 1 ? o.entry :
+      o.tpsHit >= 4 && o.trail
+        ? (dir > 0 ? Math.max(o.tp[2], (o.ext || o.tp[3]) - rk) : Math.min(o.tp[2], (o.ext || o.tp[3]) + rk))
+        : o.tp[o.tpsHit - 2];
+
+    // An entry candle has no known path: never award a target on the same bar.
+    // If it also touches the initial stop, use the conservative stop-first outcome.
+    if (same) {
+      const stopTouched = dir > 0 ? lo <= o.sl : hi >= o.sl;
+      if (stopTouched) {
+        const targetAlsoTouched = o.tp.some((p, i) => i >= o.tpsHit && (dir > 0 ? hi >= p : lo <= p));
+        o.status = 'loss'; o.closePx = o.sl; o.closedAt = t;
+        o.ambiguous = !!targetAlsoTouched;
+        o.hist.push([t, targetAlsoTouched
+          ? 'Entry candle touched both stop and a target; conservatively resolved at the initial stop'
+          : 'Initial stop touched on the entry candle']);
+        ch = true;
+      }
+      o.lastT = t;
+      continue;
+    }
+
+    const step = advanceFourLegBar({
+      direction: o.dir, high: hi, low: lo, stop: sl, entry: o.entry,
+      targets: o.tp, nextTargetIndex: o.tpsHit
+    });
+    for (const q of step.hitIndexes) {
+      o.tpsHit = q + 1;
+      o.hist.push([t, 'TP' + (q + 1) + ' touched at ' + o.tp[q] +
+        (q === 0 ? ': leg 1 closed, remaining stops moved to breakeven' :
+          q === 1 ? ': leg 2 closed, remaining stops moved to TP1' :
+            q === 2 ? ': leg 3 closed, remaining stops moved to TP2' :
+              ': half of leg 4 closed; the remaining half is trailing')]);
+      ch = true;
+    }
+    if (step.ambiguous) {
+      o.ambiguous = true;
+      o.hist.push([t, 'Same-candle stop/target order was ambiguous; conservative stop-first resolution applied']);
+    }
+    if (step.stopHit) {
+      o.status = o.tpsHit > 0 ? 'closed' : 'loss';
+      o.closePx = step.stop; o.closedAt = t;
+      o.hist.push([t, o.tpsHit >= 4 ? 'Trailing stop hit; remaining half of leg 4 closed' :
+        o.tpsHit > 0 ? 'Updated protective stop hit after target progression' : 'Initial stop loss hit']);
+      ch = true; o.lastT = t; continue;
+    }
+
+    if (o.tpsHit >= 4) {
+      const nextExt = dir > 0 ? Math.max(o.ext || o.tp[3], hi) : Math.min(o.ext || o.tp[3], lo);
+      const nextTrail = dir > 0 ? Math.max(o.tp[2], nextExt - rk) : Math.min(o.tp[2], nextExt + rk);
+      const trailTouchedThisBar = dir > 0 ? lo <= nextTrail : hi >= nextTrail;
+      if (trailTouchedThisBar) {
+        // TP4 and a new trailing stop can both be inside this OHLC bar.
+        // The order is unknowable, so book the remaining half at the guaranteed TP3 floor.
+        o.ambiguous = true; o.status = 'closed'; o.closePx = o.tp[2]; o.closedAt = t;
+        o.ext = o.tp[3];
+        o.hist.push([t, 'TP4 and trailing stop overlapped in one candle; remaining half conservatively booked at TP3']);
+        ch = true; o.lastT = t; continue;
+      }
+      o.trail = true; o.ext = nextExt;
+    }
+    if (j < N - 1 || o.status === 'win') o.lastT = t;
+  }
+
+  o.last = +d.c[N - 1];
+  if ((o.status === 'running' || o.status === 'waiting') && now - o.createdAt > F.age) {
+    if (o.status === 'running') {
+      o.status = 'closed'; o.closePx = o.last; o.closedAt = now; o.expired = true;
+      o.hist.push([now, 'Closed at the end of its holding window at ' + o.last]);
+    } else o.status = 'cancelled';
+    ch = true;
+  }
+  o.hist = o.hist.slice(-10);
+  return ch;
+}\`;
+source = source.slice(0, bdStart) + replacementBoardAdvance + source.slice(bdEnd);
+
+const sgStart = source.indexOf('/* 4-trade plan: the position is split in 4 equal parts.');
+const sgEnd = source.indexOf('\n/* market price tracking:', sgStart);
+if (sgStart < 0 || sgEnd < 0) throw new Error('Could not locate signal-board plan calculation.');
+const replacementPlan = \`/* Board plan accounting: four equal risk legs; at TP4, half of leg 4 books and half remains trailing. */
+const sgPlan = x => {
+  const T = [x.tp, x.tp2, x.tp3, x.tp4];
+  const d = v => x.dir === 'sell' ? x.entry - v : v - x.entry;
+  const h = Math.max(0, Math.min(4, Math.round(x.tpsHit) || 0));
+  const done = sgDone(x.status);
+  if (!(x.entry > 0)) return null;
+  let sum = 0, closedParts = 0, open = 0;
+  const exitPx = x.closePx > 0 ? x.closePx : (h >= 1 ? x.entry : x.sl > 0 ? x.sl : x.entry);
+
+  for (let i = 0; i < 3; i++) {
+    if (i < h && T[i] > 0) { sum += d(T[i]) / 4; closedParts += 1; }
+    else if (done) { sum += d(exitPx) / 4; closedParts += 1; }
+    else open += 1;
+  }
+
+  if (h >= 4 && T[3] > 0) {
+    sum += d(T[3]) / 8; closedParts += .5;
+    if (done) { sum += d(exitPx) / 8; closedParts += .5; }
+    else open += .5;
+  } else if (done) {
+    sum += d(exitPx) / 4; closedParts += 1;
+  } else open += 1;
+
+  return {
+    hits: h, parts: closedParts, open,
+    pts: Math.round(sum * 100) / 100,
+    pct: Math.round(sum / x.entry * 10000) / 100,
+    beOn: h >= 1,
+    trailActive: h >= 4,
+    trailHalfOpen: h >= 4 && !done,
+    ambiguous: !!x.ambiguous
+  };
+};\`;
+source = source.slice(0, sgStart) + replacementPlan + source.slice(sgEnd);
+
+const oldNote = 'Paper calls from delayed Yahoo Finance candles, checked every few minutes. 4 targets = 4 equal parts: each part closes at its target and the stop moves to breakeven after TP2. Swing calls only use H4, daily, weekly and monthly charts and are held for weeks. Not financial advice.';
+const newNote = 'Paper calls from delayed Yahoo Finance candles, checked every few minutes. Four equal-risk legs: legs 1–3 close at TP1–TP3; TP4 closes half of leg 4 and the other half trails. Remaining stops move to breakeven after TP1, to TP1 after TP2 and to TP2 after TP3. Same-candle ambiguous stops are resolved conservatively. Swing calls use H4, daily, weekly and monthly charts. Not financial advice.';
+replaceOnce(oldNote, newNote, 'signal board public execution explanation');
+
 source = importLine + '\n' + source;
 writeFileSync(workerPath, source, 'utf8');
 console.log('Applied strategy-safety patch: completed candles, session look-ahead, prior-session lookup and conservative four-leg intrabar execution.');
