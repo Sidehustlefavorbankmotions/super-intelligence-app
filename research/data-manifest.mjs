@@ -67,8 +67,8 @@ export function createDataProvenance({
   }
 
   const timestamps = parsed.candles.t.map(Number).filter(Number.isFinite);
-  const first = timestamps.length ? Math.min(...timestamps) : null;
-  const last = timestamps.length ? Math.max(...timestamps) : null;
+  const first = timestamps.length ? timestamps[0] : null;
+  const last = timestamps.length ? timestamps[timestamps.length - 1] : null;
   const rightsNote = {
     status: rightsStatus,
     reference: rightsReference || null,
