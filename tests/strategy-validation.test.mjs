@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import {
   advanceFourLegBar,
+  advancePartialTargetsBar,
   filterCompletedCandles,
   findPreviousAvailableSession
 } from '../cf/strategy-validation-core.mjs';
@@ -88,6 +89,40 @@ test('initial stop takes priority when one OHLC bar also crosses TP1', () => {
   assert.equal(result.stopStage, 'initial');
 });
 
+
+test('partial-scale-out resolver rechecks breakeven after TP1 within the same candle', () => {
+  const result = advancePartialTargetsBar({
+    direction: 'buy', entry: 100, stop: 99, high: 102, low: 99.7,
+    targets: [101.5, 102.5, 104]
+  });
+  assert.deepEqual(result.hitIndexes, [0]);
+  assert.equal(result.nextTargetIndex, 1);
+  assert.equal(result.stop, 100);
+  assert.equal(result.stopHit, true);
+  assert.equal(result.ambiguous, true);
+  assert.equal(result.stopStage, 'after-first-target');
+});
+
+test('partial-scale-out resolver keeps the remaining half open when breakeven is not touched', () => {
+  const result = advancePartialTargetsBar({
+    direction: 'buy', entry: 100, stop: 99, high: 102, low: 100.2,
+    targets: [101.5, 102.5, 104]
+  });
+  assert.deepEqual(result.hitIndexes, [0, 1]);
+  assert.equal(result.nextTargetIndex, 2);
+  assert.equal(result.stopHit, false);
+});
+
+test('partial-scale-out resolver gives initial stop priority over TP1 on an ambiguous bar', () => {
+  const result = advancePartialTargetsBar({
+    direction: 'sell', entry: 100, stop: 101, high: 101.2, low: 98.5,
+    targets: [98.5, 97.5, 96]
+  });
+  assert.deepEqual(result.hitIndexes, []);
+  assert.equal(result.stopHit, true);
+  assert.equal(result.ambiguous, true);
+});
+
 test('short trade applies mirrored target and stop progression', () => {
   const result = advanceFourLegBar({
     direction: 'sell', entry: 100, stop: 101, high: 98.8, low: 97.8,
@@ -118,6 +153,8 @@ test('Worker build patch wires safety helpers into all relevant scanners', () =>
   assert.ok(worker.includes("out.push(tvpSim(D, T, sig))"));
   assert.ok(worker.includes('function bdAdvance(o, d, F, now) {'));
   assert.ok(worker.includes('const step = advanceFourLegBar({'));
+  assert.ok(worker.includes("import { advanceFourLegBar, advancePartialTargetsBar, filterCompletedCandles, findPreviousAvailableSession }"));
+  assert.ok(worker.includes('advancePartialTargetsBar({'));
   assert.ok(worker.includes('o.ambiguous = true'));
   assert.ok(worker.includes('trailHalfOpen: h >= 4 && !done'));
   assert.ok(worker.includes('Remaining stops move to breakeven after TP1'));
