@@ -30,6 +30,15 @@ if (source.includes(importLine)) {
     "sg === 'orb5' ? (M5 ? scanFor(M5, sg, cev) : [])",
     "tf: sg === 'orb5' ? '5m' : SI1[sg] ? '1h' : '15m'",
     "src: sg === 'orb5' ? m5src : cd.src",
+    "async function trackEngine(store, id, run)",
+    "key = 'engine-health:' + id",
+    "trackEngine(st, 'strategy-lab'",
+    "trackEngine(st, 'time-based'",
+    "trackEngine(st, 'signal-board'",
+    "trackEngine(st, 'deriv-paper'",
+    "trackEngine(st, 'signal-tracker'",
+    "const E = [['strategy-lab', 'Strategy lab / ORB5 M5 feed', 20]",
+    "m5LatestBarAt",
     'function pfStep(o, cd, now) {',
     'advancePartialTargetsBar({',
     'advanceTimeWindowPlan1Bar({',
@@ -108,7 +117,7 @@ replaceOnce(
 );
 replaceOnce(
   "let H1 = null; try { const c1 = await techCandles(sym, '1h'); const c1d = filterCompletedCandles(c1.d, 60 * 60e3, now); if (c1d.c.length >= 60) H1 = c1d; } catch (e) { }",
-  "let H1 = null; try { const c1 = await techCandles(sym, '1h'); const c1d = filterCompletedCandles(c1.d, 60 * 60e3, now); if (c1d.c.length >= 60) H1 = c1d; } catch (e) { } let M5 = null, m5src = null; if (!(fl0.paused && fl0.paused.orb5)) { try { const M5c = await techCandles(sym, '5m'); const M5d = filterCompletedCandles(M5c.d, 5 * 60e3, now); if (M5d.c.length >= 60) { M5 = M5d; m5src = M5c.src; } } catch (e) { } }",
+  "let H1 = null; try { const c1 = await techCandles(sym, '1h'); const c1d = filterCompletedCandles(c1.d, 60 * 60e3, now); if (c1d.c.length >= 60) H1 = c1d; } catch (e) { } let M5 = null, m5src = null; if (!(fl0.paused && fl0.paused.orb5)) { try { const M5c = await techCandles(sym, '5m'); const M5d = filterCompletedCandles(M5c.d, 5 * 60e3, now); if (M5d.c.length >= 60) { M5 = M5d; m5src = M5c.src; m5Ready++; m5LatestBarAt = Math.max(m5LatestBarAt, (M5d.t[M5d.t.length - 1] || 0) * 1000); } else m5Missing++; } catch (e) { m5Missing++; } }",
   'dedicated completed five-minute ORB feed'
 );
 replaceOnce(
@@ -508,6 +517,104 @@ const replacementPfStep = `function pfStep(o, cd, now) {
 }`;
 source = source.slice(0, pfStart) + replacementPfStep + source.slice(pfEnd);
 
+
+replaceOnce(
+  "st.rot = (st.rot + N) % TVP_SYM.length; let ch = false;",
+  "st.rot = (st.rot + N) % TVP_SYM.length; let ch = false, m5Ready = 0, m5Missing = 0, m5LatestBarAt = 0;",
+  'M5 readiness counters'
+);
+replaceOnce(
+  "if (st.ev && st.ev.length > 30) st.ev.length = 30; if (ch || true) { st.list.sort((a, b) => b.openedAt - a.openedAt); if (st.list.length > 1500) st.list.length = 1500; st.at = now; await store.put('tvps.json', st); }",
+  "if (st.ev && st.ev.length > 30) st.ev.length = 30; if (ch || true) { st.list.sort((a, b) => b.openedAt - a.openedAt); if (st.list.length > 1500) st.list.length = 1500; st.at = now; await store.put('tvps.json', st); } return { markets: syms.length, m5Ready, m5Missing, m5LatestBarAt, signalCount: st.list.length, updated: ch };",
+  'strategy lab health metrics'
+);
+
+const replacementEngineTracker = `async function trackEngine(store, id, run) {
+  const started = Date.now(), key = 'engine-health:' + id;
+  const record = async (result, error) => {
+    try {
+      const prev = (await store.get(key)) || {}, now = Date.now();
+      const message = error
+        ? String(error && error.message || error).slice(0, 160)
+        : result && result.error ? String(result.error).slice(0, 160) : null;
+      const state = error ? 'error'
+        : result && result.error ? 'degraded'
+        : result && result.skipped ? 'idle'
+        : result && Number(result.m5Missing) > 0 ? 'degraded' : 'ok';
+      if (now - (prev.recordedAt || 0) < 15 * 60e3 &&
+          prev.state === state && prev.error === message) return;
+      const detail = {};
+      for (const k of ['created', 'moved', 'total', 'open', 'hist', 'changed',
+        'scanned', 'markets', 'm5Ready', 'm5Missing', 'm5LatestBarAt',
+        'signalCount', 'fam']) {
+        if (result && (typeof result[k] === 'number' || typeof result[k] === 'string' ||
+          typeof result[k] === 'boolean')) detail[k] = result[k];
+      }
+      if (result && Array.isArray(result.checked)) detail.checked = result.checked.length;
+      await store.put(key, {
+        state, lastAttemptAt: started,
+        lastSuccessAt: error ? (prev.lastSuccessAt || 0) : now,
+        lastErrorAt: error ? now : (prev.lastErrorAt || 0),
+        error: message, latencyMs: now - started, recordedAt: now, detail
+      });
+    } catch (e) { /* telemetry must never block a market engine */ }
+  };
+  try {
+    const result = await run();
+    await record(result, null);
+    return result;
+  } catch (error) {
+    await record(null, error);
+    throw error;
+  }
+}`;
+
+const engineTrackerAt = source.indexOf('export default {');
+if (engineTrackerAt < 0 || source.indexOf('export default {', engineTrackerAt + 1) >= 0) {
+  throw new Error('Expected exactly one Worker export default for engine telemetry.');
+}
+source = source.slice(0, engineTrackerAt) + replacementEngineTracker + '\\n' + source.slice(engineTrackerAt);
+
+replaceOnce(
+  "if (mn % 5 === 4) ctx.waitUntil(__x.tbStep(kvStore(env)).catch(e => console.error('time based', e && e.message)));",
+  "if (mn % 5 === 4) { const st = kvStore(env); ctx.waitUntil(trackEngine(st, 'time-based', () => __x.tbStep(st)).catch(e => console.error('time based', e && e.message))); }",
+  'time-based engine health tracking'
+);
+replaceOnce(
+  "if (mn % 5 === 0) ctx.waitUntil(tvpStep(kvStore(env)).catch(e => console.error('strategy lab', e && e.message)));",
+  "if (mn % 5 === 0) { const st = kvStore(env); ctx.waitUntil(trackEngine(st, 'strategy-lab', () => tvpStep(st)).catch(e => console.error('strategy lab', e && e.message))); }",
+  'strategy lab engine health tracking'
+);
+replaceOnce(
+  "if (mn % 5 === 3) ctx.waitUntil(__x.dvStep(kvStore(env)).catch(e => console.error('deriv paper', e && e.message)));",
+  "if (mn % 5 === 3) { const st = kvStore(env); ctx.waitUntil(trackEngine(st, 'deriv-paper', () => __x.dvStep(st)).catch(e => console.error('deriv paper', e && e.message))); }",
+  'deriv paper engine health tracking'
+);
+replaceOnce(
+  "if (mn % 5 === 1) ctx.waitUntil(__x.boardStep(kvStore(env)).catch(e => console.error('signal board', e && e.message)));",
+  "if (mn % 5 === 1) { const st = kvStore(env); ctx.waitUntil(trackEngine(st, 'signal-board', () => __x.boardStep(st)).catch(e => console.error('signal board', e && e.message))); }",
+  'signal board engine health tracking'
+);
+replaceOnce(
+  "if (mn % 5 === 2) ctx.waitUntil(sigAuto(env, kvStore(env)).catch(e => console.error('signal tracker', e && e.message)));",
+  "if (mn % 5 === 2) { const st = kvStore(env); ctx.waitUntil(trackEngine(st, 'signal-tracker', () => sigAuto(env, st)).catch(e => console.error('signal tracker', e && e.message))); }",
+  'signal tracker engine health tracking'
+);
+
+const oldHealth = `  const J = [['mark', 'Grades open calls on 1h candles', 100], ['bt', 'Backtest (steps)', 100], ['tech', 'Technical call logger', 330], ['bias', 'Bias call logger', 330]], bt = (await c.store.get('btlog.json')) || {};
+  return { at: now, feed, jobs: J.map(([id, label, lim]) => { const t = hb[id] || 0, age = t ? Math.round((now - t) / 6e4) : null; return { id, label, at: t || null, ageMin: age, limitMin: lim, state: id === 'bt' && bt.done ? 'done' : !t ? 'never' : age > lim ? 'late' : 'ok' }; }), note: 'A job shows never until it has run once on the live site. Stamps refresh at most hourly to save storage writes.' };`;
+const newHealth = `  const J = [['mark', 'Grades open calls on 1h candles', 100], ['bt', 'Backtest (steps)', 100], ['tech', 'Technical call logger', 330], ['bias', 'Bias call logger', 330]], bt = (await c.store.get('btlog.json')) || {};
+  const E = [['strategy-lab', 'Strategy lab / ORB5 M5 feed', 20], ['time-based', 'Time-based paper engine', 20], ['signal-board', 'Signal board engine', 20], ['deriv-paper', 'Deriv paper bots', 20], ['signal-tracker', 'Signal outcome tracker', 20]];
+  const engineJobs = await Promise.all(E.map(async ([id, label, lim]) => {
+    const r = (await c.store.get('engine-health:' + id)) || {}, t = r.lastAttemptAt || 0;
+    const age = t ? Math.round((now - t) / 6e4) : null;
+    const state = r.state === 'error' ? 'late' : r.state === 'degraded' ? 'degraded' : r.state === 'idle' ? 'idle' : !t ? 'never' : age > lim ? 'late' : 'ok';
+    return { id, label: label + (r.state === 'error' ? ' (ERROR)' : r.state === 'degraded' ? ' (DATA GAP)' : ''), at: t || null, ageMin: age, limitMin: lim, state, lastSuccessAt: r.lastSuccessAt || null, error: r.error || null, latencyMs: r.latencyMs || null, detail: r.detail || {} };
+  }));
+  const jobs = J.map(([id, label, lim]) => { const t = hb[id] || 0, age = t ? Math.round((now - t) / 6e4) : null; return { id, label, at: t || null, ageMin: age, limitMin: lim, state: id === 'bt' && bt.done ? 'done' : !t ? 'never' : age > lim ? 'late' : 'ok' }; }).concat(engineJobs);
+  return { at: now, feed, jobs, note: 'Legacy stamps refresh hourly. Core paper-engine heartbeats record success, data gaps and failures at most every 15 minutes to conserve free storage writes.' };`;
+replaceOnce(oldHealth, newHealth, 'expose paper-engine health on system status');
+
 source = importLine + '\n' + source;
 writeFileSync(workerPath, source, 'utf8');
-console.log('Applied strategy-safety patch: completed candles, session safety, conservative TVP/ICT, signal-board, time-window and partial-scale-out performance execution.');
+console.log('Applied strategy-safety patch: completed candles, strict M5 ORB routing, per-engine health telemetry, conservative execution and partial-scale-out safety.');
