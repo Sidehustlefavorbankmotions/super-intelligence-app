@@ -284,7 +284,7 @@ async function fndCron(store) {
     if (!em.desks.length) act.push('[' + hms() + '] EMERGENCY desks: quiet, no unscheduled shocks in the last 8 hours');
     if (lc) { lg.rows = lg.rows.slice(-300); const ks = Object.keys(lg.last); if (ks.length > 200) ks.slice(0, ks.length - 200).forEach(k => delete lg.last[k]); await store.put('fundlog.json', lg); act.push('[' + hms() + '] LOG agent: wrote ' + lc + ' change' + (lc > 1 ? 's' : '')); }
     globalThis.__fnd = null; return { px: Object.keys(px).length, log: lc };
-  } finally { if (Object.keys(px).length) await store.put('fndpx.json', { at: now, px, h, act: (old.act || []).concat(act).slice(-90) }); }
+  } finally { if (Object.keys(px).length && (act.length || now - (old.at || 0) > 12 * 6e4)) await store.put('fndpx.json', { at: now, px, h, act: (old.act || []).concat(act).slice(-90) }); }
 }
 const FRED = [['FEDFUNDS', 'Fed funds rate', '%', 'raw'], ['DGS2', 'US 2-year yield', '%', 'raw'], ['DGS10', 'US 10-year yield', '%', 'raw'], ['T10Y2Y', 'Yield curve (10-year minus 2-year)', 'pp', 'raw'], ['DFII10', '10-year real yield (TIPS)', '%', 'raw'], ['T10YIE', '10-year breakeven inflation', '%', 'raw'], ['BAMLH0A0HYM2', 'High-yield credit spread', 'pp', 'raw'], ['UNRATE', 'Unemployment rate', '%', 'raw'], ['CPIAUCSL', 'CPI inflation', '% y/y', 'yoy'], ['CPILFESL', 'Core CPI inflation', '% y/y', 'yoy'], ['PAYEMS', 'Non-farm payrolls, monthly change', 'thousand', 'diff'], ['ICSA', 'Initial jobless claims', 'thousand', 'k'], ['DTWEXBGS', 'Broad US dollar index', 'index', 'raw']];
 async function fndMacro(store, force) {
@@ -1126,8 +1126,8 @@ async function run0(a, c) {
     const strategies = Object.keys(TVP_SG).map(sg => { const b = by[sg] || { n: 0, run: 0, last: 0, n24: 0 }, p = paused(sg); return { sg, name: TVP_SG[sg], fam: famOf(sg), state: p ? 'paused' : b.run ? 'running' : b.n24 ? 'today' : b.last ? 'quiet' : 'none', last: b.last, run: b.run, n24: b.n24, n: b.n }; });
     const g = (id, name, ag, scanAt, open, n24, pausedN, stale, sweep) => ({ id, name, agents: ag, scanAt: scanAt || 0, open, n24, paused: pausedN, stale, sweep });
     const fm = id => strategies.filter(x => x.fam === id), tbl = tb.list || [], bdf = Object.keys(BD_FAM), bdAt = Math.max(0, ...bdf.map(k => (bd.fam[k] && bd.fam[k].at) || 0));
-    const groups = ['tvp', 'ict', 'si'].map(id => { const L = fm(id); return g(id, id === 'tvp' ? 'Time vs Price' : id === 'ict' ? 'ICT' : 'Strategy Intelligence', L.length, t.at, L.reduce((q, x) => q + x.run, 0), L.reduce((q, x) => q + x.n24, 0), L.filter(x => x.state === 'paused').length, !t.at || now - t.at > 20 * 6e4, TVP_SYM.length + ' markets, 3 per 5-minute run, each market about every ' + Math.ceil(TVP_SYM.length / 3) * 5 + ' min'); });
-    groups.push(g('tb', 'Time based', 2, tb.at || tb.upd || 0, tbl.filter(x => x.status === 'running').length, tbl.filter(x => now - (x.createdAt || 0) < 864e5 && x.dir).length, 0, !(tb.at || tb.upd) || now - (tb.at || tb.upd) > 15 * 6e4, 'New York and London windows, every 5 minutes'));
+    const groups = ['tvp', 'ict', 'si'].map(id => { const L = fm(id); return g(id, id === 'tvp' ? 'Time vs Price' : id === 'ict' ? 'ICT' : 'Strategy Intelligence', L.length, t.at, L.reduce((q, x) => q + x.run, 0), L.reduce((q, x) => q + x.n24, 0), L.filter(x => x.state === 'paused').length, !t.at || now - t.at > 30 * 6e4, TVP_SYM.length + ' markets, 3 per 5-minute run, each market about every ' + Math.ceil(TVP_SYM.length / 3) * 5 + ' min'); });
+    groups.push(g('tb', 'Time based', 2, tb.at || tb.upd || 0, tbl.filter(x => x.status === 'running').length, tbl.filter(x => now - (x.createdAt || 0) < 864e5 && x.dir).length, 0, !(tb.at || tb.upd) || now - (tb.at || tb.upd) > 30 * 6e4, 'New York and London windows, every 5 minutes'));
     groups.push(g('bd', '28 Strategy Board', bdf.length, bdAt, bd.open.filter(o => o.status === 'running').length, bd.open.concat(bd.hist).filter(o => now - (o.createdAt || 0) < 864e5).length, 0, !bdAt || bdf.some(k => now - ((bd.fam[k] && bd.fam[k].at) || 0) > BD_FAM[k].every * 6e4 * 3), bdf.length + ' timeframe families, each on its own interval'));
     groups.push(g('dv', 'Deriv paper bots', DERIV_MK.length, dvAt, (dv.open || []).length, (dv.open || []).concat(dv.hist || []).filter(o => now - (o.createdAt || 0) < 864e5).length, 0, !dvAt || now - dvAt > 2 * 36e5, DERIV_MK.length + ' synthetic indices, every 5 minutes'));
     return [200, { at: now, groups, strategies, markets: TVP_SYM.length }];
@@ -2909,7 +2909,7 @@ function ictScan(D, sg) {
 }
 async function tvpStep(store) {
   const cev = await calEvents(store);
-  const st = (await store.get('tvps.json')) || { list: [], rot: 0 }, fl0 = (await store.get('floor.json')) || {}, now = Date.now(), N = 3; st.rot = st.rot || 0; const syms = []; for (let i = 0; i < N; i++) syms.push(TVP_SYM[(st.rot + i) % TVP_SYM.length]); st.rot = (st.rot + N) % TVP_SYM.length; let ch = false;
+  const st = (await store.get('tvps.json')) || { list: [], rot: 0 }, fl0 = (await store.get('floor.json')) || {}, now = Date.now(), N = 3, before = sigOf(st), prevAt = st.at || 0; const rot0 = (Math.floor(now / 3e5) * N) % TVP_SYM.length; const syms = []; for (let i = 0; i < N; i++) syms.push(TVP_SYM[(rot0 + i) % TVP_SYM.length]); let ch = false;
   for (const sym of syms) {
     let cd; try { cd = await techCandles(sym, '15m'); } catch (e) { continue; } const D = { t: cd.d.t, o: cd.d.o, h: cd.d.h, l: cd.d.l, c: cd.d.c }; st.px = st.px || {}; if (D.c.length) st.px[sym] = { p: D.c[D.c.length - 1], t: D.t[D.t.length - 1] * 1000 };
     let H1 = null; try { const c1 = await techCandles(sym, '1h'); H1 = { t: c1.d.t, o: c1.d.o, h: c1.d.h, l: c1.d.l, c: c1.d.c }; } catch (e) { }
@@ -2919,7 +2919,7 @@ async function tvpStep(store) {
       else if (now - s.t <= (SI1[sg] ? 130 : 60) * 60e3) { st.ev = st.ev || []; st.ev.unshift({ t: now, h: (s.dir === 'buy' ? '🟢 BUY ' : '🔴 SELL ') + sym, b: TVP_SG[sg] + ' published at entry ' + s.entry + ', stop ' + s.sl + ', four targets 1R to 4R. Paper signal.' }); st.list.push({ id, sym, sg, name: TVP_SG[sg], tf: SI1[sg] ? '1h' : '15m', dir: s.dir, entry: s.entry, sl: s.sl, tp: s.tp, hits: s.hits, hn: s.hn, status: s.status, running: s.running, stopHit: s.stopHit, r: s.r, openedAt: s.t, closedAt: s.closedAt || 0, src: cd.src, live: true }); ch = true; }
     }
   }
-  if (st.ev && st.ev.length > 30) st.ev.length = 30; if (ch || true) { st.list.sort((a, b) => b.openedAt - a.openedAt); if (st.list.length > 1500) st.list.length = 1500; st.at = now; await store.put('tvps.json', st); }
+  if (st.ev && st.ev.length > 30) st.ev.length = 30; { st.list.sort((a, b) => b.openedAt - a.openedAt); if (st.list.length > 1500) st.list.length = 1500; const dirty = ch || sigOf(st) !== before; st.at = now; if (dirty || now - prevAt > 12 * 6e4) await store.put('tvps.json', st); }
 }
 async function techRun(c, sym, tf, cot0, chN) { await pfLoadW(c.store); const cd = await techCandles(sym, tf); let cot = cot0 || null; if (!cot && TECH_COT[sym]) { try { const g = await getCot(c); cot = g && g.cot; } catch (e) { } } const out = techCalc(cd.d, tf, sym, cot, Date.now(), chN); out.src = 'Yahoo Finance chart data (delayed, ' + cd.src + ')'; return out; }
 async function techScan(c, tf) { const key = 'scan|' + tf, h = globalThis.__tcc[key]; if (h && Date.now() - h.t < 6e5) return h.v; let cot = null; try { const g = await getCot(c); cot = g && g.cot; } catch (e) { } const syms = Object.keys(TECH_Y), rows = await Promise.all(syms.map(async s => { try { const r = await techRun(c, s, tf, cot); return { sym: s, price: r.price, at: r.at, score: r.score, bias: r.bias, buys: r.buys, sells: r.sells, neutral: r.neutral, n: r.n, agents: r.agents.map(a => ({ id: a.id, bias: a.bias, score: a.score })), plan: r.plan, atr: r.atr, rsi: r.ind && r.ind.rsi, votes: r.strategies.filter(x => !x.na && x.sig).map(x => x.id + (x.sig > 0 ? '+' : '-')), key: r.strategies.filter(x => !x.na && x.sig && x.str >= 70).sort((a, b) => b.str - a.str).slice(0, 3).map(x => ({ id: x.id, name: x.name, sig: x.sig, note: x.note })), tv: r.tv }; } catch (e) { return { sym: s, error: String(e.message || e) }; } })); const v = { tf, at: Date.now(), rows, source: 'Yahoo Finance chart data (delayed) + CFTC COT' }; if (rows.some(x => !x.error)) globalThis.__tcc[key] = { t: Date.now(), v }; return v; }
@@ -2967,6 +2967,8 @@ function pfCanon(o) { return [o.src || 'tech', o.sym, o.dir, o.t, o.entry, o.sl,
 async function pfSeal(log, o) { log.seq = (log.seq || 0) + 1; o.n = log.seq; o.h = await pfSha((log.head || 'genesis') + '|' + pfCanon(o)); log.head = o.h; }
 async function pfChain(log) { const all = log.open.concat(log.closed).filter(x => x.h && x.n).sort((a, b) => a.n - b.n).slice(-150); let ok = true, checked = 0, prev = null; for (const x of all) { if (prev && x.n === prev.n + 1) { checked++; if (await pfSha(prev.h + '|' + pfCanon(x)) !== x.h) { ok = false; break; } } prev = x; } return { head: log.head || null, sealed: log.seq || 0, checked, ok }; }
 /* heartbeat: one small doc, each job refreshes its own stamp at most every 50 minutes */
+/* Free Cloudflare KV allows about 1,000 writes a day. These jobs run every 5 minutes, so they only save when something that matters changed, or every 12 minutes to keep the 'last scan' time fresh. */
+const sigOf = o => JSON.stringify(o, (k, v) => (k === 'at' || k === 'px' || k === 'rot' || k === 'upd' || k === 'last' || k === 'lastT' || k === 'watch' || k === 'scanAt') ? undefined : v);
 async function pfHb(store, job) { try { const hb = (await store.get('hb.json')) || {}; if (Date.now() - (hb[job] || 0) < 3e6) return; hb[job] = Date.now(); await store.put('hb.json', hb); } catch (e) { } }
 async function pfHealth(c) {
   const hb = (await c.store.get('hb.json')) || {}, now = Date.now(); let feed = globalThis.__pfFeed; if (!feed || now - feed.at > 3e5) { const t0 = Date.now(); try { const r = await fetch('https://query1.finance.yahoo.com/v8/finance/chart/%5ENDX?range=1d&interval=1h', { headers: { 'user-agent': 'Mozilla/5.0' } }); let lastBar = null; if (r.ok) { const j = await r.json(), ts = j && j.chart && j.chart.result && j.chart.result[0] && j.chart.result[0].timestamp; lastBar = ts && ts.length ? ts[ts.length - 1] * 1000 : null; } feed = { at: now, ok: r.ok, status: r.status, ms: Date.now() - t0, lastBar }; } catch (e) { feed = { at: now, ok: false, status: 0, ms: Date.now() - t0, err: String(e && e.message || e).slice(0, 80) }; } globalThis.__pfFeed = feed; }
@@ -3183,8 +3185,8 @@ async function dvStep(store) {
   return { open: b.open.length, hist: b.hist.length, changed: ch };
 }
 async function boardStep(store, only) {
-  const now = Date.now(), b = (await store.get('board28.json')) || { open: [], hist: [], fam: {}, v: 1 }; b.fam = b.fam || {};
-  let fam = only; if (!fam || !BD_FAM[fam]) { let best = -1; for (const k of Object.keys(BD_FAM)) { const p = (now - ((b.fam[k] && b.fam[k].at) || 0)) / (BD_FAM[k].every * 6e4); if (p > best) { best = p; fam = k; } } }
+  const now = Date.now(), b = (await store.get('board28.json')) || { open: [], hist: [], fam: {}, v: 1 }, bBefore = sigOf(b), bPrev = b.at || 0; b.fam = b.fam || {};
+  let fam = only; if (!fam || !BD_FAM[fam]) { /* fixed time slots so nothing has to be saved just to remember whose turn it is */ fam = ''; const slot = Math.floor(now / 3e5), rule = { scalp: s => s % 2 === 0, intra: s => s % 4 === 1, sw4h: s => s % 8 === 3, sw1d: s => s % 24 === 7, sw1w: s => s % 72 === 15, sw1mo: s => s % 144 === 23 }; for (const k of Object.keys(BD_FAM)) if (!b.fam[k]) { fam = k; break; } if (!fam) for (const k of Object.keys(BD_FAM)) if (rule[k](slot)) { fam = k; break; } if (!fam) return { idle: true }; }
   const F = BD_FAM[fam]; let cot = null; try { const g = await getCot({ store }); cot = g && g.cot; } catch (e) { }
   await pfLoadW(store); const syms = BD_SYMS(), res = {}, cds = {};
   await Promise.all(syms.map(async s => { try { const cd = await techCandles(s, F.tf); cds[s] = cd.d; const r = techCalc(cd.d, F.tf, s, cot, now, 30); if (!r.error) res[s] = r; } catch (e) { } }));
@@ -3205,7 +3207,7 @@ async function boardStep(store, only) {
   }
   const watch = ranked.filter(x => !used.has(x.s) && !(fam.startsWith('sw') && swUsed.has(x.s))).slice(0, Math.max(0, F.n - mine.length)).map(x => ({ sym: x.s, pair: bdPair(x.s), price: x.r.price, score: x.r.score, bias: x.r.bias, rsi: x.r.ind && x.r.ind.rsi, buys: x.r.buys, sells: x.r.sells }));
   b.fam[fam] = { at: now, tf: F.tf, n: F.n, scanned: Object.keys(res).length, watch }; b.at = now;
-  await store.put('board28.json', b); Object.keys(globalThis.__pcx || {}).forEach(k => { if (/^board28\|/.test(k)) delete globalThis.__pcx[k]; });
+  if (sigOf(b) !== bBefore || now - bPrev > 12 * 6e4) { await store.put('board28.json', b); } Object.keys(globalThis.__pcx || {}).forEach(k => { if (/^board28\|/.test(k)) delete globalThis.__pcx[k]; });
   return { fam, scanned: Object.keys(res).length, open: b.open.length, moved };
 }
 function boardView(b) {
@@ -3280,7 +3282,7 @@ function tbAdvance(o, d, now) {
   return ch;
 }
 async function tbStep(store) {
-  const now = Date.now(), b = (await store.get('tbs.json')) || { list: [], at: 0 }, seen = new Set(b.list.map(x => x.id)), all = [...new Set(TB_SYMS.ny.concat(TB_SYMS.ldn))], cds = {};
+  const now = Date.now(), b = (await store.get('tbs.json')) || { list: [], at: 0 }, tBefore = sigOf(b), tPrev = b.at || 0, seen = new Set(b.list.map(x => x.id)), all = [...new Set(TB_SYMS.ny.concat(TB_SYMS.ldn))], cds = {};
   await Promise.all(all.map(async s => { try { cds[s] = (await techCandles(s, '15m')).d; } catch (e) { } }));
   let created = 0, moved = 0;
   for (const o of b.list) if (o.status === 'running' && cds[o.sym]) { if (tbAdvance(o, cds[o.sym], now)) moved++; }
@@ -3293,7 +3295,7 @@ async function tbStep(store) {
       const dir = mv > 0 ? 'sell' : 'buy', dist0 = Math.abs(close - open), dist = Math.max(dist0, atr * .3), sgn = dir === 'sell' ? 1 : -1, tpx = dist0 >= dist ? open : close - sgn * dist;
       b.list.push({ id, date: id.slice(0, 10), win: w.id, winName: w.name, sast: W.sast, est: W.est, sym: s, pair: s === 'BTC' ? 'BTCUSD' : s, grp: TB_SYMS.ny.includes(s) ? (TB_SYMS.ldn.includes(s) ? 'ny+ldn' : 'ny') : 'ldn', dir, entry: rd(close), sl: rd(close + sgn * dist / 2), tp: rd(tpx), line: rd(open), hi: rd(hi), lo: rd(lo), wStart: W.start, wEnd: W.end, status: 'running', be: false, tpsHit: 0, createdAt: now, lastT: 0, last: rd(close), r: 0, pl: 3, tp1: rd(close + (dir === 'sell' ? -1 : 1) * Math.min(50 * (TB_PIP[s] || 1), dist / 2)), tp3: rd(close - sgn * 1.5 * dist), tp4: rd(close - sgn * 2 * dist), hits: 0, ext: rd(close) }); created++; } } }
   for (const o of b.list) if (o.status === 'running' && cds[o.sym] && !o.lastT) tbAdvance(o, cds[o.sym], now);
-  b.list.sort((x, y) => y.wEnd - x.wEnd || x.id.localeCompare(y.id)); b.list = b.list.slice(0, 2500); b.at = now; await store.put('tbs.json', b); return { created, moved, total: b.list.length };
+  b.list.sort((x, y) => y.wEnd - x.wEnd || x.id.localeCompare(y.id)); b.list = b.list.slice(0, 2500); b.at = now; if (sigOf(b) !== tBefore || now - tPrev > 12 * 6e4) await store.put('tbs.json', b); return { created, moved, total: b.list.length };
 }
 function tbView(b) {
   const now = Date.now(), act = b.list.filter(x => x.status !== 'nosetup'), done = act.filter(x => ['win', 'loss', 'closed'].includes(x.status)), stat = f => { const L = act.filter(f), D = L.filter(x => ['win', 'loss', 'closed'].includes(x.status)), w = D.filter(x => x.r > 0).length, l = D.filter(x => x.r < 0).length; return { n: L.length, running: L.filter(x => x.status === 'running').length, done: D.length, win: w, loss: l, flat: D.length - w - l, r: +D.reduce((s, x) => s + (x.r || 0), 0).toFixed(2), wr: D.length ? Math.round(100 * w / D.length) : null }; };
