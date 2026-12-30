@@ -392,4 +392,4 @@ source = source.slice(0, pfStart) + replacementPfStep + source.slice(pfEnd);
 
 source = importLine + '\n' + source;
 writeFileSync(workerPath, source, 'utf8');
-console.log('Applied strategy-safety patch: completed candles, session safety, conservative four-leg execution and signal-board payout accounting.');
+console.log('Applied strategy-safety patch: completed candles, session safety, conservative TVP/ICT, signal-board, time-window and partial-scale-out performance execution.');
