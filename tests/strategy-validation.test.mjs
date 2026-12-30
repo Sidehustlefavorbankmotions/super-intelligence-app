@@ -77,7 +77,7 @@ test('initial stop takes priority when one OHLC bar also crosses TP1', () => {
 
 test('short trade applies mirrored target and stop progression', () => {
   const result = advanceFourLegBar({
-    direction: 'sell', entry: 100, stop: 101, high: 100.8, low: 97.8,
+    direction: 'sell', entry: 100, stop: 101, high: 98.8, low: 97.8,
     targets: [99, 98, 97, 96]
   });
   assert.deepEqual(result.hitIndexes, [0, 1]);
