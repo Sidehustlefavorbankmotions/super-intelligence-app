@@ -253,7 +253,7 @@ replaceOnce(oldNote, newNote, 'signal board public execution explanation');
 const tbStart = source.indexOf('function tbAdvance3(o, d, now) {');
 const tbEnd = source.indexOf('\nfunction tbAdvance(o, d, now)', tbStart);
 if (tbStart < 0 || tbEnd < 0) throw new Error('Could not locate tbAdvance3 boundaries.');
-const replacementTimeWindowAdvance = \`function tbAdvance3(o, d, now) {
+const replacementTimeWindowAdvance = `function tbAdvance3(o, d, now) {
   const dir = o.dir === 'sell' ? -1 : 1, risk = Math.abs(o.entry - o.sl), pip = TB_PIP[o.sym] || 1, W = [.25, .25, .25, .125, .125];
   let ch = false;
   const tg = [o.tp1, o.tp, o.tp3, o.tp4];
@@ -309,7 +309,7 @@ const replacementTimeWindowAdvance = \`function tbAdvance3(o, d, now) {
     o.status = o.hits === 0 ? 'loss' : r > 0 ? 'win' : 'closed'; o.r = +r.toFixed(2); ch = true;
   } else o.rLive = +r.toFixed(2);
   return ch;
-}\`;
+}`;
 source = source.slice(0, tbStart) + replacementTimeWindowAdvance + source.slice(tbEnd);
 
 replaceOnce(
