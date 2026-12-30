@@ -104,5 +104,11 @@ test('Worker build patch wires safety helpers into all relevant scanners', () =>
   assert.ok(worker.includes("nm[k] >= 630 ? n1[day] : null"));
   assert.ok(worker.includes("const step = advanceFourLegBar({"));
   assert.ok(worker.includes("out.push(tvpSim(D, T, sig))"));
+  assert.ok(worker.includes('function bdAdvance(o, d, F, now) {'));
+  assert.ok(worker.includes('const step = advanceFourLegBar({'));
+  assert.ok(worker.includes('o.ambiguous = true'));
+  assert.ok(worker.includes('trailHalfOpen: h >= 4 && !done'));
+  assert.ok(worker.includes('Remaining stops move to breakeven after TP1'));
+  assert.ok(worker.includes('remaining half conservatively booked at TP3'));
   assert.ok(worker.includes("ambiguous: !!s.ambiguous"));
 });
