@@ -1,0 +1,95 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {
+  advanceFourLegBar,
+  filterCompletedCandles,
+  findPreviousAvailableSession
+} from '../cf/strategy-validation-core.mjs';
+
+test('completed-candle filter excludes an unfinished 15-minute candle', () => {
+  const candles = {
+    t: [1000, 1900, 2800],
+    o: [10, 11, 12], h: [11, 12, 13], l: [9, 10, 11], c: [10.5, 11.5, 12.5],
+    v: [100, 200, 300]
+  };
+  const out = filterCompletedCandles(candles, 15 * 60 * 1000, 1000 * 1000 + 30 * 60 * 1000);
+  assert.deepEqual(out.t, [1000, 1900]);
+  assert.deepEqual(out.v, [100, 200]);
+});
+
+test('completed-candle filter preserves millisecond timestamps and drops malformed OHLC', () => {
+  const candles = {
+    t: [1_000_000, 1_900_000],
+    o: [10, 10], h: [11, 9], l: [9, 11], c: [10, 10]
+  };
+  const out = filterCompletedCandles(candles, 60_000, 2_000_000);
+  assert.deepEqual(out.t, [1_000_000]);
+});
+
+test('previous available session finds Friday for Monday across a weekend', () => {
+  assert.equal(
+    findPreviousAvailableSession('2026-12-28', ['2026-12-24', '2026-12-25', '2026-12-28']),
+    '2026-12-25'
+  );
+});
+
+test('previous available session searches through holidays, not just two calendar days', () => {
+  assert.equal(
+    findPreviousAvailableSession('2026-12-29', ['2026-12-22', '2026-12-29']),
+    '2026-12-22'
+  );
+  assert.equal(findPreviousAvailableSession('2026-12-29', ['2026-12-10']), null);
+});
+
+test('long trade resolves TP1 then a same-bar breakeven touch conservatively', () => {
+  const result = advanceFourLegBar({
+    direction: 'buy', entry: 100, stop: 99, high: 102.2, low: 99.8,
+    targets: [101, 102, 103, 104]
+  });
+  assert.deepEqual(result.hitIndexes, [0]);
+  assert.equal(result.stop, 100);
+  assert.equal(result.stopHit, true);
+  assert.equal(result.ambiguous, true);
+  assert.equal(result.stopStage, 'after-target');
+});
+
+test('long trade can progress multiple targets when no newly activated stop is touched', () => {
+  const result = advanceFourLegBar({
+    direction: 'buy', entry: 100, stop: 99, high: 102.2, low: 101.2,
+    targets: [101, 102, 103, 104]
+  });
+  assert.deepEqual(result.hitIndexes, [0, 1]);
+  assert.equal(result.nextTargetIndex, 2);
+  assert.equal(result.stop, 101);
+  assert.equal(result.stopHit, false);
+});
+
+test('initial stop takes priority when one OHLC bar also crosses TP1', () => {
+  const result = advanceFourLegBar({
+    direction: 'buy', entry: 100, stop: 99, high: 101.2, low: 98.8,
+    targets: [101, 102, 103, 104]
+  });
+  assert.deepEqual(result.hitIndexes, []);
+  assert.equal(result.stopHit, true);
+  assert.equal(result.ambiguous, true);
+  assert.equal(result.stopStage, 'initial');
+});
+
+test('short trade applies mirrored target and stop progression', () => {
+  const result = advanceFourLegBar({
+    direction: 'sell', entry: 100, stop: 101, high: 100.8, low: 97.8,
+    targets: [99, 98, 97, 96]
+  });
+  assert.deepEqual(result.hitIndexes, [0, 1]);
+  assert.equal(result.stop, 99);
+  assert.equal(result.stopHit, false);
+});
+
+test('invalid interval, session key and execution inputs fail loudly', () => {
+  assert.throws(() => filterCompletedCandles({ t: [] }, 0), TypeError);
+  assert.throws(() => findPreviousAvailableSession('28-12-2026', []), TypeError);
+  assert.throws(() => advanceFourLegBar({
+    direction: 'long', entry: 1, stop: 0, high: 2, low: 1,
+    targets: [2, 3, 4, 5]
+  }), TypeError);
+});
