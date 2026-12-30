@@ -191,7 +191,7 @@ export function parseBinanceKlineCsv(text, { symbol = null, market = 'spot' } = 
     timezone: 'UTC',
     bidOnly: false,
     volumeQuality: 'Exchange-reported base volume; venue-specific',
-    intervalMs: null,
+    intervalMs: MINUTE_MS,
     invalidRows
   });
 }
