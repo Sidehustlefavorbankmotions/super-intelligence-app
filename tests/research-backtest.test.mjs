@@ -199,3 +199,73 @@ test('chronological partitions preserve date order and do not randomly mix sessi
   assert.equal(split.validation[0].date, '2026-01-07');
   assert.equal(split.test[0].date, '2026-01-09');
 });
+
+
+test('data provenance fingerprints the exact input without exposing its local path', () => {
+  const inputBuffer = Buffer.from('synthetic fixture bytes', 'utf8');
+  const parsed = {
+    candles: { t: [Date.UTC(2026, 6, 6, 13, 30), Date.UTC(2026, 6, 6, 13, 31)] },
+    metadata: {
+      source: 'HistData Generic ASCII M1',
+      symbol: 'EURUSD',
+      intervalMs: 60_000,
+      timezone: 'Fixed EST (UTC-5), no DST',
+      bidOnly: true,
+      volumeQuality: 'non-exchange FX field'
+    },
+    quality: { bars: 2, gapCount: 0 }
+  };
+  const manifest = createDataProvenance({
+    inputPath: '/private/home/data/EURUSD.csv',
+    inputBuffer,
+    parsed,
+    format: 'histdata-generic',
+    acquiredAt: '2026-12-30T00:00:00Z',
+    rightsStatus: 'private-research-only',
+    strategyParameters: { rangeMinutes: [5, 15, 30] }
+  });
+  assert.equal(manifest.input.fileName, 'EURUSD.csv');
+  assert.equal(manifest.input.bytes, inputBuffer.byteLength);
+  assert.match(manifest.input.sha256, /^[a-f0-9]{64}$/);
+  assert.equal(manifest.dataset.symbol, 'EURUSD');
+  assert.equal(manifest.dataset.normalizedTimezone, 'UTC');
+  assert.equal(manifest.dataset.sessionTimezone, 'America/New_York');
+  assert.equal(manifest.dataset.firstBarAtUtc, '2026-07-06T13:30:00.000Z');
+  assert.equal(manifest.rights.status, 'private-research-only');
+  assert.equal(manifest.rights.externalDistribution, 'not-authorized-by-this-tool');
+  assert.equal(JSON.stringify(manifest).includes('/private/home'), false);
+});
+
+test('permission declarations are recorded but never independently certified', () => {
+  const manifest = createDataProvenance({
+    inputPath: 'data.csv',
+    inputBuffer: Buffer.from('data'),
+    parsed: {
+      candles: { t: [Date.UTC(2026, 0, 1)] },
+      metadata: { source: 'test', intervalMs: 60_000 },
+      quality: { bars: 1 }
+    },
+    format: 'histdata-generic',
+    rightsStatus: 'permission-confirmed',
+    rightsReference: 'written-approval-reference'
+  });
+  assert.equal(manifest.rights.status, 'permission-confirmed');
+  assert.match(manifest.rights.interpretation, /not independently verified/);
+});
+
+test('data provenance blocks not-approved data and incomplete permission claims', () => {
+  const base = {
+    inputPath: 'data.csv',
+    inputBuffer: Buffer.from('data'),
+    parsed: {
+      candles: { t: [Date.UTC(2026, 0, 1)] },
+      metadata: { source: 'test' },
+      quality: { bars: 1 }
+    },
+    format: 'test'
+  };
+  assert.throws(() => createDataProvenance({ ...base, rightsStatus: 'not-approved' }), /not-approved/);
+  assert.throws(() => createDataProvenance({ ...base, rightsStatus: 'permission-confirmed' }), /rightsReference/);
+  assert.throws(() => createDataProvenance({ ...base, sourceUrl: 'file:///tmp/data.csv' }), /HTTP or HTTPS/);
+  assert.throws(() => createDataProvenance({ ...base, acquiredAt: 'not-a-date' }), /valid date/);
+});
