@@ -26,9 +26,25 @@ Its current FAQ lists EUR/USD, GBP/USD, USD/ZAR, XAU/USD, XAG/USD, NSX/USD (Nasd
 
 **Rights:** free download is not the same as a clear commercial redistribution or derived-data licence. The public FAQ does not provide a clear grant for resale, customer-facing analytics or paid signal use. Keep data local and non-distributed; obtain written permission from HistData before any commercial or external display/use.
 
-### Dukascopy — second source for cross-checking and bid/ask history
+### TrueFX — historical bid/ask tick candidate for internal FX research
 
-Dukascopy's official historical-data export describes Forex, commodities and indices, downloadable from tick through monthly intervals as CSV. Its JForex API documentation confirms historical bars and ticks can be accessed programmatically. Exact requested instrument availability must be checked against the current export instrument selector, and source-specific execution/contract differences remain. Obtain written data-use permission for customer-facing or commercial derived output before any integration.
+TrueFX advertises historical tick-by-tick data for 16+ major FX pairs. Its current terms grant access to download and view/analyse historical FX data for the user's own internal purposes; the terms prohibit transmitting, distributing, publishing or otherwise disseminating the system or its content, including FX prices. The terms also reserve Integral's rights in the data and restrict derivative works from the system. The terms currently state no access fee, but permit a fee change with at least 45 days' notice.
+
+**Use decision:** potentially useful as an internal FX cross-check, not a signal feed or a source for customer-facing prices. Before using backtest-derived outputs beyond private internal analysis, obtain written clarification from TrueFX/Integral. TrueFX data is indicative and is not a broker execution record. Do not copy its raw prices or price-derived signals to the public app.
+
+### SiftingIO — broad 1-minute cross-asset reference feed; free tier is non-commercial
+
+SiftingIO's current product documentation describes UTC historical OHLCV bars at 1-minute intervals for Forex, US equities and commodities. Its public catalog includes USDZAR, NVDA, QQQ/SPY equity proxies, XAUUSD and XAGUSD. It advertises up to 25+ years of FX and US stock history and up to 20+ years for supported commodity series, but exact per-symbol coverage must be tested. The vendor says FX is aggregated from multiple liquidity/reference sources, commodity prices are multi-source derived values, and US stock prices are derived from licensed-source quote midpoints. These feeds are not guaranteed to match the user's MT5 broker CFD or an official exchange-of-record price.
+
+The free tier currently includes 10,000 REST calls/month, five symbol subscriptions and full available historical depth, but the plan is explicitly described as personal/non-commercial. The pricing pages list Pro customer-facing commercial display at approximately USD 299/month for Forex and commodities and USD 399/month for US Stocks, subject to plan and upstream licensing terms. The terms reserve the need for additional pass-through permissions for certain display, derivative-work, redistribution and AI-training uses.
+
+**Use decision:** do not use the free tier for a commercial product or publish outputs from it. It is a strong future cross-asset candidate only after checking the applicable market plan, customer-display rights, upstream restrictions and exact symbols with the vendor. No API key, trial or paid plan has been created or connected.
+
+SiftingIO also publishes a 90-day, 1-minute sample for seven major USD pairs on Kaggle and describes it as being under an open licence. The exact Kaggle licence record and source metadata must be verified before the sample is used or redistributed; 90 days is only a parser/smoke-test sample, not enough for a robust strategy ranking.
+
+### Dukascopy — technically useful but rights-gated
+
+Dukascopy's official historical-data export describes Forex, commodities and indices, downloadable from tick through monthly intervals as CSV. Its JForex API documentation confirms historical bars and ticks can be accessed programmatically. However, its current public website terms restrict use to the user's own non-commercial purpose unless there is a written agreement, and restrict resale, transfer, distribution, publication and derivative use. Treat it as **not approved for company/product research or external use** until Dukascopy gives written permission that expressly covers the intended research, derived metrics and display scope. Exact requested instrument availability must also be checked.
 
 ### Binance Vision — deep crypto candles, not a default commercial source
 
@@ -67,6 +83,14 @@ The current Worker adapter requests M5 with a short seven-day range and longer i
 - Binance Vision public data archive and file formats: https://github.com/binance/binance-public-data
 - Binance Vision dataset FAQ and current use restrictions: https://github.com/binance/binance-public-data/blob/master/FAQ.md
 - Binance Vision dataset terms: https://github.com/binance/binance-public-data/blob/master/TERMS_AND_CONDITIONS.md
+- TrueFX terms for historical FX data: https://www.truefx.com/truefx-terms-and-conditions/
+- TrueFX historical tick-data coverage: https://www.truefx.com/
+- SiftingIO Forex API coverage, 1m bars and plan rights: https://sifting.io/product/forex
+- SiftingIO US Stocks API and NVDA/ETF coverage: https://sifting.io/product/stocks
+- SiftingIO Commodities API and XAUUSD/XAGUSD coverage: https://sifting.io/product/commodities
+- SiftingIO current market-by-market pricing: https://sifting.io/pricing?billing=monthly&market=forex
+- SiftingIO Terms of Use (effective 26 April 2026; updated 9 May 2026): https://sifting.io/legal/terms-of-use
+- SiftingIO 90-day 1m forex sample: https://www.kaggle.com/datasets/siftingio/major-forex-pairs-1-minute-ohlc-90-days
 - Yahoo Finance information and redistribution notice: https://help.yahoo.com/kb/account/SLN2310.html
 
 The presence of downloadable data does not itself grant a commercial data, redistribution or customer-facing derived-analytics licence. Obtain written permission where the applicable source terms require it.
