@@ -1130,6 +1130,17 @@ async function run0(a, c) {
     groups.push(g('dv', 'Deriv paper bots', DERIV_MK.length, dvAt, (dv.open || []).length, (dv.open || []).concat(dv.hist || []).filter(o => now - (o.createdAt || 0) < 864e5).length, 0, !dvAt || now - dvAt > 2 * 36e5, DERIV_MK.length + ' synthetic indices, every 5 minutes'));
     return [200, { at: now, groups, strategies, markets: TVP_SYM.length }];
   }
+  if (a === 'eafeed') {
+    const tok = String(c.env && c.env.EA_TOKEN || ''), got = String((c.query && c.query.t) || '');
+    if (!tok || tok.length < 16) return [503, { error: 'EA feed is not enabled. Set the EA_TOKEN secret (16+ characters) in Cloudflare.' }];
+    let d = 0; if (got.length !== tok.length) d = 1; for (let k = 0; k < tok.length; k++) d |= tok.charCodeAt(k) ^ (got.charCodeAt(k) || 0);
+    if (d) return [401, { error: 'Bad token' }];
+    const now = Date.now(), t = (await c.store.get('tvps.json')) || { list: [] }, bd = (await c.store.get('board28.json')) || { open: [] }, dv = (await c.store.get('derivpaper.json')) || { open: [] };
+    const tpOf = x => (Array.isArray(x.tp) ? x.tp : [x.tp, x.tp2, x.tp3, x.tp4]).map(Number).filter(v => v > 0);
+    const out = [], add = (src, x, sym) => { if (!x || !x.dir || !(x.entry > 0) || !(x.sl > 0)) return; out.push({ id: src + ':' + x.id, src, sym: String(sym || x.sym || x.pair || '').toUpperCase(), dir: x.dir, entry: +x.entry, sl: +x.sl, tp: tpOf(x), at: x.openedAt || x.createdAt || 0 }); };
+    (t.list || []).filter(x => x.running).forEach(x => add('tvp', x)); (bd.open || []).filter(x => x.status === 'running').forEach(x => add('bd', x));
+    return [200, { at: now, note: 'Paper signals for demo accounts. Education only. Not financial advice.', signals: out.filter(s => s.sym && s.tp.length).slice(0, 40) }];
+  }
   if (a === 'derivpaper') { const k0 = (await c.store.get('derivpaper.json')) || { open: [], hist: [] }; return [200, { at: k0.at || 0, open: k0.open, hist: k0.hist.slice(0, 30), note: 'Paper signals from the best-scoring strategy per Deriv index. Simulated markets. Education only.' }]; }
   if (a === 'dvrun') { if (!admin) return [403, { error: 'Admin only' }]; try { return [200, await dvStep(c.store)]; } catch (e) { return [502, { error: String(e.message || e) }]; } }
   if (a === 'board28') { const k0 = (await c.store.get('board28.json')) || { open: [], hist: [], fam: {} }; const now0 = Date.now(), stale = Object.keys(BD_FAM).some(k => now0 - ((k0.fam[k] && k0.fam[k].at) || 0) > BD_FAM[k].every * 6e4 * 3); if (stale && !globalThis.__bdBusy) { globalThis.__bdBusy = 1; try { await boardStep(c.store); } catch (e) { } globalThis.__bdBusy = 0; } return [200, boardView((await c.store.get('board28.json')) || k0)]; }
