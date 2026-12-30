@@ -287,7 +287,13 @@ test('ORB5 never falls back to 15-minute candles when M5 data is unavailable', (
 
 test('paper-engine health telemetry is attached to scheduled runs and exposed on system status', () => {
   const worker = readFileSync(new URL('../cf/worker-with-site.js', import.meta.url), 'utf8');
-  assert.ok(worker.includes('async function trackEngine(store, id, run)'));
+  assert.ok(worker.includes('async function ensureEngineHealthLog(env)'));
+  assert.ok(worker.includes('async function trackEngine(store, id, run, env)'));
+  assert.ok(worker.includes('CREATE TABLE IF NOT EXISTS si_engine_health_log'));
+  assert.ok(worker.includes('CREATE INDEX IF NOT EXISTS idx_si_engine_health_time'));
+  assert.ok(worker.includes('INSERT INTO si_engine_health_log'));
+  assert.ok(worker.includes('detail_json'));
+  assert.ok(worker.includes("trackEngine(st, 'strategy-lab', () => tvpStep(st), env)"));
   assert.ok(worker.includes("trackEngine(st, 'strategy-lab'"));
   assert.ok(worker.includes("trackEngine(st, 'time-based'"));
   assert.ok(worker.includes("trackEngine(st, 'signal-board'"));
