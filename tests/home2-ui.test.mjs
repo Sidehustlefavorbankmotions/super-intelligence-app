@@ -28,8 +28,8 @@ test('Home 2 market controls request supported external candle intervals', () =>
 });
 
 test('Home 2 labels candle source and last completed candle', () => {
-  assert.match(html, /External delayed market data/);
-  assert.match(html, /last candle/);
+  assert.match(html, /EXTERNAL DELAYED MARKET DATA/i);
+  assert.match(html, /latest candle/i);
   assert.match(html, /last bar /);
   assert.match(html, /DELAYED MARKET DATA CONNECTED/);
 });
