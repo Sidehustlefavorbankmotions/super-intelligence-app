@@ -44,3 +44,13 @@ test('Home 2 treats a missing win rate as unavailable, not zero percent', () => 
   assert.match(html, /rate=metric\(a\.rate\)/);
   assert.match(html, /R=closed>0\?metric\(a\.R\):null/);
 });
+
+test('Home 2 has the Singularity Earth hero and honest TP / volume instrumentation', () => {
+  assert.match(html, /SUPER INTELLIGENCE <em>SINGULARITY<\/em>/);
+  assert.match(html, /ISS070-E-1178z_lrg\.JPG/);
+  assert.match(html, /id="tp-target-dial"/);
+  assert.match(html, /TP1/);
+  assert.match(html, /TP4/);
+  assert.match(html, /Volume feed not connected/);
+  assert.match(html, /model-confidence score is shown only when/i);
+});
