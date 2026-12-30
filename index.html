@@ -2772,7 +2772,7 @@ function fee(src,amt,note){const rsv=amt*.6,rw=amt*.4;if(src==='agent')P.res.age
 const LOGIN=[10,15,20,25,30,40,100];
 function daily(){if(!S.role){window.__sg=0;return}if(!window.__sg){window.__sg=1;if(P.last===today())setTimeout(unlockRandom,900)}const d=today();if(P.last===d)return;P.streak=P.last===yest()?P.streak+1:1;P.last=d;const g=LOGIN[(P.streak-1)%7];if(window.SISTUDIED&&window.SISTUDIED()){led('login',g,'Daily login, day '+P.streak)}else{P.pendLogin={g:g,st:P.streak};sv()}
  const nx=LOGIN[P.streak%7],left=7-(P.streak%7||7);setTimeout(()=>popHello(g,P.streak,nx,left),600)}
-function unlockRandom(){const F=(window.SIUI&&SIUI.FEAT)||{};const ks=Object.keys(F).filter(k=>F[k].m||F[k].q);if(!ks.length)return;let u=null;try{u=JSON.parse(localStorage.getItem('si_unlock'))}catch(e){}const k=ks[Math.random()*ks.length|0];const until=Date.now()+864e5;try{localStorage.setItem('si_unlock',JSON.stringify({k,until}))}catch(e){}
+function unlockRandom(){if(window.__sp208){window.__sp208();return}const F=(window.SIUI&&SIUI.FEAT)||{};const ks=Object.keys(F).filter(k=>F[k].m||F[k].q);if(!ks.length)return;let u=null;try{u=JSON.parse(localStorage.getItem('si_unlock'))}catch(e){}const k=ks[Math.random()*ks.length|0];const until=Date.now()+864e5;try{localStorage.setItem('si_unlock',JSON.stringify({k,until}))}catch(e){}
  const e=document.createElement('div');e.className='pt-hello';e.innerHTML='<div class="pt-card"><div class="pt-big">🎁</div><h2>Surprise unlock!</h2><p>You unlocked a <b>free 24-hour trial</b> of</p><p style="font-size:20px"><b>'+esc(F[k].n)+'</b></p><p class="muted small">Every time you sign in, a different feature opens for you.</p><button class="btn pri" id="unOk">Try it now</button><button class="xs" id="unX" aria-label="Close">×</button></div>';document.body.appendChild(e);e.querySelector('#unOk').onclick=()=>{e.remove();S.tab=k;render()};e.querySelector('#unX').onclick=()=>e.remove()}
 window.SIUNLOCK=unlockRandom;
 function popHello(g,st,nx,left){const e=document.createElement('div');e.className='pt-hello';e.innerHTML='<div class="pt-card"><div class="pt-big">🎉</div><h2>Welcome back!</h2><p>'+((window.SISTUDIED&&window.SISTUDIED())?'You earned <b>'+g+' points</b> today.':'Your <b>'+g+' daily points</b> unlock when you pass one lesson quiz today.')+'</p><p class="muted">You are on a <b>'+st+'-day</b> streak. Log in tomorrow to earn <b>'+nx+'</b> more'+(left?' and '+left+' day'+(left>1?'s':'')+' to your 100-point bonus.':'.')+'</p><div class="pt-dots">'+[0,1,2,3,4,5,6].map(i=>'<i class="'+(i<(st-1)%7+1?'on':'')+'"></i>').join('')+'</div><button class="btn pri" id="ptsOk">Nice, continue</button></div>';document.body.appendChild(e);e.querySelector('#ptsOk').onclick=()=>{e.remove();setTimeout(unlockRandom,300)}}
@@ -11793,6 +11793,7 @@ var UPD=[
 ['2026-12-28','SMT divergence and currency strength','Pairs of correlated markets (Nasdaq/S&P, EUR/GBP, gold/silver, BTC/ETH) flagged when one makes a new extreme and the other fails, plus EUR, GBP, JPY and USD strength.','smt181','New page'],
 ['2026-12-30','New video on Home','A new video sits under the featured video on Home, with its own YouTube title as the heading.','overview','New'],
 ['2026-12-30','New top banner and tidier header','The top banner now shows Earth in space with a light singularity. The menu, theme and sign-out buttons sit in their own row below Super Intelligence, and the bell, messages and settings joined that row instead of covering the banner.','overview','Updated'],
+['2026-12-30','Signal board and latest signals','The mining ticker at the top is replaced by a live signal board (incoming, running, in profit, in drawdown, TP1 to TP4 hit, stop loss hit, won, by strategy family). The surprise login card is replaced by the 3 latest running, in-profit or won signals with an Open button.','overview','New'],
 ['2026-12-30','Strobe signal alerts and sounds','New signals pop up at the top with strobe lights (red, white, orange for sell, green, white, orange for buy), an arrow and the New York opening bell, for 28 seconds. Choose sound, volume, light style, size and events in Notification settings.','nf205','New'],
 ['2026-12-30','Bell now gets every engine','The bell and the terminal now receive new signals and TP or stop updates from the Strategy Board, Time based, Deriv paper bots and published signals, checked every minute. The bell turns red and pulses with a count when something is unread.','overview','Updated'],
 ['2026-12-30','Steadier pages','When something loads or redraws above what you are reading, the page now moves back so your place does not jump. Touching or scrolling is never interrupted.','overview','Updated'],
@@ -12413,5 +12414,36 @@ function put(){var base=document.getElementById('vid76');if(!base||document.getE
  var after=document.getElementById('vs46')||base;after.after(d);title()}
 setInterval(put,1000);
 }catch(x){console.error('r207',x)}})();
+</script>
+<script>
+(function(){try{
+var D=document;function E(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
+var st=D.createElement('style');st.textContent='#live40,#lt115{display:none!important}#sb208{margin:6px auto;max-width:1100px;padding:8px 10px;border:1px solid rgba(56,189,248,.35);border-radius:14px;background:linear-gradient(90deg,#070b18,#0a2236 50%,#070b18);color:#e6f1ff;font:12px system-ui}#sb208 h4{margin:0 0 6px;font:700 12px system-ui;letter-spacing:.04em;display:flex;justify-content:space-between;gap:8px}#sb208 h4 button{font:600 11px system-ui;border:1px solid #38bdf8;color:#38bdf8;background:none;border-radius:99px;padding:2px 10px;cursor:pointer}.sg208{display:flex;gap:6px;flex-wrap:wrap}.sg208>div{flex:1 1 84px;min-width:84px;border:1px solid rgba(255,255,255,.18);border-radius:10px;padding:5px 7px;text-align:center;background:rgba(255,255,255,.04)}.sg208 b{display:block;font-size:18px;line-height:1.1}.sg208 span{font-size:10.5px;opacity:.8}.sg208 .r b{color:#f87171}.sg208 .g b{color:#4ade80}.sg208 .b b{color:#60a5fa}.sg208 .o b{color:#fb923c}.sg208 .y b{color:#fbbf24}#sb208 .fm208{margin-top:6px;font-size:11px;opacity:.85}#sp208w{position:fixed;inset:0;z-index:100003;background:rgba(0,0,0,.6);display:flex;align-items:center;justify-content:center;padding:12px}#sp208w .c{background:#0b1220;color:#e6f1ff;border:1px solid #38bdf8;border-radius:16px;max-width:460px;width:100%;padding:14px;max-height:90vh;overflow:auto}#sp208w .c h2{margin:0 0 4px;font-size:18px}#sp208w .it{border:1px solid rgba(255,255,255,.16);border-radius:12px;padding:8px 10px;margin:8px 0;display:flex;gap:8px;align-items:center;justify-content:space-between}#sp208w .it small{opacity:.75;display:block}#sp208w button{font:600 12px system-ui;border-radius:99px;padding:5px 12px;border:1px solid #38bdf8;background:#0ea5e9;color:#fff;cursor:pointer}#sp208w button.x{background:none;color:#e6f1ff;border-color:#8888}';D.head.appendChild(st);
+function sigs(){try{return window.__dk179?window.__dk179.all():[]}catch(e){return[]}}
+function ago(t){if(!t)return '';var m=Math.max(0,Math.round((Date.now()-t)/6e4));return m<60?m+' min ago':m<1440?Math.round(m/60)+' h ago':Math.round(m/1440)+' d ago'}
+function stats(){var a=sigs(),c={inc:0,run:0,prof:0,dd:0,tp1:0,tp2:0,tp3:0,tp4:0,sl:0,won:0},fam={},now=Date.now();
+ a.forEach(function(s){var f=s.sg||'other';var F=fam[f]=fam[f]||{n:0,run:0,won:0,lost:0};F.n++;
+  if(s.running){c.run++;F.run++;if(s.openedAt&&now-s.openedAt<9e5)c.inc++;if(s.inProfit===true)c.prof++;else if(s.inProfit===false)c.dd++}
+  if(s.status==='won'){c.won++;F.won++}if(s.status==='lost'){c.sl++;F.lost++}
+  var h=s.hn||0;if(h>=1)c.tp1++;if(h>=2)c.tp2++;if(h>=3)c.tp3++;if(h>=4)c.tp4++});
+ return{c:c,fam:fam,n:a.length}}
+var NM={tvp:'Technical',ict:'ICT',si:'Scalper/Swing',tb:'Time based',bd:'Board',sp:'Published',dv:'Deriv'};
+function board(){var b=D.getElementById('sb208'),l=D.getElementById('live40');if(!l)return;
+ if(!b){b=D.createElement('div');b.id='sb208';l.parentNode.insertBefore(b,l)}
+ var S0=stats(),c=S0.c;
+ var tiles=[['Incoming (under 15 min)',c.inc,'y'],['Running',c.run,'b'],['In profit',c.prof,'g'],['In drawdown',c.dd,'o'],['TP1 hit',c.tp1,'g'],['TP2 hit',c.tp2,'g'],['TP3 hit',c.tp3,'b'],['TP4 hit',c.tp4,'b'],['Stop loss hit',c.sl,'r'],['Won',c.won,'g']];
+ var fm=Object.keys(S0.fam).map(function(k){var F=S0.fam[k];return E(NM[k]||k||'Other')+': '+F.run+' running, '+F.won+' won, '+F.lost+' lost'}).join(' · ');
+ b.innerHTML='<h4><span>SIGNAL BOARD · last 7 days, paper results</span><button type="button" id="sbo208">Open Signal Desk</button></h4><div class="sg208">'+tiles.map(function(t){return'<div class="'+t[2]+'"><b>'+t[1]+'</b><span>'+t[0]+'</span></div>'}).join('')+'</div><div class="fm208">'+(S0.n?(fm||''):'Loading signals...')+'</div><div class="fm208">Waiting setups appear as soon as a strategy qualifies. Nothing is shown when nothing qualifies.</div>';
+ var o=D.getElementById('sbo208');if(o)o.onclick=function(){S.tab='desk179';S.page=S.page;render()}}
+function tick(){try{if(window.__dk179&&window.__dk179.load)window.__dk179.load()}catch(e){}board()}
+setInterval(function(){if(!D.hidden)board()},4000);setInterval(function(){if(!D.hidden)tick()},60000);setTimeout(tick,1500);
+window.__sp208=function(){if(D.getElementById('sp208w'))return;var a=sigs().filter(function(s){return s.running&&s.inProfit!==false||s.status==='won'}).sort(function(x,y){return(y.closedAt||y.openedAt||0)-(x.closedAt||x.openedAt||0)}).slice(0,3);
+ var w=D.createElement('div');w.id='sp208w';
+ var body=a.length?a.map(function(s,i){var lab=s.status==='won'?'Won (TP'+(s.hn||1)+')':s.inProfit===true?'Running, in profit':'Running';return'<div class="it"><div><b>'+E(s.sym)+' '+E((s.dir||'').toUpperCase())+'</b><small>'+E(s.name||'')+' · '+lab+' · '+ago(s.closedAt||s.openedAt)+'</small></div><button type="button" data-i="'+i+'">Open</button></div>'}).join(''):'<p>No running, in-profit or won signals right now. Nothing is shown when nothing qualifies.</p>';
+ w.innerHTML='<div class="c"><h2>Latest signals</h2><small style="opacity:.75">Paper results. Not financial advice.</small>'+body+'<div style="display:flex;gap:8px;justify-content:flex-end;margin-top:8px"><button type="button" class="x" id="sp208x">Close</button><button type="button" id="sp208d">All signals</button></div></div>';
+ D.body.appendChild(w);
+ w.onclick=function(e){var t=e.target;if(t===w||t.id==='sp208x')w.remove();else if(t.id==='sp208d'||t.getAttribute('data-i')!=null){w.remove();S.tab='desk179';render()}};
+ try{if(window.__dk179&&window.__dk179.load)window.__dk179.load()}catch(e){}};
+}catch(e){}})();
 </script>
 </body></html>
