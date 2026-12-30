@@ -18,7 +18,10 @@ if (source.includes(importLine)) {
     'filterCompletedCandles(cd.d, 15 * 60e3, now)',
     'findPreviousAvailableSession(day, dh, 14)',
     "nm[k] >= 630 ? n1[day] : null",
-    'advanceFourLegBar({'
+    'advanceFourLegBar({',
+    'trailHalfOpen: h >= 4 && !done',
+    'function bdAdvance(o, d, F, now) {',
+    'same-candle ambiguous stops are resolved conservatively'
   ];
   for (const marker of required) {
     if (!source.includes(marker)) throw new Error('Strategy-safety patch appears partial; missing ' + marker);
@@ -103,7 +106,7 @@ replaceOnce(
 const bdStart = source.indexOf('function bdAdvance(o, d, F, now) {');
 const bdEnd = source.indexOf('\nasync function dvStep(store)', bdStart);
 if (bdStart < 0 || bdEnd < 0) throw new Error('Could not locate bdAdvance boundaries.');
-const replacementBoardAdvance = \`function bdAdvance(o, d, F, now) {
+const replacementBoardAdvance = `function bdAdvance(o, d, F, now) {
   const dir = o.dir === 'sell' ? -1 : 1, N = d.t.length;
   if (!N) return false;
   let ch = false;
@@ -196,13 +199,13 @@ const replacementBoardAdvance = \`function bdAdvance(o, d, F, now) {
   }
   o.hist = o.hist.slice(-10);
   return ch;
-}\`;
+}`;
 source = source.slice(0, bdStart) + replacementBoardAdvance + source.slice(bdEnd);
 
 const sgStart = source.indexOf('/* 4-trade plan: the position is split in 4 equal parts.');
 const sgEnd = source.indexOf('\n/* market price tracking:', sgStart);
 if (sgStart < 0 || sgEnd < 0) throw new Error('Could not locate signal-board plan calculation.');
-const replacementPlan = \`/* Board plan accounting: four equal risk legs; at TP4, half of leg 4 books and half remains trailing. */
+const replacementPlan = `/* Board plan accounting: four equal risk legs; at TP4, half of leg 4 books and half remains trailing. */
 const sgPlan = x => {
   const T = [x.tp, x.tp2, x.tp3, x.tp4];
   const d = v => x.dir === 'sell' ? x.entry - v : v - x.entry;
@@ -235,7 +238,7 @@ const sgPlan = x => {
     trailHalfOpen: h >= 4 && !done,
     ambiguous: !!x.ambiguous
   };
-};\`;
+};`;
 source = source.slice(0, sgStart) + replacementPlan + source.slice(sgEnd);
 
 const oldNote = 'Paper calls from delayed Yahoo Finance candles, checked every few minutes. 4 targets = 4 equal parts: each part closes at its target and the stop moves to breakeven after TP2. Swing calls only use H4, daily, weekly and monthly charts and are held for weeks. Not financial advice.';
@@ -244,4 +247,4 @@ replaceOnce(oldNote, newNote, 'signal board public execution explanation');
 
 source = importLine + '\n' + source;
 writeFileSync(workerPath, source, 'utf8');
-console.log('Applied strategy-safety patch: completed candles, session look-ahead, prior-session lookup and conservative four-leg intrabar execution.');
+console.log('Applied strategy-safety patch: completed candles, session safety, conservative four-leg execution and signal-board payout accounting.');
