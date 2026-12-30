@@ -8,5 +8,5 @@ Never put your MT5 password anywhere. The EA only reads the feed.
 
 ## v1.2 panel
 Put the EA on ONE chart. The panel shows state (OFF / WATCHING / SCANNING / ANALYSING / RUNNING / ACTIVE / PAUSED), 4 lights (feed, trading, new signal, risk), results (open, floating, today, 7 days, win rate), open trades and signals seen per strategy (tvp, bd, tb), recommended checks, and buttons: Close all, Close in profit, SL to break even, SL to last TP hit, Pause trading.
-Inputs: AllowedSources picks strategies (tvp,bd,tb), DailyLossPct stops new trades after a daily loss, UseFinalTP puts the take profit at the last target.
+Inputs: AllowedSources picks strategies (tvp,ict,si,bd,tb), DailyLossPct stops new trades after a daily loss, UseFinalTP puts the take profit at the last target.
 Feed errors: 401 = wrong token, -1 = address not allowed in MT5 options, 1001 = wrong feed address.

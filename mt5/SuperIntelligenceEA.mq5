@@ -20,7 +20,7 @@ input string SymbolSuffix = "";        // e.g. "m" or ".pro" if your broker adds
 input long   Magic        = 20261230;
 input int    MaxOpen      = 5;
 input double MaxDeviationPct = 0.5;    // skip a signal if broker price is further than this % from signal entry
-input string AllowedSources = "tvp,bd,tb"; // which strategies to trade: tvp=Technical, bd=Strategy Board, tb=Time based
+input string AllowedSources = "tvp,ict,si,bd,tb"; // strategies to trade: tvp=Technical, ict=ICT, si=Scalper/Swing, bd=Strategy Board, tb=Time based
 input double DailyLossPct = 3.0;       // stop NEW trades when today's loss reaches this % of balance (0 = off)
 input bool   UseFinalTP   = true;      // true = TP at the last signal target, false = TP1 only
 input bool   ShowPanel    = true;
@@ -29,9 +29,9 @@ input bool   TestTrade    = false;     // true = one minimum-lot test trade on t
 CTrade trade;
 string PFX="SIP_";
 datetime lastPoll=0, lastOkPoll=0, lastStats=0;
-int  lastHttp=0, polls=0, lastCount=0, seenTvp=0, seenBd=0, seenTb=0;
+int  lastHttp=0, polls=0, lastCount=0, seenTvp=0, seenBd=0, seenTb=0, seenIct=0, seenSi=0;
 bool paused=false;
-double stFloat=0, stToday=0, st7=0; int stOpen=0, stW7=0, stL7=0, stWT=0, stLT=0, opTvp=0, opBd=0, opTb=0;
+double stFloat=0, stToday=0, st7=0; int stOpen=0, stW7=0, stL7=0, stWT=0, stLT=0, opTvp=0, opBd=0, opTb=0, opIct=0, opSi=0;
 
 bool Seen(string id){return GlobalVariableCheck("SI_"+id);}
 void Mark(string id){GlobalVariableSet("SI_"+id,(double)TimeCurrent());}
@@ -60,12 +60,12 @@ double LotsFor(string sym,double entry,double sl){
 
 //--- statistics -----------------------------------------------------
 void Stats(){
-  stOpen=0; stFloat=0; opTvp=0; opBd=0; opTb=0;
+  stOpen=0; stFloat=0; opTvp=0; opBd=0; opTb=0; opIct=0; opSi=0;
   for(int i=0;i<PositionsTotal();i++){
     ulong t=PositionGetTicket(i); if(!PositionSelectByTicket(t)||PositionGetInteger(POSITION_MAGIC)!=Magic) continue;
     stOpen++; stFloat+=PositionGetDouble(POSITION_PROFIT)+PositionGetDouble(POSITION_SWAP);
     string c=PositionGetString(POSITION_COMMENT);
-    if(StringFind(c,"tvp:")>=0) opTvp++; else if(StringFind(c,"bd:")>=0) opBd++; else if(StringFind(c,"tb:")>=0) opTb++;
+    if(StringFind(c,"tvp:")>=0) opTvp++; else if(StringFind(c,"ict:")>=0) opIct++; else if(StringFind(c,"si:")>=0) opSi++; else if(StringFind(c,"bd:")>=0) opBd++; else if(StringFind(c,"tb:")>=0) opTb++;
   }
   stToday=0; st7=0; stW7=0; stL7=0; stWT=0; stLT=0;
   datetime from=TimeCurrent()-7*86400, d0=DayStart();
@@ -106,7 +106,7 @@ void Handle(string o){
   double tps[]; int tp=StringFind(o,"\"tp\":[");
   if(tp>=0){ string t=StringSubstr(o,tp+6); int b=StringFind(t,"]"); string parts[]; int n=StringSplit(StringSubstr(t,0,b),',',parts); ArrayResize(tps,n); for(int i=0;i<n;i++) tps[i]=StringToDouble(parts[i]); }
   Mark(id); GlobalVariableSet("SI_LASTSIG",(double)TimeCurrent());
-  if(src=="tvp") seenTvp++; else if(src=="bd") seenBd++; else if(src=="tb") seenTb++;
+  if(src=="tvp") seenTvp++; else if(src=="ict") seenIct++; else if(src=="si") seenSi++; else if(src=="bd") seenBd++; else if(src=="tb") seenTb++;
   double tp1=ArraySize(tps)>0?tps[0]:0, tpL=ArraySize(tps)>0?tps[ArraySize(tps)-1]:0;
   PrintFormat("Signal %s %s %s entry %.5f sl %.5f tp1 %.5f last tp %.5f",id,sym,dir,entry,sl,tp1,tpL);
   if(!AllowTrading){Print("AllowTrading is false: signal logged only");return;}
@@ -246,8 +246,10 @@ void Panel(){
   Rect("a2",x+6,y+166,w-12,1,C'60,90,140');
   Lbl("h2",x+8,y+170,"STRATEGIES  (open now | signals seen)",clrDodgerBlue,8);
   Lbl("s1",x+8,y+186,"Technical (tvp): "+IntegerToString(opTvp)+" | "+IntegerToString(seenTvp)+(SrcOk("tvp")?"":"  off"),SrcOk("tvp")?clrSilver:clrGray,9);
-  Lbl("s2",x+8,y+202,"Strategy Board (bd): "+IntegerToString(opBd)+" | "+IntegerToString(seenBd)+(SrcOk("bd")?"":"  off"),SrcOk("bd")?clrSilver:clrGray,9);
-  Lbl("s3",x+8,y+218,"Time based (tb): "+IntegerToString(opTb)+" | "+IntegerToString(seenTb)+(SrcOk("tb")?"":"  off"),SrcOk("tb")?clrSilver:clrGray,9);
+  Lbl("s4",x+8,y+202,"ICT (ict): "+IntegerToString(opIct)+" | "+IntegerToString(seenIct)+(SrcOk("ict")?"":"  off"),SrcOk("ict")?clrSilver:clrGray,8);
+  Lbl("s5",x+158,y+202,"Scalper/Swing (si): "+IntegerToString(opSi)+" | "+IntegerToString(seenSi)+(SrcOk("si")?"":"  off"),SrcOk("si")?clrSilver:clrGray,8);
+  Lbl("s2",x+8,y+218,"Strategy Board (bd): "+IntegerToString(opBd)+" | "+IntegerToString(seenBd)+(SrcOk("bd")?"":"  off"),SrcOk("bd")?clrSilver:clrGray,8);
+  Lbl("s3",x+158,y+218,"Time based (tb): "+IntegerToString(opTb)+" | "+IntegerToString(seenTb)+(SrcOk("tb")?"":"  off"),SrcOk("tb")?clrSilver:clrGray,8);
   Rect("a3",x+6,y+236,w-12,1,C'60,90,140');
   Lbl("h3",x+8,y+240,"RECOMMENDED CHECKS",clrDodgerBlue,8);
   string r1=algo?"OK  Algo Trading is on":"FIX Turn on Algo Trading (top bar)";
