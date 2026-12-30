@@ -30,7 +30,7 @@ if (source.includes(importLine)) {
     "sg === 'orb5' ? (M5 ? scanFor(M5, sg, cev) : [])",
     "tf: sg === 'orb5' ? '5m' : SI1[sg] ? '1h' : '15m'",
     "src: sg === 'orb5' ? m5src : cd.src",
-    "async function trackEngine(store, id, run)",
+    "async function trackEngine(store, id, run, env)",
     "key = 'engine-health:' + id",
     "trackEngine(st, 'strategy-lab'",
     "trackEngine(st, 'time-based'",
