@@ -284,6 +284,7 @@ export function runOpeningRangeBacktest(candles, {
     if (!(rangeHigh > rangeLow)) { daysMissingRange++; continue; }
 
     let trade = null;
+    let missingEntryBar = false;
     const candidateItems = items.filter(x => x.minute >= rangeEnd && x.minute < rangeEnd + maxHoldingMinutes);
     for (const item of candidateItems) {
       const i = item.index;
@@ -293,6 +294,7 @@ export function runOpeningRangeBacktest(candles, {
       const next = candles.t[i + 1] == null ? null : Number(candles.t[i + 1]);
       if (next !== item.timestamp + MINUTE_MS) {
         daysMissingEntryBar++;
+        missingEntryBar = true;
         break;
       }
       const entry = Number(candles.o[i + 1]);
@@ -309,7 +311,7 @@ export function runOpeningRangeBacktest(candles, {
       break;
     }
     if (trade) trades.push(trade);
-    else if (!daysMissingEntryBar && !daysNoBreakout) daysNoBreakout++;
+    else if (!missingEntryBar) daysNoBreakout++;
   }
 
   return {
