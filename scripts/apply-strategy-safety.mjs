@@ -21,7 +21,11 @@ if (source.includes(importLine)) {
     'advanceFourLegBar({',
     'trailHalfOpen: h >= 4 && !done',
     'function bdAdvance(o, d, F, now) {',
-    'same-candle ambiguous stops are resolved conservatively'
+    'same-candle ambiguous stops are resolved conservatively',
+    'function tbAdvance3(o, d, now) {',
+    "filterCompletedCandles(cd.d, 15 * 60e3, now)",
+    "filterCompletedCandles(cd.d, F.tf === '1mo' ? '1mo' : F.bar, now)",
+    "filterCompletedCandles((await techCandles(s, '1h')).d, 60 * 60e3, now)"
   ];
   for (const marker of required) {
     if (!source.includes(marker)) throw new Error('Strategy-safety patch appears partial; missing ' + marker);
@@ -245,6 +249,94 @@ const oldNote = 'Paper calls from delayed Yahoo Finance candles, checked every f
 const newNote = 'Paper calls from delayed Yahoo Finance candles, checked every few minutes. Four equal-risk legs: legs 1–3 close at TP1–TP3; TP4 closes half of leg 4 and the other half trails. Remaining stops move to breakeven after TP1, to TP1 after TP2 and to TP2 after TP3. Same-candle ambiguous stops are resolved conservatively. Swing calls use H4, daily, weekly and monthly charts. Not financial advice.';
 replaceOnce(oldNote, newNote, 'signal board public execution explanation');
 
+
+const tbStart = source.indexOf('function tbAdvance3(o, d, now) {');
+const tbEnd = source.indexOf('\nfunction tbAdvance(o, d, now)', tbStart);
+if (tbStart < 0 || tbEnd < 0) throw new Error('Could not locate tbAdvance3 boundaries.');
+const replacementTimeWindowAdvance = \`function tbAdvance3(o, d, now) {
+  const dir = o.dir === 'sell' ? -1 : 1, risk = Math.abs(o.entry - o.sl), pip = TB_PIP[o.sym] || 1, W = [.25, .25, .25, .125, .125];
+  let ch = false;
+  const tg = [o.tp1, o.tp, o.tp3, o.tp4];
+  if (!o.px) { o.px = [null, null, null, null, null]; o.hits = 0; o.ext = o.entry; o.hist = o.hist || []; }
+  const open = () => o.px.some(v => v == null);
+  const lvl = () => o.hits >= 3 ? o.tp : o.hits >= 2 ? o.tp1 : o.hits >= 1 ? o.entry : o.sl;
+  const trl = () => dir > 0 ? Math.max(o.tp3, o.ext - 20 * pip) : Math.min(o.tp3, o.ext + 20 * pip);
+
+  for (let j = 0; j < d.t.length; j++) {
+    const t = d.t[j] * 1000;
+    if (t < o.wEnd || t <= (o.lastT || 0) || !open()) continue;
+    const hi = d.h[j], lo = d.l[j], activeStop = o.hits >= 4 ? trl() : lvl();
+    const step = advanceFourLegBar({
+      direction: o.dir, high: hi, low: lo, stop: activeStop,
+      entry: o.entry, targets: tg, nextTargetIndex: o.hits
+    });
+    if (step.ambiguous) o.ambiguous = true;
+    for (const q of step.hitIndexes) {
+      o.px[q] = tg[q]; o.hits = q + 1; ch = true;
+      if (q === 3) o.ext = tg[3];
+    }
+    if (step.stopHit) {
+      for (let i = 0; i < o.px.length; i++) if (o.px[i] == null) o.px[i] = step.stop;
+      o.stopHit = true; o.lastT = t; ch = true; break;
+    }
+
+    if (o.hits >= 4 && o.px[4] == null) {
+      const nextExt = dir > 0 ? Math.max(o.ext || tg[3], hi) : Math.min(o.ext || tg[3], lo);
+      const nextTrail = dir > 0 ? Math.max(o.tp3, nextExt - 20 * pip) : Math.min(o.tp3, nextExt + 20 * pip);
+      const trailTouchedThisBar = dir > 0 ? lo <= nextTrail : hi >= nextTrail;
+      if (trailTouchedThisBar) {
+        // The TP4 touch and a newly tightened trail may have occurred in either order.
+        // Keep the model's TP3 floor and do not assume a better trailing fill from OHLC.
+        o.px[4] = o.tp3; o.ambiguous = true; o.ext = tg[3];
+        o.hist.push([t, 'TP4 and the new trailing stop overlapped in one candle; remaining half conservatively booked at TP3']);
+        ch = true;
+      } else if (nextExt !== o.ext) { o.ext = nextExt; ch = true; }
+    }
+    o.lastT = t;
+  }
+
+  if (d.c.length) o.last = +d.c[d.c.length - 1];
+  if (open() && now - o.wEnd > 24 * 36e5) {
+    for (let i = 0; i < o.px.length; i++) if (o.px[i] == null) o.px[i] = o.last;
+    o.expired = true; ch = true;
+  }
+  const cl = !open(); o.tpsHit = o.hits; if (o.hits >= 1) o.be = true;
+  o.trail = o.hits >= 4 && !cl; o.stopAt = cl ? null : (o.hits >= 4 ? trl() : lvl());
+  const px = o.px.map(v => v == null ? (o.hits >= 4 ? trl() : lvl()) : v);
+  const r = risk ? px.reduce((sum, v, i) => sum + W[i] * dir * (v - o.entry) / risk, 0) : 0;
+  if (cl) {
+    o.closePx = o.px[4]; o.closedAt = o.closedAt || (o.lastT || now);
+    o.status = o.hits === 0 ? 'loss' : r > 0 ? 'win' : 'closed'; o.r = +r.toFixed(2); ch = true;
+  } else o.rLive = +r.toFixed(2);
+  return ch;
+}\`;
+source = source.slice(0, tbStart) + replacementTimeWindowAdvance + source.slice(tbEnd);
+
+replaceOnce(
+  "const cd = await techCandles(s, F.tf); cds[s] = cd.d; const r = techCalc(cd.d, F.tf, s, cot, now, 30);",
+  "const cd = await techCandles(s, F.tf); const D = filterCompletedCandles(cd.d, F.tf === '1mo' ? '1mo' : F.bar, now); if (D.c.length < 60) return; cds[s] = D; const r = techCalc(D, F.tf, s, cot, now, 30);",
+  'signal board completed timeframe candles'
+);
+replaceOnce(
+  "await Promise.all(all.map(async s => { try { cds[s] = (await techCandles(s, '15m')).d; } catch (e) { } }));",
+  "await Promise.all(all.map(async s => { try { cds[s] = filterCompletedCandles((await techCandles(s, '15m')).d, 15 * 60e3, now); } catch (e) { } }));",
+  'time-window completed M15 candles'
+);
+replaceOnce(
+  "await Promise.all(Object.keys(bySym).map(async s => { try { cds[s] = (await techCandles(s, '1h')).d; } catch (e) { } }));",
+  "await Promise.all(Object.keys(bySym).map(async s => { try { cds[s] = filterCompletedCandles((await techCandles(s, '1h')).d, 60 * 60e3, now); } catch (e) { } }));",
+  'performance ledger completed H1 candles'
+);
+replaceOnce(
+  "const [h1, d1] = await Promise.all([techCandles(sym, '1h'), techCandles(sym, '1d')]).then(a => a.map(x => x.d)), R =",
+  "const [h1, d1] = await Promise.all([techCandles(sym, '1h'), techCandles(sym, '1d')]).then(a => [filterCompletedCandles(a[0].d, 60 * 60e3, now), filterCompletedCandles(a[1].d, 24 * 60 * 60e3, now)]), R =",
+  'bias engine completed H1 and D1 candles'
+);
+replaceOnce(
+  "const cd = (await techCandles(sym, '1d')).d, N = cd.t.length, q =",
+  "const cd = filterCompletedCandles((await techCandles(sym, '1d')).d, 24 * 60 * 60e3, Date.now()), N = cd.t.length, q =",
+  'backtest completed daily candles'
+);
 source = importLine + '\n' + source;
 writeFileSync(workerPath, source, 'utf8');
 console.log('Applied strategy-safety patch: completed candles, session safety, conservative four-leg execution and signal-board payout accounting.');
