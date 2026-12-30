@@ -56,3 +56,17 @@ The current Worker adapter requests M5 with a short seven-day range and longer i
 3. Check results by year, session and volatility regime, then chronological train/validation/out-of-sample partitions.
 4. Compare against a second source and run the same rules on MT5 demo broker data.
 5. Only then add additional time-based rules. Keep a separate test ledger per strategy; never reuse a composite consensus score as a strategy's historical performance.
+
+## Source references (checked 30 December 2026)
+
+- HistData FAQ and symbol/timeframe coverage: https://www.histdata.com/f-a-q/
+- HistData detailed file formats and fixed-EST timestamp examples: https://www.histdata.com/f-a-q/data-files-detailed-specification/
+- Dukascopy historical data export: https://www.dukascopy.com/swiss/english/marketwatch/historical/
+- Dukascopy JForex historical data overview: https://wiki.dukascopy.com/en/development/strategy-api/historical-data/overview-historical-data
+- Dukascopy history bars and ticks: https://wiki.dukascopy.com/en/development/strategy-api/historical-data/history-bars/ and https://wiki.dukascopy.com/en/development/strategy-api/historical-data/history-ticks
+- Binance Vision public data archive and file formats: https://github.com/binance/binance-public-data
+- Binance Vision dataset FAQ and current use restrictions: https://github.com/binance/binance-public-data/blob/master/FAQ.md
+- Binance Vision dataset terms: https://github.com/binance/binance-public-data/blob/master/TERMS_AND_CONDITIONS.md
+- Yahoo Finance information and redistribution notice: https://help.yahoo.com/kb/account/SLN2310.html
+
+The presence of downloadable data does not itself grant a commercial data, redistribution or customer-facing derived-analytics licence. Obtain written permission where the applicable source terms require it.
