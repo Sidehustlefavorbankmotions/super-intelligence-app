@@ -6,7 +6,7 @@
 //| Put the EA on ONE chart only.                                    |
 //+------------------------------------------------------------------+
 #property copyright "Super Intelligence"
-#property version   "1.20"
+#property version   "1.30"
 #property strict
 #include <Trade\Trade.mqh>
 
@@ -33,6 +33,9 @@ int  lastHttp=0, polls=0, lastCount=0, seenTvp=0, seenBd=0, seenTb=0, seenIct=0,
 bool paused=false;
 double stFloat=0, stToday=0, st7=0; int stOpen=0, stW7=0, stL7=0, stWT=0, stLT=0, opTvp=0, opBd=0, opTb=0, opIct=0, opSi=0;
 
+void CloseAll(bool onlyProfit);
+void BreakEven();
+void SLToLastTP();
 bool Seen(string id){return GlobalVariableCheck("SI_"+id);}
 void Mark(string id){GlobalVariableSet("SI_"+id,(double)TimeCurrent());}
 
@@ -136,6 +139,11 @@ void Poll(){
   if(code!=200){PrintFormat("Feed error %d (401 = wrong token, -1 = URL not allowed in Tools > Options > Expert Advisors, 1001 = wrong feed address)",code);return;}
   lastOkPoll=TimeCurrent();
   string j=CharArrayToString(res,0,WHOLE_ARRAY,CP_UTF8);
+  int cp=StringFind(j,"\"cmd\":{");   // dashboard command (close all, break even, ...), runs once
+  if(cp>=0){ string co=StringSubstr(j,cp,200); string cid=Field(co,"id"), cn=Field(co,"name");
+    if(cid!="" && !Seen("cmd"+cid)){ Mark("cmd"+cid); PrintFormat("Dashboard command: %s",cn);
+      if(cn=="closeall") CloseAll(false); else if(cn=="closeprofit") CloseAll(true); else if(cn=="be") BreakEven(); else if(cn=="sltp") SLToLastTP();
+      else if(cn=="pause") paused=true; else if(cn=="resume") paused=false; } }
   int p=StringFind(j,"\"signals\":["); if(p<0){Print("Feed reply has no signals list");return;}
   polls++; lastCount=0; int pos=p;
   while(true){
