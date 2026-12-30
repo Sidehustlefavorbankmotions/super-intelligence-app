@@ -35,7 +35,7 @@ export function filterCompletedCandles(data, intervalMs, nowMs = Date.now()) {
 }
 
 export function findPreviousAvailableSession(dayKey, availableDayKeys, lookbackDays = 14) {
-  if (typeof dayKey !== 'string' || !/^\\d{4}-\\d{2}-\\d{2}$/.test(dayKey)) {
+  if (typeof dayKey !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(dayKey)) {
     throw new TypeError('dayKey must be YYYY-MM-DD');
   }
   const available = availableDayKeys instanceof Set
