@@ -24,4 +24,4 @@ jobs:
         working-directory: cf
         run: node --check worker-with-site.js
       - name: Run platform regression tests
-        run: node --test tests/platform-features.test.mjs tests/strategy-validation.test.mjs
+        run: node --test tests/platform-features.test.mjs tests/strategy-validation.test.mjs tests/research-backtest.test.mjs
