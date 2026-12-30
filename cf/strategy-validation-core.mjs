@@ -176,3 +176,192 @@ export function advancePartialTargetsBar({
     stopHit: false, ambiguous: false, stopStage: null
   };
 }
+
+
+/**
+ * Resolve a legacy plan-1 time-window candle.
+ * Its historical contract implies a half-position realised at +1R, with the
+ * other half protected at entry; the ledger encodes this as 0.5 + 0.5 * exit-R.
+ */
+export function advanceTimeWindowPlan1Bar({
+  direction, high, low, entry, initialStop, target, breakEven = false
+}) {
+  if (!['buy', 'sell'].includes(direction) ||
+      ![high, low, entry, initialStop, target].every(Number.isFinite) ||
+      Math.abs(entry - initialStop) <= 0 ||
+      typeof breakEven !== 'boolean') {
+    throw new TypeError('Invalid time-window plan-1 bar input');
+  }
+  const isLong = direction === 'buy';
+  const risk = Math.abs(entry - initialStop);
+  const hit = level => isLong ? high >= level : low <= level;
+  const stopped = level => isLong ? low <= level : high >= level;
+  const oneR = entry + (isLong ? risk : -risk);
+  const activeStop = breakEven ? entry : initialStop;
+  const targetHit = hit(target);
+  const triggerHit = !breakEven && hit(oneR);
+
+  if (stopped(activeStop)) {
+    return {
+      breakEven,
+      closed: true,
+      status: breakEven ? 'closed' : 'loss',
+      closePx: activeStop,
+      stopHit: true,
+      ambiguous: targetHit || triggerHit,
+      changed: true
+    };
+  }
+
+  // If +1R and the newly activated entry stop are both inside this OHLC bar,
+  // book the implied first half at +1R and close the runner at entry.
+  if (triggerHit && stopped(entry)) {
+    return {
+      breakEven: true,
+      closed: true,
+      status: 'closed',
+      closePx: entry,
+      stopHit: true,
+      ambiguous: true,
+      changed: true
+    };
+  }
+
+  if (targetHit) {
+    return {
+      breakEven: true,
+      closed: true,
+      status: 'win',
+      closePx: target,
+      stopHit: false,
+      ambiguous: false,
+      changed: true
+    };
+  }
+
+  return {
+    breakEven: breakEven || triggerHit,
+    closed: false,
+    status: 'running',
+    closePx: null,
+    stopHit: false,
+    ambiguous: false,
+    changed: triggerHit && !breakEven
+  };
+}
+
+/**
+ * Resolve one legacy plan-2 candle while preserving its four equal slices:
+ * slice 1 at TP1, slice 2 at the window-open target, then 15/20-pip trails.
+ * The fourth slice retains its TP1 floor. Active stops take priority over
+ * new targets; newly activated BE/trailing stops are rechecked in the candle.
+ */
+export function advanceTimeWindowPlan2Bar({
+  direction, high, low, entry, initialStop, tp1, tp, ext = entry,
+  pip, hits = 0, px = [null, null, null, null]
+}) {
+  if (!['buy', 'sell'].includes(direction) ||
+      ![high, low, entry, initialStop, tp1, tp, ext, pip].every(Number.isFinite) ||
+      Math.abs(entry - initialStop) <= 0 || pip <= 0 ||
+      !Number.isInteger(hits) || hits < 0 || hits > 2 ||
+      !Array.isArray(px) || px.length !== 4 ||
+      px.some(v => v != null && !Number.isFinite(v))) {
+    throw new TypeError('Invalid time-window plan-2 bar input');
+  }
+
+  const isLong = direction === 'buy';
+  const sign = isLong ? 1 : -1;
+  const outPx = px.slice();
+  let nextHits = hits;
+  let nextExt = ext;
+  let stopHit = false;
+  let ambiguous = false;
+  let changed = false;
+
+  const hit = level => isLong ? high >= level : low <= level;
+  const stopped = level => isLong ? low <= level : high >= level;
+  const openCount = () => outPx.filter(v => v == null).length;
+
+  const beStop = nextHits >= 1 ? entry : initialStop;
+  const trail15 = isLong ? nextExt - 15 * pip : nextExt + 15 * pip;
+  const trail20 = isLong
+    ? Math.max(tp1, nextExt - 20 * pip)
+    : Math.min(tp1, nextExt + 20 * pip);
+  const activeStops = [
+    beStop,
+    beStop,
+    nextHits >= 2 ? trail15 : beStop,
+    nextHits >= 2 ? trail20 : beStop
+  ];
+  const nextTarget = nextHits === 0 ? tp1 : nextHits === 1 ? tp : null;
+
+  for (let i = 0; i < 4; i++) {
+    if (outPx[i] == null && stopped(activeStops[i])) {
+      outPx[i] = activeStops[i];
+      stopHit = true;
+      changed = true;
+    }
+  }
+  if (stopHit && nextHits < 2) {
+    ambiguous = nextTarget != null && hit(nextTarget);
+    return {
+      px: outPx, hits: nextHits, ext: nextExt, stopHit,
+      ambiguous, changed, closed: openCount() === 0,
+      stopStage: nextHits === 0 ? 'initial' : 'after-tp1'
+    };
+  }
+
+  if (nextHits === 0 && outPx[0] == null && hit(tp1)) {
+    outPx[0] = tp1;
+    nextHits = 1;
+    changed = true;
+
+    // TP1 activates breakeven on the other three slices.
+    if (stopped(entry)) {
+      for (let i = 1; i < 4; i++) {
+        if (outPx[i] == null) outPx[i] = entry;
+      }
+      return {
+        px: outPx, hits: nextHits, ext: nextExt, stopHit: true,
+        ambiguous: true, changed: true, closed: openCount() === 0,
+        stopStage: 'after-tp1'
+      };
+    }
+  }
+
+  if (nextHits === 1 && outPx[1] == null && hit(tp)) {
+    outPx[1] = tp;
+    nextHits = 2;
+    changed = true;
+  }
+
+  if (nextHits >= 2 && openCount()) {
+    const nextExtCandidate = isLong ? Math.max(nextExt, high) : Math.min(nextExt, low);
+    nextExt = nextExtCandidate;
+    const nextTrail15 = isLong ? nextExt - 15 * pip : nextExt + 15 * pip;
+    const nextTrail20 = isLong
+      ? Math.max(tp1, nextExt - 20 * pip)
+      : Math.min(tp1, nextExt + 20 * pip);
+
+    // If a newly tightened trail is also crossed in this OHLC candle, book
+    // that possible stop-first path and flag the result as intrabar-ambiguous.
+    if (outPx[2] == null && stopped(nextTrail15)) {
+      outPx[2] = nextTrail15;
+      stopHit = true;
+      ambiguous = true;
+      changed = true;
+    }
+    if (outPx[3] == null && stopped(nextTrail20)) {
+      outPx[3] = nextTrail20;
+      stopHit = true;
+      ambiguous = true;
+      changed = true;
+    }
+  }
+
+  return {
+    px: outPx, hits: nextHits, ext: nextExt, stopHit,
+    ambiguous, changed, closed: openCount() === 0,
+    stopStage: nextHits >= 2 ? 'trailing' : nextHits >= 1 ? 'after-tp1' : 'initial'
+  };
+}
