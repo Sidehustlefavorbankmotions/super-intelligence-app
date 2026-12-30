@@ -51,6 +51,15 @@ function makeOrbDay({ day = '2026-07-06', rangeMinutes = 5, direction = 'buy', s
       ));
     }
   }
+  if (scenario === 'tp4-trail-hit') {
+    rows.push(candle(
+      entryTime + 5 * 60_000,
+      entry + sign * 3.8 * risk,
+      entry + sign * 4.5 * risk,
+      entry + sign * 3.0 * risk,
+      entry + sign * 3.2 * risk
+    ));
+  }
   return {
     t: rows.map(x => x.t), o: rows.map(x => x.o), h: rows.map(x => x.h),
     l: rows.map(x => x.l), c: rows.map(x => x.c)
@@ -132,6 +141,15 @@ test('15-minute ORB detects a short setup and mirrors stop/target math', () => {
   assert.equal(result.trades[0].grossR, 2.5);
 });
 
+test('30-minute ORB uses the full 30 complete one-minute opening bars', () => {
+  const result = runOpeningRangeBacktest(makeOrbDay({ rangeMinutes: 30 }), {
+    rangeMinutes: 30
+  });
+  assert.equal(result.trades.length, 1);
+  assert.equal(result.trades[0].rangeMinutes, 30);
+  assert.equal(result.trades[0].grossR, 2.5);
+});
+
 test('an initial stop beats a same-bar TP1 on an ambiguous OHLC candle', () => {
   const result = runOpeningRangeBacktest(makeOrbDay({ scenario: 'initial-stop-and-target' }), {
     rangeMinutes: 5
@@ -151,12 +169,12 @@ test('TP1 is booked before a same-bar breakeven stop closes remaining legs', () 
 });
 
 test('TP4 half-close and trail is not confused with the four-full-leg contract', () => {
-  const candles = makeOrbDay();
+  const candles = makeOrbDay({ scenario: 'tp4-trail-hit' });
   const result = runOpeningRangeBacktest(candles, {
     rangeMinutes: 5, executionPlan: 'tp4-half-trail'
   });
   assert.equal(result.trades.length, 1);
-  assert.equal(result.trades[0].grossR, 2.375);
+  assert.equal(result.trades[0].grossR, 2.4);
   assert.equal(result.trades[0].executionPlan, 'tp4-half-trail');
 });
 
