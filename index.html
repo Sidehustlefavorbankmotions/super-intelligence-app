@@ -11791,6 +11791,7 @@ var UPD=[
 ['2026-12-28','Partner banners and preview notifications','Deriv, Atlas Funded and Headway banners on the guest Home page and inside the preview-ended card. Guests also get a notification 10 seconds before and when the preview time is reached.','','Guests'],
 ['2026-12-28','Steadier page','Scroll lock now uses three anchors that vote, and live pages update in place instead of re-rendering the whole screen.','','Fix'],
 ['2026-12-28','SMT divergence and currency strength','Pairs of correlated markets (Nasdaq/S&P, EUR/GBP, gold/silver, BTC/ETH) flagged when one makes a new extreme and the other fails, plus EUR, GBP, JPY and USD strength.','smt181','New page'],
+['2026-12-30','Steadier pages','When something loads or redraws above what you are reading, the page now moves back so your place does not jump. Touching or scrolling is never interrupted.','overview','Updated'],
 ['2026-12-30','ICT chart moved to the top','On the ICT page the chart now sits right under the header instead of far down the page. The app header is tidier on phones and Singularity glows next to Super Intelligence.','ict','Updated'],
 ['2026-12-30','Robot health v2','Every scanner (agent) counted per engine group, last scan time, a scan map, per-strategy state (running, signal today, quiet, paused) and paused-by-admin count. The Trading floor page now explains the admin-run review team.','health195','Updated'],
 ['2026-12-30','Market maker cycle','Every tracked market shows its phase today: accumulation in the Asia range, manipulation when a side is swept, distribution when price delivers the other way. A reading from the session ranges, not a signal.','mm199','New page'],
@@ -12273,5 +12274,24 @@ var st=document.createElement('style');st.textContent='.tg201{display:grid;grid-
 '@media(max-width:900px){.ict145 .lay145>.mn145{order:-1}}'+
 '@media(max-width:560px){.top{gap:6px 8px}.top .brand{flex:1 1 100%;margin-right:0;font-size:16px}.top .chip{margin-right:auto}.top .btn.sm{padding:5px 10px;font-size:12px;min-height:32px}}';
 document.head.appendChild(st)}catch(x){console.error('r202',x)}})();
+</script>
+<script>
+/* r203 Scroll anchor: when something loads or redraws above what you are reading, the page is moved back so the text you were reading stays where it was. Skipped while you touch or scroll, and when you change page. */
+(function(){try{
+var A=null,tch=0,ls=0,tm=null,busy=0;
+function key(){return String(S.role)+'|'+S.tab+'|'+S.page}
+function bad(e){var p=getComputedStyle(e).position;return p==='fixed'||p==='sticky'}
+function pick(){var y=Math.min(150,innerHeight/3),e=document.elementFromPoint(innerWidth/2,y);while(e&&e!==document.body){if(e.id&&!/^(app|root)$/.test(e.id)&&!bad(e)){var r=e.getBoundingClientRect();if(r.height>0)return {id:e.id,top:r.top,k:key()}}e=e.parentElement}return null}
+function rec(){A=window.scrollY>40?pick():null}
+function fix(){busy=0;if(!A||tch||Date.now()-ls<250)return;if(A.k!==key()){rec();return}var el=document.getElementById(A.id);if(!el){rec();return}var d=el.getBoundingClientRect().top-A.top;if(Math.abs(d)>=3&&Math.abs(d)<4000){ls=Date.now()+300;window.scrollTo({top:window.scrollY+d,behavior:'instant'})}}
+function sched(){if(busy)return;busy=1;requestAnimationFrame(fix)}
+window.addEventListener('scroll',function(){var n=Date.now();if(n>ls)ls=n;clearTimeout(tm);tm=setTimeout(rec,160)},{passive:true});
+document.addEventListener('touchstart',function(){tch=1},{passive:true});
+document.addEventListener('touchend',function(){setTimeout(function(){tch=0;rec()},300)},{passive:true});
+document.addEventListener('touchcancel',function(){setTimeout(function(){tch=0},300)},{passive:true});
+function arm(){var app=document.getElementById('app')||document.body;try{new MutationObserver(sched).observe(app,{childList:true,subtree:true})}catch(e){}try{new ResizeObserver(sched).observe(document.body)}catch(e){}}
+try{var st=document.createElement('style');st.textContent='html,body{scroll-behavior:auto!important}';document.head.appendChild(st)}catch(e){}
+arm();window.__an203=function(){return A};
+}catch(x){console.error('r203',x)}})();
 </script>
 </body></html>
