@@ -93,3 +93,15 @@ test('invalid interval, session key and execution inputs fail loudly', () => {
     targets: [2, 3, 4, 5]
   }), TypeError);
 });
+
+test('Worker build patch wires safety helpers into all relevant scanners', () => {
+  const worker = readFileSync(new URL('../cf/worker-with-site.js', import.meta.url), 'utf8');
+  assert.match(worker, /import \\{ advanceFourLegBar, filterCompletedCandles, findPreviousAvailableSession \}/);
+  assert.match(worker, /filterCompletedCandles\\(cd\\.d, 15 \\* 60e3, now\\)/);
+  assert.match(worker, /filterCompletedCandles\\(c1\\.d, 60 \\* 60e3, now\\)/);
+  assert.match(worker, /findPreviousAvailableSession\\(day, dh, 14\\)/);
+  assert.match(worker, /nm\\[k\\] >= 630 \\? n1\\[day\\] : null/);
+  assert.match(worker, /const step = advanceFourLegBar\\(/);
+  assert.match(worker, /out\\.push\\(tvpSim\\(D, T, sig\\)\\)/);
+  assert.match(worker, /ambiguous: !!s\\.ambiguous/);
+});
