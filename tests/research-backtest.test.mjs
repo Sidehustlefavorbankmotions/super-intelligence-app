@@ -7,6 +7,7 @@ import {
   candleQualityReport,
   resampleMinuteCandles
 } from '../research/historical-data.mjs';
+import { createDataProvenance } from '../research/data-manifest.mjs';
 import {
   runOpeningRangeBacktest,
   splitTradesChronologically
