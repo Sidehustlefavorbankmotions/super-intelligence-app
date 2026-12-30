@@ -11791,6 +11791,7 @@ var UPD=[
 ['2026-12-28','Partner banners and preview notifications','Deriv, Atlas Funded and Headway banners on the guest Home page and inside the preview-ended card. Guests also get a notification 10 seconds before and when the preview time is reached.','','Guests'],
 ['2026-12-28','Steadier page','Scroll lock now uses three anchors that vote, and live pages update in place instead of re-rendering the whole screen.','','Fix'],
 ['2026-12-28','SMT divergence and currency strength','Pairs of correlated markets (Nasdaq/S&P, EUR/GBP, gold/silver, BTC/ETH) flagged when one makes a new extreme and the other fails, plus EUR, GBP, JPY and USD strength.','smt181','New page'],
+['2026-12-30','ICT chart moved to the top','On the ICT page the chart now sits right under the header instead of far down the page. The app header is tidier on phones and Singularity glows next to Super Intelligence.','ict','Updated'],
 ['2026-12-30','Robot health v2','Every scanner (agent) counted per engine group, last scan time, a scan map, per-strategy state (running, signal today, quiet, paused) and paused-by-admin count. The Trading floor page now explains the admin-run review team.','health195','Updated'],
 ['2026-12-30','Market maker cycle','Every tracked market shows its phase today: accumulation in the Asia range, manipulation when a side is swept, distribution when price delivers the other way. A reading from the session ranges, not a signal.','mm199','New page'],
 ['2026-12-30','Deriv paper bots','The best-scoring strategy for Boom, Crash, Volatility 75 and Step Index now opens paper trades, managed with the same TP1 to TP4 rules. They show on the Deriv page, the Signal Desk and Robot health.','deriv178','New'],
@@ -12262,5 +12263,15 @@ function floor(){load();var j=E.j,pz=j?j.groups.reduce(function(a,g){return a+g.
 VIEWS.floor195=floor;
 var st=document.createElement('style');st.textContent='.tg201{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:10px 0}.tl201{border:1px solid rgba(94,234,212,.25);border-radius:10px;padding:8px;text-align:center;background:rgba(255,255,255,.03)}.tl201 b{display:block;font-size:20px}.tl201 span{font-size:11px;opacity:.8}.sr201{display:flex;gap:8px;align-items:center;padding:6px 0;border-top:1px solid rgba(255,255,255,.08);font-size:13px}.sr201 span{flex:1}.sr201 small{width:62px;text-align:right;opacity:.7}.ch201{font-style:normal;font-size:11px;border-radius:99px;padding:2px 8px;background:#334155}.ch201.on{background:#15803d}.ch201.bl{background:#1d4ed8}.ch201.pz{background:#b45309}.hl201 summary{cursor:pointer;padding:4px 0}';document.head.appendChild(st);
 }catch(x){console.error('r201',x)}})();
+</script>
+<script>
+/* r202 Layout: ICT chart near the top, phone-friendly app header with a lit Singularity. CSS only. */
+(function(){try{var st=document.createElement('style');st.id='css202';st.textContent=
+'.ict145{display:flex;flex-direction:column}.ict145>.lay145{order:1}.ict145>#desk149,.ict145>#eco157{order:5}.ict145 .mn145{display:flex;flex-direction:column}.ict145 .mn145>#hd145{order:-2}.ict145 .mn145>#lab144{order:-1}'+
+'.top .brand{white-space:nowrap}.top .brand::after{content:"Singularity";font-family:var(--f-display,inherit);font-weight:800;font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:#fff;margin-left:2px;text-shadow:0 0 5px #5eead4,0 0 12px #22d3ee,0 0 22px #38bdf8;animation:sg202 2.4s ease-in-out infinite}'+
+'@keyframes sg202{0%,100%{opacity:.75;text-shadow:0 0 4px #5eead4,0 0 9px #22d3ee}50%{opacity:1;text-shadow:0 0 7px #a7f3d0,0 0 16px #22d3ee,0 0 30px #38bdf8}}'+
+'@media(max-width:900px){.ict145 .lay145>.mn145{order:-1}}'+
+'@media(max-width:560px){.top{gap:6px 8px}.top .brand{flex:1 1 100%;margin-right:0;font-size:16px}.top .chip{margin-right:auto}.top .btn.sm{padding:5px 10px;font-size:12px;min-height:32px}}';
+document.head.appendChild(st)}catch(x){console.error('r202',x)}})();
 </script>
 </body></html>
