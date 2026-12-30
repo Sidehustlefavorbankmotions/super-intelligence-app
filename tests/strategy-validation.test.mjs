@@ -1,5 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
 import {
   advanceFourLegBar,
   filterCompletedCandles,
@@ -19,17 +20,17 @@ test('completed-candle filter excludes an unfinished 15-minute candle', () => {
 
 test('completed-candle filter preserves millisecond timestamps and drops malformed OHLC', () => {
   const candles = {
-    t: [1_000_000, 1_900_000],
+    t: [1_700_000_000_000, 1_700_000_060_000],
     o: [10, 10], h: [11, 9], l: [9, 11], c: [10, 10]
   };
-  const out = filterCompletedCandles(candles, 60_000, 2_000_000);
-  assert.deepEqual(out.t, [1_000_000]);
+  const out = filterCompletedCandles(candles, 60_000, 1_700_000_200_000);
+  assert.deepEqual(out.t, [1_700_000_000_000]);
 });
 
 test('previous available session finds Friday for Monday across a weekend', () => {
   assert.equal(
-    findPreviousAvailableSession('2026-12-28', ['2026-12-24', '2026-12-25', '2026-12-28']),
-    '2026-12-25'
+    findPreviousAvailableSession('2026-12-21', ['2026-12-17', '2026-12-18', '2026-12-21']),
+    '2026-12-18'
   );
 });
 
