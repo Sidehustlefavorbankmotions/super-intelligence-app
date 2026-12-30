@@ -771,7 +771,7 @@ async function run0(a, c) {
       await store.put('sigpub.json', { signals: list, dismissed: dis, at: Date.now() }); Object.keys(globalThis.__pcx || {}).forEach(k => { if (/^(sigpub|sigjournal)\|/.test(k)) delete globalThis.__pcx[k]; }); await evLog(c.env, 'SIGNAL', 'admin', 'published', '', { n: list.length }); return [200, { ok: true, signals: list }];
     }
     const rec0 = (await store.get('sigpub.json')) || { signals: [] }; rec0.signals = (rec0.signals || []).filter(q => !SIGPUB_RETIRED.includes(q.id)); const rec = Object.assign({}, rec0, { signals: SIGPUB_SEED.filter(sd => !(rec0.dismissed || []).includes(sd.id) && !(rec0.signals || []).some(q => q.id === sd.id)).concat(rec0.signals || []) }); let vip = false, mem = !!c.sess; const isAd = !!c.admin;
-    if (isAd) { vip = true; mem = true; } else if (c.sess) { try { const e = (await store.get('ent-' + await c.ekey(c.sess.email) + '.json')) || { keys: {} }; vip = Number((e.keys || {}).vip) > Date.now(); } catch (e) { } }
+    if (isAd) { vip = true; mem = true; } else if (c.sess) { try { const e = (await store.get('ent-' + await c.ekey(c.sess.email) + '.json')) || { keys: {} }; vip = aplanUntil(e) > Date.now(); } catch (e) { } }
     const out = (rec.signals || []).map(x => { const see = x.tier === 'free' || (x.tier === 'members' && mem) || (x.tier === 'vip' && vip); const o = Object.assign({}, x, { locked: !see }); if (!see) { delete o.tp; delete o.tp2; delete o.tp3; delete o.tp4; delete o.lt; delete o.sl; delete o.analysis; delete o.note; } if (!isAd && !(see && x.showLot)) { delete o.lot; } return o; });
     const trk = await sigTrack(store, [...new Set(out.map(x => x.pair))]).catch(() => ({ s: {} })), track = {}, last = {}; Object.keys(trk.s || {}).forEach(k => { const a2 = trk.s[k]; track[k] = a2.slice(-60); const q = a2[a2.length - 1]; if (q) last[k] = { t: q[0], p: q[1] }; });
     return [200, { signals: out, track, last, updated: rec.at || 0, note: 'Information only, not financial advice. Trading carries risk of loss.' }];
@@ -997,10 +997,11 @@ async function run0(a, c) {
     s = Object.assign({}, s, { pages: Math.max(Number(s.pages) || 0, Number(s.visitors) || 0), members });
     return [200, { stats: s, persistent: store.persistent() }];
   }
+  if (a === 'accessplans') return [200, { plans: Object.keys(APLANS).map(k => ({ id: k, name: APLANS[k].name, usd: APLANS[k].usd })), promo: 'One month plus one month free on your first subscription with a valid promo code.' }];
   if (a === 'vip') { /* VIP community: the WhatsApp link is only handed out after a verified payment */
     if (!sess) return [401, { error: 'Please sign in' }];
-    const e = (await store.get('ent-' + await c.ekey(sess.email) + '.json')) || { keys: {} }, until = Number((e.keys || {}).vip) || 0, active = until > Date.now();
-    return [200, { active, until, price: 99.99, link: active ? (c.env.VIP_WHATSAPP_URL || 'https://chat.whatsapp.com/IIiQxIdyd6MGeoe141nzkz?s=cl&p=a&iam=2') : '' }];
+    const e = (await store.get('ent-' + await c.ekey(sess.email) + '.json')) || { keys: {} }, vipUntil = Number((e.keys || {}).vip) || 0, until = aplanUntil(e), active = until > Date.now(), vipOn = vipUntil > Date.now();
+    return [200, { active, until, plan: aplanOf(e), price: 99.99, link: vipOn ? (c.env.VIP_WHATSAPP_URL || 'https://chat.whatsapp.com/IIiQxIdyd6MGeoe141nzkz?s=cl&p=a&iam=2') : '' }];
   }
   if (a === 'comm') {
     /* community totals straight from the server ledgers. Points (wallet ledger) and SIT (token ledger) are kept apart. Starts at zero. */
@@ -1188,12 +1189,15 @@ async function run0(a, c) {
     const proof = String(body.proof || '');
     if (proof && (!/^data:image\/(?:jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/.test(proof) || proof.length > 700e3)) return [400, { error: 'Proof must be a PNG, JPG or WebP image under 500 KB.' }];
     const id = 'o' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
-    const baseAmount = key === 'vip' ? 99.99 : /^aiplan:/.test(key) ? (AIPLAN[key.slice(7)] || 0) : num(body.amount, 0, 1e6, 0), code = String(body.coupon || '').trim().toUpperCase(); let amount = baseAmount, coupon = null;
-    if (code) { let cr; try { cr = await couponRow(c.env, code); } catch (e) { return [503, { error: 'Coupon service is not available.' }]; }
+    const baseAmount = key === 'vip' ? 99.99 : /^aiplan:/.test(key) ? (AIPLAN[key.slice(7)] || 0) : /^plan:/.test(key) ? ((APLANS[key.slice(5)] || {}).usd || 0) : num(body.amount, 0, 1e6, 0), code = String(body.coupon || '').trim().toUpperCase(); let amount = baseAmount, coupon = null;
+    const isPlan = /^plan:/.test(key); if (isPlan && !APLANS[key.slice(5)]) return [400, { error: 'Unknown plan.' }];
+    let bonusDays = 0; if (isPlan && code && String(c.env.BONUS_CODES || 'ONEPLUSONE').toUpperCase().split(',').map(s => s.trim()).includes(code)) { const e0 = (await store.get('ent-' + await c.ekey(sess.email) + '.json')) || {}; if (e0.bonusUsed) return [400, { error: 'This promo code has already been used on your account.' }]; bonusDays = 31; }
+    if (code && !bonusDays) { let cr; try { cr = await couponRow(c.env, code); } catch (e) { return [503, { error: 'Coupon service is not available.' }]; }
       const now = Date.now(); if (!cr || !cr.active || cr.uses >= cr.max_uses || (cr.starts_at && now < cr.starts_at) || (cr.ends_at && now > cr.ends_at)) return [400, { error: 'This coupon is invalid, inactive or has reached its use limit.' }];
       const discount = Math.round(baseAmount * cr.percent) / 100; amount = Math.max(0, Math.round((baseAmount - discount) * 100) / 100); coupon = { code: cr.code, percent: cr.percent, discount: Math.round(discount * 100) / 100 };
     }
-    const o = { id, email: sess.email.toLowerCase(), name: str(sess.name, 60), key, label, amount, originalAmount: coupon ? baseAmount : null, coupon, per: key === 'vip' ? '/mo' : str(body.per, 12), method: (npKey(c.env) ? 'NOWPayments' : (['USDT TRC20', 'BTC', 'ETH', 'Manual EFT', 'Cash', 'Card / EFT'].indexOf(body.method) >= 0 ? body.method : 'Manual EFT')), kind: str(body.kind, 12), accId: str(body.accId, 20), tier: body.tier == null ? null : Math.round(num(body.tier, 0, 9, 0)), status: proof ? 'proof' : 'pending', hasProof: !!proof, created: Date.now() };
+    const o = { id, email: sess.email.toLowerCase(), name: str(sess.name, 60), key, label, amount, originalAmount: coupon ? baseAmount : null, coupon, per: (key === 'vip' || isPlan) ? '/mo' : str(body.per, 12), method: (npKey(c.env) ? 'NOWPayments' : (['USDT TRC20', 'BTC', 'ETH', 'Manual EFT', 'Cash', 'Card / EFT'].indexOf(body.method) >= 0 ? body.method : 'Manual EFT')), kind: str(body.kind, 12), accId: str(body.accId, 20), tier: body.tier == null ? null : Math.round(num(body.tier, 0, 9, 0)), status: proof ? 'proof' : 'pending', hasProof: !!proof, created: Date.now() };
+    if (isPlan) { o.label = 'Super Intelligence ' + APLANS[key.slice(5)].name + ' plan (monthly)'; o.bonusDays = bonusDays; o.promo = bonusDays ? code : null; const bl = body.billing || {}; o.billing = { name: str(bl.name, 80), country: str(bl.country, 60), phone: str(bl.phone, 30), company: str(bl.company, 80), vat: str(bl.vat, 30) }; if (!o.billing.name || !o.billing.country) return [400, { error: 'Please enter your name and country for billing.' }]; }
     if (o.method === 'NOWPayments') {
       if (!(o.amount > 0)) return [400, { error: 'Enter a valid amount for checkout.' }];
       if (o.amount < 1) return [400, { error: 'The checkout amount is below the minimum of $1.' }];
@@ -1252,8 +1256,8 @@ async function run0(a, c) {
     if (!o) return [404, { error: 'Order not found.' }];
     if (o.status === 'approved' || o.status === 'rejected') return [409, { error: 'Already ' + o.status + '.' }];
     if (body.ok) {
-      const days = /mo/.test(o.per) ? 31 : 3650, k = 'ent-' + await c.ekey(o.email) + '.json', e = (await store.get(k)) || { keys: {} };
-      e.keys[o.key] = Math.max(e.keys[o.key] || 0, Date.now()) + days * 864e5;
+      const days = (/mo/.test(o.per) ? 31 : 3650) + (o.bonusDays || 0), k = 'ent-' + await c.ekey(o.email) + '.json', e = (await store.get(k)) || { keys: {} };
+      e.keys[o.key] = Math.max(e.keys[o.key] || 0, Date.now()) + days * 864e5; if (o.bonusDays) e.bonusUsed = Date.now();
       await store.put(k, e);
       o.status = 'approved';
     } else o.status = 'rejected';
@@ -1389,6 +1393,9 @@ const LEARN_ACTS = { learn: 1, lessonopen: 1, quiz: 1, survey: 1, daily: 1, wall
 /* ===== Mining (points) and Minting (SIT): free 24-hour sessions, credited when the session ends. Rates are server settings. ===== */
 const MINE_MS = 864e5, mineRate = (env, k) => k === 'sit' ? (Number((env || {}).MINE_SIT) || 1) : (Number((env || {}).MINE_PTS) || 100); // per-participant cap at hashpower 1 (the free ceilings)
 const MINE_POOL = (env, k) => k === 'sit' ? (Number((env || {}).MINT_POOL) || __POOL.members.sit) : (Number((env || {}).MINE_POOL) || __POOL.members.pts); // members' share of the daily emission (25%), shared by everyone active
+const APLANS = { starter: { name: 'Starter', usd: 9.99 }, plus: { name: 'Plus', usd: 19.99 }, pro: { name: 'Pro', usd: 39.99 } }; /* monthly access plans (USD) */
+const aplanUntil = e => Math.max(0, ...Object.keys((e && e.keys) || {}).filter(k => k === 'vip' || /^plan:/.test(k)).map(k => Number(e.keys[k]) || 0));
+const aplanOf = e => { let best = null, t = 0; Object.keys((e && e.keys) || {}).forEach(k => { if (/^plan:/.test(k) && Number(e.keys[k]) > Math.max(Date.now(), t)) { best = k.slice(5); t = Number(e.keys[k]); } }); return best; };
 const AIPLAN = { Personal: 49, Business: 199, Corporate: 699, Enterprise: 1999 }; /* starting deposits for AI integration packages (USD); confirm with owner */
 const SIT_SUPPLY = 22e6, SIT_BOOST_PRICE_USD = 0.01, BOOST_DEPTH = 50000; /* bonding curve: price = 0.01 x (1 + USD raised / 50,000) */
 /* ---- 14-agent network: directory, separate wallets, task marketplace with independent verification (owner-approved model, 8 Dec 2026) ---- */
@@ -4210,8 +4217,8 @@ async function paystackIpn(env, store, raw, sig, f) {
   let verify; try { const r = await f('https://api.paystack.co/transaction/verify/' + encodeURIComponent(ref), { headers: { Authorization: 'Bearer ' + secret } }); if (!r.ok) return [502, { error: 'Could not verify payment with Paystack' }]; verify = await r.json(); } catch (e) { return [502, { error: 'Could not verify payment with Paystack' }]; }
   const d = verify && verify.data, email = String(d && d.customer && d.customer.email || '').toLowerCase();
   if (!verify.status || !d || d.status !== 'success' || Number(d.amount) !== Number(o.paystack.amountMinor) || String(d.currency).toUpperCase() !== o.paystack.currency || !email || email !== o.email.toLowerCase()) return [400, { error: 'Verified payment details do not match this order' }];
-  const ek = await sha256hex(o.email.toLowerCase()), entKey = 'ent-' + ek + '.json', ent = (await store.get(entKey)) || { keys: {} }, days = /mo/i.test(o.per || '') ? 31 : 3650;
-  ent.keys = ent.keys || {}; ent.keys[o.key] = Math.max(ent.keys[o.key] || 0, Date.now()) + days * 864e5; await store.put(entKey, ent);
+  const ek = await sha256hex(o.email.toLowerCase()), entKey = 'ent-' + ek + '.json', ent = (await store.get(entKey)) || { keys: {} }, days = (/mo/i.test(o.per || '') ? 31 : 3650) + (o.bonusDays || 0);
+  ent.keys = ent.keys || {}; ent.keys[o.key] = Math.max(ent.keys[o.key] || 0, Date.now()) + days * 864e5; if (o.bonusDays) ent.bonusUsed = Date.now(); await store.put(entKey, ent);
   o.status = 'approved'; o.hasProof = false; o.paidAt = Date.now(); o.decided = o.paidAt; o.by = 'Paystack verified webhook'; o.paymentReference = ref; o.paymentCurrency = o.paystack.currency; o.paymentAmountMinor = o.paystack.amountMinor; await store.put('order/' + ref + '.json', o);
   const receipt = 'Payment receipt\\nReceipt number: ' + o.id + '\\nService: ' + o.label + '\\nAmount charged: ' + o.paystack.currency + ' ' + (Number(o.paystack.amountMinor) / 100).toFixed(2) + '\\nOriginal platform price: USD ' + Number(o.amount || 0).toFixed(2) + '\\nPayment method: Card / EFT (Paystack)\\nDate: ' + new Date(o.paidAt).toISOString() + '\\n\\nYour payment was verified and access has been activated. This email is a payment receipt, not a VAT tax invoice.\\n\\nSuper Intelligence';
   try { await mailSend(env, f, o.email, 'Payment receipt — Super Intelligence', receipt); } catch (e) { }
@@ -4279,8 +4286,8 @@ async function tokIpn(env, store, raw, sig, f) {
       if (st0 === 'finished' && so.status !== 'approved') {
         const amtOk = String(pay.price_currency || '').toLowerCase() === 'usd' && Number(pay.price_amount) >= so.amount - 0.01;
         if (!amtOk) { so.status = 'proof'; so.note = 'Paid amount does not match the order. Check manually.'; await store.put('order/' + sid + '.json', so); await notifyAdmins(env, f, 'Subscription needs review — ' + sid, 'The NOWPayments amount did not match order ' + sid + '. Open Payment proofs.'); return [200, { ok: true, review: true }]; }
-        const ek = await sha256hex(so.email.toLowerCase()), entKey = 'ent-' + ek + '.json', ent = (await store.get(entKey)) || { keys: {} }, days = /mo/i.test(so.per || '') ? 31 : 3650;
-        ent.keys = ent.keys || {}; ent.keys[so.key] = Math.max(ent.keys[so.key] || 0, Date.now()) + days * 864e5; await store.put(entKey, ent);
+        const ek = await sha256hex(so.email.toLowerCase()), entKey = 'ent-' + ek + '.json', ent = (await store.get(entKey)) || { keys: {} }, days = (/mo/i.test(so.per || '') ? 31 : 3650) + (so.bonusDays || 0);
+        ent.keys = ent.keys || {}; ent.keys[so.key] = Math.max(ent.keys[so.key] || 0, Date.now()) + days * 864e5; if (so.bonusDays) ent.bonusUsed = Date.now(); await store.put(entKey, ent);
         so.status = 'approved'; so.hasProof = false; so.paidAt = Date.now(); so.decided = so.paidAt; so.by = 'NOWPayments verified payment'; so.paymentReference = pid; await store.put('order/' + sid + '.json', so);
         try { await mailSend(env, f, so.email, 'Payment receipt — Super Intelligence', 'Payment receipt\nReceipt number: ' + so.id + '\nService: ' + so.label + '\nAmount: USD ' + Number(so.amount).toFixed(2) + '\nPayment method: NOWPayments\nDate: ' + new Date(so.paidAt).toISOString() + '\n\nYour payment was verified and access has been activated. This email is a payment receipt, not a VAT tax invoice.\n\nSuper Intelligence'); } catch (e) { }
         try { await notifyAdmins(env, f, 'Subscription paid — ' + sid, so.email + ' paid USD ' + Number(so.amount).toFixed(2) + ' for ' + so.label + ' through NOWPayments.'); } catch (e) { }
