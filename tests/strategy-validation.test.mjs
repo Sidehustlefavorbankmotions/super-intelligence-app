@@ -269,6 +269,22 @@ test('legacy plan 2 mirrors the two targets and trailing protection for shorts',
   assert.equal(result.closed, false);
 });
 
+test('ORB5 uses completed five-minute candles from the existing Yahoo adapter', () => {
+  const worker = readFileSync(new URL('../cf/worker-with-site.js', import.meta.url), 'utf8');
+  assert.ok(worker.includes("const M5c = await techCandles(sym, '5m')"));
+  assert.ok(worker.includes("filterCompletedCandles(M5c.d, 5 * 60e3, now)"));
+  assert.ok(worker.includes("sg === 'orb5' ? (M5 ? scanFor(M5, sg, cev) : [])"));
+  assert.ok(worker.includes("tf: sg === 'orb5' ? '5m' : SI1[sg] ? '1h' : '15m'"));
+  assert.ok(worker.includes("src: sg === 'orb5' ? m5src : cd.src"));
+});
+
+test('ORB5 never falls back to 15-minute candles when M5 data is unavailable', () => {
+  const worker = readFileSync(new URL('../cf/worker-with-site.js', import.meta.url), 'utf8');
+  const route = "sg === 'orb5' ? (M5 ? scanFor(M5, sg, cev) : []) : scanFor(D, sg, cev)";
+  assert.ok(worker.includes(route));
+  assert.ok(!worker.includes("sg === 'orb5' ? scanFor(D, sg, cev)"));
+});
+
 test('legacy plan-1/plan-2 handlers are wired into the guarded Worker build', () => {
   const worker = readFileSync(new URL('../cf/worker-with-site.js', import.meta.url), 'utf8');
   assert.ok(worker.includes('advanceTimeWindowPlan1Bar({'));
