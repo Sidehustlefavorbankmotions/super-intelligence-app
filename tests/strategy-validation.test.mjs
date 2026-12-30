@@ -4,6 +4,8 @@ import { readFileSync } from 'node:fs';
 import {
   advanceFourLegBar,
   advancePartialTargetsBar,
+  advanceTimeWindowPlan1Bar,
+  advanceTimeWindowPlan2Bar,
   filterCompletedCandles,
   findPreviousAvailableSession
 } from '../cf/strategy-validation-core.mjs';
@@ -165,4 +167,112 @@ test('Worker build patch wires safety helpers into all relevant scanners', () =>
   assert.ok(worker.includes("filterCompletedCandles(a[0].d, 60 * 60e3, now)"));
   assert.ok(worker.includes("filterCompletedCandles((await techCandles(s, '1h')).d, 60 * 60e3, now)"));
   assert.ok(worker.includes("ambiguous: !!s.ambiguous"));
+});
+
+
+test('legacy plan 1 activates its implied half-close and BE stop conservatively on one bar', () => {
+  const result = advanceTimeWindowPlan1Bar({
+    direction: 'buy', entry: 100, initialStop: 99, target: 102,
+    high: 101.2, low: 99.8, breakEven: false
+  });
+  assert.equal(result.breakEven, true);
+  assert.equal(result.closed, true);
+  assert.equal(result.closePx, 100);
+  assert.equal(result.status, 'closed');
+  assert.equal(result.ambiguous, true);
+});
+
+test('legacy plan 1 gives the original stop priority over a same-bar target', () => {
+  const result = advanceTimeWindowPlan1Bar({
+    direction: 'buy', entry: 100, initialStop: 99, target: 102,
+    high: 103, low: 98.8, breakEven: false
+  });
+  assert.equal(result.status, 'loss');
+  assert.equal(result.closePx, 99);
+  assert.equal(result.stopHit, true);
+  assert.equal(result.ambiguous, true);
+});
+
+test('legacy plan 1 protects an already activated runner before a same-bar target', () => {
+  const result = advanceTimeWindowPlan1Bar({
+    direction: 'buy', entry: 100, initialStop: 99, target: 102,
+    high: 103, low: 99.8, breakEven: true
+  });
+  assert.equal(result.status, 'closed');
+  assert.equal(result.closePx, 100);
+  assert.equal(result.ambiguous, true);
+});
+
+test('legacy plan 1 supports short trades and preserves an open BE state', () => {
+  const result = advanceTimeWindowPlan1Bar({
+    direction: 'sell', entry: 100, initialStop: 101, target: 98,
+    high: 99.8, low: 98.8, breakEven: false
+  });
+  assert.equal(result.breakEven, true);
+  assert.equal(result.closed, false);
+  assert.equal(result.changed, true);
+});
+
+test('legacy plan 2 gives the initial stop priority over TP1', () => {
+  const result = advanceTimeWindowPlan2Bar({
+    direction: 'buy', high: 102.5, low: 98.8, entry: 100,
+    initialStop: 99, tp1: 101, tp: 102, ext: 100, pip: 0.1
+  });
+  assert.deepEqual(result.px, [99, 99, 99, 99]);
+  assert.equal(result.hits, 0);
+  assert.equal(result.stopHit, true);
+  assert.equal(result.ambiguous, true);
+});
+
+test('legacy plan 2 closes the first quarter at TP1 then protects the rest at BE', () => {
+  const result = advanceTimeWindowPlan2Bar({
+    direction: 'buy', high: 101.5, low: 99.8, entry: 100,
+    initialStop: 99, tp1: 101, tp: 102, ext: 100, pip: 0.1
+  });
+  assert.deepEqual(result.px, [101, 100, 100, 100]);
+  assert.equal(result.hits, 1);
+  assert.equal(result.closed, true);
+  assert.equal(result.ambiguous, true);
+});
+
+test('legacy plan 2 can reach TP1 and TP2 in one bar when BE is not touched', () => {
+  const result = advanceTimeWindowPlan2Bar({
+    direction: 'buy', high: 102.4, low: 101.2, entry: 100,
+    initialStop: 99, tp1: 101, tp: 102, ext: 100, pip: 0.1
+  });
+  assert.deepEqual(result.px, [101, 102, null, null]);
+  assert.equal(result.hits, 2);
+  assert.equal(result.ext, 102.4);
+  assert.equal(result.closed, false);
+});
+
+test('legacy plan 2 closes same-candle trailing overlaps at the newly active trail', () => {
+  const result = advanceTimeWindowPlan2Bar({
+    direction: 'buy', high: 102.4, low: 100.8, entry: 100,
+    initialStop: 99, tp1: 101, tp: 102, ext: 100, pip: 0.1
+  });
+  assert.deepEqual(result.px, [101, 102, 100.9, 101]);
+  assert.equal(result.hits, 2);
+  assert.equal(result.stopHit, true);
+  assert.equal(result.ambiguous, true);
+  assert.equal(result.closed, true);
+});
+
+test('legacy plan 2 mirrors the two targets and trailing protection for shorts', () => {
+  const result = advanceTimeWindowPlan2Bar({
+    direction: 'sell', high: 98.1, low: 97.8, entry: 100,
+    initialStop: 101, tp1: 99, tp: 98, ext: 100, pip: 0.1
+  });
+  assert.deepEqual(result.px, [99, 98, null, null]);
+  assert.equal(result.hits, 2);
+  assert.equal(result.ext, 97.8);
+  assert.equal(result.closed, false);
+});
+
+test('legacy plan-1/plan-2 handlers are wired into the guarded Worker build', () => {
+  const worker = readFileSync(new URL('../cf/worker-with-site.js', import.meta.url), 'utf8');
+  assert.ok(worker.includes('advanceTimeWindowPlan1Bar({'));
+  assert.ok(worker.includes('advanceTimeWindowPlan2Bar({'));
+  assert.ok(worker.includes('function tbAdvance2(o, d, now) {'));
+  assert.ok(worker.includes('function tbAdvance(o, d, now) {'));
 });
