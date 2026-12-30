@@ -52,5 +52,5 @@ test('Home 2 has the Singularity Earth hero and honest TP / volume instrumentati
   assert.match(html, /TP1/);
   assert.match(html, /TP4/);
   assert.match(html, /Volume feed not connected/);
-  assert.match(html, /model-confidence score is shown only when/i);
+  assert.match(html, /No model-confidence score is shown unless a connected model/);
 });
