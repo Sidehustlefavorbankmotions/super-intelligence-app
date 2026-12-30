@@ -27,6 +27,18 @@ test('completed-candle filter preserves millisecond timestamps and drops malform
   assert.deepEqual(out.t, [1_700_000_000_000]);
 });
 
+
+test('monthly candles are retained only after the next calendar month begins', () => {
+  const candles = {
+    t: [Date.UTC(2026, 10, 1) / 1000, Date.UTC(2026, 11, 1) / 1000],
+    o: [10, 11], h: [11, 12], l: [9, 10], c: [10.5, 11.5]
+  };
+  const midMonth = filterCompletedCandles(candles, '1mo', Date.UTC(2026, 11, 15));
+  assert.deepEqual(midMonth.t, [Date.UTC(2026, 10, 1) / 1000]);
+  const afterMonth = filterCompletedCandles(candles, '1mo', Date.UTC(2027, 0, 1));
+  assert.deepEqual(afterMonth.t, candles.t);
+});
+
 test('previous available session finds Friday for Monday across a weekend', () => {
   assert.equal(
     findPreviousAvailableSession('2026-12-21', ['2026-12-17', '2026-12-18', '2026-12-21']),
@@ -110,5 +122,10 @@ test('Worker build patch wires safety helpers into all relevant scanners', () =>
   assert.ok(worker.includes('trailHalfOpen: h >= 4 && !done'));
   assert.ok(worker.includes('Remaining stops move to breakeven after TP1'));
   assert.ok(worker.includes('remaining half conservatively booked at TP3'));
+  assert.ok(worker.includes("filterCompletedCandles(cd.d, F.tf === '1mo' ? '1mo' : F.bar, now)"));
+  assert.ok(worker.includes("filterCompletedCandles((await techCandles(s, '15m')).d, 15 * 60e3, now)"));
+  assert.ok(worker.includes("function tbAdvance3(o, d, now) {"));
+  assert.ok(worker.includes("filterCompletedCandles(a[0].d, 60 * 60e3, now)"));
+  assert.ok(worker.includes("filterCompletedCandles((await techCandles(s, '1h')).d, 60 * 60e3, now)"));
   assert.ok(worker.includes("ambiguous: !!s.ambiguous"));
 });
