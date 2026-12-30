@@ -573,7 +573,7 @@ const engineTrackerAt = source.indexOf('export default {');
 if (engineTrackerAt < 0 || source.indexOf('export default {', engineTrackerAt + 1) >= 0) {
   throw new Error('Expected exactly one Worker export default for engine telemetry.');
 }
-source = source.slice(0, engineTrackerAt) + replacementEngineTracker + '\\n' + source.slice(engineTrackerAt);
+source = source.slice(0, engineTrackerAt) + replacementEngineTracker + String.fromCharCode(10) + source.slice(engineTrackerAt);
 
 replaceOnce(
   "if (mn % 5 === 4) ctx.waitUntil(__x.tbStep(kvStore(env)).catch(e => console.error('time based', e && e.message)));",
