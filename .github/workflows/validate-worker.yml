@@ -9,6 +9,7 @@ on:
       - 'scripts/apply-strategy-safety.mjs'
       - 'index.html'
       - 'tests/**'
+      - 'research/**'
       - 'scripts/**'
       - '.github/workflows/validate-worker.yml'
 jobs:
