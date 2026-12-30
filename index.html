@@ -6082,7 +6082,7 @@ function addBlock(){return '<section class="hsec" id="add41"><h2>An education an
 function enforce(){try{if(S.role||S.page!=='home'){return}const m=document.querySelector('#app main');if(!m||m.querySelector('#add41'))return;const d=document.createElement('div');d.innerHTML=addBlock();const el=d.firstChild;const hero=m.querySelector('.hero');if(hero&&hero.parentNode===m)hero.after(el);else m.insertBefore(el,m.children[1]||null);paintC()}catch(e){}}
 setInterval(enforce,700);enforce();
 setInterval(()=>{ensureBM();if(!S.role&&S.page==='home'){const r=document.getElementById('com41');if(r&&!CM)pullC();else paintC();}},1500);
-window.__pi&&(__pi(pullN,3e5),__pi(pullC,3e5));setTimeout(pullN,4000);
+window.__pi&&(setInterval(function(){if(!document.hidden)pullN()},60000),__pi(pullC,3e5));setTimeout(pullN,4000);
 /* ---------- fund a trader explanation + admin stats ---------- */
 setInterval(()=>{if(S.tab==='buddy'||S.tryKey==='buddy'){const m=document.querySelector('main');if(m&&!m.querySelector('#fx41')){const d=document.createElement('div');d.id='fx41';d.className='panel';d.innerHTML='<b>How Fund a trader works</b><p class="small muted" style="margin:4px 0 0">This is where people ask for help and other people offer help. A trader posts a goal for an account or challenge. Supporters contribute toward it, and the account is bought when the goal is reached.</p>';m.insertBefore(d,m.children[1]||null)}}
  if(S.role==='admin'&&S.tab==='a-overview'){const m=document.querySelector('main');if(m&&!m.querySelector('#as41')){const d=document.createElement('div');d.id='as41';d.className='panel';d.innerHTML='<b>Site activity</b><div class="st41" id="asg41" style="margin-top:8px"><div><small>Loading</small><b>…</b></div></div>';m.insertBefore(d,m.children[1]||null);loadAS()}}},2000);
@@ -11791,6 +11791,7 @@ var UPD=[
 ['2026-12-28','Partner banners and preview notifications','Deriv, Atlas Funded and Headway banners on the guest Home page and inside the preview-ended card. Guests also get a notification 10 seconds before and when the preview time is reached.','','Guests'],
 ['2026-12-28','Steadier page','Scroll lock now uses three anchors that vote, and live pages update in place instead of re-rendering the whole screen.','','Fix'],
 ['2026-12-28','SMT divergence and currency strength','Pairs of correlated markets (Nasdaq/S&P, EUR/GBP, gold/silver, BTC/ETH) flagged when one makes a new extreme and the other fails, plus EUR, GBP, JPY and USD strength.','smt181','New page'],
+['2026-12-30','Bell now gets every engine','The bell and the terminal now receive new signals and TP or stop updates from the Strategy Board, Time based, Deriv paper bots and published signals, checked every minute. The bell turns red and pulses with a count when something is unread.','overview','Updated'],
 ['2026-12-30','Steadier pages','When something loads or redraws above what you are reading, the page now moves back so your place does not jump. Touching or scrolling is never interrupted.','overview','Updated'],
 ['2026-12-30','ICT chart moved to the top','On the ICT page the chart now sits right under the header instead of far down the page. The app header is tidier on phones and Singularity glows next to Super Intelligence.','ict','Updated'],
 ['2026-12-30','Robot health v2','Every scanner (agent) counted per engine group, last scan time, a scan map, per-strategy state (running, signal today, quiet, paused) and paused-by-admin count. The Trading floor page now explains the admin-run review team.','health195','Updated'],
@@ -12293,5 +12294,25 @@ function arm(){var app=document.getElementById('app')||document.body;try{new Mut
 try{var st=document.createElement('style');st.textContent='html,body{scroll-behavior:auto!important}';document.head.appendChild(st)}catch(e){}
 arm();window.__an203=function(){return A};
 }catch(x){console.error('r203',x)}})();
+</script>
+<script>
+/* r204 Notification centre, part A: signals from every engine reach the bell and the bell terminal; the bell turns red with a count when something is unread. */
+(function(){try{
+var K='nf204',KS='nf204s',srv=[],mine=[];
+try{mine=JSON.parse(localStorage.getItem(K)||'[]')||[]}catch(e){}
+Object.defineProperty(window,'__sigev',{configurable:true,get:function(){return srv.concat(mine).sort(function(a,b){return b.t-a.t}).slice(0,40)},set:function(v){srv=Array.isArray(v)?v:[]}});
+function mem(){return S.role==='client'||S.role==='admin'}
+function sv(){try{localStorage.setItem(K,JSON.stringify(mine.slice(0,40)))}catch(e){}}
+var TP={1:'TP1 hit: trade 1 closed in profit, stop loss moved to entry',2:'TP2 hit: trade 2 closed in profit, stop loss moved to TP1',3:'TP3 hit: trade 3 closed in profit, stop loss moved to TP2',4:'TP4 hit: half of trade 4 closed, the rest is trailing'};
+function term(h){var el=document.getElementById('ai40');if(!el)return;var d=document.createElement('div');d.className='rl c5';d.innerHTML='<span>'+new Date().toISOString().slice(11,19)+'</span>🔔 '+h.replace(/[<>&]/g,'');try{el.appendChild(d);if(el.children.length>60)el.removeChild(el.firstChild);el.scrollTop=el.scrollHeight}catch(e){}}
+function add(e){mine.unshift(e);mine=mine.slice(0,40);sv();term(e.h);try{window.dispatchEvent(new CustomEvent('nf204',{detail:e}))}catch(x){}}
+function derive(){if(!mem()||!window.__dk179)return;try{window.__dk179.load()}catch(e){}setTimeout(function(){var L=[];try{L=window.__dk179.all()}catch(e){return}var m={},first=false;try{m=JSON.parse(localStorage.getItem(KS)||'null')}catch(e){}if(!m){m={};first=true}var now=Date.now(),ch=0;
+ L.forEach(function(x){if(!x||x.locked||!/^(bd|sp|dv|tb)$/.test(x.sg||''))return;var cur=(x.hn||0)+'|'+x.status,old=m[x.id];if(old===cur)return;m[x.id]=cur;ch=1;if(first)return;var buy=x.dir==='buy',nm=(buy?'🟢 BUY ':'🔴 SELL ')+(x.sym||'');
+  if(old===undefined){if(x.openedAt&&now-x.openedAt<60*6e4)add({t:now,h:nm,b:(x.name||'Signal')+' published at '+x.entry+', stop '+x.sl+'. Paper signal.',k:x.dir,sym:x.sym,id:x.id})}
+  else{var oh=+(old.split('|')[0])||0;if((x.hn||0)>oh)add({t:now,h:'🎯 TP'+x.hn+' '+(x.sym||''),b:(TP[x.hn]||'Target hit')+'. '+(x.name||''),k:'info',sym:x.sym,id:x.id});else if(!x.running&&old.indexOf('running')>0)add({t:now,h:(x.status==='won'?'✅ Closed in profit ':'⛔ Stopped ')+(x.sym||''),b:(x.name||'Signal')+(x.status==='won'?' closed in profit.':' was stopped out.'),k:'info',sym:x.sym,id:x.id})}});
+ var ks=Object.keys(m);if(ks.length>800)ks.slice(0,ks.length-800).forEach(function(k){delete m[k]});if(ch||first)try{localStorage.setItem(KS,JSON.stringify(m))}catch(e){}},4000)}
+window.__nf204d=derive;setTimeout(derive,9000);setInterval(function(){if(!document.hidden)derive()},60000);
+var st=document.createElement('style');st.textContent='#bm41:has([data-m41=bell] i:not([hidden])) [data-m41=bell]{background:#e11d48!important;color:#fff;box-shadow:0 0 0 0 rgba(225,29,72,.7);animation:bl204 1.3s infinite}#bm41:has([data-m41=msg] i:not([hidden])) [data-m41=msg]{background:#e11d48!important;box-shadow:0 0 0 0 rgba(225,29,72,.7);animation:bl204 1.3s infinite}#bm41 i{min-width:16px!important;height:16px!important;font:800 10px/16px system-ui!important;top:-5px!important;right:-3px!important;box-shadow:0 0 0 2px #fff}@keyframes bl204{0%{box-shadow:0 0 0 0 rgba(225,29,72,.75)}70%{box-shadow:0 0 0 9px rgba(225,29,72,0)}100%{box-shadow:0 0 0 0 rgba(225,29,72,0)}}';document.head.appendChild(st);
+}catch(x){console.error('r204',x)}})();
 </script>
 </body></html>
