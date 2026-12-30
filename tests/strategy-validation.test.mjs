@@ -146,7 +146,7 @@ test('invalid interval, session key and execution inputs fail loudly', () => {
 
 test('Worker build patch wires safety helpers into all relevant scanners', () => {
   const worker = readFileSync(new URL('../cf/worker-with-site.js', import.meta.url), 'utf8');
-  assert.ok(worker.includes("import { advanceFourLegBar, advancePartialTargetsBar, filterCompletedCandles, findPreviousAvailableSession }"));
+  assert.ok(worker.includes("import { advanceFourLegBar, advancePartialTargetsBar, advanceTimeWindowPlan1Bar, advanceTimeWindowPlan2Bar, filterCompletedCandles, findPreviousAvailableSession }"));
   assert.ok(worker.includes("filterCompletedCandles(cd.d, 15 * 60e3, now)"));
   assert.ok(worker.includes("filterCompletedCandles(c1.d, 60 * 60e3, now)"));
   assert.ok(worker.includes("findPreviousAvailableSession(day, dh, 14)"));
@@ -155,7 +155,7 @@ test('Worker build patch wires safety helpers into all relevant scanners', () =>
   assert.ok(worker.includes("out.push(tvpSim(D, T, sig))"));
   assert.ok(worker.includes('function bdAdvance(o, d, F, now) {'));
   assert.ok(worker.includes('const step = advanceFourLegBar({'));
-  assert.ok(worker.includes("import { advanceFourLegBar, advancePartialTargetsBar, filterCompletedCandles, findPreviousAvailableSession }"));
+  assert.ok(worker.includes("import { advanceFourLegBar, advancePartialTargetsBar, advanceTimeWindowPlan1Bar, advanceTimeWindowPlan2Bar, filterCompletedCandles, findPreviousAvailableSession }"));
   assert.ok(worker.includes('advancePartialTargetsBar({'));
   assert.ok(worker.includes('o.ambiguous = true'));
   assert.ok(worker.includes('trailHalfOpen: h >= 4 && !done'));
