@@ -285,6 +285,27 @@ test('ORB5 never falls back to 15-minute candles when M5 data is unavailable', (
   assert.ok(!worker.includes("sg === 'orb5' ? scanFor(D, sg, cev)"));
 });
 
+test('paper-engine health telemetry is attached to scheduled runs and exposed on system status', () => {
+  const worker = readFileSync(new URL('../cf/worker-with-site.js', import.meta.url), 'utf8');
+  assert.ok(worker.includes('async function trackEngine(store, id, run)'));
+  assert.ok(worker.includes("trackEngine(st, 'strategy-lab'"));
+  assert.ok(worker.includes("trackEngine(st, 'time-based'"));
+  assert.ok(worker.includes("trackEngine(st, 'signal-board'"));
+  assert.ok(worker.includes("trackEngine(st, 'deriv-paper'"));
+  assert.ok(worker.includes("trackEngine(st, 'signal-tracker'"));
+  assert.ok(worker.includes("key = 'engine-health:' + id"));
+  assert.ok(worker.includes("const E = [['strategy-lab', 'Strategy lab / ORB5 M5 feed', 20]"));
+  assert.ok(worker.includes('lastSuccessAt'));
+  assert.ok(worker.includes('latencyMs'));
+});
+
+test('strategy lab health reports M5 readiness and latest completed M5 candle', () => {
+  const worker = readFileSync(new URL('../cf/worker-with-site.js', import.meta.url), 'utf8');
+  assert.ok(worker.includes('m5Ready = 0, m5Missing = 0, m5LatestBarAt = 0'));
+  assert.ok(worker.includes('m5LatestBarAt = Math.max(m5LatestBarAt'));
+  assert.ok(worker.includes('return { markets: syms.length, m5Ready, m5Missing, m5LatestBarAt, signalCount: st.list.length, updated: ch }'));
+});
+
 test('legacy plan-1/plan-2 handlers are wired into the guarded Worker build', () => {
   const worker = readFileSync(new URL('../cf/worker-with-site.js', import.meta.url), 'utf8');
   assert.ok(worker.includes('advanceTimeWindowPlan1Bar({'));
