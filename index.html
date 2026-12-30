@@ -11791,6 +11791,7 @@ var UPD=[
 ['2026-12-28','Partner banners and preview notifications','Deriv, Atlas Funded and Headway banners on the guest Home page and inside the preview-ended card. Guests also get a notification 10 seconds before and when the preview time is reached.','','Guests'],
 ['2026-12-28','Steadier page','Scroll lock now uses three anchors that vote, and live pages update in place instead of re-rendering the whole screen.','','Fix'],
 ['2026-12-28','SMT divergence and currency strength','Pairs of correlated markets (Nasdaq/S&P, EUR/GBP, gold/silver, BTC/ETH) flagged when one makes a new extreme and the other fails, plus EUR, GBP, JPY and USD strength.','smt181','New page'],
+['2026-12-30','Strobe signal alerts and sounds','New signals pop up at the top with strobe lights (red, white, orange for sell, green, white, orange for buy), an arrow and the New York opening bell, for 28 seconds. Choose sound, volume, light style, size and events in Notification settings.','nf205','New'],
 ['2026-12-30','Bell now gets every engine','The bell and the terminal now receive new signals and TP or stop updates from the Strategy Board, Time based, Deriv paper bots and published signals, checked every minute. The bell turns red and pulses with a count when something is unread.','overview','Updated'],
 ['2026-12-30','Steadier pages','When something loads or redraws above what you are reading, the page now moves back so your place does not jump. Touching or scrolling is never interrupted.','overview','Updated'],
 ['2026-12-30','ICT chart moved to the top','On the ICT page the chart now sits right under the header instead of far down the page. The app header is tidier on phones and Singularity glows next to Super Intelligence.','ict','Updated'],
@@ -12314,5 +12315,73 @@ function derive(){if(!mem()||!window.__dk179)return;try{window.__dk179.load()}ca
 window.__nf204d=derive;setTimeout(derive,9000);setInterval(function(){if(!document.hidden)derive()},60000);
 var st=document.createElement('style');st.textContent='#bm41:has([data-m41=bell] i:not([hidden])) [data-m41=bell]{background:#e11d48!important;color:#fff;box-shadow:0 0 0 0 rgba(225,29,72,.7);animation:bl204 1.3s infinite}#bm41:has([data-m41=msg] i:not([hidden])) [data-m41=msg]{background:#e11d48!important;box-shadow:0 0 0 0 rgba(225,29,72,.7);animation:bl204 1.3s infinite}#bm41 i{min-width:16px!important;height:16px!important;font:800 10px/16px system-ui!important;top:-5px!important;right:-3px!important;box-shadow:0 0 0 2px #fff}@keyframes bl204{0%{box-shadow:0 0 0 0 rgba(225,29,72,.75)}70%{box-shadow:0 0 0 9px rgba(225,29,72,0)}100%{box-shadow:0 0 0 0 rgba(225,29,72,0)}}';document.head.appendChild(st);
 }catch(x){console.error('r204',x)}})();
+</script>
+<script>
+/* r205 Notification centre, part B: signal pop-up with strobe lights (28 s), sounds with the New York opening bell as default, and a settings page. Sounds are generated in the browser. */
+(function(){try{
+var K='nf205',D={on:true,snd:'ny_bell',vol:1,style:'strobe',size:'m',type:'signals',secs:28,edge:true};
+try{var q=JSON.parse(localStorage.getItem(K)||'null');if(q)for(var k in q)D[k]=q[k]}catch(e){}
+try{if(!localStorage.getItem(K)&&window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches)D.style='glow'}catch(e){}
+function save(){try{localStorage.setItem(K,JSON.stringify(D))}catch(e){}}
+function mem(){return S.role==='client'||S.role==='admin'}
+function esc(x){return String(x==null?'':x).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
+/* ---- sounds ---- */
+var AC=null,MG=null;
+function ctx(){try{if(!AC){AC=new (window.AudioContext||window.webkitAudioContext)();var cm=AC.createDynamicsCompressor();MG=AC.createGain();MG.connect(cm);cm.connect(AC.destination)}if(AC.state==='suspended')AC.resume();return AC}catch(e){return null}}
+['touchstart','click','keydown'].forEach(function(ev){document.addEventListener(ev,function(){ctx()},{passive:true,once:false})});
+function tone(t,fr,dur,type,g,f2){var o=AC.createOscillator(),n=AC.createGain();o.type=type||'sine';o.frequency.setValueAtTime(fr,t);if(f2)o.frequency.exponentialRampToValueAtTime(f2,t+dur);n.gain.setValueAtTime(0.0001,t);n.gain.exponentialRampToValueAtTime(g,t+0.006);n.gain.exponentialRampToValueAtTime(0.0001,t+dur);o.connect(n);n.connect(MG);o.start(t);o.stop(t+dur+0.05)}
+var SND={
+ ny_bell:['New York opening bell',function(t){var P=[[1,1],[2.76,.55],[5.4,.35],[8.93,.2]];for(var i=0;i<14;i++){var t0=t+i*0.42;P.forEach(function(p){tone(t0,392*p[0],3.4,'sine',0.5*p[1]*(i>10?(14-i)/4:1))})}}],
+ pop:['Pop pop pop (podcast style)',function(t){[0,.16,.32,.75,.91,1.07].forEach(function(d,i){tone(t+d,i%3===2?1100:900,.13,'sine',.9,420)})}],
+ chime:['Soft chime',function(t){tone(t,880,1.4,'sine',.7);tone(t+.22,1320,1.6,'sine',.6);tone(t+.44,1760,1.8,'sine',.5)}],
+ siren:['Alert siren',function(t){for(var i=0;i<4;i++){tone(t+i*.9,600,.9,'triangle',.6,1000)}}],
+ beep:['Three beeps',function(t){[0,.3,.6].forEach(function(d){tone(t+d,1000,.18,'square',.35)})}],
+ none:['No sound',function(){}]};
+function play(id){if(!D.on)return;var c=ctx();if(!c)return;try{MG.gain.setValueAtTime(Math.max(0,Math.min(1,D.vol)),c.currentTime);(SND[id||D.snd]||SND.ny_bell)[1](c.currentTime+0.02)}catch(e){}}
+window.__nf205play=play;
+/* ---- pop-up ---- */
+var T=null,LAST=Date.now(),SEEN={};
+var SZ={s:[12,28],m:[14,44],l:[17,64]};
+function stop(){clearTimeout(T);var p=document.getElementById('pp205');if(p)p.remove();var e=document.getElementById('pe205');if(e)e.remove()}
+function pop(e){if(!D.on||D.type==='off')return;var sig=/^(🟢|🔴)/.test(e.h||'')||e.k==='buy'||e.k==='sell';if(D.type==='signals'&&!sig)return;
+ stop();var buy=/^🟢/.test(e.h||'')||e.k==='buy',sell=/^🔴/.test(e.h||'')||e.k==='sell',cls=sig?(buy?'b':'s'):'i',z=SZ[D.size]||SZ.m;
+ var d=document.createElement('div');d.id='pp205';d.className='c'+cls+' st'+D.style;d.style.fontSize=z[0]+'px';
+ d.innerHTML='<div class="ar205" style="font-size:'+z[1]+'px">'+(buy?'▲':sell?'▼':'🔔')+'</div><div class="tx205"><b>'+esc(String(e.h||'').replace(/^(🟢|🔴|🎯|✅|⛔)\s*/,''))+'</b><span>'+esc(e.b||'')+'</span></div><div class="bt205"><button data-nf5="open">Open</button><button data-nf5="x">Close</button></div>';
+ document.body.appendChild(d);
+ if(sig&&D.edge&&D.style!=='plain'){var ed=document.createElement('div');ed.id='pe205';ed.className='c'+cls+' st'+D.style;ed.innerHTML='<i></i><i></i>';document.body.appendChild(ed)}
+ play();T=setTimeout(stop,Math.max(5,D.secs||28)*1000)}
+function watch(){var L=window.__sigev||[];L.slice().sort(function(a,b){return a.t-b.t}).forEach(function(e){var key=e.t+'|'+e.h;if(e.t<=LAST||SEEN[key])return;SEEN[key]=1;if(mem())pop(e)});var mx=0;L.forEach(function(e){if(e.t>mx)mx=e.t});if(mx>LAST)LAST=mx}
+setInterval(function(){if(!document.hidden)watch()},4000);
+window.addEventListener('nf204',function(){setTimeout(watch,50)});
+/* ---- settings page ---- */
+function sel(id,opts,cur){return '<select data-nf5s="'+id+'" class="sl205">'+opts.map(function(o){return '<option value="'+o[0]+'"'+(String(o[0])===String(cur)?' selected':'')+'>'+o[1]+'</option>'}).join('')+'</select>'}
+function row(l,c){return '<label class="fl196"><span>'+l+'</span>'+c+'</label>'}
+function page(){var sn=Object.keys(SND).map(function(k){return [k,SND[k][0]]});
+ return '<div class="bp195"><span class="ey195">NOTIFICATIONS</span><h1>Alert settings</h1><p>Choose how a new signal reaches you: lights, sound, size and which events count. Sounds are made on your device, and your phone may need one tap on the page first before it allows sound.</p><div class="cd195">'+
+ row('Alerts',sel('on',[[1,'On'],[0,'Off']],D.on?1:0))+row('Which events',sel('type',[['signals','New signals only'],['all','Signals, targets and stops'],['off','None']],D.type))+
+ row('Sound',sel('snd',sn,D.snd))+row('Volume','<input data-nf5s="vol" type="range" min="0.1" max="1" step="0.05" value="'+D.vol+'" style="width:150px">')+
+ row('Light style',sel('style',[['strobe','Strobe (red, white, orange / green, white, orange)'],['glow','Soft glow'],['plain','Steady colour']],D.style))+
+ row('Screen-edge lights',sel('edge',[[1,'On'],[0,'Off']],D.edge?1:0))+row('Card size',sel('size',[['s','Small'],['m','Medium'],['l','Large']],D.size))+
+ row('Stays for',sel('secs',[[10,'10 seconds'],[28,'28 seconds'],[60,'60 seconds']],D.secs))+
+ '<div class="bt196"><button data-nf5="tests">Test sell alert</button><button data-nf5="testb">Test buy alert</button></div><div class="bt196"><button data-nf5="tsnd">Play sound only</button></div></div><p class="ft195">Flashing lights can affect people who are sensitive to them. Choose Soft glow or Steady colour if that is you. The New York opening bell is a synthesized bell, and the pop sound is a synthesized podcast-style sound.</p></div>'}
+VIEWS.nf205=page;
+try{var gr=NAV.client&&NAV.client[0];if(gr&&!gr[1].some(function(y){return y[0]==='nf205'}))gr[1].push(['nf205','Notification settings'])}catch(e){}
+document.addEventListener('change',function(ev){var t=ev.target,k=t&&t.getAttribute&&t.getAttribute('data-nf5s');if(!k)return;var v=t.value;if(k==='on'||k==='edge')D[k]=v==='1';else if(k==='vol'||k==='secs')D[k]=+v;else D[k]=v;save();if(k==='snd')play()});
+document.addEventListener('input',function(ev){var t=ev.target;if(t&&t.getAttribute&&t.getAttribute('data-nf5s')==='vol'){D.vol=+t.value;save()}});
+document.addEventListener('click',function(ev){var b=ev.target&&ev.target.closest&&ev.target.closest('[data-nf5]');if(!b)return;var a=b.getAttribute('data-nf5');
+ if(a==='x')stop();else if(a==='open'){stop();S.tab='desk179';render()}else if(a==='gear'){S.tab='nf205';render()}
+ else if(a==='tests')pop({t:Date.now(),h:'🔴 SELL XAUUSD',b:'Test alert: this is how a sell signal looks.',k:'sell'});else if(a==='testb')pop({t:Date.now(),h:'🟢 BUY NAS100',b:'Test alert: this is how a buy signal looks.',k:'buy'});else if(a==='tsnd')play()});
+setInterval(function(){var bm=document.getElementById('bm41');if(bm&&!bm.querySelector('[data-nf5=gear]')){var g=document.createElement('button');g.setAttribute('data-nf5','gear');g.setAttribute('aria-label','Notification settings');g.textContent='⚙️';bm.appendChild(g)}},2000);
+var st=document.createElement('style');st.textContent='#ns152{display:none!important}'+
+'#pp205{position:fixed;left:8px;right:8px;top:calc(env(safe-area-inset-top,0px) + 8px);z-index:2147483500;border-radius:14px;padding:12px;display:flex;gap:12px;align-items:center;box-shadow:0 8px 28px rgba(0,0,0,.55);border:3px solid #fff;font-family:system-ui,sans-serif}'+
+'#pp205 .ar205{font-weight:900;line-height:1}#pp205 .tx205{flex:1;display:flex;flex-direction:column;gap:3px}#pp205 .tx205 b{font-size:1.15em}#pp205 .bt205{display:flex;flex-direction:column;gap:6px}#pp205 .bt205 button{border:2px solid currentColor;background:rgba(0,0,0,.25);color:inherit;border-radius:9px;padding:6px 10px;font-weight:700;min-height:34px}'+
+'#pp205.cs.ststrobe,#pe205.cs.ststrobe i{animation:sell205 1.05s steps(1) infinite}#pp205.cb.ststrobe,#pe205.cb.ststrobe i{animation:buy205 1.05s steps(1) infinite}'+
+'#pp205.cs.stglow{background:#b91c1c;color:#fff;animation:gs205 1.6s ease-in-out infinite}#pp205.cb.stglow{background:#15803d;color:#fff;animation:gb205 1.6s ease-in-out infinite}#pp205.cs.stplain{background:#b91c1c;color:#fff}#pp205.cb.stplain{background:#15803d;color:#fff}#pp205.ci{background:#0f172a;color:#fff}'+
+'@keyframes sell205{0%{background:#ef4444;color:#fff}34%{background:#fff;color:#7f1d1d}67%{background:#f97316;color:#fff}}@keyframes buy205{0%{background:#22c55e;color:#fff}34%{background:#fff;color:#14532d}67%{background:#f97316;color:#fff}}'+
+'@keyframes gs205{0%,100%{box-shadow:0 0 6px 2px #ef4444}50%{box-shadow:0 0 26px 10px #ef4444}}@keyframes gb205{0%,100%{box-shadow:0 0 6px 2px #22c55e}50%{box-shadow:0 0 26px 10px #22c55e}}'+
+'#pe205{position:fixed;inset:0;pointer-events:none;z-index:2147483400}#pe205 i{position:absolute;top:0;bottom:0;width:14px}#pe205 i:first-child{left:0}#pe205 i:last-child{right:0}#pe205.stglow i,#pe205.stplain i{background:#ef4444}#pe205.cb.stglow i,#pe205.cb.stplain i{background:#22c55e}'+
+'.sl205{max-width:190px;padding:7px;border-radius:8px;background:#0b1220;color:#fff;border:1px solid #334155}.fl196 .sl205{max-width:180px}#bm41 [data-nf5=gear]{all:unset;cursor:pointer;font-size:12px;padding:1px 5px}';document.head.appendChild(st);
+var sl=document.createElement('style');document.head.appendChild(sl);
+}catch(x){console.error('r205',x)}})();
 </script>
 </body></html>
