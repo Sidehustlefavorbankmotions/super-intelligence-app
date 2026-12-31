@@ -22,6 +22,7 @@ async function ensureRobotSchema(db) {
   await db.batch([
     db.prepare("CREATE TABLE IF NOT EXISTS si_robot_accounts (id TEXT PRIMARY KEY, owner_email TEXT NOT NULL, provider TEXT NOT NULL, provider_account_id TEXT NOT NULL UNIQUE, platform TEXT NOT NULL, broker_server TEXT NOT NULL, login_masked TEXT NOT NULL, label TEXT NOT NULL, declared_mode TEXT NOT NULL DEFAULT 'unknown', connection_status TEXT NOT NULL DEFAULT 'provisioning', active INTEGER NOT NULL DEFAULT 1, created_at INTEGER NOT NULL, updated_at INTEGER NOT NULL)"),
     db.prepare("CREATE INDEX IF NOT EXISTS si_robot_accounts_owner ON si_robot_accounts(owner_email, created_at DESC)"),
+    db.prepare("CREATE TABLE IF NOT EXISTS si_robot_pending (id TEXT PRIMARY KEY, owner_email TEXT NOT NULL, provider_transaction_id TEXT NOT NULL UNIQUE, broker_server TEXT NOT NULL, label TEXT NOT NULL, declared_mode TEXT NOT NULL DEFAULT 'unknown', created_at INTEGER NOT NULL)"),
     db.prepare("CREATE TABLE IF NOT EXISTS si_robot_licences (id TEXT PRIMARY KEY, owner_email TEXT NOT NULL, robot_id TEXT NOT NULL, status TEXT NOT NULL DEFAULT 'active', starts_at INTEGER NOT NULL, expires_at INTEGER NOT NULL DEFAULT 0, max_accounts INTEGER NOT NULL DEFAULT 1, created_at INTEGER NOT NULL, created_by TEXT NOT NULL)"),
     db.prepare("CREATE INDEX IF NOT EXISTS si_robot_licences_owner ON si_robot_licences(owner_email, robot_id, status)"),
     db.prepare("CREATE TABLE IF NOT EXISTS si_robot_subscriptions (id TEXT PRIMARY KEY, owner_email TEXT NOT NULL, account_id TEXT NOT NULL, robot_id TEXT NOT NULL, licence_id TEXT NOT NULL, status TEXT NOT NULL DEFAULT 'setup_required', risk_pct REAL NOT NULL DEFAULT 0.25, created_at INTEGER NOT NULL, updated_at INTEGER NOT NULL, UNIQUE(account_id, robot_id))"),
@@ -55,19 +56,20 @@ async function metaApiRequest(env, path, options = {}) {
   const raw = await response.text();
   let data = {};
   try { data = raw ? JSON.parse(raw) : {}; } catch (_) { data = {}; }
-  if (!response.ok) {
+  if (!response.ok && response.status !== 202) {
     const error = new Error("METAAPI_REQUEST_FAILED");
     error.status = response.status;
     throw error;
   }
-  return { status: response.status, data };
+  return { status: response.status, data, retryAfter: response.headers.get("retry-after") || "" };
 }
 
 async function overview(db, email, env, admin) {
-  const [accounts, licences, subscriptions] = await Promise.all([
+  const [accounts, licences, subscriptions, pending] = await Promise.all([
     db.prepare("SELECT id,provider,platform,broker_server,login_masked,label,declared_mode,connection_status,active,created_at,updated_at FROM si_robot_accounts WHERE owner_email=? ORDER BY created_at DESC").bind(email).all(),
     db.prepare("SELECT id,robot_id,status,starts_at,expires_at,max_accounts,created_at FROM si_robot_licences WHERE owner_email=? ORDER BY created_at DESC").bind(email).all(),
-    db.prepare("SELECT id,account_id,robot_id,licence_id,status,risk_pct,created_at,updated_at FROM si_robot_subscriptions WHERE owner_email=? ORDER BY created_at DESC").bind(email).all()
+    db.prepare("SELECT id,account_id,robot_id,licence_id,status,risk_pct,created_at,updated_at FROM si_robot_subscriptions WHERE owner_email=? ORDER BY created_at DESC").bind(email).all(),
+    db.prepare("SELECT id,broker_server,label,declared_mode,created_at FROM si_robot_pending WHERE owner_email=? ORDER BY created_at DESC").bind(email).all()
   ]);
   const result = {
     user: { email },
@@ -76,6 +78,7 @@ async function overview(db, email, env, admin) {
     accounts: accounts.results || [],
     licences: licences.results || [],
     subscriptions: subscriptions.results || [],
+    pending: pending.results || [],
     admin: !!admin
   };
   if (admin) {
@@ -89,21 +92,62 @@ async function overview(db, email, env, admin) {
   return result;
 }
 
+function accountCreatePayload(details) {
+  // MetaApi's secure end-user configuration link keeps broker credentials out of SI.
+  return {
+    name: details.label,
+    server: details.server,
+    platform: "mt5",
+    magic: 0,
+    type: "cloud-g2",
+    manualTrades: false
+  };
+}
+
+async function newConfigurationLink(env, providerAccountId) {
+  const result = await metaApiRequest(env, "/users/current/accounts/" + encodeURIComponent(providerAccountId) + "/configuration-link?ttlInDays=3", { method: "PUT" });
+  const link = String(result.data.configurationLink || "");
+  if (!link.startsWith("https://app.metaapi.cloud/configure-trading-account-credentials/")) {
+    throw new Error("CONFIGURATION_LINK_UNAVAILABLE");
+  }
+  return link;
+}
+
+async function saveProvisionedAccount(env, db, email, details, providerData, pendingId = "") {
+  const providerAccountId = String(providerData.id || providerData._id || "");
+  if (!providerAccountId) return json({ error: "MetaApi has not returned the new account identifier yet." }, 502);
+  let account = await db.prepare("SELECT id FROM si_robot_accounts WHERE provider_account_id=? AND owner_email=?").bind(providerAccountId, email).first();
+  const timestamp = now();
+  let localId = account && account.id;
+  if (!localId) {
+    localId = crypto.randomUUID();
+    await db.prepare("INSERT INTO si_robot_accounts (id,owner_email,provider,provider_account_id,platform,broker_server,login_masked,label,declared_mode,connection_status,active,created_at,updated_at) VALUES (?,?,?,?,?,?,'Awaiting secure setup',?,?,'credentials_required',1,?,?)")
+      .bind(localId, email, "metaapi", providerAccountId, "mt5", details.server, details.label, details.declaredMode, timestamp, timestamp).run();
+    await audit(db, email, email, "mt5_cloud_account_created", { accountId: localId, brokerServer: details.server, declaredMode: details.declaredMode });
+  }
+  if (pendingId) await db.prepare("DELETE FROM si_robot_pending WHERE id=? AND owner_email=?").bind(pendingId, email).run();
+  let link = "";
+  try { link = await newConfigurationLink(env, providerAccountId); } catch (_) {}
+  const accountSummary = { id: localId, label: details.label, server: details.server, loginMasked: "Awaiting secure setup", status: "credentials_required", declaredMode: details.declaredMode };
+  return json({
+    ok: true,
+    account: accountSummary,
+    configurationLink: link || null,
+    message: link
+      ? "Cloud account created. Complete your broker login directly on MetaApi's secure page."
+      : "Cloud account created. Generate a secure MetaApi login link from the account card."
+  }, 201);
+}
+
 async function connectAccount(req, env, db, email) {
   if (!env.METAAPI_TOKEN) return json({ error: "Cloud MT5 connection is not configured yet. Add METAAPI_TOKEN as a Cloudflare Worker secret." }, 503);
   const body = await req.json().catch(() => ({}));
-  const login = clean(body.login, 24);
   const server = clean(body.server, 120);
-  const password = String(body.password || "");
-  const label = clean(body.label || ("MT5 account " + login.slice(-4)), 80);
+  const label = clean(body.label || ("MT5 " + server), 80);
   const declaredMode = ["demo", "live"].includes(body.accountMode) ? body.accountMode : "unknown";
-  if (!body.consent) return json({ error: "Please confirm the cloud account connection and credential-processing disclosure." }, 400);
-  if (!/^\d{4,20}$/.test(login)) return json({ error: "Enter a valid numeric MT5 account number." }, 400);
-  if (!server || server.length < 3 || !password || password.length > 200) return json({ error: "Enter the broker server and MT5 trading password." }, 400);
-  const loginMasked = "••••" + login.slice(-4);
-  const existing = await db.prepare("SELECT id FROM si_robot_accounts WHERE owner_email=? AND login_masked=? AND broker_server=? AND active=1")
-    .bind(email, loginMasked, server).first();
-  if (existing) return json({ error: "This MT5 account is already connected to your profile." }, 409);
+  if (!body.consent) return json({ error: "Please confirm the secure MetaApi setup disclosure." }, 400);
+  if (!server || server.length < 3) return json({ error: "Enter the exact broker MT5 server name." }, 400);
+
   const licences = await db.prepare("SELECT COALESCE(SUM(max_accounts),0) AS cap FROM si_robot_licences WHERE owner_email=? AND " + activeSql)
     .bind(email, now()).first();
   const used = await db.prepare("SELECT COUNT(*) AS n FROM si_robot_accounts WHERE owner_email=? AND active=1").bind(email).first();
@@ -111,38 +155,55 @@ async function connectAccount(req, env, db, email) {
   if (Number(used && used.n || 0) >= Number(licences.cap)) return json({ error: "Your current licence account limit has been reached." }, 403);
 
   const tx = crypto.randomUUID().replace(/-/g, "");
-  let remoteId = "";
+  const details = { server, label, declaredMode };
   try {
     const response = await metaApiRequest(env, "/users/current/accounts", {
       method: "POST",
       transactionId: tx,
-      body: {
-        name: label,
-        type: "cloud-g2",
-        login,
-        password,
-        server,
-        platform: "mt5",
-        magic: 0,
-        manualTrades: false
-      }
+      body: accountCreatePayload(details)
     });
-    remoteId = String(response.data._id || response.data.id || response.data.accountId || "");
-    if (!remoteId) return json({ error: "MetaApi accepted the connection request but did not return an account identifier. No local account was activated." }, 502);
-    const id = crypto.randomUUID();
-    const timestamp = now();
-    await db.prepare("INSERT INTO si_robot_accounts (id,owner_email,provider,provider_account_id,platform,broker_server,login_masked,label,declared_mode,connection_status,active,created_at,updated_at) VALUES (?,?,?,?,?,?,?,?,?,'provisioning',1,?,?)")
-      .bind(id, email, "metaapi", remoteId, "mt5", server, loginMasked, label, declaredMode, timestamp, timestamp).run();
-    await audit(db, email, email, "mt5_account_connected", { accountId: id, platform: "mt5", brokerServer: server, loginMasked, declaredMode });
-    return json({ ok: true, account: { id, label, loginMasked, server, status: "provisioning", declaredMode }, message: "MT5 account submitted to MetaApi for cloud provisioning. Connection status will update after the terminal connects." }, 201);
-  } catch (error) {
-    if (remoteId) {
-      try { await metaApiRequest(env, "/users/current/accounts/" + encodeURIComponent(remoteId), { method: "DELETE" }); } catch (_) {}
+    if (response.status === 202 || !response.data.id) {
+      const pendingId = crypto.randomUUID();
+      await db.prepare("INSERT INTO si_robot_pending (id,owner_email,provider_transaction_id,broker_server,label,declared_mode,created_at) VALUES (?,?,?,?,?,?,?)")
+        .bind(pendingId, email, tx, server, label, declaredMode, now()).run();
+      await audit(db, email, email, "mt5_cloud_account_pending", { pendingId, brokerServer: server });
+      return json({ pending: true, pendingId, retryAfter: response.retryAfter || "", message: "MetaApi is preparing the account. Check again shortly; no broker password has been collected by Super Intelligence." }, 202);
     }
+    return saveProvisionedAccount(env, db, email, details, response.data);
+  } catch (error) {
     if (error.message === "PROVIDER_NOT_CONFIGURED") return json({ error: "MetaApi is not configured." }, 503);
-    return json({ error: error.status === 401 ? "MetaApi rejected the server credentials. Check the configured API token." : "The cloud MT5 connection could not be created. Check the broker server, account permissions and MetaApi status." }, 502);
-  } finally {
-    // Never persist, log, or return the MT5 password. It is sent to MetaApi over HTTPS.
+    return json({ error: error.status === 401 ? "MetaApi rejected the server API token. Check the configured Worker secret." : "The cloud MT5 account could not be prepared. Verify the broker server name and MetaApi account quota." }, 502);
+  }
+}
+
+async function checkPendingAccount(env, db, email, pendingId) {
+  const pending = await db.prepare("SELECT id,provider_transaction_id,broker_server,label,declared_mode FROM si_robot_pending WHERE id=? AND owner_email=?")
+    .bind(pendingId, email).first();
+  if (!pending) return json({ error: "Pending MT5 setup was not found." }, 404);
+  try {
+    const details = { server: pending.broker_server, label: pending.label, declaredMode: pending.declared_mode };
+    const response = await metaApiRequest(env, "/users/current/accounts", {
+      method: "POST",
+      transactionId: pending.provider_transaction_id,
+      body: accountCreatePayload(details)
+    });
+    if (response.status === 202 || !response.data.id) {
+      return json({ pending: true, pendingId, retryAfter: response.retryAfter || "", message: "MetaApi is still preparing this broker connection. Check again shortly." }, 202);
+    }
+    return saveProvisionedAccount(env, db, email, details, response.data, pendingId);
+  } catch (_) {
+    return json({ error: "Unable to check the pending MetaApi account setup. Try again later or contact support." }, 502);
+  }
+}
+
+async function getAccountConfigurationLink(env, db, email, accountId) {
+  const account = await db.prepare("SELECT id,provider_account_id,label FROM si_robot_accounts WHERE id=? AND owner_email=? AND active=1").bind(accountId, email).first();
+  if (!account) return json({ error: "MT5 account not found." }, 404);
+  try {
+    const link = await newConfigurationLink(env, account.provider_account_id);
+    return json({ ok: true, configurationLink: link, expiresInDays: 3 });
+  } catch (_) {
+    return json({ error: "Unable to generate a secure MetaApi login link." }, 502);
   }
 }
 
@@ -152,7 +213,10 @@ async function refreshAccount(env, db, email, accountId) {
   try {
     const response = await metaApiRequest(env, "/users/current/accounts/" + encodeURIComponent(account.provider_account_id));
     const state = String(response.data.connectionStatus || response.data.state || "unknown").toLowerCase();
-    await db.prepare("UPDATE si_robot_accounts SET connection_status=?,updated_at=? WHERE id=?").bind(state, now(), accountId).run();
+    const login = String(response.data.login || "");
+    const masked = /^\d{4,20}$/.test(login) ? "••••" + login.slice(-4) : "";
+    await db.prepare("UPDATE si_robot_accounts SET connection_status=?,login_masked=CASE WHEN ?<>'' THEN ? ELSE login_masked END,updated_at=? WHERE id=?")
+      .bind(state, masked, masked, now(), accountId).run();
     return json({ ok: true, status: state });
   } catch (error) {
     return json({ error: error.status === 404 ? "The account is not available from the MetaApi provider." : "Unable to refresh the MetaApi connection status." }, 502);
@@ -214,6 +278,14 @@ export async function handleRobotsApi(req, env, user, admin = false) {
     if (!Number(licence && licence.n || 0)) return json({ error: "Subscribe to a robot first. An active robot licence is required." }, 403);
     return connectAccount(req, env, env.DB, email);
   }
+  if (req.method === "GET" && path.startsWith("/api/robots/accounts/pending/")) {
+    const pendingId = path.split("/")[5];
+    return checkPendingAccount(env, env.DB, email, pendingId);
+  }
+  if (req.method === "GET" && path.startsWith("/api/robots/accounts/") && path.endsWith("/configuration-link")) {
+    const accountId = path.split("/")[4];
+    return getAccountConfigurationLink(env, env.DB, email, accountId);
+  }
   if (req.method === "GET" && path.startsWith("/api/robots/accounts/") && path.endsWith("/status")) {
     const accountId = path.split("/")[4];
     return refreshAccount(env, env.DB, email, accountId);
@@ -257,13 +329,12 @@ form{display:grid;gap:10px}label{display:grid;gap:5px;color:var(--muted);font-si
 <section class="panel"><div class="small">ACTIVE ROBOT LICENCES</div><div class="metric" id="licenceCount">0</div><div class="small">Entitlements assigned to your profile</div></section>
 <section class="panel"><div class="small">ROBOT SUBSCRIPTIONS</div><div class="metric" id="subscriptionCount">0</div><div class="small">Selected account and strategy pairs</div></section></div>
 <section class="panel"><h2>1 · Your robot licences</h2><div id="licences" class="grid"></div><p class="small">Paid subscription activation will be connected to the existing checkout flow after the pilot entitlement checks.</p></section>
-<section class="panel"><h2>2 · Connect your MT5 account</h2><p class="muted">Your account is provisioned in MetaApi's cloud. The MT5 terminal does not need to remain open on your phone or computer.</p>
-<div class="notice">Credential disclosure: when you connect, your MT5 trading password is sent over HTTPS to MetaApi so its cloud terminal can log in to your broker. Super Intelligence does not store the password. MetaApi's security, privacy and retention terms apply. Use a dedicated trading account and review those terms before connecting.</div>
-<form id="connectForm"><div class="row"><label>MT5 account number<input name="login" inputmode="numeric" autocomplete="off" placeholder="e.g. 12345678" required></label><label>Broker server<input name="server" autocomplete="off" placeholder="e.g. Broker-Demo" required></label></div>
-<div class="row"><label>Account label<input name="label" placeholder="My MT5 account"></label><label>Account type (your declaration)<select name="accountMode"><option value="demo">Demo</option><option value="live">Live</option></select></label></div>
-<label>MT5 trading password<input name="password" type="password" autocomplete="new-password" required></label>
-<label class="check"><input name="consent" type="checkbox" required><span>I authorise Super Intelligence to send these credentials to MetaApi solely to establish and maintain this cloud MT5 connection. I understand that a trading-enabled credential can place trades.</span></label>
-<button class="primary" id="connectBtn" type="submit">Connect MT5 account</button></form><div id="accounts" class="grid"></div></section>
+<section class="panel"><h2>2 · Connect your MT5 account</h2><p class="muted">Create a cloud account, then complete your MT5 login directly on MetaApi's secure configuration page. Your PC or phone does not need to keep MT5 open.</p>
+<div class="notice">Secure credential hand-off: Super Intelligence does not ask for or receive your MT5 login or password. MetaApi generates a short-lived secure setup link; you enter your broker credentials directly on MetaApi's domain. MetaApi will hold the credential to operate the cloud terminal. Review its privacy, security and data-processing terms before proceeding.</div>
+<form id="connectForm"><div class="row"><label>Exact MT5 broker server<input name="server" autocomplete="off" placeholder="e.g. Broker-Demo or Broker-Live" required></label><label>Account label<input name="label" placeholder="My MT5 account"></label></div>
+<label>Account type (your declaration)<select name="accountMode"><option value="demo">Demo</option><option value="live">Live</option></select></label>
+<label class="check"><input name="consent" type="checkbox" required><span>I understand that the secure setup link opens on MetaApi's domain, that MetaApi will process my MT5 credentials, and that a trading-enabled account can place trades.</span></label>
+<button class="primary" id="connectBtn" type="submit">Create secure MT5 connection</button></form><div id="setupLink" class="status hidden"></div><div id="accounts" class="grid"></div></section>
 <section class="panel"><h2>3 · Select your robots</h2><p class="muted">Choose only strategies for which your account has an active licence.</p><form id="subscribeForm"><label>MT5 account<select name="accountId" id="accountSelect" required></select></label><div id="robotCatalog" class="grid"></div>
 <label>Risk per trade<select name="riskPct"><option value="0.10">0.10%</option><option value="0.25" selected>0.25%</option><option value="0.50">0.50%</option><option value="0.75">0.75%</option><option value="1.00">1.00%</option></select></label><button class="primary" type="submit">Add selected robot</button></form>
 <div class="notice">Pilot status: licences and subscriptions can be registered, but automated copying is intentionally disabled until the execution router passes demo-account validation. No Start button will claim to trade before that integration is live.</div></section>
@@ -281,7 +352,7 @@ function licenceFor(id){return(state.licences||[]).some(x=>x.robot_id===id&&x.st
 function render(){
 $("accountCount").textContent=state.accounts.length;$("licenceCount").textContent=state.licences.filter(x=>x.status==="active"&&(!x.expires_at||x.expires_at>Date.now())).length;$("subscriptionCount").textContent=state.subscriptions.length;
 $("licences").innerHTML=state.licences.length?state.licences.map(x=>'<div class="panel robot"><h3>'+esc((state.catalog.find(r=>r.id===x.robot_id)||{}).name||x.robot_id)+'</h3><span class="pill '+(x.status==="active"?"good":"warn")+'">'+esc(x.status)+'</span><p>Licence reference: '+esc(x.id)+'</p><p>Expires: '+(x.expires_at?new Date(x.expires_at).toLocaleDateString():"No expiry")+'</p><p>Account limit: '+esc(x.max_accounts)+'</p></div>').join(""):'<p class="muted">No robot licences are assigned to this account yet. Contact support or wait for subscription checkout to be connected.</p>';
-$("accounts").innerHTML=state.accounts.map(a=>'<div class="panel robot"><div class="row"><h3>'+esc(a.label)+'</h3><span class="pill '+(a.connection_status==="connected"?"good":"warn")+'">'+esc(a.connection_status)+'</span></div><p>'+esc(a.platform.toUpperCase())+' · '+esc(a.login_masked)+' · '+esc(a.broker_server)+'</p><p class="small">Declared account type: '+esc(a.declared_mode)+' · Connected '+new Date(a.created_at).toLocaleString()+'</p><button data-refresh="'+esc(a.id)+'">Refresh connection</button></div>').join("")||'<p class="muted">No MT5 accounts connected yet.</p>';
+$("accounts").innerHTML=state.accounts.map(a=>'<div class="panel robot"><div class="row"><h3>'+esc(a.label)+'</h3><span class="pill '+(a.connection_status==="connected"?"good":"warn")+'">'+esc(a.connection_status)+'</span></div><p>'+esc(a.platform.toUpperCase())+' · '+esc(a.login_masked)+' · '+esc(a.broker_server)+'</p><p class="small">Declared account type: '+esc(a.declared_mode)+' · Added '+new Date(a.created_at).toLocaleString()+'</p><div class="row"><button data-config="'+esc(a.id)+'">Secure login / reset link</button><button data-refresh="'+esc(a.id)+'">Refresh status</button></div></div>').join("")||'<p class="muted">No MT5 accounts connected yet.</p>';
 $("accountSelect").innerHTML=state.accounts.map(a=>'<option value="'+esc(a.id)+'">'+esc(a.label)+' · '+esc(a.login_masked)+'</option>').join("")||'<option value="">Connect an MT5 account first</option>';
 $("robotCatalog").innerHTML=state.catalog.map(r=>'<label class="panel robot"><span><input type="radio" name="robotId" value="'+esc(r.id)+'" '+(selectedRobot===r.id?'checked':'')+' '+(licenceFor(r.id)?'':'disabled')+' style="width:auto;margin-right:7px">'+esc(r.name)+'</span><p>'+esc(r.description)+'</p><span class="pill '+(licenceFor(r.id)?"good":"warn")+'">'+(licenceFor(r.id)?"Licence active":"Licence required")+'</span></label>').join("");
 $("subscriptions").innerHTML=state.subscriptions.map(s=>'<div class="status"><b>'+esc((state.catalog.find(r=>r.id===s.robot_id)||{}).name||s.robot_id)+'</b><p class="small">Account '+esc(s.account_id)+' · Risk '+esc(s.risk_pct)+'% · '+esc(s.status)+'</p></div>').join("")||'<p class="muted">No robots subscribed yet.</p>';
@@ -290,10 +361,11 @@ if(state.admin){$("adminPanel").classList.remove("hidden");$("grantRobot").inner
 async function load(){try{const me=await api("/api/me");if(!me.user){$("loginPanel").classList.remove("hidden");msg("Sign in with your existing Super Intelligence account to manage robot licences.");return;}
 state=await api("/api/robots/overview");$("app").classList.remove("hidden");render();msg("Signed in as "+(me.user.name||me.user.email)+". "+(state.provider.configured?"MetaApi cloud provider configured.":"MetaApi cloud provider secret is not configured yet."),state.provider.configured?"success":"");
 }catch(e){msg(e.message,"error");}}
-$("connectForm").addEventListener("submit",async e=>{e.preventDefault();const f=new FormData(e.target),password=String(f.get("password")||"");const body={login:f.get("login"),server:f.get("server"),label:f.get("label"),accountMode:f.get("accountMode"),password,consent:f.get("consent")==="on"};$("connectBtn").disabled=true;try{await api("/api/robots/accounts/connect",body);e.target.reset();msg("MT5 connection submitted. Refresh the status after the MetaTrader cloud terminal provisions.");state=await api("/api/robots/overview");render();}catch(x){msg(x.message,"error");}finally{$("connectBtn").disabled=false;}});
+function showSetupLink(link){const host="https://app.metaapi.cloud/configure-trading-account-credentials/";if(!link||String(link).indexOf(host)!==0)return;$("setupLink").classList.remove("hidden");$("setupLink").innerHTML='<b>Secure setup link ready</b><p class="small">This link expires after three days. Your MT5 credentials are entered directly on MetaApi.</p><a style="color:var(--teal);font-weight:700" target="_blank" rel="noopener noreferrer" href="'+esc(link)+'">Complete secure MT5 setup ↗</a>';}
+$("connectForm").addEventListener("submit",async e=>{e.preventDefault();const f=new FormData(e.target);const body={server:f.get("server"),label:f.get("label"),accountMode:f.get("accountMode"),consent:f.get("consent")==="on"};$("connectBtn").disabled=true;try{const d=await api("/api/robots/accounts/connect",body);e.target.reset();if(d.configurationLink)showSetupLink(d.configurationLink);else if(d.pending){$("setupLink").classList.remove("hidden");$("setupLink").innerHTML='<b>MetaApi is preparing the broker connection.</b><p class="small">Check the setup again shortly.</p><button data-pending="'+esc(d.pendingId)+'">Check preparation status</button>';}msg(d.message||"Cloud MT5 connection created.");state=await api("/api/robots/overview");render();}catch(x){msg(x.message,"error");}finally{$("connectBtn").disabled=false;}});
 $("subscribeForm").addEventListener("change",e=>{if(e.target.name==="robotId")selectedRobot=e.target.value;});
 $("subscribeForm").addEventListener("submit",async e=>{e.preventDefault();const f=new FormData(e.target),robotId=f.get("robotId");if(!robotId){msg("Select a licensed robot first.","error");return;}try{await api("/api/robots/subscriptions",{accountId:f.get("accountId"),robotId,riskPct:Number(f.get("riskPct"))});state=await api("/api/robots/overview");render();msg("Robot subscription registered. Execution remains disabled pending demo validation.");}catch(x){msg(x.message,"error");}});
-$("accounts").addEventListener("click",async e=>{const b=e.target.closest("[data-refresh]");if(!b)return;b.disabled=true;try{await api("/api/robots/accounts/"+encodeURIComponent(b.dataset.refresh)+"/status");state=await api("/api/robots/overview");render();msg("MT5 connection status refreshed.");}catch(x){msg(x.message,"error");}finally{b.disabled=false;}});
+$("accounts").addEventListener("click",async e=>{const cfg=e.target.closest("[data-config]"),ref=e.target.closest("[data-refresh]"),pend=e.target.closest("[data-pending]");if(!cfg&&!ref&&!pend)return;const b=cfg||ref||pend;b.disabled=true;try{let d;if(cfg){d=await api("/api/robots/accounts/"+encodeURIComponent(cfg.dataset.config)+"/configuration-link");showSetupLink(d.configurationLink);msg("Secure MetaApi setup link generated.");}else if(ref){await api("/api/robots/accounts/"+encodeURIComponent(ref.dataset.refresh)+"/status");state=await api("/api/robots/overview");render();msg("MT5 connection status refreshed.");}else{d=await api("/api/robots/accounts/pending/"+encodeURIComponent(pend.dataset.pending));if(d.configurationLink)showSetupLink(d.configurationLink);else msg(d.message||"MetaApi is still preparing the account.");state=await api("/api/robots/overview");render();}}catch(x){msg(x.message,"error");}finally{b.disabled=false;}});
 $("grantForm").addEventListener("submit",async e=>{e.preventDefault();const f=new FormData(e.target);try{const d=await api("/api/robots/admin/licences",{email:f.get("email"),robotId:f.get("robotId"),days:Number(f.get("days")),maxAccounts:Number(f.get("maxAccounts"))});$("adminOutput").textContent="Licence granted: "+d.licence.id+" · "+d.licence.email;state=await api("/api/robots/overview");render();msg("Robot licence granted.");}catch(x){$("adminOutput").textContent=x.message;msg(x.message,"error");}});
 if("serviceWorker"in navigator)navigator.serviceWorker.register("/robots/sw.js",{scope:"/robots/"}).catch(()=>{});
 let promptEvent=null;window.addEventListener("beforeinstallprompt",e=>{e.preventDefault();promptEvent=e;$("installBtn").style.display="inline-block";});$("installBtn").addEventListener("click",async()=>{if(promptEvent){promptEvent.prompt();await promptEvent.userChoice;promptEvent=null;}});
