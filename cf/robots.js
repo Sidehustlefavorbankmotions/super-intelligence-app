@@ -2,8 +2,14 @@ const ROBOTS = [
   { id: "tvp", name: "Technical Strategy Engine", group: "Technical", description: "Existing technical strategy feed (tvp)." },
   { id: "ict", name: "ICT Strategy Engine", group: "ICT", description: "Existing ICT strategy feed (ict)." },
   { id: "si", name: "Scalping & Swing Engine", group: "Scalping / Swing", description: "Existing Super Intelligence scalping and swing feed (si)." },
-  { id: "bd", name: "Strategy Board 28", group: "Strategy Board", description: "Existing 28-strategy board feed (bd)." },
+  { id: "bd", name: "Strategy Board 28", group: "Strategy Board", description: "Existing 28-strategy strategy feed (bd)." },
   { id: "tb", name: "Time-Based Engine", group: "Time Based", description: "Existing time-based strategy feed (tb)." }
+];
+
+const ACCESS_PLANS = [
+  { id: "starter", name: "Auto-Trader Starter", key: "sw:auto-trader-starter", priceUsd: 349, maxAccounts: 1, maxRobots: 1, description: "One MT5 account and one selected robot." },
+  { id: "pro", name: "Auto-Trader Pro", key: "sw:auto-trader-pro", priceUsd: 549, maxAccounts: 3, maxRobots: 3, description: "Up to three MT5 accounts and three selected robots." },
+  { id: "elite", name: "Auto-Trader Elite", key: "sw:auto-trader-elite", priceUsd: 949, maxAccounts: 10, maxRobots: 5, description: "Up to ten MT5 accounts and access to all five robot engines during the pilot." }
 ];
 
 const json = (data, status = 200) => new Response(JSON.stringify(data), {
@@ -23,13 +29,28 @@ async function ensureRobotSchema(db) {
     db.prepare("CREATE TABLE IF NOT EXISTS si_robot_accounts (id TEXT PRIMARY KEY, owner_email TEXT NOT NULL, provider TEXT NOT NULL, provider_account_id TEXT NOT NULL UNIQUE, platform TEXT NOT NULL, broker_server TEXT NOT NULL, login_masked TEXT NOT NULL, label TEXT NOT NULL, declared_mode TEXT NOT NULL DEFAULT 'unknown', connection_status TEXT NOT NULL DEFAULT 'provisioning', active INTEGER NOT NULL DEFAULT 1, created_at INTEGER NOT NULL, updated_at INTEGER NOT NULL)"),
     db.prepare("CREATE INDEX IF NOT EXISTS si_robot_accounts_owner ON si_robot_accounts(owner_email, created_at DESC)"),
     db.prepare("CREATE TABLE IF NOT EXISTS si_robot_pending (id TEXT PRIMARY KEY, owner_email TEXT NOT NULL, provider_transaction_id TEXT NOT NULL UNIQUE, broker_server TEXT NOT NULL, label TEXT NOT NULL, declared_mode TEXT NOT NULL DEFAULT 'unknown', created_at INTEGER NOT NULL)"),
-    db.prepare("CREATE TABLE IF NOT EXISTS si_robot_licences (id TEXT PRIMARY KEY, owner_email TEXT NOT NULL, robot_id TEXT NOT NULL, status TEXT NOT NULL DEFAULT 'active', starts_at INTEGER NOT NULL, expires_at INTEGER NOT NULL DEFAULT 0, max_accounts INTEGER NOT NULL DEFAULT 1, created_at INTEGER NOT NULL, created_by TEXT NOT NULL)"),
+    db.prepare("CREATE TABLE IF NOT EXISTS si_robot_licences (id TEXT PRIMARY KEY, owner_email TEXT NOT NULL, robot_id TEXT NOT NULL, status TEXT NOT NULL DEFAULT 'active', starts_at INTEGER NOT NULL, expires_at INTEGER NOT NULL DEFAULT 0, max_accounts INTEGER NOT NULL DEFAULT 1, max_robots INTEGER NOT NULL DEFAULT 1, created_at INTEGER NOT NULL, created_by TEXT NOT NULL)"),
     db.prepare("CREATE INDEX IF NOT EXISTS si_robot_licences_owner ON si_robot_licences(owner_email, robot_id, status)"),
     db.prepare("CREATE TABLE IF NOT EXISTS si_robot_subscriptions (id TEXT PRIMARY KEY, owner_email TEXT NOT NULL, account_id TEXT NOT NULL, robot_id TEXT NOT NULL, licence_id TEXT NOT NULL, status TEXT NOT NULL DEFAULT 'setup_required', risk_pct REAL NOT NULL DEFAULT 0.25, created_at INTEGER NOT NULL, updated_at INTEGER NOT NULL, UNIQUE(account_id, robot_id))"),
     db.prepare("CREATE INDEX IF NOT EXISTS si_robot_subscriptions_owner ON si_robot_subscriptions(owner_email, created_at DESC)"),
     db.prepare("CREATE TABLE IF NOT EXISTS si_robot_audit (id TEXT PRIMARY KEY, actor_email TEXT NOT NULL, owner_email TEXT NOT NULL, event TEXT NOT NULL, detail_json TEXT NOT NULL DEFAULT '{}', created_at INTEGER NOT NULL)")
   ]);
   schemaReady = true;
+}
+
+async function syncCommerceLicences(env, db, email) {
+  if (!env.SI_KV) return;
+  const ent = await env.SI_KV.get("ent-" + await sha256hex(email) + ".json", "json") || { keys: {} };
+  const keys = ent.keys || {};
+  const ownerHash = (await sha256hex(email)).slice(0, 12);
+  for (const plan of ACCESS_PLANS) {
+    const expiry = Number(keys[plan.key] || 0);
+    if (!expiry) continue;
+    const id = "PLAN-" + ownerHash + "-" + plan.id.toUpperCase();
+    const active = expiry > now();
+    await db.prepare("INSERT INTO si_robot_licences (id,owner_email,robot_id,status,starts_at,expires_at,max_accounts,max_robots,created_at,created_by) VALUES (?,?,? ,?,?,?,?,?,?,?) ON CONFLICT(id) DO UPDATE SET status=excluded.status,expires_at=excluded.expires_at,max_accounts=excluded.max_accounts,max_robots=excluded.max_robots")
+      .bind(id, email, "*", active ? "active" : "expired", Math.max(0, expiry - 31 * 86400000), expiry, plan.maxAccounts, plan.maxRobots, now(), "existing-software-entitlement").run();
+  }
 }
 
 async function audit(db, actor, owner, event, details = {}) {
@@ -65,9 +86,10 @@ async function metaApiRequest(env, path, options = {}) {
 }
 
 async function overview(db, email, env, admin) {
+  const awaitEntitlements = env.SI_KV ? (await env.SI_KV.get("ent-" + await sha256hex(email) + ".json", "json") || { keys: {} }) : { keys: {} };
   const [accounts, licences, subscriptions, pending] = await Promise.all([
     db.prepare("SELECT id,provider,platform,broker_server,login_masked,label,declared_mode,connection_status,active,created_at,updated_at FROM si_robot_accounts WHERE owner_email=? ORDER BY created_at DESC").bind(email).all(),
-    db.prepare("SELECT id,robot_id,status,starts_at,expires_at,max_accounts,created_at FROM si_robot_licences WHERE owner_email=? ORDER BY created_at DESC").bind(email).all(),
+    db.prepare("SELECT id,robot_id,status,starts_at,expires_at,max_accounts,max_robots,created_at FROM si_robot_licences WHERE owner_email=? ORDER BY created_at DESC").bind(email).all(),
     db.prepare("SELECT id,account_id,robot_id,licence_id,status,risk_pct,created_at,updated_at FROM si_robot_subscriptions WHERE owner_email=? ORDER BY created_at DESC").bind(email).all(),
     db.prepare("SELECT id,broker_server,label,declared_mode,created_at FROM si_robot_pending WHERE owner_email=? ORDER BY created_at DESC").bind(email).all()
   ]);
@@ -79,12 +101,18 @@ async function overview(db, email, env, admin) {
     licences: licences.results || [],
     subscriptions: subscriptions.results || [],
     pending: pending.results || [],
+    accessPlans: ACCESS_PLANS.map(plan => ({
+      id: plan.id, name: plan.name, key: plan.key, priceUsd: plan.priceUsd,
+      maxAccounts: plan.maxAccounts, maxRobots: plan.maxRobots,
+      description: plan.description,
+      active: Number((awaitEntitlements && awaitEntitlements.keys && awaitEntitlements.keys[plan.key]) || 0) > now()
+    })),
     admin: !!admin
   };
   if (admin) {
     const [customerCounts, recent] = await Promise.all([
       db.prepare("SELECT COUNT(DISTINCT owner_email) AS customers, COUNT(*) AS accounts FROM si_robot_accounts").all(),
-      db.prepare("SELECT id,owner_email,robot_id,status,starts_at,expires_at,max_accounts,created_at FROM si_robot_licences ORDER BY created_at DESC LIMIT 100").all()
+      db.prepare("SELECT id,owner_email,robot_id,status,starts_at,expires_at,max_accounts,max_robots,created_at FROM si_robot_licences ORDER BY created_at DESC LIMIT 100").all()
     ]);
     result.adminSummary = (customerCounts.results || [])[0] || { customers: 0, accounts: 0 };
     result.adminLicences = recent.results || [];
@@ -148,7 +176,7 @@ async function connectAccount(req, env, db, email) {
   if (!body.consent) return json({ error: "Please confirm the secure MetaApi setup disclosure." }, 400);
   if (!server || server.length < 3) return json({ error: "Enter the exact broker MT5 server name." }, 400);
 
-  const licences = await db.prepare("SELECT COALESCE(SUM(max_accounts),0) AS cap FROM si_robot_licences WHERE owner_email=? AND " + activeSql)
+  const licences = await db.prepare("SELECT COALESCE(MAX(max_accounts),0) AS cap FROM si_robot_licences WHERE owner_email=? AND " + activeSql)
     .bind(email, now()).first();
   const used = await db.prepare("SELECT COUNT(*) AS n FROM si_robot_accounts WHERE owner_email=? AND active=1").bind(email).first();
   if (!licences || Number(licences.cap || 0) < 1) return json({ error: "An active robot licence is required before connecting an MT5 account." }, 403);
@@ -232,9 +260,14 @@ async function createSubscription(req, db, email) {
   if (!Number.isFinite(riskPct) || riskPct < 0.1 || riskPct > 1) return json({ error: "Risk must be between 0.10% and 1.00% per trade for the initial pilot." }, 400);
   const account = await db.prepare("SELECT id FROM si_robot_accounts WHERE id=? AND owner_email=? AND active=1").bind(accountId, email).first();
   if (!account) return json({ error: "Connect an MT5 account first." }, 404);
-  const licence = await db.prepare("SELECT id FROM si_robot_licences WHERE owner_email=? AND robot_id=? AND " + activeSql + " ORDER BY created_at DESC LIMIT 1")
-    .bind(email, robotId, now()).first();
-  if (!licence) return json({ error: "You do not have an active licence for this robot." }, 403);
+  const licence = await db.prepare("SELECT id,robot_id,max_robots FROM si_robot_licences WHERE owner_email=? AND (robot_id=? OR robot_id='*') AND " + activeSql + " ORDER BY CASE WHEN robot_id=? THEN 0 ELSE 1 END, created_at DESC LIMIT 1")
+    .bind(email, robotId, now(), robotId).first();
+  if (!licence) return json({ error: "You do not have an active licence for this robot. Subscribe to an existing Auto-Trader package in the main marketplace first." }, 403);
+  if (licence.robot_id === "*") {
+    const used = await db.prepare("SELECT COUNT(*) AS n FROM si_robot_subscriptions WHERE owner_email=? AND status IN ('setup_required','active') AND (updated_at=0 OR updated_at>?)")
+      .bind(email, Math.max(0, Number(licence.starts_at || 0) - 1)).first();
+    if (Number(used && used.n || 0) >= Number(licence.max_robots || 1)) return json({ error: "Your subscription's active robot allowance is fully used. Upgrade your existing Auto-Trader package to select more robots." }, 403);
+  }
   const id = crypto.randomUUID();
   try {
     await db.prepare("INSERT INTO si_robot_subscriptions (id,owner_email,account_id,robot_id,licence_id,status,risk_pct,created_at,updated_at) VALUES (?,?,?,?,?,'setup_required',?,?,?)")
@@ -252,17 +285,19 @@ async function grantLicence(req, env, db, actorEmail) {
   const robotId = clean(body.robotId, 32);
   const days = Number(body.days);
   const maxAccounts = Number(body.maxAccounts);
+  const maxRobots = Number(body.maxRobots || 1);
   if (!isEmail(ownerEmail)) return json({ error: "Enter a valid customer email." }, 400);
   if (!ROBOTS.some(robot => robot.id === robotId)) return json({ error: "Unknown robot." }, 400);
   if (!Number.isInteger(days) || days < 0 || days > 3650) return json({ error: "Licence duration must be 0 (perpetual/admin grant) to 3650 days." }, 400);
   if (!Number.isInteger(maxAccounts) || maxAccounts < 1 || maxAccounts > 10) return json({ error: "Account limit must be between 1 and 10." }, 400);
+  if (!Number.isInteger(maxRobots) || maxRobots < 1 || maxRobots > 5) return json({ error: "Robot allowance must be between 1 and 5." }, 400);
   const id = "SIL-" + crypto.randomUUID().replace(/-/g, "").slice(0, 12).toUpperCase();
   const timestamp = now();
   const expiresAt = days === 0 ? 0 : timestamp + days * 86400000;
-  await db.prepare("INSERT INTO si_robot_licences (id,owner_email,robot_id,status,starts_at,expires_at,max_accounts,created_at,created_by) VALUES (?,?,?,'active',?,?,?,?,?)")
-    .bind(id, ownerEmail, robotId, timestamp, expiresAt, maxAccounts, timestamp, actorEmail).run();
-  await audit(db, actorEmail, ownerEmail, "robot_licence_granted", { licenceId: id, robotId, days, maxAccounts });
-  return json({ ok: true, licence: { id, email: ownerEmail, robotId, status: "active", expiresAt, maxAccounts } }, 201);
+  await db.prepare("INSERT INTO si_robot_licences (id,owner_email,robot_id,status,starts_at,expires_at,max_accounts,max_robots,created_at,created_by) VALUES (?,?,?,'active',?,?,?,?,?,?)")
+    .bind(id, ownerEmail, robotId, timestamp, expiresAt, maxAccounts, maxRobots, timestamp, actorEmail).run();
+  await audit(db, actorEmail, ownerEmail, "robot_licence_granted", { licenceId: id, robotId, days, maxAccounts, maxRobots });
+  return json({ ok: true, licence: { id, email: ownerEmail, robotId, status: "active", expiresAt, maxAccounts, maxRobots } }, 201);
 }
 
 export async function handleRobotsApi(req, env, user, admin = false) {
@@ -270,6 +305,7 @@ export async function handleRobotsApi(req, env, user, admin = false) {
   if (!email || !isEmail(email)) return json({ error: "Please sign in to Super Intelligence." }, 401);
   if (!env.DB) return json({ error: "The robot database is not configured. Bind the existing D1 database as DB." }, 503);
   await ensureRobotSchema(env.DB);
+  await syncCommerceLicences(env, env.DB, email);
   const url = new URL(req.url);
   const path = url.pathname.replace(/\/+$/, "");
   if (req.method === "GET" && path === "/api/robots/overview") return json(await overview(env.DB, email, env, admin));
