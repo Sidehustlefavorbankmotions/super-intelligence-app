@@ -11793,6 +11793,7 @@ var UPD=[
 ['2026-12-28','SMT divergence and currency strength','Pairs of correlated markets (Nasdaq/S&P, EUR/GBP, gold/silver, BTC/ETH) flagged when one makes a new extreme and the other fails, plus EUR, GBP, JPY and USD strength.','smt181','New page'],
 ['2026-12-30','New video on Home','A new video sits under the featured video on Home, with its own YouTube title as the heading.','overview','New'],
 ['2026-12-30','New top banner and tidier header','The top banner now shows Earth in space with a light singularity. The menu, theme and sign-out buttons sit in their own row below Super Intelligence, and the bell, messages and settings joined that row instead of covering the banner.','overview','Updated'],
+['2026-12-31','ICT and Time vs Price restyled','ICT now has a violet and gold look with a replaying liquidity sweep to target illustration. Time vs Price has a clock look with session windows and the first-hour range. Both open on a won setup with a strip showing the window open now, running setups and the last won setup.','ict145','New'],
 ['2026-12-31','Confluence council','New page: every pair ranked by how many independent groups agree (strategies, technical, fundamentals, institutional). Seven agents debate, the director decides from rules and KPIs, approved setups are published and a paper autobot tracks the results and retrains the weights.','confl212','New'],
 ['2026-12-31','Control dashboard','New page with robot lights, counters, a strategy by timeframe grid, every running signal in detail with Copy signal, and (admin) buttons that send Close all, Close in profit, SL to break even and SL to last TP to your MT5 EA.','dash211','New'],
 ['2026-12-31','Bigger reminder pop-up with video','The small free-preview tab is gone. When free time ends, one big pop-up shows a video, partner links and a Maybe later button. Maybe later gives 60 seconds, then the page blurs again and the reminder returns.','overview','New'],
@@ -12569,5 +12570,86 @@ VIEWS.confl212=view;
 setInterval(function(){if(S.tab==='confl212'&&!document.hidden)load(true)},60000);
 try{[NAV.client&&NAV.client[0],NAV.admin&&NAV.admin[0]].forEach(function(gr){if(gr&&!gr[1].some(function(y){return y[0]==='confl212'}))gr[1].push(['confl212','Confluence council'])})}catch(e){}
 }catch(x){console.error('r212',x)}})();
+</script>
+
+<script>
+/* r213 ICT and Time vs Price restyle: a different look and a strategy illustration for each page, a curiosity strip (window now, running, last won setup), chart opens on a won setup. Additive: nothing is removed. */
+(function(){try{
+function E(x){return String(x==null?'':x).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
+var ICTR={ict_eq:'I02',ict_pd:'I03',ict_asia:'I04',ict_sblo:'I23',ict_sbny:'I24',ict_kz:'I22',ict_sbpm:'I25',ict_judas:'I05',ict_2022:'I09',ict_po3:'I21',ict_uni:'I17',ict_ts:'I06',ict_sfp:'I07',ict_mit:'I14',ict_rej:'I15',ict_void:'I19',ict_mmbm:'I28',ict_news:'I26'};
+var TVR={orb5:'16',orb15:'17',orb30:'18',ib60:'27',asw:'12',abr:'13',lbr:'14',tv_01:'01',tv_03:'03',tv_04:'04',tv_15:'15',tv_19:'19',tv_20:'20',tv_21:'21',tv_24:'24',tv_25:'25',tv_26:'26',tv_28:'28',tv_02:'02',tv_09:'09',tv_22:'22',tv_23:'23'};
+var st=document.createElement('style');st.textContent=
+'.h213{border-radius:16px;padding:14px;margin:0 0 12px;position:relative;overflow:hidden;font-family:system-ui}'
++'.h213 h1{margin:0 0 4px;font-size:21px;line-height:1.2}.h213 p{margin:2px 0 8px;font-size:13px;line-height:1.45}.h213 svg{width:100%;height:auto;display:block}'
++'.hi213{background:radial-gradient(circle at 80% 0,#3b1d6e,#150d2b 60%);border:1px solid #d4af37;color:#f5ecff}.hi213 h1{color:#f6d77a;letter-spacing:.3px}.hi213 .kk{color:#d4af37}'
++'.ht213{background:linear-gradient(160deg,#fff7e0,#e6f6f3);border:1px solid #0f766e;color:#10302c}.ht213 h1{color:#0f766e;font-family:Georgia,serif}.ht213 .kk{color:#b45309}'
++'.kk{font-size:11px;font-weight:700;letter-spacing:1.5px;text-transform:uppercase}'
++'.cs213{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px;margin:0 0 12px}.cs213>div{border-radius:12px;padding:9px 10px;font-size:12.5px;line-height:1.35;cursor:default}.cs213 b{display:block;font-size:15px;margin-top:2px}.cs213 small{display:block;opacity:.8;font-size:11px}'
++'.csi213>div{background:#1c1236;border:1px solid #5b3fa0;color:#f0e8ff}.csi213 b{color:#f6d77a}.cst213>div{background:#fffdf5;border:1px solid #99d5cc;color:#10302c}.cst213 b{color:#0f766e}'
++'.cs213 .tap{cursor:pointer;outline:1px dashed currentColor}'
++'.o213{display:flex;flex-direction:column}.o213>.h213{order:-9}.o213>.cs213{order:-8}.o213>#lab144{order:-7}'
++'@keyframes dr213{from{stroke-dashoffset:var(--l)}to{stroke-dashoffset:0}}@keyframes pu213{0%,100%{opacity:.35}50%{opacity:1}}@keyframes sc213{0%,100%{transform:translateY(0)}50%{transform:translateY(-3px)}}'
++'.dr213{stroke-dasharray:var(--l);animation:dr213 3.2s ease-out infinite alternate}.pu213{animation:pu213 1.8s infinite}.sc213{animation:sc213 3s ease-in-out infinite}'
++'@media (prefers-reduced-motion:reduce){.dr213,.pu213,.sc213{animation:none}}';
+document.head.appendChild(st);
+function nyNow(){try{var f=new Intl.DateTimeFormat('en-US',{timeZone:'America/New_York',hour:'numeric',minute:'numeric',hour12:false}).formatToParts(new Date()),h=0,m=0;f.forEach(function(x){if(x.type==='hour')h=+x.value%24;if(x.type==='minute')m=+x.value});return h*60+m}catch(e){var d=new Date();return((d.getUTCHours()+19)%24)*60+d.getUTCMinutes()}}
+var ICTW=[['London killzone',120,300],['Silver Bullet London',180,240],['New York AM killzone',420,600],['Silver Bullet AM',600,660],['London close killzone',600,720],['Silver Bullet PM',840,900],['Asian range killzone',1200,1440]];
+var TVW=[['Asian session',1200,1440],['London open window',120,300],['New York open window',510,600],['New York AM session',570,720],['Lunch lull (low odds)',720,810],['New York PM session',810,960],['Power hour',900,960]];
+function hm(m){m=(m+1440)%1440;return('0'+Math.floor(m/60)).slice(-2)+':'+('0'+m%60).slice(-2)}
+function winNow(W){var n=nyNow(),on=[],nx=null;W.forEach(function(w){if(n>=w[1]&&n<w[2])on.push(w);var d=(w[1]-n+1440)%1440;if(d>0&&(!nx||d<nx[1]))nx=[w,d]});return{on:on,nx:nx,n:n}}
+function wlab(x){if(x.on.length)return'<b>Open now: '+E(x.on.map(function(w){return w[0]}).join(' + '))+'</b><small>New York time '+hm(x.n)+'</small>';if(x.nx)return'<b>Next: '+E(x.nx[0][0])+'</b><small>opens in '+Math.floor(x.nx[1]/60)+' h '+x.nx[1]%60+' min (New York time '+hm(x.n)+')</small>';return'<b>-</b>'}
+function sigs(){try{return window.__dk179.all()||[]}catch(e){return[]}}
+function fam(g){g=String(g||'');return ICTR[g]?'ict':TVR[g]?'tvp':g.indexOf('ict_')===0?'ict':null}
+function ictSvg(){return '<svg viewBox="0 0 360 150" role="img" aria-label="ICT model: liquidity sweep, displacement, fair value gap entry, target">'
++'<rect width="360" height="150" rx="10" fill="#0d0720"/>'
++'<line x1="20" y1="30" x2="340" y2="30" stroke="#d4af37" stroke-dasharray="4 3"/><text x="22" y="24" font-size="9" fill="#d4af37">1 liquidity pool (stops above equal highs)</text>'
++'<line x1="20" y1="128" x2="340" y2="128" stroke="#7c5cd6" stroke-dasharray="4 3"/><text x="22" y="140" font-size="9" fill="#a78bfa">5 target: sell-side liquidity</text>'
++'<path class="dr213" style="--l:420" d="M20 90 L50 70 L70 80 L100 52 L120 62 L150 34 L162 18 L176 74 L196 104 L212 92 L226 102 L270 122 L330 126" fill="none" stroke="#f5ecff" stroke-width="2"/>'
++'<line x1="150" y1="30" x2="164" y2="18" stroke="#f6d77a" stroke-width="3"/><text x="130" y="12" font-size="9" fill="#f6d77a">2 sweep</text>'
++'<rect x="172" y="46" width="12" height="58" rx="2" fill="#ef4444" opacity=".85"/><text x="186" y="62" font-size="9" fill="#fca5a5">3 displacement + MSS</text>'
++'<rect class="pu213" x="196" y="88" width="34" height="16" fill="#a78bfa" opacity=".5"/><text x="198" y="84" font-size="9" fill="#ddd6fe">4 FVG entry</text>'
++'<circle r="5" fill="#f6d77a"><animateMotion dur="6s" repeatCount="indefinite" path="M20 90 L50 70 L70 80 L100 52 L120 62 L150 34 L162 18 L176 74 L196 104 L212 92 L226 102 L270 122 L330 126"/></circle></svg>'}
+function tvpSvg(){var a=[['Asia','#64748b',0,8],['London','#0f766e',7,16],['NY AM','#b45309',13.5,17],['NY PM','#7c3aed',17.5,21]];
+var arcs=a.map(function(x){var r=52,s1=x[2]/24*6.2832-1.5708,e1=x[3]/24*6.2832-1.5708,p=function(t){return(80+r*Math.cos(t)).toFixed(1)+' '+(75+r*Math.sin(t)).toFixed(1)};return'<path d="M'+p(s1)+' A'+r+' '+r+' 0 '+((x[3]-x[2])>12?1:0)+' 1 '+p(e1)+'" fill="none" stroke="'+x[1]+'" stroke-width="12" opacity=".85"/>'}).join('');
+var u=new Date(),ang=((u.getUTCHours()+u.getUTCMinutes()/60)/24*360).toFixed(1);
+return '<svg viewBox="0 0 360 150" role="img" aria-label="Time vs Price: the clock sets when to trade, price confirms inside the window">'
++'<rect width="360" height="150" rx="10" fill="#fffdf5"/><circle cx="80" cy="75" r="62" fill="none" stroke="#0f766e" stroke-opacity=".25"/>'+arcs
++'<g id="nd213" transform="rotate('+ang+' 80 75)"><line x1="80" y1="75" x2="80" y2="16" stroke="#10302c" stroke-width="2.5" stroke-linecap="round"/><circle cx="80" cy="75" r="4" fill="#10302c"/></g>'
++'<text x="80" y="10" font-size="8" text-anchor="middle" fill="#10302c">00:00 UTC</text>'
++'<g font-size="9" fill="#10302c"><text x="160" y="20" font-weight="700">The clock picks the window</text><text x="160" y="34">Asia · London · NY AM · NY PM</text>'
++'<text x="160" y="54" font-weight="700">Anchor candle</text><rect x="160" y="60" width="10" height="26" fill="#0f766e"/><line x1="165" y1="56" x2="165" y2="92" stroke="#0f766e"/><line class="pu213" x1="160" y1="60" x2="340" y2="60" stroke="#b45309" stroke-dasharray="3 3"/><line class="pu213" x1="160" y1="86" x2="340" y2="86" stroke="#b45309" stroke-dasharray="3 3"/>'
++'<text x="176" y="58" fill="#b45309">first-hour high</text><text x="176" y="98" fill="#b45309">first-hour low</text>'
++'<path class="dr213" style="--l:170" d="M172 76 L200 70 L226 64 L240 52 L262 34 L300 22 L336 16" fill="none" stroke="#0f766e" stroke-width="2.5"/>'
++'<text x="160" y="122" font-weight="700">Price confirms inside the window</text><text x="160" y="136">break of the range = trade, no break = WAIT</text></g></svg>'}
+function mk(kind){var I=kind==='ict';
+var h=document.createElement('div');h.className='h213 '+(I?'hi213':'ht213');h.id='h213';
+h.innerHTML='<div class="kk">'+(I?'Smart money, step by step':'The clock, then the price')+'</div><h1>'+(I?'Where did the stops get hunted?':'It is not what price does. It is when.')+'</h1>'
++'<p>'+(I?'Price runs the liquidity first, snaps back with a big move, then retraces into a gap before the real move. Watch the five steps replay below.':'Each session has a window. The first hour sets a range, and the break only counts inside the window. Outside it the bot stays on WAIT.')+'</p>'+(I?ictSvg():tvpSvg())
++'<p style="margin:8px 0 0;font-size:11.5px;opacity:.85">Education and paper results only. Nothing here is financial advice and no profit is promised.</p>';return h}
+function strip(kind){var I=kind==='ict',W=winNow(I?ICTW:TVW),all=sigs().filter(function(x){return fam(x.sg)===kind}),run=all.filter(function(x){return x.running||x.status==='running'}),won=all.filter(function(x){return x.status==='won'}).sort(function(a,b){return(b.closedAt||0)-(a.closedAt||0)}),lw=won[0];
+var d=document.createElement('div');d.id='cs213';d.className='cs213 '+(I?'csi213':'cst213');
+d.innerHTML='<div>'+wlab(W)+'</div><div>Running now<b>'+run.length+' setup'+(run.length===1?'':'s')+'</b><small>'+(run.length?E(run.slice(0,2).map(function(x){return x.sym}).join(', ')):'none, the bot is waiting')+'</small></div>'
++'<div>Won setups on record<b>'+won.length+'</b><small>closed in profit, paper</small></div>'
++(lw?'<div class="tap" data-w213="1">Last won setup<b>'+E(lw.sym)+' '+(lw.dir==='buy'?'▲':'▼')+'</b><small>tap to open it on the chart</small></div>':'<div>Last won setup<b>-</b><small>none closed yet, nothing is invented</small></div>');d._w=lw;return d}
+var W={tab:'',done:0,D:null,tries:0};
+document.addEventListener('click',function(e){if(!e.isTrusted)return;var t=e.target.closest&&e.target.closest('#cs213 [data-w213]');if(t){var b=document.getElementById('cs213');if(b&&b._w)pick(b._w);return}if(e.target.closest&&e.target.closest('#lab144'))W.done=1},true);
+document.addEventListener('change',function(e){if(e.isTrusted&&e.target.closest&&e.target.closest('#lab144'))W.done=1},true);
+function lab(){try{return window.__lab144()}catch(e){return null}}
+function pick(sig){var L=lab();if(!L)return;var kind=fam(sig.sg),key=(kind==='ict'?ICTR:TVR)[sig.sg];if(!key)return;W.done=1;if(L.ST.sym!==sig.sym||L.ST.sg!==key||L.ST.fam!==kind){L.set(sig.sym,key);W.D=null;W.done=0;W.pend=1}else sel()}
+function sel(){var L=lab();if(!L||!L.ST.D||!L.ST.sigs||!L.ST.sigs.length||L.ST.busy)return false;var i=-1;for(var k=0;k<L.ST.sigs.length;k++){if(L.ST.sigs[k].status==='won'){i=k;break}}if(i<0)return false;L.ST.sel=i;var r=document.getElementById('lab144'),b=r&&(r.querySelector('[data-s144="'+i+'"]')||r.querySelector('[data-z144="fit"]'));if(b)b.click();return true}
+function tick(){try{var kind=document.querySelector('.ict145')?'ict':document.querySelector('.tvp143')?'tvp':null;if(!kind){W={tab:'',done:0,D:null,tries:0};return}
+if(W.tab!==kind){W={tab:kind,done:0,D:null,tries:0}}
+var root=document.querySelector(kind==='ict'?'.ict145':'.tvp143');
+if(!document.getElementById('h213')){var h=mk(kind),c=strip(kind);c._at=Date.now();root.classList.add('o213');root.insertBefore(c,root.firstChild);root.insertBefore(h,root.firstChild)}
+else{var nd=document.getElementById('nd213');if(nd){var u=new Date();nd.setAttribute('transform','rotate('+((u.getUTCHours()+u.getUTCMinutes()/60)/24*360).toFixed(1)+' 80 75)')}
+var cs=document.getElementById('cs213');if(cs&&(Date.now()-(cs._at||0)>30000)){var nw=strip(kind);cs._at=Date.now();cs.innerHTML=nw.innerHTML;cs._w=nw._w}}
+if(!W.done){var L=lab();if(L&&L.ST.D&&L.ST.D!==W.D&&!L.ST.busy&&L.ST.fam===kind){W.tries++;
+var KM=kind==='ict'?ICTR:TVR;
+if(!W.pend&&W.tries===1){var ws=sigs().filter(function(x){return fam(x.sg)===kind&&x.status==='won'&&KM[x.sg]&&/^[A-Z0-9]+$/.test(x.sym)}).sort(function(a,b){return(b.closedAt||0)-(a.closedAt||0)});if(ws.length&&(L.ST.sym!==ws[0].sym||L.ST.sg!==KM[ws[0].sg])){W.pend=1;L.set(ws[0].sym,KM[ws[0].sg]);return}}
+if(sel()){W.D=L.ST.D;W.done=1}else if(W.tries>4)W.done=1}}
+}catch(e){}}
+setInterval(tick,900);
+try{window.__r213={tick:tick,fam:fam}}catch(e){}
+}catch(x){console.error('r213',x)}})();
 </script>
 </body></html>
