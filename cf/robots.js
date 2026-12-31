@@ -1,0 +1,322 @@
+const ROBOTS = [
+  { id: "tvp", name: "Technical Strategy Engine", group: "Technical", description: "Existing technical strategy feed (tvp)." },
+  { id: "ict", name: "ICT Strategy Engine", group: "ICT", description: "Existing ICT strategy feed (ict)." },
+  { id: "si", name: "Scalping & Swing Engine", group: "Scalping / Swing", description: "Existing Super Intelligence scalping and swing feed (si)." },
+  { id: "bd", name: "Strategy Board 28", group: "Strategy Board", description: "Existing 28-strategy board feed (bd)." },
+  { id: "tb", name: "Time-Based Engine", group: "Time Based", description: "Existing time-based strategy feed (tb)." }
+];
+
+const json = (data, status = 200) => new Response(JSON.stringify(data), {
+  status,
+  headers: { "content-type": "application/json; charset=utf-8", "cache-control": "no-store", "x-content-type-options": "nosniff" }
+});
+const clean = (value, max = 160) => String(value ?? "").replace(/[\u0000-\u001f<>]/g, "").trim().slice(0, max);
+const emailOf = user => clean(user && user.email, 254).toLowerCase();
+const isEmail = value => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value);
+const now = () => Date.now();
+const activeSql = "(status='active' AND (expires_at=0 OR expires_at>?))";
+
+let schemaReady = false;
+async function ensureRobotSchema(db) {
+  if (schemaReady) return;
+  await db.batch([
+    db.prepare("CREATE TABLE IF NOT EXISTS si_robot_accounts (id TEXT PRIMARY KEY, owner_email TEXT NOT NULL, provider TEXT NOT NULL, provider_account_id TEXT NOT NULL UNIQUE, platform TEXT NOT NULL, broker_server TEXT NOT NULL, login_masked TEXT NOT NULL, label TEXT NOT NULL, declared_mode TEXT NOT NULL DEFAULT 'unknown', connection_status TEXT NOT NULL DEFAULT 'provisioning', active INTEGER NOT NULL DEFAULT 1, created_at INTEGER NOT NULL, updated_at INTEGER NOT NULL)"),
+    db.prepare("CREATE INDEX IF NOT EXISTS si_robot_accounts_owner ON si_robot_accounts(owner_email, created_at DESC)"),
+    db.prepare("CREATE TABLE IF NOT EXISTS si_robot_licences (id TEXT PRIMARY KEY, owner_email TEXT NOT NULL, robot_id TEXT NOT NULL, status TEXT NOT NULL DEFAULT 'active', starts_at INTEGER NOT NULL, expires_at INTEGER NOT NULL DEFAULT 0, max_accounts INTEGER NOT NULL DEFAULT 1, created_at INTEGER NOT NULL, created_by TEXT NOT NULL)"),
+    db.prepare("CREATE INDEX IF NOT EXISTS si_robot_licences_owner ON si_robot_licences(owner_email, robot_id, status)"),
+    db.prepare("CREATE TABLE IF NOT EXISTS si_robot_subscriptions (id TEXT PRIMARY KEY, owner_email TEXT NOT NULL, account_id TEXT NOT NULL, robot_id TEXT NOT NULL, licence_id TEXT NOT NULL, status TEXT NOT NULL DEFAULT 'setup_required', risk_pct REAL NOT NULL DEFAULT 0.25, created_at INTEGER NOT NULL, updated_at INTEGER NOT NULL, UNIQUE(account_id, robot_id))"),
+    db.prepare("CREATE INDEX IF NOT EXISTS si_robot_subscriptions_owner ON si_robot_subscriptions(owner_email, created_at DESC)"),
+    db.prepare("CREATE TABLE IF NOT EXISTS si_robot_audit (id TEXT PRIMARY KEY, actor_email TEXT NOT NULL, owner_email TEXT NOT NULL, event TEXT NOT NULL, detail_json TEXT NOT NULL DEFAULT '{}', created_at INTEGER NOT NULL)")
+  ]);
+  schemaReady = true;
+}
+
+async function audit(db, actor, owner, event, details = {}) {
+  await db.prepare("INSERT INTO si_robot_audit (id,actor_email,owner_email,event,detail_json,created_at) VALUES (?,?,?,?,?,?)")
+    .bind(crypto.randomUUID(), actor, owner, event, JSON.stringify(details), now()).run();
+}
+
+function metaApiBase(env) {
+  return String(env.METAAPI_PROVISIONING_URL || "https://mt-provisioning-api-v1.agiliumtrade.agiliumtrade.ai").replace(/\/+$/, "");
+}
+
+async function metaApiRequest(env, path, options = {}) {
+  if (!env.METAAPI_TOKEN) throw new Error("PROVIDER_NOT_CONFIGURED");
+  const response = await fetch(metaApiBase(env) + path, {
+    method: options.method || "GET",
+    headers: {
+      "auth-token": String(env.METAAPI_TOKEN),
+      "accept": "application/json",
+      ...(options.body ? { "content-type": "application/json" } : {}),
+      ...(options.transactionId ? { "transaction-id": options.transactionId } : {})
+    },
+    body: options.body ? JSON.stringify(options.body) : undefined
+  });
+  const raw = await response.text();
+  let data = {};
+  try { data = raw ? JSON.parse(raw) : {}; } catch (_) { data = {}; }
+  if (!response.ok) {
+    const error = new Error("METAAPI_REQUEST_FAILED");
+    error.status = response.status;
+    throw error;
+  }
+  return { status: response.status, data };
+}
+
+async function overview(db, email, env, admin) {
+  const [accounts, licences, subscriptions] = await Promise.all([
+    db.prepare("SELECT id,provider,platform,broker_server,login_masked,label,declared_mode,connection_status,active,created_at,updated_at FROM si_robot_accounts WHERE owner_email=? ORDER BY created_at DESC").bind(email).all(),
+    db.prepare("SELECT id,robot_id,status,starts_at,expires_at,max_accounts,created_at FROM si_robot_licences WHERE owner_email=? ORDER BY created_at DESC").bind(email).all(),
+    db.prepare("SELECT id,account_id,robot_id,licence_id,status,risk_pct,created_at,updated_at FROM si_robot_subscriptions WHERE owner_email=? ORDER BY created_at DESC").bind(email).all()
+  ]);
+  const result = {
+    user: { email },
+    provider: { name: "MetaApi", configured: !!env.METAAPI_TOKEN },
+    catalog: ROBOTS,
+    accounts: accounts.results || [],
+    licences: licences.results || [],
+    subscriptions: subscriptions.results || [],
+    admin: !!admin
+  };
+  if (admin) {
+    const [customerCounts, recent] = await Promise.all([
+      db.prepare("SELECT COUNT(DISTINCT owner_email) AS customers, COUNT(*) AS accounts FROM si_robot_accounts").all(),
+      db.prepare("SELECT id,owner_email,robot_id,status,starts_at,expires_at,max_accounts,created_at FROM si_robot_licences ORDER BY created_at DESC LIMIT 100").all()
+    ]);
+    result.adminSummary = (customerCounts.results || [])[0] || { customers: 0, accounts: 0 };
+    result.adminLicences = recent.results || [];
+  }
+  return result;
+}
+
+async function connectAccount(req, env, db, email) {
+  if (!env.METAAPI_TOKEN) return json({ error: "Cloud MT5 connection is not configured yet. Add METAAPI_TOKEN as a Cloudflare Worker secret." }, 503);
+  const body = await req.json().catch(() => ({}));
+  const login = clean(body.login, 24);
+  const server = clean(body.server, 120);
+  const password = String(body.password || "");
+  const label = clean(body.label || ("MT5 account " + login.slice(-4)), 80);
+  const declaredMode = ["demo", "live"].includes(body.accountMode) ? body.accountMode : "unknown";
+  if (!body.consent) return json({ error: "Please confirm the cloud account connection and credential-processing disclosure." }, 400);
+  if (!/^\d{4,20}$/.test(login)) return json({ error: "Enter a valid numeric MT5 account number." }, 400);
+  if (!server || server.length < 3 || !password || password.length > 200) return json({ error: "Enter the broker server and MT5 trading password." }, 400);
+  const loginMasked = "••••" + login.slice(-4);
+  const existing = await db.prepare("SELECT id FROM si_robot_accounts WHERE owner_email=? AND login_masked=? AND broker_server=? AND active=1")
+    .bind(email, loginMasked, server).first();
+  if (existing) return json({ error: "This MT5 account is already connected to your profile." }, 409);
+  const licences = await db.prepare("SELECT COALESCE(SUM(max_accounts),0) AS cap FROM si_robot_licences WHERE owner_email=? AND " + activeSql)
+    .bind(email, now()).first();
+  const used = await db.prepare("SELECT COUNT(*) AS n FROM si_robot_accounts WHERE owner_email=? AND active=1").bind(email).first();
+  if (!licences || Number(licences.cap || 0) < 1) return json({ error: "An active robot licence is required before connecting an MT5 account." }, 403);
+  if (Number(used && used.n || 0) >= Number(licences.cap)) return json({ error: "Your current licence account limit has been reached." }, 403);
+
+  const tx = crypto.randomUUID().replace(/-/g, "");
+  let remoteId = "";
+  try {
+    const response = await metaApiRequest(env, "/users/current/accounts", {
+      method: "POST",
+      transactionId: tx,
+      body: {
+        name: label,
+        type: "cloud-g2",
+        login,
+        password,
+        server,
+        platform: "mt5",
+        magic: 0,
+        manualTrades: false
+      }
+    });
+    remoteId = String(response.data._id || response.data.id || response.data.accountId || "");
+    if (!remoteId) return json({ error: "MetaApi accepted the connection request but did not return an account identifier. No local account was activated." }, 502);
+    const id = crypto.randomUUID();
+    const timestamp = now();
+    await db.prepare("INSERT INTO si_robot_accounts (id,owner_email,provider,provider_account_id,platform,broker_server,login_masked,label,declared_mode,connection_status,active,created_at,updated_at) VALUES (?,?,?,?,?,?,?,?,?,'provisioning',1,?,?)")
+      .bind(id, email, "metaapi", remoteId, "mt5", server, loginMasked, label, declaredMode, timestamp, timestamp).run();
+    await audit(db, email, email, "mt5_account_connected", { accountId: id, platform: "mt5", brokerServer: server, loginMasked, declaredMode });
+    return json({ ok: true, account: { id, label, loginMasked, server, status: "provisioning", declaredMode }, message: "MT5 account submitted to MetaApi for cloud provisioning. Connection status will update after the terminal connects." }, 201);
+  } catch (error) {
+    if (remoteId) {
+      try { await metaApiRequest(env, "/users/current/accounts/" + encodeURIComponent(remoteId), { method: "DELETE" }); } catch (_) {}
+    }
+    if (error.message === "PROVIDER_NOT_CONFIGURED") return json({ error: "MetaApi is not configured." }, 503);
+    return json({ error: error.status === 401 ? "MetaApi rejected the server credentials. Check the configured API token." : "The cloud MT5 connection could not be created. Check the broker server, account permissions and MetaApi status." }, 502);
+  } finally {
+    // Never persist, log, or return the MT5 password. It is sent to MetaApi over HTTPS.
+  }
+}
+
+async function refreshAccount(env, db, email, accountId) {
+  const account = await db.prepare("SELECT id,provider_account_id FROM si_robot_accounts WHERE id=? AND owner_email=? AND active=1").bind(accountId, email).first();
+  if (!account) return json({ error: "MT5 account not found." }, 404);
+  try {
+    const response = await metaApiRequest(env, "/users/current/accounts/" + encodeURIComponent(account.provider_account_id));
+    const state = String(response.data.connectionStatus || response.data.state || "unknown").toLowerCase();
+    await db.prepare("UPDATE si_robot_accounts SET connection_status=?,updated_at=? WHERE id=?").bind(state, now(), accountId).run();
+    return json({ ok: true, status: state });
+  } catch (error) {
+    return json({ error: error.status === 404 ? "The account is not available from the MetaApi provider." : "Unable to refresh the MetaApi connection status." }, 502);
+  }
+}
+
+async function createSubscription(req, db, email) {
+  const body = await req.json().catch(() => ({}));
+  const accountId = clean(body.accountId, 80);
+  const robotId = clean(body.robotId, 32);
+  const riskPct = Number(body.riskPct);
+  if (!ROBOTS.some(robot => robot.id === robotId)) return json({ error: "Unknown robot." }, 400);
+  if (!Number.isFinite(riskPct) || riskPct < 0.1 || riskPct > 1) return json({ error: "Risk must be between 0.10% and 1.00% per trade for the initial pilot." }, 400);
+  const account = await db.prepare("SELECT id FROM si_robot_accounts WHERE id=? AND owner_email=? AND active=1").bind(accountId, email).first();
+  if (!account) return json({ error: "Connect an MT5 account first." }, 404);
+  const licence = await db.prepare("SELECT id FROM si_robot_licences WHERE owner_email=? AND robot_id=? AND " + activeSql + " ORDER BY created_at DESC LIMIT 1")
+    .bind(email, robotId, now()).first();
+  if (!licence) return json({ error: "You do not have an active licence for this robot." }, 403);
+  const id = crypto.randomUUID();
+  try {
+    await db.prepare("INSERT INTO si_robot_subscriptions (id,owner_email,account_id,robot_id,licence_id,status,risk_pct,created_at,updated_at) VALUES (?,?,?,?,?,'setup_required',?,?,?)")
+      .bind(id, email, accountId, robotId, licence.id, riskPct, now(), now()).run();
+  } catch (_) {
+    return json({ error: "This account is already subscribed to that robot, or the subscription could not be saved." }, 409);
+  }
+  await audit(db, email, email, "robot_subscription_requested", { subscriptionId: id, robotId, accountId, riskPct });
+  return json({ ok: true, subscription: { id, accountId, robotId, status: "setup_required", riskPct }, message: "Robot access is assigned. Automated execution remains disabled until the trade router is configured and demo-validated." }, 201);
+}
+
+async function grantLicence(req, env, db, actorEmail) {
+  const body = await req.json().catch(() => ({}));
+  const ownerEmail = clean(body.email, 254).toLowerCase();
+  const robotId = clean(body.robotId, 32);
+  const days = Number(body.days);
+  const maxAccounts = Number(body.maxAccounts);
+  if (!isEmail(ownerEmail)) return json({ error: "Enter a valid customer email." }, 400);
+  if (!ROBOTS.some(robot => robot.id === robotId)) return json({ error: "Unknown robot." }, 400);
+  if (!Number.isInteger(days) || days < 0 || days > 3650) return json({ error: "Licence duration must be 0 (perpetual/admin grant) to 3650 days." }, 400);
+  if (!Number.isInteger(maxAccounts) || maxAccounts < 1 || maxAccounts > 10) return json({ error: "Account limit must be between 1 and 10." }, 400);
+  const id = "SIL-" + crypto.randomUUID().replace(/-/g, "").slice(0, 12).toUpperCase();
+  const timestamp = now();
+  const expiresAt = days === 0 ? 0 : timestamp + days * 86400000;
+  await db.prepare("INSERT INTO si_robot_licences (id,owner_email,robot_id,status,starts_at,expires_at,max_accounts,created_at,created_by) VALUES (?,?,?,'active',?,?,?,?,?)")
+    .bind(id, ownerEmail, robotId, timestamp, expiresAt, maxAccounts, timestamp, actorEmail).run();
+  await audit(db, actorEmail, ownerEmail, "robot_licence_granted", { licenceId: id, robotId, days, maxAccounts });
+  return json({ ok: true, licence: { id, email: ownerEmail, robotId, status: "active", expiresAt, maxAccounts } }, 201);
+}
+
+export async function handleRobotsApi(req, env, user, admin = false) {
+  const email = emailOf(user);
+  if (!email || !isEmail(email)) return json({ error: "Please sign in to Super Intelligence." }, 401);
+  if (!env.DB) return json({ error: "The robot database is not configured. Bind the existing D1 database as DB." }, 503);
+  await ensureRobotSchema(env.DB);
+  const url = new URL(req.url);
+  const path = url.pathname.replace(/\/+$/, "");
+  if (req.method === "GET" && path === "/api/robots/overview") return json(await overview(env.DB, email, env, admin));
+  if (req.method === "POST" && path === "/api/robots/accounts/connect") {
+    const licence = await env.DB.prepare("SELECT COUNT(*) AS n FROM si_robot_licences WHERE owner_email=? AND " + activeSql).bind(email, now()).first();
+    if (!Number(licence && licence.n || 0)) return json({ error: "Subscribe to a robot first. An active robot licence is required." }, 403);
+    return connectAccount(req, env, env.DB, email);
+  }
+  if (req.method === "GET" && path.startsWith("/api/robots/accounts/") && path.endsWith("/status")) {
+    const accountId = path.split("/")[4];
+    return refreshAccount(env, env.DB, email, accountId);
+  }
+  if (req.method === "POST" && path === "/api/robots/subscriptions") return createSubscription(req, env.DB, email);
+  if (req.method === "POST" && path === "/api/robots/admin/licences") {
+    if (!admin) return json({ error: "Administrator access required." }, 403);
+    return grantLicence(req, env, env.DB, email);
+  }
+  if (req.method === "GET" && path === "/api/robots/admin") {
+    if (!admin) return json({ error: "Administrator access required." }, 403);
+    const [accounts, licences, subscriptions] = await Promise.all([
+      env.DB.prepare("SELECT id,owner_email,platform,broker_server,login_masked,label,declared_mode,connection_status,active,created_at FROM si_robot_accounts ORDER BY created_at DESC LIMIT 200").all(),
+      env.DB.prepare("SELECT id,owner_email,robot_id,status,starts_at,expires_at,max_accounts,created_at,created_by FROM si_robot_licences ORDER BY created_at DESC LIMIT 200").all(),
+      env.DB.prepare("SELECT id,owner_email,account_id,robot_id,status,risk_pct,created_at FROM si_robot_subscriptions ORDER BY created_at DESC LIMIT 200").all()
+    ]);
+    return json({ accounts: accounts.results || [], licences: licences.results || [], subscriptions: subscriptions.results || [] });
+  }
+  return json({ error: "Robot endpoint not found." }, 404);
+}
+
+export const robotsPortalHtml = String.raw`<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#101b23"><link rel="manifest" href="/robots/manifest.webmanifest">
+<title>Super Intelligence Connect</title>
+<style>
+:root{color-scheme:dark;--bg:#0b141b;--panel:#14232d;--line:#29404c;--ink:#edf5f4;--muted:#9eb2b9;--teal:#40c5b5;--gold:#d9ae5d;--good:#55d49c;--bad:#ef7777}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at top,#173441 0,#0b141b 48%);color:var(--ink);font:15px/1.5 system-ui,-apple-system,Segoe UI,sans-serif}
+main{width:min(1100px,100%);margin:auto;padding:18px 16px 80px}.top{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:8px 0 18px}.brand{font-weight:850;letter-spacing:.04em}.brand small{display:block;color:var(--muted);font-size:11px;letter-spacing:.16em}
+button,input,select{font:inherit}button{border:1px solid var(--line);background:#1b303c;color:var(--ink);border-radius:10px;padding:11px 14px;font-weight:650;cursor:pointer}button.primary{background:var(--teal);color:#06201f;border-color:var(--teal)}button:disabled{opacity:.45;cursor:not-allowed}
+.hero{background:linear-gradient(120deg,#153641,#172634 60%,#28231b);border:1px solid #35515d;border-radius:18px;padding:22px;margin-bottom:16px}.eyebrow{color:var(--teal);font-size:11px;letter-spacing:.18em;font-weight:800}.hero h1{font-size:clamp(26px,5vw,42px);line-height:1.05;margin:9px 0}.hero p,.muted{color:var(--muted)}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(245px,1fr));gap:12px}.panel{background:rgba(20,35,45,.94);border:1px solid var(--line);border-radius:15px;padding:16px;margin:12px 0}.panel h2{font-size:18px;margin:0 0 12px}.metric{font-size:25px;font-weight:800}.small{font-size:12px;color:var(--muted)}.pill{display:inline-block;border:1px solid var(--line);border-radius:99px;padding:3px 9px;font-size:11px;color:var(--muted)}.pill.good{color:var(--good);border-color:#34785c}.pill.warn{color:var(--gold);border-color:#7b663f}
+form{display:grid;gap:10px}label{display:grid;gap:5px;color:var(--muted);font-size:12px}input,select{width:100%;min-width:0;border:1px solid var(--line);border-radius:9px;padding:11px;background:#0c1820;color:var(--ink)}.row{display:flex;gap:9px;align-items:center;flex-wrap:wrap}.row>*{flex:1}.check{display:flex;align-items:flex-start;gap:9px}.check input{width:auto;margin-top:3px}.robot{display:flex;flex-direction:column;gap:8px}.robot h3{margin:0;font-size:16px}.robot p{margin:0;color:var(--muted);font-size:13px}.status{padding:12px;background:#0d1b23;border:1px solid var(--line);border-radius:10px;margin-top:10px}.notice{border-left:3px solid var(--gold);background:#292519;padding:11px 13px;border-radius:0 9px 9px 0;color:#e4d7b8;font-size:13px;margin:12px 0}.error{color:var(--bad)}.success{color:var(--good)}.hidden{display:none!important}.tablewrap{overflow:auto}table{width:100%;border-collapse:collapse;font-size:13px}td,th{text-align:left;padding:9px;border-bottom:1px solid var(--line);white-space:nowrap}th{color:var(--muted);font-size:11px}.footer{color:var(--muted);font-size:11px;padding:16px 0}.install{display:none}@media(max-width:600px){main{padding:12px 12px 50px}.hero{padding:18px}.top{align-items:flex-start}.top button{padding:8px}.row>*{min-width:100%}}
+</style></head><body><main>
+<header class="top"><div class="brand">✦ SUPER INTELLIGENCE<small>CONNECT · ROBOT MARKETPLACE</small></div><button id="installBtn" class="install">Install app</button><a href="/" style="color:var(--muted);font-size:12px">Main platform ↗</a></header>
+<section class="hero"><div class="eyebrow">CLOUD MT5 CONTROL CENTRE</div><h1>Your robots.<br>Your account. Your control.</h1><p>Connect an MT5 account, access licensed Super Intelligence strategies and manage your robot subscriptions from one place.</p><div class="row"><span class="pill">Website + Android-ready PWA</span><span class="pill">Cloud connection provider: MetaApi</span></div></section>
+<div id="message" class="notice">Loading your Super Intelligence account…</div>
+<section id="loginPanel" class="panel hidden"><h2>Sign in required</h2><p class="muted">Use your existing Super Intelligence account. New users can register on the main platform.</p><a href="/" style="color:var(--teal)">Open Super Intelligence and sign in ↗</a></section>
+<div id="app" class="hidden"><div class="grid">
+<section class="panel"><div class="small">CONNECTED MT5 ACCOUNTS</div><div class="metric" id="accountCount">0</div><div class="small">Cloud terminal connections</div></section>
+<section class="panel"><div class="small">ACTIVE ROBOT LICENCES</div><div class="metric" id="licenceCount">0</div><div class="small">Entitlements assigned to your profile</div></section>
+<section class="panel"><div class="small">ROBOT SUBSCRIPTIONS</div><div class="metric" id="subscriptionCount">0</div><div class="small">Selected account and strategy pairs</div></section></div>
+<section class="panel"><h2>1 · Your robot licences</h2><div id="licences" class="grid"></div><p class="small">Paid subscription activation will be connected to the existing checkout flow after the pilot entitlement checks.</p></section>
+<section class="panel"><h2>2 · Connect your MT5 account</h2><p class="muted">Your account is provisioned in MetaApi's cloud. The MT5 terminal does not need to remain open on your phone or computer.</p>
+<div class="notice">Credential disclosure: when you connect, your MT5 trading password is sent over HTTPS to MetaApi so its cloud terminal can log in to your broker. Super Intelligence does not store the password. MetaApi's security, privacy and retention terms apply. Use a dedicated trading account and review those terms before connecting.</div>
+<form id="connectForm"><div class="row"><label>MT5 account number<input name="login" inputmode="numeric" autocomplete="off" placeholder="e.g. 12345678" required></label><label>Broker server<input name="server" autocomplete="off" placeholder="e.g. Broker-Demo" required></label></div>
+<div class="row"><label>Account label<input name="label" placeholder="My MT5 account"></label><label>Account type (your declaration)<select name="accountMode"><option value="demo">Demo</option><option value="live">Live</option></select></label></div>
+<label>MT5 trading password<input name="password" type="password" autocomplete="new-password" required></label>
+<label class="check"><input name="consent" type="checkbox" required><span>I authorise Super Intelligence to send these credentials to MetaApi solely to establish and maintain this cloud MT5 connection. I understand that a trading-enabled credential can place trades.</span></label>
+<button class="primary" id="connectBtn" type="submit">Connect MT5 account</button></form><div id="accounts" class="grid"></div></section>
+<section class="panel"><h2>3 · Select your robots</h2><p class="muted">Choose only strategies for which your account has an active licence.</p><form id="subscribeForm"><label>MT5 account<select name="accountId" id="accountSelect" required></select></label><div id="robotCatalog" class="grid"></div>
+<label>Risk per trade<select name="riskPct"><option value="0.10">0.10%</option><option value="0.25" selected>0.25%</option><option value="0.50">0.50%</option><option value="0.75">0.75%</option><option value="1.00">1.00%</option></select></label><button class="primary" type="submit">Add selected robot</button></form>
+<div class="notice">Pilot status: licences and subscriptions can be registered, but automated copying is intentionally disabled until the execution router passes demo-account validation. No Start button will claim to trade before that integration is live.</div></section>
+<section class="panel"><h2>4 · Your robot subscriptions</h2><div id="subscriptions"></div></section>
+<div id="adminPanel" class="panel hidden"><h2>Administrator · Grant robot access</h2><form id="grantForm"><div class="row"><label>Customer email<input name="email" type="email" required></label><label>Robot<select name="robotId" id="grantRobot"></select></label></div>
+<div class="row"><label>Duration in days<input name="days" type="number" min="0" max="3650" value="30" required></label><label>MT5 account limit<input name="maxAccounts" type="number" min="1" max="10" value="1" required></label></div><button class="primary">Grant licence</button></form><div id="adminOutput" class="small"></div></div>
+</div><div class="footer">Super Intelligence Connect is an account-management and software-access interface. Trading involves substantial risk. Past or simulated performance does not guarantee future results. Cloud execution is not activated in this pilot build.</div>
+</main><script>
+(function(){
+const $=id=>document.getElementById(id),esc=s=>String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+let state=null,selectedRobot="";
+function msg(t,kind){$("message").textContent=t;$("message").className="notice "+(kind||"");}
+async function api(path,body){const r=await fetch(path,{method:body?"POST":"GET",credentials:"same-origin",headers:body?{"content-type":"application/json"}:{},body:body?JSON.stringify(body):undefined,cache:"no-store"});const j=await r.json().catch(()=>({error:"Unexpected server response"}));if(!r.ok)throw new Error(j.error||("Request failed: "+r.status));return j;}
+function licenceFor(id){return(state.licences||[]).some(x=>x.robot_id===id&&x.status==="active"&&(!x.expires_at||x.expires_at>Date.now()));}
+function render(){
+$("accountCount").textContent=state.accounts.length;$("licenceCount").textContent=state.licences.filter(x=>x.status==="active"&&(!x.expires_at||x.expires_at>Date.now())).length;$("subscriptionCount").textContent=state.subscriptions.length;
+$("licences").innerHTML=state.licences.length?state.licences.map(x=>'<div class="panel robot"><h3>'+esc((state.catalog.find(r=>r.id===x.robot_id)||{}).name||x.robot_id)+'</h3><span class="pill '+(x.status==="active"?"good":"warn")+'">'+esc(x.status)+'</span><p>Licence reference: '+esc(x.id)+'</p><p>Expires: '+(x.expires_at?new Date(x.expires_at).toLocaleDateString():"No expiry")+'</p><p>Account limit: '+esc(x.max_accounts)+'</p></div>').join(""):'<p class="muted">No robot licences are assigned to this account yet. Contact support or wait for subscription checkout to be connected.</p>';
+$("accounts").innerHTML=state.accounts.map(a=>'<div class="panel robot"><div class="row"><h3>'+esc(a.label)+'</h3><span class="pill '+(a.connection_status==="connected"?"good":"warn")+'">'+esc(a.connection_status)+'</span></div><p>'+esc(a.platform.toUpperCase())+' · '+esc(a.login_masked)+' · '+esc(a.broker_server)+'</p><p class="small">Declared account type: '+esc(a.declared_mode)+' · Connected '+new Date(a.created_at).toLocaleString()+'</p><button data-refresh="'+esc(a.id)+'">Refresh connection</button></div>').join("")||'<p class="muted">No MT5 accounts connected yet.</p>';
+$("accountSelect").innerHTML=state.accounts.map(a=>'<option value="'+esc(a.id)+'">'+esc(a.label)+' · '+esc(a.login_masked)+'</option>').join("")||'<option value="">Connect an MT5 account first</option>';
+$("robotCatalog").innerHTML=state.catalog.map(r=>'<label class="panel robot"><span><input type="radio" name="robotId" value="'+esc(r.id)+'" '+(selectedRobot===r.id?'checked':'')+' '+(licenceFor(r.id)?'':'disabled')+' style="width:auto;margin-right:7px">'+esc(r.name)+'</span><p>'+esc(r.description)+'</p><span class="pill '+(licenceFor(r.id)?"good":"warn")+'">'+(licenceFor(r.id)?"Licence active":"Licence required")+'</span></label>').join("");
+$("subscriptions").innerHTML=state.subscriptions.map(s=>'<div class="status"><b>'+esc((state.catalog.find(r=>r.id===s.robot_id)||{}).name||s.robot_id)+'</b><p class="small">Account '+esc(s.account_id)+' · Risk '+esc(s.risk_pct)+'% · '+esc(s.status)+'</p></div>').join("")||'<p class="muted">No robots subscribed yet.</p>';
+if(state.admin){$("adminPanel").classList.remove("hidden");$("grantRobot").innerHTML=state.catalog.map(r=>'<option value="'+esc(r.id)+'">'+esc(r.name)+'</option>').join("");}
+}
+async function load(){try{const me=await api("/api/me");if(!me.user){$("loginPanel").classList.remove("hidden");msg("Sign in with your existing Super Intelligence account to manage robot licences.");return;}
+state=await api("/api/robots/overview");$("app").classList.remove("hidden");render();msg("Signed in as "+(me.user.name||me.user.email)+". "+(state.provider.configured?"MetaApi cloud provider configured.":"MetaApi cloud provider secret is not configured yet."),state.provider.configured?"success":"");
+}catch(e){msg(e.message,"error");}}
+$("connectForm").addEventListener("submit",async e=>{e.preventDefault();const f=new FormData(e.target),password=String(f.get("password")||"");const body={login:f.get("login"),server:f.get("server"),label:f.get("label"),accountMode:f.get("accountMode"),password,consent:f.get("consent")==="on"};$("connectBtn").disabled=true;try{await api("/api/robots/accounts/connect",body);e.target.reset();msg("MT5 connection submitted. Refresh the status after the MetaTrader cloud terminal provisions.");state=await api("/api/robots/overview");render();}catch(x){msg(x.message,"error");}finally{$("connectBtn").disabled=false;}});
+$("subscribeForm").addEventListener("change",e=>{if(e.target.name==="robotId")selectedRobot=e.target.value;});
+$("subscribeForm").addEventListener("submit",async e=>{e.preventDefault();const f=new FormData(e.target),robotId=f.get("robotId");if(!robotId){msg("Select a licensed robot first.","error");return;}try{await api("/api/robots/subscriptions",{accountId:f.get("accountId"),robotId,riskPct:Number(f.get("riskPct"))});state=await api("/api/robots/overview");render();msg("Robot subscription registered. Execution remains disabled pending demo validation.");}catch(x){msg(x.message,"error");}});
+$("accounts").addEventListener("click",async e=>{const b=e.target.closest("[data-refresh]");if(!b)return;b.disabled=true;try{await api("/api/robots/accounts/"+encodeURIComponent(b.dataset.refresh)+"/status");state=await api("/api/robots/overview");render();msg("MT5 connection status refreshed.");}catch(x){msg(x.message,"error");}finally{b.disabled=false;}});
+$("grantForm").addEventListener("submit",async e=>{e.preventDefault();const f=new FormData(e.target);try{const d=await api("/api/robots/admin/licences",{email:f.get("email"),robotId:f.get("robotId"),days:Number(f.get("days")),maxAccounts:Number(f.get("maxAccounts"))});$("adminOutput").textContent="Licence granted: "+d.licence.id+" · "+d.licence.email;state=await api("/api/robots/overview");render();msg("Robot licence granted.");}catch(x){$("adminOutput").textContent=x.message;msg(x.message,"error");}});
+if("serviceWorker"in navigator)navigator.serviceWorker.register("/robots/sw.js",{scope:"/robots/"}).catch(()=>{});
+let promptEvent=null;window.addEventListener("beforeinstallprompt",e=>{e.preventDefault();promptEvent=e;$("installBtn").style.display="inline-block";});$("installBtn").addEventListener("click",async()=>{if(promptEvent){promptEvent.prompt();await promptEvent.userChoice;promptEvent=null;}});
+load();
+})();
+</script></body></html>`;
+
+export const robotsManifest = JSON.stringify({
+  name: "Super Intelligence Connect",
+  short_name: "SI Connect",
+  start_url: "/robots/",
+  scope: "/robots/",
+  display: "standalone",
+  background_color: "#0b141b",
+  theme_color: "#101b23",
+  description: "Manage Super Intelligence robot licences and cloud MT5 connections.",
+  icons: [
+    { src: "/icon-192.png", sizes: "192x192", type: "image/png" },
+    { src: "/icon-512.png", sizes: "512x512", type: "image/png", purpose: "any maskable" }
+  ]
+});
+
+export const robotsServiceWorker = String.raw`const CACHE="si-connect-shell-v1";
+self.addEventListener("install",event=>event.waitUntil(caches.open(CACHE).then(c=>c.addAll(["/robots/","/robots/manifest.webmanifest"])).then(()=>self.skipWaiting())));
+self.addEventListener("activate",event=>event.waitUntil(caches.keys().then(keys=>Promise.all(keys.filter(k=>k!==CACHE).map(k=>caches.delete(k)))).then(()=>self.clients.claim())));
+self.addEventListener("fetch",event=>{const u=new URL(event.request.url);if(event.request.method!=="GET"||u.pathname.startsWith("/api/"))return;event.respondWith(fetch(event.request).catch(()=>caches.match(event.request).then(r=>r||caches.match("/robots/"))));});`;
