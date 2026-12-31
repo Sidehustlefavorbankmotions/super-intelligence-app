@@ -417,7 +417,8 @@ if(state.admin){$("adminPanel").classList.remove("hidden");$("grantRobot").inner
 function renderAdmin(){
   if(!state||!state.admin||!adminState)return;
   const accounts=adminState.accounts||[], licences=adminState.licences||[], subscriptions=adminState.subscriptions||[];
-  let html='<p class="small">Customers: <b>'+esc(adminState.summary&&adminState.summary.customers||0)+'</b> · MT5 accounts: <b>'+esc(adminState.summary&&adminState.summary.accounts||0)+'</b> · Licences: <b>'+licences.length+'</b> · Robot subscriptions: <b>'+subscriptions.length+'</b></p>';
+  const customerCount=new Set(accounts.map(a=>a.owner_email)).size;
+  let html='<p class="small">Customers: <b>'+esc(customerCount)+'</b> · MT5 accounts: <b>'+esc(accounts.length)+'</b> · Licences: <b>'+licences.length+'</b> · Robot subscriptions: <b>'+subscriptions.length+'</b></p>';
   html+='<h3>Connected accounts</h3><table><thead><tr><th>Customer</th><th>Account</th><th>Broker</th><th>Status</th><th>Mode declared</th></tr></thead><tbody>';
   html+=accounts.map(a=>'<tr><td>'+esc(a.owner_email)+'</td><td>'+esc(a.login_masked)+' · '+esc(a.label)+'</td><td>'+esc(a.broker_server)+'</td><td>'+esc(a.connection_status)+'</td><td>'+esc(a.declared_mode)+'</td></tr>').join("");
   html+='</tbody></table><h3>Licences</h3><table><thead><tr><th>Customer</th><th>Robot</th><th>Status</th><th>Expiry</th><th>Accounts / robots</th></tr></thead><tbody>';
