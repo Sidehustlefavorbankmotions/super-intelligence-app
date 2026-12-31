@@ -18,6 +18,11 @@ const json = (data, status = 200) => new Response(JSON.stringify(data), {
 });
 const clean = (value, max = 160) => String(value ?? "").replace(/[\u0000-\u001f<>]/g, "").trim().slice(0, max);
 const emailOf = user => clean(user && user.email, 254).toLowerCase();
+async function sha256hex(value) {
+  const bytes = new TextEncoder().encode(String(value || "").trim().toLowerCase());
+  const digest = await crypto.subtle.digest("SHA-256", bytes);
+  return Array.from(new Uint8Array(digest), byte => byte.toString(16).padStart(2, "0")).join("");
+}
 const isEmail = value => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value);
 const now = () => Date.now();
 const activeSql = "(status='active' AND (expires_at=0 OR expires_at>?))";
