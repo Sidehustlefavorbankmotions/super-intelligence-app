@@ -65,3 +65,24 @@ CopyFactory currently exposes London and New York regions. Select the region bas
 
 The new admin portal includes a read-only preview of the same current KV signal feeds used by the existing EA feed, including source classification, SL, target arrays, age, level ordering and target-count readiness. It can inspect the feed and account subscription counts, but the preview never creates an order or calls a trading provider. The initial portal intentionally stops before CopyFactory operations. It does not enable paid CopyFactory roles, create strategies/webhooks, or publish customer trades yet.
 
+
+
+## Zero-new-subscription-cost pilot (preferred before MetaApi)
+
+For the first internal/demo pilot, use the existing MT5 Expert Advisor in `mt5/SuperIntelligenceEA.mq5` rather than provisioning a MetaApi cloud terminal. The current EA already polls the existing `/api/x?a=eafeed` route and reads the existing TVP, ICT, SI, Strategy Board 28, Time-Based and Confluence sources. This keeps the existing engines and public signal feed in place and does not require a MetaApi subscription.
+
+### Demo-only setup
+1. In Cloudflare, verify that the existing Worker has an `EA_TOKEN` secret. If one must be created, generate a strong random value of at least 24 characters and store it only as a Cloudflare secret. Never commit it or send it in chat.
+2. Use the MT5 desktop terminal on a Windows computer. MT5 mobile apps do not host Expert Advisors. A VPS is optional later, but may add a cost; do not rent one for the first test if a computer can remain online.
+3. In MT5, allow WebRequest for `https://super-intelligence-app.kbfoundationconsortium.workers.dev`, compile `mt5/SuperIntelligenceEA.mq5` in MetaEditor, and attach it to one chart only.
+4. Set the EA's Token input to the same secret locally. Set `AllowTrading=false` and `DemoOnly=true`. Keep Algo Trading disabled for the observation stage. The EA should only log incoming signals; do not enable order placement yet.
+5. Check the Experts log for a successful feed response, correct symbol mapping, source, entry, stop-loss and target values. Record missing symbols, stale signals and repeated/invalid levels before any demo order test.
+
+### Known limitations and safety boundary
+- The current feed uses one shared `EA_TOKEN` for the existing EA endpoint. Treat it as an internal pilot credential, not a production per-customer authentication model. Before offering customer-installed EAs commercially, implement individual connector credentials, entitlement checks per account, revocation, rate limits and audit logging.
+- The EA's code default for `DemoOnly` is false, so explicitly set it to true in MT5 inputs for any first order-placement test. `AllowTrading` defaults to false and should stay false while observing signals.
+- The EA currently opens one MT5 position for each accepted signal. With `UseFinalTP=true`, that position uses the final signal target; this is not four separately sized TP1–TP4 positions. A four-leg manager requires separate implementation and demo validation.
+- A computer/VPS must keep the MT5 desktop terminal running for this local-EA route. The Android PWA can be the control/monitoring interface, but it cannot host an MT5 Expert Advisor itself.
+- This route avoids the MetaApi subscription, but it does not remove broker spreads, commissions, execution slippage, internet/power requirements or any VPS costs.
+
+MetaApi remains an optional later upgrade if managed cloud terminals or a centralised copier become commercially justified. Do not activate paid MetaApi CopyFactory roles or provision paid resources for the initial observation test.
