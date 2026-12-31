@@ -9,7 +9,7 @@ const ROBOTS = [
 const ACCESS_PLANS = [
   { id: "starter", name: "Auto-Trader Starter", key: "sw:auto-trader-starter", priceUsd: 349, maxAccounts: 1, maxRobots: 1, description: "One MT5 account and one selected robot." },
   { id: "pro", name: "Auto-Trader Pro", key: "sw:auto-trader-pro", priceUsd: 549, maxAccounts: 3, maxRobots: 3, description: "Up to three MT5 accounts and three selected robots." },
-  { id: "elite", name: "Auto-Trader Elite", key: "sw:auto-trader-elite", priceUsd: 949, maxAccounts: 10, maxRobots: 5, description: "Up to ten MT5 accounts and access to all five robot engines during the pilot." }
+  { id: "elite", name: "Auto-Trader Elite", key: "sw:auto-trader-elite", priceUsd: 949, maxAccounts: 999999, maxRobots: 5, description: "Unlimited MT5 accounts and access to all five robot engines." }
 ];
 
 const json = (data, status = 200) => new Response(JSON.stringify(data), {
@@ -191,7 +191,7 @@ async function connectAccount(req, env, db, email) {
     db.prepare("SELECT COUNT(*) AS n FROM si_robot_pending WHERE owner_email=?").bind(email).first()
   ]);
   if (!licences || Number(licences.cap || 0) < 1) return json({ error: "An active robot licence is required before connecting an MT5 account." }, 403);
-  if (Number(used && used.n || 0) + Number(pendingCount && pendingCount.n || 0) >= Number(licences.cap)) return json({ error: "Your current licence account limit has been reached, including pending cloud connections." }, 403);
+  if (Number(licences.cap) < 999999 && Number(used && used.n || 0) + Number(pendingCount && pendingCount.n || 0) >= Number(licences.cap)) return json({ error: "Your current licence account limit has been reached, including pending cloud connections." }, 403);
 
   const tx = crypto.randomUUID().replace(/-/g, "");
   const details = { server, label, declaredMode };
@@ -275,8 +275,8 @@ async function createSubscription(req, db, email) {
     .bind(email, robotId, now(), robotId).first();
   if (!licence) return json({ error: "You do not have an active licence for this robot. Subscribe to an existing Auto-Trader package in the main marketplace first." }, 403);
   if (licence.robot_id === "*") {
-    const used = await db.prepare("SELECT COUNT(DISTINCT robot_id) AS n FROM si_robot_subscriptions WHERE owner_email=? AND status IN ('setup_required','active') AND (updated_at=0 OR updated_at>?)")
-      .bind(email, Math.max(0, Number(licence.starts_at || 0) - 1)).first();
+    const used = await db.prepare("SELECT COUNT(DISTINCT robot_id) AS n FROM si_robot_subscriptions WHERE owner_email=? AND status IN ('setup_required','active')")
+      .bind(email).first();
     if (Number(used && used.n || 0) >= Number(licence.max_robots || 1)) return json({ error: "Your subscription's active robot allowance is fully used. Upgrade your existing Auto-Trader package to select more robots." }, 403);
   }
   const id = crypto.randomUUID();
@@ -492,8 +492,8 @@ function licenceFor(id){
 }
 function render(){
 $("accountCount").textContent=state.accounts.length;$("licenceCount").textContent=state.licences.filter(x=>x.status==="active"&&(!x.expires_at||x.expires_at>Date.now())).length;$("subscriptionCount").textContent=state.subscriptions.length;
-$("packages").innerHTML=(state.accessPlans||[]).map(p=>'<div class="panel robot"><div class="row"><h3>'+esc(p.name)+'</h3><span class="pill '+(p.active?"good":"warn")+'">'+(p.active?"Active":"Not subscribed")+'</span></div><div class="metric">$'+Number(p.priceUsd).toFixed(2)+'<span class="small"> / month</span></div><p>'+esc(p.description)+'</p><p class="small">'+esc(p.maxAccounts)+' account(s) · '+esc(p.maxRobots)+' robot slot(s)</p><button class="primary" data-buy-plan="'+esc(p.id)+'" '+(p.active?"disabled":"")+'>'+(p.active?"Subscription active":"Subscribe through existing checkout")+'</button></div>').join("");
-$("licences").innerHTML=state.licences.length?state.licences.map(x=>'<div class="panel robot"><h3>'+esc(x.robot_id==="*"?"Auto-Trader package":(state.catalog.find(r=>r.id===x.robot_id)||{}).name||x.robot_id)+'</h3><span class="pill '+(x.status==="active"?"good":"warn")+'">'+esc(x.status)+'</span><p>Licence reference: '+esc(x.id)+'</p><p>Expires: '+(x.expires_at?new Date(x.expires_at).toLocaleDateString():"No expiry")+'</p><p>Accounts: '+esc(x.max_accounts)+' · Robots: '+esc(x.max_robots||1)+'</p></div>').join(""):'<p class="muted">No active robot licences. Subscribe to one of the existing Auto-Trader packages above.</p>';
+$("packages").innerHTML=(state.accessPlans||[]).map(p=>'<div class="panel robot"><div class="row"><h3>'+esc(p.name)+'</h3><span class="pill '+(p.active?"good":"warn")+'">'+(p.active?"Active":"Not subscribed")+'</span></div><div class="metric">$'+Number(p.priceUsd).toFixed(2)+'<span class="small"> / month</span></div><p>'+esc(p.description)+'</p><p class="small">'+(Number(p.maxAccounts)>=999999?'Unlimited':esc(p.maxAccounts))+' account(s) · '+esc(p.maxRobots)+' robot slot(s)</p><button class="primary" data-buy-plan="'+esc(p.id)+'" '+(p.active?"disabled":"")+'>'+(p.active?"Subscription active":"Subscribe through existing checkout")+'</button></div>').join("");
+$("licences").innerHTML=state.licences.length?state.licences.map(x=>'<div class="panel robot"><h3>'+esc(x.robot_id==="*"?"Auto-Trader package":(state.catalog.find(r=>r.id===x.robot_id)||{}).name||x.robot_id)+'</h3><span class="pill '+(x.status==="active"?"good":"warn")+'">'+esc(x.status)+'</span><p>Licence reference: '+esc(x.id)+'</p><p>Expires: '+(x.expires_at?new Date(x.expires_at).toLocaleDateString():"No expiry")+'</p><p>Accounts: '+(Number(x.max_accounts)>=999999?'Unlimited':esc(x.max_accounts))+' · Robots: '+esc(x.max_robots||1)+'</p></div>').join(""):'<p class="muted">No active robot licences. Subscribe to one of the existing Auto-Trader packages above.</p>';
 const accountCards=state.accounts.map(a=>'<div class="panel robot"><div class="row"><h3>'+esc(a.label)+'</h3><span class="pill '+(a.connection_status==="connected"?"good":"warn")+'">'+esc(a.connection_status)+'</span></div><p>'+esc(a.platform.toUpperCase())+' · '+esc(a.login_masked)+' · '+esc(a.broker_server)+'</p><p class="small">Declared account type: '+esc(a.declared_mode)+' · Added '+new Date(a.created_at).toLocaleString()+'</p><div class="row"><button data-config="'+esc(a.id)+'">Secure login / reset link</button><button data-refresh="'+esc(a.id)+'">Refresh status</button></div></div>').join("");
 const pendingCards=(state.pending||[]).map(p=>'<div class="panel robot"><div class="row"><h3>'+esc(p.label)+'</h3><span class="pill warn">Preparing</span></div><p>'+esc(p.broker_server)+' · awaiting MetaApi provisioning</p><button data-pending="'+esc(p.id)+'">Check preparation status</button></div>').join("");
 $("accounts").innerHTML=accountCards+pendingCards||'<p class="muted">No MT5 accounts connected yet.</p>';
