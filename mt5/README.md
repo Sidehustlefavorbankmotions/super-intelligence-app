@@ -10,3 +10,7 @@ Never put your MT5 password anywhere. The EA only reads the feed.
 Put the EA on ONE chart. The panel shows state (OFF / WATCHING / SCANNING / ANALYSING / RUNNING / ACTIVE / PAUSED), 4 lights (feed, trading, new signal, risk), results (open, floating, today, 7 days, win rate), open trades and signals seen per strategy (tvp, bd, tb), recommended checks, and buttons: Close all, Close in profit, SL to break even, SL to last TP hit, Pause trading.
 Inputs: AllowedSources picks strategies (tvp,ict,si,bd,tb), DailyLossPct stops new trades after a daily loss, UseFinalTP puts the take profit at the last target.
 Feed errors: 401 = wrong token, -1 = address not allowed in MT5 options, 1001 = wrong feed address.
+
+## v1.4 trade comments and lot cap
+
+Every trade the EA opens now carries a comment like `SIS Research|bd|Scalp|M5` (brand | source | strategy | timeframe). MT5 only keeps 31 characters of comment, so the full name "Super Intelligence Singularity Research" cannot fit; the on-chart panel and the Experts log carry the full name. Change the start of the comment with the `CommentBrand` input. New input `MaxLots` (default 5) caps the lots of one trade so a very tight stop cannot open a huge position.

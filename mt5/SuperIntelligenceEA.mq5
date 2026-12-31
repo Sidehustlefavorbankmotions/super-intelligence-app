@@ -6,7 +6,7 @@
 //| Put the EA on ONE chart only.                                    |
 //+------------------------------------------------------------------+
 #property copyright "Super Intelligence"
-#property version   "1.30"
+#property version   "1.40"
 #property strict
 #include <Trade\Trade.mqh>
 
@@ -23,6 +23,8 @@ input double MaxDeviationPct = 0.5;    // skip a signal if broker price is furth
 input string AllowedSources = "tvp,ict,si,bd,tb"; // strategies to trade: tvp=Technical, ict=ICT, si=Scalper/Swing, bd=Strategy Board, tb=Time based
 input double DailyLossPct = 3.0;       // stop NEW trades when today's loss reaches this % of balance (0 = off)
 input bool   UseFinalTP   = true;      // true = TP at the last signal target, false = TP1 only
+input double MaxLots      = 5.0;       // safety cap: never open more than this many lots in one trade (0 = broker maximum)
+input string CommentBrand  = "SIS Research"; // start of the trade comment (MT5 allows only 31 characters: brand|source|strategy|timeframe)
 input bool   ShowPanel    = true;
 input bool   TestTrade    = false;     // true = one minimum-lot test trade on this chart (needs AllowTrading)
 
@@ -58,6 +60,7 @@ double LotsFor(string sym,double entry,double sl){
   double perLot=MathAbs(entry-sl)/ts*tv; if(perLot<=0) return 0;
   double step=SymbolInfoDouble(sym,SYMBOL_VOLUME_STEP), mn=SymbolInfoDouble(sym,SYMBOL_VOLUME_MIN), mx=SymbolInfoDouble(sym,SYMBOL_VOLUME_MAX);
   double lots=MathFloor(risk/perLot/step)*step;
+  if(MaxLots>0) mx=MathMin(mx,MaxLots);
   return MathMax(mn,MathMin(mx,lots));
 }
 
@@ -68,7 +71,7 @@ void Stats(){
     ulong t=PositionGetTicket(i); if(!PositionSelectByTicket(t)||PositionGetInteger(POSITION_MAGIC)!=Magic) continue;
     stOpen++; stFloat+=PositionGetDouble(POSITION_PROFIT)+PositionGetDouble(POSITION_SWAP);
     string c=PositionGetString(POSITION_COMMENT);
-    if(StringFind(c,"tvp:")>=0) opTvp++; else if(StringFind(c,"ict:")>=0) opIct++; else if(StringFind(c,"si:")>=0) opSi++; else if(StringFind(c,"bd:")>=0) opBd++; else if(StringFind(c,"tb:")>=0) opTb++;
+    if(StringFind(c,"|tvp|")>=0||StringFind(c,"tvp:")>=0) opTvp++; else if(StringFind(c,"|ict|")>=0||StringFind(c,"ict:")>=0) opIct++; else if(StringFind(c,"|si|")>=0||StringFind(c,"si:")>=0) opSi++; else if(StringFind(c,"|bd|")>=0||StringFind(c,"bd:")>=0) opBd++; else if(StringFind(c,"|tb|")>=0||StringFind(c,"tb:")>=0) opTb++;
   }
   stToday=0; st7=0; stW7=0; stL7=0; stWT=0; stLT=0;
   datetime from=TimeCurrent()-7*86400, d0=DayStart();
@@ -92,18 +95,25 @@ bool DailyLossHit(){
 //--- trading --------------------------------------------------------
 int OpenCount(){int n=0;for(int i=0;i<PositionsTotal();i++){ulong t=PositionGetTicket(i);if(PositionSelectByTicket(t)&&PositionGetInteger(POSITION_MAGIC)==Magic)n++;}return n;}
 
-void StoreTPs(string comment,double &tps[]){
+void StoreTPs(string comment,string sym,double &tps[]){
+  ulong best=0; datetime bt=0;
   for(int i=0;i<PositionsTotal();i++){
     ulong t=PositionGetTicket(i);
-    if(!PositionSelectByTicket(t)||PositionGetInteger(POSITION_MAGIC)!=Magic||StringFind(PositionGetString(POSITION_COMMENT),comment)!=0) continue;
-    for(int k=0;k<ArraySize(tps)&&k<4;k++) GlobalVariableSet("SIT"+IntegerToString(k+1)+"_"+IntegerToString((long)t),tps[k]);
-    return;
+    if(!PositionSelectByTicket(t)||PositionGetInteger(POSITION_MAGIC)!=Magic||PositionGetString(POSITION_SYMBOL)!=sym) continue;
+    if(StringFind(PositionGetString(POSITION_COMMENT),comment)!=0) continue;
+    if(GlobalVariableCheck("SIT1_"+IntegerToString((long)t))) continue;
+    datetime pt=(datetime)PositionGetInteger(POSITION_TIME); if(pt>=bt){bt=pt;best=t;}
   }
+  if(best==0) return;
+  for(int k=0;k<ArraySize(tps)&&k<4;k++) GlobalVariableSet("SIT"+IntegerToString(k+1)+"_"+IntegerToString((long)best),tps[k]);
 }
+
+string CleanTxt(string x){ StringReplace(x,"|"," "); StringReplace(x,"\""," "); return x; }
+string TfTxt(string tf){ if(tf=="") return ""; return tf; }
 
 void Handle(string o){
   string id=Field(o,"id"); if(id==""||Seen(id)) return;
-  string src=Field(o,"src");
+  string src=Field(o,"src"), snm=CleanTxt(Field(o,"nm")), stf=TfTxt(Field(o,"tf"));
   string sym=MapSymbol(Field(o,"sym")), dir=Field(o,"dir");
   double sl=StringToDouble(Field(o,"sl")), entry=StringToDouble(Field(o,"entry"));
   double tps[]; int tp=StringFind(o,"\"tp\":[");
@@ -123,11 +133,14 @@ void Handle(string o){
   double px=SymbolInfoDouble(sym,SYMBOL_BID);
   if(px>0 && entry>0 && MathAbs(px-entry)/entry*100.0>MaxDeviationPct){PrintFormat("Skipped %s: broker price %.5f is too far from signal entry %.5f",sym,px,entry);return;}
   double lots=LotsFor(sym,entry,sl); if(lots<=0){Print("Lot size failed");return;}
-  string cm="SI "+id; if(StringLen(cm)>30) cm=StringSubstr(cm,0,30);
+  // MT5 keeps only 31 characters of comment: brand|source|strategy|timeframe, the strategy name is shortened to fit
+  string head=CommentBrand+"|"+src+"|", tail=(stf!=""?"|"+stf:"");
+  int room=31-StringLen(head)-StringLen(tail); if(room<0){room=0;tail="";}
+  string cm=head+StringSubstr(snm,0,room)+tail; if(StringLen(cm)>31) cm=StringSubstr(cm,0,31);
   trade.SetExpertMagicNumber(Magic);
   double useTp=UseFinalTP?tpL:tp1;
   bool ok=(dir=="buy")?trade.Buy(lots,sym,0,sl,useTp,cm):trade.Sell(lots,sym,0,sl,useTp,cm);
-  if(!ok) Print("Order failed: ",trade.ResultRetcodeDescription()); else StoreTPs(cm,tps);
+  if(!ok) Print("Order failed: ",trade.ResultRetcodeDescription()); else StoreTPs(cm,sym,tps);
 }
 
 void Poll(){
@@ -241,7 +254,7 @@ void Panel(){
   Lbl("l2",x+216,y+3,"●",(AllowTrading&&algo&&!paused)?clrLime:clrOrange,12);
   Lbl("l3",x+236,y+3,"●",newSig?(flash?clrOrange:clrYellow):clrGray,12);
   Lbl("l4",x+256,y+3,"●",lossHit?clrRed:clrLime,12);
-  Lbl("lc",x+8,y+28,"lights: feed · trading · new signal · risk",C'110,130,160',7);
+  Lbl("lc",x+8,y+28,"Singularity Research · lights: feed trading signal risk",C'110,130,160',7);
   Lbl("st",x+8,y+42,state,sc,11);
   Lbl("md",x+8,y+62,(IsDemo()?"DEMO":"LIVE")+" account · "+(AllowTrading?"trading ON":"logging only")+" · risk "+DoubleToString(RiskPercent,2)+"%",clrSilver,8);
   Lbl("fd",x+8,y+78,"Feed: "+(feedOk?"OK":"ERROR "+IntegerToString(lastHttp))+" · "+(lastOkPoll>0?TimeToString(lastOkPoll,TIME_SECONDS):"--")+" · "+IntegerToString(lastCount)+" running signals",feedOk?clrLime:clrTomato,8);
