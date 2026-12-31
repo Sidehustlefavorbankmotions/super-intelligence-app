@@ -30,3 +30,12 @@ Recompile (F7) and put the EA on ONE chart. The panel is drawn on a transparent 
 - **Manual:** BUY and SELL on the chart symbol with a lot size you can change. Manual trades use the same magic number, so the control buttons work on them too.
 - Panel buttons change settings while the EA runs. When the EA is reloaded, strategy mode, risk mode and prop mode go back to the inputs; view, fade, alerts and manual lot size are remembered.
 - The feed now also carries confluence signals (source `cf`).
+
+## v2.1 restyle, two pages, safety limits, invalid stops fix
+
+- **Readable panel:** solid cards with aligned columns (labels left, numbers right) instead of loose text. The Fade button cycles Solid (default), Glass and Ghost, so you can see more candles when you want.
+- **Two pages with a page tuner on top** (< and > buttons), in both the standard panel and the big control center:
+  - Page 1 Overview: today and results, signals running / seen / traded, account, daily loss, open risk and margin used bars, equity curve, checks, strategy table, open positions and a robot radar in the big view.
+  - Page 2 Controls: strategy selection (ALL, TIME, CONF, BEST, MINE), risk mode, safety limits, manual trading and prop details. In the standard panel page 2 has four small tabs: Strat, Risk, Safety, Manual.
+- **Safety limits** (Controls page, Safety). Each one has an ON/off switch and - and + buttons to change the value: daily loss stop %, margin level floor %, max open trades, risk per trade %, max trades opened per day, overall open risk %, margin used %, risk per pair %, max trades per pair. Defaults are exactly as before (daily loss stop and margin floor on as in the inputs, the rest off). Settings are remembered when the EA is reloaded; "Reset limits to defaults" puts them back.
+- **Invalid stops fix:** signals with a stop or target closer than the broker allows (stops level, freeze level and spread) were rejected with "invalid stops". The EA now moves them out to the broker minimum, calculates the lot size on the new stop so the risk percent stays the same, and skips a signal if price is already through its stop or target.
