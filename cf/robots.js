@@ -272,7 +272,7 @@ async function createSubscription(req, db, email) {
     .bind(email, robotId, now(), robotId).first();
   if (!licence) return json({ error: "You do not have an active licence for this robot. Subscribe to an existing Auto-Trader package in the main marketplace first." }, 403);
   if (licence.robot_id === "*") {
-    const used = await db.prepare("SELECT COUNT(*) AS n FROM si_robot_subscriptions WHERE owner_email=? AND status IN ('setup_required','active') AND (updated_at=0 OR updated_at>?)")
+    const used = await db.prepare("SELECT COUNT(DISTINCT robot_id) AS n FROM si_robot_subscriptions WHERE owner_email=? AND status IN ('setup_required','active') AND (updated_at=0 OR updated_at>?)")
       .bind(email, Math.max(0, Number(licence.starts_at || 0) - 1)).first();
     if (Number(used && used.n || 0) >= Number(licence.max_robots || 1)) return json({ error: "Your subscription's active robot allowance is fully used. Upgrade your existing Auto-Trader package to select more robots." }, 403);
   }
@@ -399,7 +399,7 @@ function licenceFor(id){
   const plans=(state.licences||[]).filter(x=>x.robot_id==="*"&&activeLicence(x));
   if(!plans.length)return false;
   const allowance=Math.max(...plans.map(x=>Number(x.max_robots||1)));
-  const used=(state.subscriptions||[]).filter(x=>["setup_required","active"].includes(x.status)).length;
+  const used=new Set((state.subscriptions||[]).filter(x=>["setup_required","active"].includes(x.status)).map(x=>x.robot_id)).size;
   return used<allowance;
 }
 function render(){
