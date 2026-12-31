@@ -4703,8 +4703,8 @@ async function ensureSchema(env) { if (__schemaDone || !env.DB) return; try { aw
 const HB_ACT = 20 * 6e4;
 async function hbTouch(env) { const now = Date.now(); if (globalThis.__hbT && now - globalThis.__hbT < 3e5) return; globalThis.__hbT = now; try { const st = kvStore(env), h = await st.get('hb.json'); if (!h || now - (h.at || 0) > 6e5) await st.put('hb.json', { at: now }); } catch (e) { } }
 async function cronMode(env, now) { try { const h = await kvStore(env).get('hb.json'), at = (h && h.at) || 0; return { active: now - at < HB_ACT, at }; } catch (e) { return { active: true, at: 0 }; } }
-/* Time vs Price and ICT scanner: fast (every 5 min) inside the New York windows (London 02:00-05:30, New York 07:00-12:30 and 13:30-16:30, Asia 19:30-24:00) and 30 minutes after, every 10 min outside while someone is active, idle bursts otherwise. Signals are re-scanned from candles so a signal formed in the last 60 minutes is never missed. */
-function tvpCronRun(mn, now, act, burst) { let h = 0; try { const p = new Intl.DateTimeFormat('en-US', { timeZone: 'America/New_York', hour: 'numeric', minute: 'numeric', hour12: false }).formatToParts(new Date(now)); let H = 0, Mi = 0; p.forEach(x => { if (x.type === 'hour') H = +x.value % 24; if (x.type === 'minute') Mi = +x.value; }); h = H + Mi / 60; } catch (e) { return mn % 5 === 0; } const inW = (h >= 2 && h < 5.5) || (h >= 7 && h < 12.5) || (h >= 13.5 && h < 16.5) || h >= 19.5; if (act && inW) return mn % 5 === 0; if (act) return mn % 10 === 0; return burst && mn % 5 === 0; }
+/* Signal producers never sleep through their windows: Time vs Price and ICT scanner: fast (every 5 min) inside the New York windows (London 02:00-05:30, New York 07:00-12:30 and 13:30-16:30, Asia 19:30-24:00) and 30 minutes after, every 10 min outside while someone is active, idle bursts otherwise. Signals are re-scanned from candles so a signal formed in the last 60 minutes is never missed. */
+function tvpCronRun(mn, now, act, burst) { let h = 0; try { const p = new Intl.DateTimeFormat('en-US', { timeZone: 'America/New_York', hour: 'numeric', minute: 'numeric', hour12: false }).formatToParts(new Date(now)); let H = 0, Mi = 0; p.forEach(x => { if (x.type === 'hour') H = +x.value % 24; if (x.type === 'minute') Mi = +x.value; }); h = H + Mi / 60; } catch (e) { return mn % 5 === 0; } const inW = (h >= 2 && h < 5.5) || (h >= 7 && h < 12.5) || (h >= 13.5 && h < 16.5) || h >= 19.5; if (inW) return mn % 5 === 0; if (act) return mn % 10 === 0; return mn % 30 === 0; }
 function tbCronRun(mn, now, act, burst) { let since = 1e15; for (let back = 0; back <= 1; back++) { for (const w of __x.TB_WINS) { const e = __x.tbWindow(w, now - back * 864e5).end, d = now - e; if (d >= 0 && d < since) since = d; } } const m = since / 6e4; if (m < 12) return mn % 2 === 0; if (m < 25) return mn % 5 === 4; if (act) return mn % 15 === 4; return burst && mn % 5 === 4; }
 export default {
   async scheduled(ev, env, ctx) { await ensureSchema(env); const d = new Date(), mn = d.getUTCMinutes(), hr = d.getUTCHours(), M = await cronMode(env, d.getTime()), act = M.active, burst = hr % 3 === 0 && mn < 10, on = act || burst;
@@ -4720,10 +4720,10 @@ export default {
     if (mn % 5 === 4 && on) ctx.waitUntil(fndCronX(kvStore(env)).catch(e => console.error('fundamentals cron', e && e.message)));
     if (tbCronRun(mn, d.getTime(), act, burst)) ctx.waitUntil(__x.tbStep(kvStore(env)).catch(e => console.error('time based', e && e.message)));
     if (tvpCronRun(mn, d.getTime(), act, burst)) ctx.waitUntil(__x.tvpStep(kvStore(env)).catch(e => console.error('strategy lab', e && e.message)));
-    if (mn % 10 === 6 && on) ctx.waitUntil(__x.confStep(kvStore(env)).catch(e => console.error('confluence', e && e.message)));
-    if (mn % 5 === 3 && on) ctx.waitUntil(__x.dvStep(kvStore(env)).catch(e => console.error('deriv paper', e && e.message)));
-    if (mn % 5 === 1 && on) ctx.waitUntil(__x.boardStep(kvStore(env)).catch(e => console.error('signal board', e && e.message)));
-    if (mn % 5 === 2 && on) ctx.waitUntil(sigAuto(env, kvStore(env)).catch(e => console.error('signal tracker', e && e.message)));
+    if (mn % 10 === 6 && (act || mn % 30 === 6)) ctx.waitUntil(__x.confStep(kvStore(env)).catch(e => console.error('confluence', e && e.message)));
+    if (mn % 5 === 3 && (act || mn % 15 === 3)) ctx.waitUntil(__x.dvStep(kvStore(env)).catch(e => console.error('deriv paper', e && e.message)));
+    if (mn % 5 === 1 && (act || mn % 15 === 1)) ctx.waitUntil(__x.boardStep(kvStore(env)).catch(e => console.error('signal board', e && e.message)));
+    if (mn % 5 === 2 && (act || mn % 15 === 2)) ctx.waitUntil(sigAuto(env, kvStore(env)).catch(e => console.error('signal tracker', e && e.message)));
     if ((mn === 5 || mn === 35) && on) ctx.waitUntil(mkRun(env, kvStore(env)).catch(e => console.error('marketing agents', e && e.message)));
     if (act || mn % 30 === 0) ctx.waitUntil(liqAccrue(env, kvStore(env)).catch(e => console.error('liquidity accrue', e && e.message)));
     if (mn === 30 && hr % 4 === 2) ctx.waitUntil(liqSync(env, kvStore(env)).catch(e => console.error('liquidity sync', e && e.message)));
