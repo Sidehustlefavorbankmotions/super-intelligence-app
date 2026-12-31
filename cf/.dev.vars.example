@@ -1,2 +1,6 @@
 ADMIN_EMAILS=your-email@example.com
 # Optional: SESSION_SECRET (auto-generated if empty), GOOGLE_CLIENT_ID, FB_APP_ID, FB_APP_SECRET, ANTHROPIC_API_KEY, RESEND_API_KEY, RESEND_FROM
+# Optional cloud MT5 provider for /robots/ (store the real value as a Cloudflare Worker secret, not in Git)
+METAAPI_TOKEN=
+# Optional provider URL override; leave blank to use MetaApi's default provisioning API
+METAAPI_PROVISIONING_URL=
