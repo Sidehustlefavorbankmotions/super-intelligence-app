@@ -183,9 +183,12 @@ async function connectAccount(req, env, db, email) {
 
   const licences = await db.prepare("SELECT COALESCE(MAX(max_accounts),0) AS cap FROM si_robot_licences WHERE owner_email=? AND " + activeSql)
     .bind(email, now()).first();
-  const used = await db.prepare("SELECT COUNT(*) AS n FROM si_robot_accounts WHERE owner_email=? AND active=1").bind(email).first();
+  const [used, pendingCount] = await Promise.all([
+    db.prepare("SELECT COUNT(*) AS n FROM si_robot_accounts WHERE owner_email=? AND active=1").bind(email).first(),
+    db.prepare("SELECT COUNT(*) AS n FROM si_robot_pending WHERE owner_email=?").bind(email).first()
+  ]);
   if (!licences || Number(licences.cap || 0) < 1) return json({ error: "An active robot licence is required before connecting an MT5 account." }, 403);
-  if (Number(used && used.n || 0) >= Number(licences.cap)) return json({ error: "Your current licence account limit has been reached." }, 403);
+  if (Number(used && used.n || 0) + Number(pendingCount && pendingCount.n || 0) >= Number(licences.cap)) return json({ error: "Your current licence account limit has been reached, including pending cloud connections." }, 403);
 
   const tx = crypto.randomUUID().replace(/-/g, "");
   const details = { server, label, declaredMode };
@@ -340,7 +343,7 @@ export async function handleRobotsApi(req, env, user, admin = false) {
     if (!admin) return json({ error: "Administrator access required." }, 403);
     const [accounts, licences, subscriptions] = await Promise.all([
       env.DB.prepare("SELECT id,owner_email,platform,broker_server,login_masked,label,declared_mode,connection_status,active,created_at FROM si_robot_accounts ORDER BY created_at DESC LIMIT 200").all(),
-      env.DB.prepare("SELECT id,owner_email,robot_id,status,starts_at,expires_at,max_accounts,created_at,created_by FROM si_robot_licences ORDER BY created_at DESC LIMIT 200").all(),
+      env.DB.prepare("SELECT id,owner_email,robot_id,status,starts_at,expires_at,max_accounts,max_robots,created_at,created_by FROM si_robot_licences ORDER BY created_at DESC LIMIT 200").all(),
       env.DB.prepare("SELECT id,owner_email,account_id,robot_id,status,risk_pct,created_at FROM si_robot_subscriptions ORDER BY created_at DESC LIMIT 200").all()
     ]);
     return json({ accounts: accounts.results || [], licences: licences.results || [], subscriptions: subscriptions.results || [] });
