@@ -50,8 +50,11 @@ async function syncCommerceLicences(env, db, email) {
   const ownerHash = (await sha256hex(email)).slice(0, 12);
   for (const plan of ACCESS_PLANS) {
     const expiry = Number(keys[plan.key] || 0);
-    if (!expiry) continue;
     const id = "PLAN-" + ownerHash + "-" + plan.id.toUpperCase();
+    if (!expiry) {
+      await db.prepare("UPDATE si_robot_licences SET status='expired' WHERE id=? AND owner_email=?").bind(id, email).run();
+      continue;
+    }
     const active = expiry > now();
     await db.prepare("INSERT INTO si_robot_licences (id,owner_email,robot_id,status,starts_at,expires_at,max_accounts,max_robots,created_at,created_by) VALUES (?,?,? ,?,?,?,?,?,?,?) ON CONFLICT(id) DO UPDATE SET status=excluded.status,expires_at=excluded.expires_at,max_accounts=excluded.max_accounts,max_robots=excluded.max_robots")
       .bind(id, email, "*", active ? "active" : "expired", Math.max(0, expiry - 31 * 86400000), expiry, plan.maxAccounts, plan.maxRobots, now(), "existing-software-entitlement").run();
