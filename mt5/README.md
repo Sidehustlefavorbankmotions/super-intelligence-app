@@ -13,4 +13,4 @@ Feed errors: 401 = wrong token, -1 = address not allowed in MT5 options, 1001 = 
 
 ## v1.4 trade comments and lot cap
 
-Every trade the EA opens now carries a comment like `SIS Research|bd|Scalp|M5` (brand | source | strategy | timeframe). MT5 only keeps 31 characters of comment, so the full name "Super Intelligence Singularity Research" cannot fit; the on-chart panel and the Experts log carry the full name. Change the start of the comment with the `CommentBrand` input. New input `MaxLots` (default 5) caps the lots of one trade so a very tight stop cannot open a huge position.
+Every trade the EA opens now carries a comment like `SIS Research|bd|Scalp|M5` (brand | source | strategy | timeframe). MT5 only keeps 31 characters of comment, so the full name "Super Intelligence Singularity Research" cannot fit; the on-chart panel and the Experts log carry the full name. Change the start of the comment with the `CommentBrand` input. Optional input `MaxLots` (default 0 = no cap) can limit the lots of one trade. Cent accounts show large lot numbers because one cent lot is a small real size; the sizing is still exactly the risk percent you set.

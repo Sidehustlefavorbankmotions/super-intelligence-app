@@ -23,7 +23,7 @@ input double MaxDeviationPct = 0.5;    // skip a signal if broker price is furth
 input string AllowedSources = "tvp,ict,si,bd,tb"; // strategies to trade: tvp=Technical, ict=ICT, si=Scalper/Swing, bd=Strategy Board, tb=Time based
 input double DailyLossPct = 3.0;       // stop NEW trades when today's loss reaches this % of balance (0 = off)
 input bool   UseFinalTP   = true;      // true = TP at the last signal target, false = TP1 only
-input double MaxLots      = 5.0;       // safety cap: never open more than this many lots in one trade (0 = broker maximum)
+input double MaxLots      = 0;         // optional cap on lots per trade (0 = off, no cap, broker maximum only)
 input string CommentBrand  = "SIS Research"; // start of the trade comment (MT5 allows only 31 characters: brand|source|strategy|timeframe)
 input bool   ShowPanel    = true;
 input bool   TestTrade    = false;     // true = one minimum-lot test trade on this chart (needs AllowTrading)
