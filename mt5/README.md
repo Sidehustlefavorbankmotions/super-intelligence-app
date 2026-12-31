@@ -14,3 +14,19 @@ Feed errors: 401 = wrong token, -1 = address not allowed in MT5 options, 1001 = 
 ## v1.4 trade comments and lot cap
 
 Every trade the EA opens now carries a comment like `SIS Research|bd|Scalp|M5` (brand | source | strategy | timeframe). MT5 only keeps 31 characters of comment, so the full name "Super Intelligence Singularity Research" cannot fit; the on-chart panel and the Experts log carry the full name. Change the start of the comment with the `CommentBrand` input. Optional input `MaxLots` (default 0 = no cap) can limit the lots of one trade. Cent accounts show large lot numbers because one cent lot is a small real size; the sizing is still exactly the risk percent you set.
+
+## v2.0 control center panel
+
+Recompile (F7) and put the EA on ONE chart. The panel is drawn on a transparent canvas so the candles stay visible.
+
+- **Minimised bar** (small): lights, state, today's result and six buttons: Close, Profit, BE, Last TP, Pause, Open.
+- **Standard panel** (same size as before): tabs Home, Strat, Risk, Manual plus the control buttons: Close all, Close profit, SL to break even, SL to last TP, Pause, PROP on/off, Alerts on/off, Fade (changes the background see-through level), Minimise, Expand.
+- **Big control center** (Expand): almost the whole chart with every tab side by side, equity curve, per-strategy results and positions.
+- **Mode chip** shows DEMO, LIVE or PROP.
+- **Strategies:** ALL (default, includes newly published strategies), TIME (time based only), CONF (confluence only), BEST (strategies with at least 5 closed trades in 7 days and a 50% win rate or better; takes all until there is enough history), MINE (your own on/off list).
+- **Risk modes:** INPUT (your inputs), LOW 0.25% and 5 trades, MED 0.5% and 8, HIGH 1% and 15, AGGR 2% and 30 trades. A margin level floor (`MinMarginLevel`, default 150%) skips new trades when margin gets tight.
+- **Prop firm mode** (`PropFirmMode` or the PROP button): risk per trade is capped, max open trades is capped, trading stops BEFORE the firm's daily limit (4% limit with a 1% buffer = stop at 3%) and a message is shown. Overall drawdown is watched against `PropMaxDDPct`. `PropCloseOnStop` can also close every EA trade at the stop level.
+- **Alerts:** pop-up alerts on new trades and limit stops. `NotifyPush` also sends to the MetaTrader phone app.
+- **Manual:** BUY and SELL on the chart symbol with a lot size you can change. Manual trades use the same magic number, so the control buttons work on them too.
+- Panel buttons change settings while the EA runs. When the EA is reloaded, strategy mode, risk mode and prop mode go back to the inputs; view, fade, alerts and manual lot size are remembered.
+- The feed now also carries confluence signals (source `cf`).
