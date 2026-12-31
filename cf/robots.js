@@ -260,7 +260,7 @@ async function createSubscription(req, db, email) {
   if (!Number.isFinite(riskPct) || riskPct < 0.1 || riskPct > 1) return json({ error: "Risk must be between 0.10% and 1.00% per trade for the initial pilot." }, 400);
   const account = await db.prepare("SELECT id FROM si_robot_accounts WHERE id=? AND owner_email=? AND active=1").bind(accountId, email).first();
   if (!account) return json({ error: "Connect an MT5 account first." }, 404);
-  const licence = await db.prepare("SELECT id,robot_id,max_robots FROM si_robot_licences WHERE owner_email=? AND (robot_id=? OR robot_id='*') AND " + activeSql + " ORDER BY CASE WHEN robot_id=? THEN 0 ELSE 1 END, created_at DESC LIMIT 1")
+  const licence = await db.prepare("SELECT id,robot_id,max_robots FROM si_robot_licences WHERE owner_email=? AND (robot_id=? OR robot_id='*') AND " + activeSql + " ORDER BY CASE WHEN robot_id=? THEN 0 ELSE 1 END, max_robots DESC, created_at DESC LIMIT 1")
     .bind(email, robotId, now(), robotId).first();
   if (!licence) return json({ error: "You do not have an active licence for this robot. Subscribe to an existing Auto-Trader package in the main marketplace first." }, 403);
   if (licence.robot_id === "*") {
@@ -388,10 +388,11 @@ async function api(path,body){const r=await fetch(path,{method:body?"POST":"GET"
 function activeLicence(x){return x.status==="active"&&(!x.expires_at||x.expires_at>Date.now());}
 function licenceFor(id){
   if((state.licences||[]).some(x=>x.robot_id===id&&activeLicence(x)))return true;
-  const plan=(state.licences||[]).find(x=>x.robot_id==="*"&&activeLicence(x));
-  if(!plan)return false;
+  const plans=(state.licences||[]).filter(x=>x.robot_id==="*"&&activeLicence(x));
+  if(!plans.length)return false;
+  const allowance=Math.max(...plans.map(x=>Number(x.max_robots||1)));
   const used=(state.subscriptions||[]).filter(x=>["setup_required","active"].includes(x.status)).length;
-  return used<Number(plan.max_robots||1);
+  return used<allowance;
 }
 function render(){
 $("accountCount").textContent=state.accounts.length;$("licenceCount").textContent=state.licences.filter(x=>x.status==="active"&&(!x.expires_at||x.expires_at>Date.now())).length;$("subscriptionCount").textContent=state.subscriptions.length;
