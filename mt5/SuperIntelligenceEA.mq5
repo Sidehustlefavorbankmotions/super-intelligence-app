@@ -7,7 +7,7 @@
 //| advice. Keep your token secret. Put the EA on ONE chart only.    |
 //+------------------------------------------------------------------+
 #property copyright "Super Intelligence"
-#property version   "2.10"
+#property version   "2.20"
 #property strict
 #include <Trade\Trade.mqh>
 #include <Canvas\Canvas.mqh>
@@ -52,6 +52,7 @@ input double ManualLots    = 0.01;     // starting lot size for the manual Buy a
 input int    ManualSLPoints = 500;     // manual trade stop loss in points (0 = none)
 input int    ManualTPPoints = 1000;    // manual trade take profit in points (0 = none)
 input int    PanelStartView = 1;       // 0 = minimised bar, 1 = standard panel, 2 = big control center
+input bool   ReportToSite = true;      // send account figures to your Super Intelligence dashboard (MT5 accounts page) every 10 minutes
 input bool   ShowPanel    = true;
 input bool   TestTrade    = false;     // true = one minimum-lot test trade on this chart (needs AllowTrading)
 
@@ -59,7 +60,7 @@ CTrade trade;
 CCanvas cv;
 string PFX="SIP_";
 int PX=8, PY=24;
-datetime lastPoll=0, lastOkPoll=0, lastStats=0;
+datetime lastPoll=0, lastOkPoll=0, lastStats=0, lastReport=0, startTime=0;
 int  lastHttp=0, polls=0, lastCount=0;
 bool paused=false;
 // settings that the panel can change while running
@@ -358,6 +359,59 @@ void Poll(){
     lastCount++; Handle(StringSubstr(j,s,e-s+1)); pos=e+1;
   }
   if(polls==1||polls%30==0) PrintFormat("Feed OK, %d running signals",lastCount);
+}
+
+
+//--- account report to the website dashboard (every 10 minutes, last 4 digits of the login only) ----
+string JS(string t){ StringReplace(t,"\\","/"); StringReplace(t,"\""," "); StringReplace(t,"\r"," "); StringReplace(t,"\n"," "); return t; }
+string Nm(double v){ return DoubleToString(v,2); }
+string StateNow(){
+  datetime now=TimeCurrent();
+  bool algo=(bool)TerminalInfoInteger(TERMINAL_TRADE_ALLOWED)&&(bool)MQLInfoInteger(MQL_TRADE_ALLOWED);
+  bool feedOk=(lastHttp==200 && now-lastOkPoll<=MathMax(30,PollSeconds)*2+5);
+  if(Token==""||(!feedOk && lastHttp!=0 && lastHttp!=200)) return "OFF - feed problem";
+  if(!AllowTrading||paused||!algo) return paused?"PAUSED":(!algo?"OFF - Algo Trading is off":"WATCHING (log only)");
+  if(RiskHit()) return "STOPPED - loss limit";
+  if(stOpen>0) return "RUNNING "+IntegerToString(stOpen)+" trade(s)";
+  return "ACTIVE - waiting for setups";
+}
+void Report(){
+  if(!ReportToSite||Token=="") return;
+  lastReport=TimeCurrent();
+  string url=FeedURL; StringReplace(url,"a=eafeed","a=eareport"); if(StringFind(url,"eareport")<0) return;
+  string login=IntegerToString(AccountInfoInteger(ACCOUNT_LOGIN)); string l4="****"+StringSubstr(login,MathMax(0,StringLen(login)-4));
+  int n7=stW7+stL7; double pf=grossL>0?grossW/grossL:(grossW>0?99:0), bal=AccountInfoDouble(ACCOUNT_BALANCE);
+  double d0=DayStartBalance(), used=(d0>0)?MathMax(0,-(stToday+stFloat))/d0*100.0:0;
+  string j="{";
+  j+="\"login\":\""+l4+"\",\"server\":\""+JS(AccountInfoString(ACCOUNT_SERVER))+"\",\"company\":\""+JS(AccountInfoString(ACCOUNT_COMPANY))+"\",";
+  j+="\"kind\":\""+AcctKind()+"\",\"ccy\":\""+JS(AccountInfoString(ACCOUNT_CURRENCY))+"\",\"version\":\"2.2\",\"state\":\""+JS(StateNow())+"\",";
+  j+="\"mode\":\""+JS(ModeName())+"\",\"risk\":\""+JS(RiskName())+"\",\"paused\":"+(paused?"true":"false")+",\"trading\":"+(AllowTrading?"true":"false")+",";
+  j+="\"balance\":"+Nm(bal)+",\"equity\":"+Nm(AccountInfoDouble(ACCOUNT_EQUITY))+",\"margin\":"+Nm(AccountInfoDouble(ACCOUNT_MARGIN))+",\"free\":"+Nm(AccountInfoDouble(ACCOUNT_MARGIN_FREE))+",\"level\":"+Nm(AccountInfoDouble(ACCOUNT_MARGIN_LEVEL))+",";
+  j+="\"floating\":"+Nm(stFloat)+",\"open\":"+IntegerToString(stOpen)+",\"today\":"+Nm(stToday)+",\"wT\":"+IntegerToString(stWT)+",\"lT\":"+IntegerToString(stLT)+",";
+  j+="\"p7\":"+Nm(st7)+",\"w7\":"+IntegerToString(stW7)+",\"l7\":"+IntegerToString(stL7)+",\"pf\":"+Nm(pf)+",";
+  j+="\"openRisk\":"+Nm(openRiskPct)+",\"marginUsed\":"+Nm(marginUsedPct)+",\"dayLoss\":"+Nm(used)+",\"dayLimit\":"+Nm(DayLimitPct())+",\"seenToday\":"+IntegerToString(todaySeen)+",\"tradedToday\":"+IntegerToString(todayOpened)+",";
+  j+="\"pos\":[";
+  int shown=0;
+  for(int i=0;i<PositionsTotal() && shown<25;i++){
+    ulong t=PositionGetTicket(i); if(!PositionSelectByTicket(t)||PositionGetInteger(POSITION_MAGIC)!=Magic) continue;
+    double p=PositionGetDouble(POSITION_PROFIT)+PositionGetDouble(POSITION_SWAP);
+    if(shown>0) j+=",";
+    j+="{\"s\":\""+JS(PositionGetString(POSITION_SYMBOL))+"\",\"d\":\""+(PositionGetInteger(POSITION_TYPE)==POSITION_TYPE_BUY?"buy":"sell")+"\",\"l\":"+Nm(PositionGetDouble(POSITION_VOLUME))+",\"p\":"+Nm(p)+",\"src\":\""+JS(SrcName(SrcIdx(SrcOfComment(PositionGetString(POSITION_COMMENT)))))+"\"}";
+    shown++;
+  }
+  j+="],\"src\":[";
+  for(int i=0;i<7;i++){ if(i>0) j+=","; j+="{\"n\":\""+JS(SrcName(i))+"\",\"o\":"+IntegerToString(srcOpen[i])+",\"w\":"+IntegerToString(srcW[i])+",\"l\":"+IntegerToString(srcL[i])+",\"p\":"+Nm(srcP[i])+"}"; }
+  j+="],\"curve\":[";
+  int step=MathMax(1,curveN/60);
+  bool first=true;
+  for(int i=0;i<curveN;i+=step){ if(!first) j+=","; j+=Nm(curve[i]); first=false; }
+  j+="],\"limits\":[";
+  for(int i=0;i<9;i++){ if(i>0) j+=","; j+="{\"n\":\""+JS(LimName(i))+"\",\"on\":"+(lmOn[i]?"true":"false")+",\"v\":\""+LimTxt(i)+"\"}"; }
+  j+="]}";
+  char post[], res[]; string hdr="Content-Type: application/json\r\n", rh;
+  int len=StringToCharArray(j,post,0,WHOLE_ARRAY,CP_UTF8); if(len>0) ArrayResize(post,len-1);
+  int code=WebRequest("POST",url+"&t="+Token,hdr,8000,post,res,rh);
+  if(code!=200) PrintFormat("Dashboard report failed (%d)",code);
 }
 
 //--- controls -------------------------------------------------------
@@ -823,6 +877,7 @@ int OnInit(){
   for(int i=0;i<7;i++){ srcOn[i]=(StringFind(list,","+(i==0?"tvp":i==1?"ict":i==2?"si":i==3?"bd":i==4?"tb":i==5?"cf":"man")+",")>=0); srcSeen[i]=0; bestOk[i]=false; }
   PrintFormat("SuperIntelligenceEA 2.1 started on %s. AllowTrading=%s DemoOnly=%s mode=%s risk=%s prop=%s",_Symbol,AllowTrading?"true":"false",DemoOnly?"true":"false",ModeName(),RiskName(),propOn?"true":"false");
   if(propOn) StartBal();
+  startTime=TimeCurrent();
   EventSetMillisecondTimer(500); Poll(); Stats(); Panel(); if(TestTrade) DoTestTrade();
   return INIT_SUCCEEDED;
 }
@@ -830,5 +885,6 @@ void OnDeinit(const int r){EventKillTimer();KillPanel();}
 void OnTimer(){
   if(TimeCurrent()-lastPoll>=MathMax(30,PollSeconds)) Poll();
   if(TimeCurrent()-lastStats>=5){Stats();lastStats=TimeCurrent();}
+  if(TimeCurrent()-lastReport>=600 && TimeCurrent()-startTime>=20) Report();
   Panel();
 }

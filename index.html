@@ -11793,6 +11793,7 @@ var UPD=[
 ['2026-12-28','SMT divergence and currency strength','Pairs of correlated markets (Nasdaq/S&P, EUR/GBP, gold/silver, BTC/ETH) flagged when one makes a new extreme and the other fails, plus EUR, GBP, JPY and USD strength.','smt181','New page'],
 ['2026-12-30','New video on Home','A new video sits under the featured video on Home, with its own YouTube title as the heading.','overview','New'],
 ['2026-12-30','New top banner and tidier header','The top banner now shows Earth in space with a light singularity. The menu, theme and sign-out buttons sit in their own row below Super Intelligence, and the bell, messages and settings joined that row instead of covering the banner.','overview','Updated'],
+['2027-01-01','MT5 accounts page','New admin page that shows every MT5 account your EA reports: Demo, Live or Prop label, balance, equity, floating, today and 7 day results, risk bars, equity curve, open positions, results by strategy and the safety limits that are on. Needs EA version 2.2.','mt5acc214','New'],
 ['2026-12-31','ICT and Time vs Price restyled','ICT now has a violet and gold look with a replaying liquidity sweep to target illustration. Time vs Price has a clock look with session windows and the first-hour range. Both open on a won setup with a strip showing the window open now, running setups and the last won setup.','ict145','New'],
 ['2026-12-31','Confluence council','New page: every pair ranked by how many independent groups agree (strategies, technical, fundamentals, institutional). Seven agents debate, the director decides from rules and KPIs, approved setups are published and a paper autobot tracks the results and retrains the weights.','confl212','New'],
 ['2026-12-31','Control dashboard','New page with robot lights, counters, a strategy by timeframe grid, every running signal in detail with Copy signal, and (admin) buttons that send Close all, Close in profit, SL to break even and SL to last TP to your MT5 EA.','dash211','New'],
@@ -12651,5 +12652,57 @@ if(sel()){W.D=L.ST.D;W.done=1}else if(W.tries>4)W.done=1}}
 setInterval(tick,900);
 try{window.__r213={tick:tick,fam:fam}}catch(e){}
 }catch(x){console.error('r213',x)}})();
+</script>
+
+<script>
+/* r214 MT5 accounts page: demo, live and prop accounts reported by the EA every 10 minutes (admin) */
+(function(){try{
+function E(x){return String(x==null?'':x).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
+var G={d:null,at:0,err:''};
+var st=document.createElement('style');st.textContent=
+'.m214{max-width:1060px;margin:0 auto;padding:14px;color:#e8eefc;background:linear-gradient(180deg,#0b1020,#0f1830);border:1px solid #3b5bdb;border-radius:16px;font-family:system-ui}'
++'.m214 h1{margin:0;font-size:22px;letter-spacing:.05em;color:#a5b4fc}.m214 .mu{color:#93a4c8;font-size:12px}.m214 h2{margin:14px 0 6px;font-size:12px;letter-spacing:.12em;color:#7dd3fc}'
++'.a214{border:1px solid #2b3f7a;border-radius:14px;background:#0d1530;padding:12px;margin:12px 0}'
++'.hd214{display:flex;flex-wrap:wrap;gap:8px;align-items:center}.ch214{padding:3px 10px;border-radius:999px;font-weight:700;font-size:12px;color:#fff}'
++'.k-DEMO{background:#2563eb}.k-LIVE{background:#ea580c}.k-PROP{background:#7c3aed}'
++'.dt214{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:6px;background:#64748b}.dt214.g{background:#22c55e;box-shadow:0 0 8px #22c55e}.dt214.a{background:#f59e0b}.dt214.r{background:#ef4444}'
++'.kp214{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px;margin:10px 0}.kp214>div{background:#111c3d;border:1px solid #26397a;border-radius:10px;padding:8px}.kp214 b{display:block;font-size:17px}.kp214 span{font-size:11px;color:#93a4c8}'
++'.up{color:#4ade80}.dn{color:#f87171}'
++'.bar214{margin:6px 0}.bar214 .t{display:flex;justify-content:space-between;font-size:12px;color:#b6c3e3}.bar214 .b{height:8px;border-radius:5px;background:#060b1a;border:1px solid #2b3f7a;overflow:hidden}.bar214 .b i{display:block;height:100%}'
++'.m214 table{width:100%;border-collapse:collapse;font-size:12.5px}.m214 th,.m214 td{padding:5px 6px;border-bottom:1px solid #1d2a55;text-align:left}.m214 th{color:#93a4c8;font-weight:600}.sw214{overflow-x:auto}'
++'.lm214{display:flex;flex-wrap:wrap;gap:6px}.lm214 span{font-size:11px;padding:3px 8px;border-radius:8px;background:#162347;color:#7a8ab3}.lm214 span.on{background:#134e3a;color:#86efac}'
++'.g2{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:12px}.m214 button{background:#2b4acb;color:#fff;border:0;border-radius:9px;padding:8px 12px;font-weight:600;cursor:pointer}';
+document.head.appendChild(st);
+function ago(t){var m=Math.max(0,Math.round((Date.now()-t)/6e4));return m<1?'just now':m<60?m+' min ago':m<1440?Math.round(m/60)+' h ago':Math.round(m/1440)+' d ago'}
+function m2(v){v=+v||0;return v.toLocaleString(undefined,{minimumFractionDigits:2,maximumFractionDigits:2})}
+function sg(v){v=+v||0;return(v>0?'+':'')+m2(v)}
+function cl(v){return v>0?'up':v<0?'dn':''}
+function load(){if(Date.now()-G.at<25000)return;G.at=Date.now();
+ fetch('/api/x?a=eaacc',{credentials:'same-origin'}).then(function(r){return r.json().then(function(j){return[r.status,j]})}).then(function(x){if(x[0]===200){G.d=x[1];G.err=''}else G.err=(x[1]&&x[1].error)||'Could not load';rr()}).catch(function(){G.err='Could not reach the server';rr()})}
+function rr(){try{if(S.tab==='mt5acc214')IP('.m214',function(){return view()})}catch(e){}}
+function zone(f){return f<.6?'#22c55e':f<.85?'#f59e0b':'#ef4444'}
+function bar(l,v,lim,ref){var f=lim>0?Math.min(1,v/lim):0;return'<div class="bar214"><div class="t"><span>'+E(l)+'</span><span>'+m2(v)+'% of '+m2(lim)+'%'+(ref?' (reference)':'')+'</span></div><div class="b"><i style="width:'+Math.round(f*100)+'%;background:'+zone(f)+'"></i></div></div>'}
+function spark(a,w,h,col){if(!a||a.length<2)return'<div class="mu">No data yet</div>';var mn=Math.min.apply(null,a),mx=Math.max.apply(null,a);if(mx===mn){mx=mn+1}var pts=a.map(function(v,i){return(i/(a.length-1)*w).toFixed(1)+','+(h-(v-mn)/(mx-mn)*h).toFixed(1)}).join(' ');return'<svg viewBox="0 0 '+w+' '+h+'" style="width:100%;height:'+h+'px"><polyline fill="none" stroke="'+col+'" stroke-width="2" points="'+pts+'"/></svg>'}
+function card(a){var stale=Date.now()-a.at>25*6e4,sc=/OFF|STOPPED/.test(a.state)?'r':/PAUSED|WATCHING/.test(a.state)?'a':'g',n7=a.w7+a.l7,wr=n7?Math.round(100*a.w7/n7):0;
+ var hist=(a.hist||[]).map(function(h){return h[1]}),eqNote=hist.length>1?'Equity, last '+hist.length+' reports':'';
+ return'<div class="a214"><div class="hd214"><span class="ch214 k-'+E(a.kind)+'">'+E(a.kind)+'</span><b>'+E(a.company||'MT5')+'</b><span class="mu">'+E(a.server)+' · account '+E(a.login)+' · '+E(a.ccy)+'</span><span style="margin-left:auto"><span class="dt214 '+(stale?'r':sc)+'"></span><b>'+(stale?'EA OFFLINE?':E(a.state))+'</b> <span class="mu">updated '+ago(a.at)+' · EA '+E(a.version)+'</span></span></div>'
+ +'<div class="kp214"><div><b>'+m2(a.balance)+'</b><span>Balance</span></div><div><b>'+m2(a.equity)+'</b><span>Equity</span></div><div><b class="'+cl(a.floating)+'">'+sg(a.floating)+'</b><span>Floating ('+a.open+' open)</span></div><div><b class="'+cl(a.today)+'">'+sg(a.today)+'</b><span>Today W'+a.wT+' / L'+a.lT+'</span></div><div><b class="'+cl(a.p7)+'">'+sg(a.p7)+'</b><span>7 days, win '+wr+'%, PF '+m2(a.pf)+'</span></div><div><b>'+(a.level?Math.round(a.level)+'%':'-')+'</b><span>Margin level</span></div><div><b>'+m2(a.free)+'</b><span>Free margin</span></div><div><b>'+a.seenToday+' / '+a.tradedToday+'</b><span>Signals seen / traded today</span></div></div>'
+ +'<div class="g2"><div>'+bar('Daily loss used',a.dayLoss,a.dayLimit||3,!a.dayLimit)+bar('Open risk, all trades',a.openRisk,6,!(a.limits||[]).some(function(l,i){return i===5&&l.on}))+bar('Margin used',a.marginUsed,50,!(a.limits||[]).some(function(l,i){return i===6&&l.on}))+'<div class="mu">Mode: '+E(a.mode)+' · risk '+E(a.risk)+' · '+(a.trading?'trading ON':'logging only')+(a.paused?' · PAUSED':'')+'</div></div>'
+ +'<div><div class="mu">'+eqNote+'</div>'+spark(hist,320,70,'#60a5fa')+'<div class="mu" style="margin-top:6px">Closed trades curve (7 days)</div>'+spark(a.curve,320,50,(a.curve&&a.curve[a.curve.length-1]>=0)?'#4ade80':'#f87171')+'</div></div>'
+ +'<h2>OPEN POSITIONS</h2>'+((a.pos&&a.pos.length)?'<div class="sw214"><table><tr><th>Pair</th><th>Side</th><th>Lots</th><th>Strategy</th><th>Result</th></tr>'+a.pos.map(function(x){return'<tr><td>'+E(x.s)+'</td><td>'+E(x.d)+'</td><td>'+m2(x.l)+'</td><td>'+E(x.src)+'</td><td class="'+cl(x.p)+'">'+sg(x.p)+'</td></tr>'}).join('')+'</table></div>':'<div class="mu">No open trades.</div>')
+ +'<h2>RESULTS BY STRATEGY (7 days)</h2><div class="sw214"><table><tr><th>Strategy</th><th>Open</th><th>Won</th><th>Lost</th><th>Result</th></tr>'+(a.src||[]).map(function(x){return'<tr><td>'+E(x.n)+'</td><td>'+x.o+'</td><td>'+x.w+'</td><td>'+x.l+'</td><td class="'+cl(x.p)+'">'+sg(x.p)+'</td></tr>'}).join('')+'</table></div>'
+ +'<h2>SAFETY LIMITS</h2><div class="lm214">'+(a.limits||[]).map(function(l){return'<span class="'+(l.on?'on':'')+'">'+E(l.n)+': '+(l.on?E(l.v)+' ON':'off')+'</span>'}).join('')+'</div></div>'}
+function view(){load();var d=G.d;
+ var head='<h1>MT5 ACCOUNTS</h1><div class="mu">Your EA reports its account here every 10 minutes (last 4 digits of the login only). Shows DEMO, LIVE or PROP. Admin only. Trading is risky, results are not guaranteed, not financial advice.</div>';
+ if(G.err)return'<div class="m214">'+head+'<div class="a214">'+E(G.err)+'</div></div>';
+ if(!d)return'<div class="m214">'+head+'<div class="a214 mu">Loading accounts...</div></div>';
+ if(!d.accounts||!d.accounts.length)return'<div class="m214">'+head+'<div class="a214"><b>No account has reported yet.</b><div class="mu" style="margin-top:6px">Recompile the EA (version 2.2 or newer), keep the same Token, and make sure Tools > Options > Expert Advisors > Allow WebRequest lists your site address. The first report arrives about 20 seconds after the EA starts, then every 10 minutes.</div></div></div>';
+ var tot=d.accounts.reduce(function(s,a){return s+(a.equity||0)},0);
+ return'<div class="m214">'+head+'<div class="mu" style="margin-top:6px">'+d.accounts.length+' account(s) · total equity '+m2(tot)+' (mixed currencies are added as they are) · <button type="button" data-go214="dash211">Control dashboard</button></div>'+d.accounts.map(card).join('')+'</div>'}
+document.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('[data-go214]');if(!b)return;S.tab=b.getAttribute('data-go214');render()});
+VIEWS.mt5acc214=view;
+setInterval(function(){if(S.tab==='mt5acc214'&&!document.hidden)rr()},15000);
+try{var gr=NAV.admin&&NAV.admin[0];if(gr&&!gr[1].some(function(y){return y[0]==='mt5acc214'}))gr[1].push(['mt5acc214','MT5 accounts'])}catch(e){}
+}catch(x){console.error('r214',x)}})();
 </script>
 </body></html>
