@@ -311,6 +311,87 @@ async function grantLicence(req, env, db, actorEmail) {
   return json({ ok: true, licence: { id, email: ownerEmail, robotId, status: "active", expiresAt, maxAccounts, maxRobots } }, 201);
 }
 
+async function getRouterPreview(env, db) {
+  if (!env.SI_KV) return json({ error: "The existing Super Intelligence KV feed store is not configured." }, 503);
+  const [tvp, board, timeBased, confluence, subscriptions] = await Promise.all([
+    env.SI_KV.get("tvps.json", "json"),
+    env.SI_KV.get("board28.json", "json"),
+    env.SI_KV.get("tbs.json", "json"),
+    env.SI_KV.get("confl.json", "json"),
+    db.prepare("SELECT s.robot_id,s.status AS subscription_status,a.connection_status,a.declared_mode FROM si_robot_subscriptions s JOIN si_robot_accounts a ON a.id=s.account_id AND a.owner_email=s.owner_email WHERE a.active=1").all()
+  ]);
+  const rows = subscriptions.results || [];
+  const sourceRows = ROBOTS.map(robot => {
+    const matching = rows.filter(row => row.robot_id === robot.id);
+    return {
+      robotId: robot.id,
+      name: robot.name,
+      subscriptions: matching.length,
+      connectedAccounts: matching.filter(row => row.connection_status === "connected").length,
+      activeSubscriptions: matching.filter(row => row.subscription_status === "active").length,
+      demoAccounts: matching.filter(row => row.declared_mode === "demo").length,
+      liveAccounts: matching.filter(row => row.declared_mode === "live").length
+    };
+  });
+  const signals = [];
+  const add = (source, signal, symbolOverride) => {
+    if (!signal || !signal.id || !(Number(signal.entry) > 0) || !(Number(signal.sl) > 0)) return;
+    const rawTargets = Array.isArray(signal.tp)
+      ? signal.tp
+      : [signal.tp1, signal.tp2, signal.tp3, signal.tp4, signal.tp];
+    const targets = rawTargets.map(Number).filter(value => Number.isFinite(value) && value > 0);
+    const direction = String(signal.dir || "").toLowerCase();
+    if (!["buy", "sell"].includes(direction)) return;
+    const symbol = String(symbolOverride || signal.sym || signal.pair || "").toUpperCase().replace(/[^A-Z0-9._-]/g, "").slice(0, 24);
+    if (!symbol || !targets.length) return;
+    const entry = Number(signal.entry), stopLoss = Number(signal.sl);
+    const ordered = direction === "buy"
+      ? stopLoss < entry && targets.every((value, index) => value > entry && (!index || value > targets[index - 1]))
+      : stopLoss > entry && targets.every((value, index) => value < entry && (!index || value < targets[index - 1]));
+    const createdAt = Number(signal.openedAt || signal.createdAt || signal.at || 0);
+    const ageMs = createdAt > 0 ? Math.max(0, now() - createdAt) : null;
+    const stale = ageMs === null || ageMs > 24 * 60 * 60 * 1000;
+    const id = String(source + ":" + signal.id).replace(/[^A-Za-z0-9:_-]/g, "").slice(0, 120);
+    signals.push({
+      id, source, robotId: source, symbol, direction, timeframe: String(signal.tf || signal.timeframe || "").toUpperCase().slice(0, 8),
+      entry, stopLoss, takeProfits: targets.slice(0, 4), targetCount: targets.length,
+      createdAt: createdAt || null, ageMinutes: ageMs === null ? null : Math.floor(ageMs / 60000),
+      state: stale ? "stale_or_undated" : !ordered ? "invalid_levels" : targets.length < 4 ? "needs_four_target_mapping" : "preview_ready"
+    });
+  };
+
+  (tvp && tvp.list || []).filter(signal => signal.running).forEach(signal => {
+    add(/^ict_/.test(String(signal.sg || "")) ? "ict" : /^si_/.test(String(signal.sg || "")) ? "si" : "tvp", signal);
+  });
+  (board && board.open || []).filter(signal => signal.status === "running").forEach(signal => add("bd", signal));
+  (timeBased && timeBased.list || []).filter(signal => signal.status === "running").forEach(signal => add("tb", signal));
+  (confluence && confluence.open || []).filter(signal => !signal.closedAt && signal.status === "running").forEach(signal => {
+    add("cf", {
+      id: signal.id, sym: signal.sym, dir: signal.dir, entry: signal.entry, sl: signal.sl,
+      tp: signal.tps, openedAt: signal.openedAt, tf: signal.tf
+    });
+  });
+
+  const deduped = Array.from(new Map(signals.map(signal => [signal.id, signal])).values())
+    .sort((a, b) => Number(b.createdAt || 0) - Number(a.createdAt || 0));
+  const counts = {
+    total: deduped.length,
+    previewReady: deduped.filter(signal => signal.state === "preview_ready").length,
+    staleOrUndated: deduped.filter(signal => signal.state === "stale_or_undated").length,
+    invalidLevels: deduped.filter(signal => signal.state === "invalid_levels").length,
+    needsFourTargetMapping: deduped.filter(signal => signal.state === "needs_four_target_mapping").length
+  };
+  return json({
+    at: now(),
+    mode: "read_only_preview",
+    executionEnabled: false,
+    note: "This is a read-only view of the existing strategy KV feeds. It does not create provider orders, publish webhooks or send trades.",
+    counts,
+    sources: sourceRows,
+    signals: deduped.slice(0, 80)
+  });
+}
+
 export async function handleRobotsApi(req, env, user, admin = false) {
   const email = emailOf(user);
   if (!email || !isEmail(email)) return json({ error: "Please sign in to Super Intelligence." }, 401);
@@ -320,6 +401,10 @@ export async function handleRobotsApi(req, env, user, admin = false) {
   const url = new URL(req.url);
   const path = url.pathname.replace(/\/+$/, "");
   if (req.method === "GET" && path === "/api/robots/overview") return json(await overview(env.DB, email, env, admin));
+  if (req.method === "GET" && path === "/api/robots/router/preview") {
+    if (!admin) return json({ error: "Administrator access required." }, 403);
+    return getRouterPreview(env, env.DB);
+  }
   if (req.method === "POST" && path === "/api/robots/accounts/connect") {
     const licence = await env.DB.prepare("SELECT COUNT(*) AS n FROM si_robot_licences WHERE owner_email=? AND " + activeSql).bind(email, now()).first();
     if (!Number(licence && licence.n || 0)) return json({ error: "Subscribe to a robot first. An active robot licence is required." }, 403);
@@ -388,12 +473,12 @@ form{display:grid;gap:10px}label{display:grid;gap:5px;color:var(--muted);font-si
 <div class="notice">Pilot status: licences and subscriptions can be registered, but automated copying is intentionally disabled until the execution router passes demo-account validation. No Start button will claim to trade before that integration is live.</div></section>
 <section class="panel"><h2>5 · Your robot subscriptions</h2><div id="subscriptions"></div></section>
 <div id="adminPanel" class="panel hidden"><h2>Administrator · Grant robot access</h2><form id="grantForm"><div class="row"><label>Customer email<input name="email" type="email" required></label><label>Robot<select name="robotId" id="grantRobot"></select></label></div>
-<div class="row"><label>Duration in days<input name="days" type="number" min="0" max="3650" value="30" required></label><label>MT5 account limit<input name="maxAccounts" type="number" min="1" max="10" value="1" required></label></div><label>Robot allowance<input name="maxRobots" type="number" min="1" max="5" value="1" required></label><button class="primary">Grant licence</button></form><div id="adminOutput" class="small"></div><div class="row"><h3>Customer overview</h3><button id="refreshAdmin" type="button">Refresh admin data</button></div><div id="adminData" class="tablewrap muted">Admin data not loaded.</div></div>
+<div class="row"><label>Duration in days<input name="days" type="number" min="0" max="3650" value="30" required></label><label>MT5 account limit<input name="maxAccounts" type="number" min="1" max="10" value="1" required></label></div><label>Robot allowance<input name="maxRobots" type="number" min="1" max="5" value="1" required></label><button class="primary">Grant licence</button></form><div id="adminOutput" class="small"></div><div class="row"><h3>Customer overview</h3><button id="refreshAdmin" type="button">Refresh admin data</button></div><div id="adminData" class="tablewrap muted">Admin data not loaded.</div><div class="row"><h3>Existing strategy feed preview</h3><button id="refreshRouter" type="button">Refresh signals</button></div><div class="small muted">Read-only inspection of the current TVP, ICT, SI, Strategy Board 28, Time-Based and Confluence feeds. This does not send trades.</div><div id="routerData" class="tablewrap muted">Signal preview not loaded.</div></div>
 </div><div class="footer">Super Intelligence Connect is an account-management and software-access interface. Trading involves substantial risk. Past or simulated performance does not guarantee future results. Cloud execution is not activated in this pilot build.</div>
 </main><script>
 (function(){
 const $=id=>document.getElementById(id),esc=s=>String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-let state=null,selectedRobot="",adminState=null;
+let state=null,selectedRobot="",adminState=null,routerPreview=null;
 function msg(t,kind){$("message").textContent=t;$("message").className="notice "+(kind||"");}
 async function api(path,body){const r=await fetch(path,{method:body?"POST":"GET",credentials:"same-origin",headers:body?{"content-type":"application/json"}:{},body:body?JSON.stringify(body):undefined,cache:"no-store"});const j=await r.json().catch(()=>({error:"Unexpected server response"}));if(!r.ok)throw new Error(j.error||("Request failed: "+r.status));return j;}
 function activeLicence(x){return x.status==="active"&&(!x.expires_at||x.expires_at>Date.now());}
@@ -432,6 +517,18 @@ function renderAdmin(){
   $("adminData").innerHTML=html;
 }
 async function refreshAdmin(){adminState=await api("/api/robots/admin");renderAdmin();}
+function renderRouterPreview(){
+  if(!routerPreview){$("routerData").textContent="Signal preview not loaded.";return;}
+  const c=routerPreview.counts||{};
+  let html='<p class="small">Mode: <b>READ ONLY</b> · Active signals: <b>'+esc(c.total||0)+'</b> · Four-target ready: <b>'+esc(c.previewReady||0)+'</b> · Stale/undated: <b>'+esc(c.staleOrUndated||0)+'</b> · Invalid levels: <b>'+esc(c.invalidLevels||0)+'</b> · Target mapping required: <b>'+esc(c.needsFourTargetMapping||0)+'</b></p>';
+  html+='<table><thead><tr><th>Source</th><th>Subscriptions</th><th>Connected accounts</th><th>Active</th></tr></thead><tbody>';
+  html+=(routerPreview.sources||[]).map(x=>'<tr><td>'+esc(x.robotId)+'</td><td>'+esc(x.subscriptions)+'</td><td>'+esc(x.connectedAccounts)+'</td><td>'+esc(x.activeSubscriptions)+'</td></tr>').join("");
+  html+='</tbody></table><h4>Latest signals</h4><table><thead><tr><th>Source</th><th>Instrument</th><th>Direction</th><th>Entry</th><th>SL</th><th>Targets</th><th>Age (min)</th><th>Readiness</th></tr></thead><tbody>';
+  html+=(routerPreview.signals||[]).slice(0,50).map(x=>'<tr><td>'+esc(x.source)+'</td><td>'+esc(x.symbol)+'</td><td>'+esc(x.direction.toUpperCase())+'</td><td>'+esc(x.entry)+'</td><td>'+esc(x.stopLoss)+'</td><td>'+esc(x.takeProfits.join(" / "))+'</td><td>'+esc(x.ageMinutes===null?"unknown":x.ageMinutes)+'</td><td>'+esc(x.state)+'</td></tr>').join("");
+  html+='</tbody></table><p class="small muted">Feed snapshot: '+new Date(routerPreview.at).toLocaleString()+' · '+esc(routerPreview.note)+'</p>';
+  $("routerData").innerHTML=html;
+}
+async function refreshRouter(){routerPreview=await api("/api/robots/router/preview");renderRouterPreview();}
 async function load(){try{const me=await api("/api/me");if(!me.user){$("loginPanel").classList.remove("hidden");msg("Sign in with your existing Super Intelligence account to manage robot licences.");return;}
 state=await api("/api/robots/overview");$("app").classList.remove("hidden");render();if(state.admin)await refreshAdmin();msg("Signed in as "+(me.user.name||me.user.email)+". "+(state.provider.configured?"MetaApi cloud provider configured.":"MetaApi cloud provider secret is not configured yet."),state.provider.configured?"success":"");
 }catch(e){msg(e.message,"error");}}
@@ -442,6 +539,7 @@ $("subscribeForm").addEventListener("submit",async e=>{e.preventDefault();const 
 $("accounts").addEventListener("click",async e=>{const cfg=e.target.closest("[data-config]"),ref=e.target.closest("[data-refresh]"),pend=e.target.closest("[data-pending]");if(!cfg&&!ref&&!pend)return;const b=cfg||ref||pend;b.disabled=true;try{let d;if(cfg){d=await api("/api/robots/accounts/"+encodeURIComponent(cfg.dataset.config)+"/configuration-link");showSetupLink(d.configurationLink);msg("Secure MetaApi setup link generated.");}else if(ref){await api("/api/robots/accounts/"+encodeURIComponent(ref.dataset.refresh)+"/status");state=await api("/api/robots/overview");render();msg("MT5 connection status refreshed.");}else{d=await api("/api/robots/accounts/pending/"+encodeURIComponent(pend.dataset.pending));if(d.configurationLink)showSetupLink(d.configurationLink);else msg(d.message||"MetaApi is still preparing the account.");state=await api("/api/robots/overview");render();}}catch(x){msg(x.message,"error");}finally{b.disabled=false;}});
 $("grantForm").addEventListener("submit",async e=>{e.preventDefault();const f=new FormData(e.target);try{const d=await api("/api/robots/admin/licences",{email:f.get("email"),robotId:f.get("robotId"),days:Number(f.get("days")),maxAccounts:Number(f.get("maxAccounts")),maxRobots:Number(f.get("maxRobots"))});$("adminOutput").textContent="Licence granted: "+d.licence.id+" · "+d.licence.email;state=await api("/api/robots/overview");render();await refreshAdmin();msg("Robot licence granted.");}catch(x){$("adminOutput").textContent=x.message;msg(x.message,"error");}});
 $("refreshAdmin").addEventListener("click",async()=>{const b=$("refreshAdmin");b.disabled=true;try{await refreshAdmin();msg("Admin account and licence data refreshed.");}catch(x){msg(x.message,"error");}finally{b.disabled=false;}});
+$("refreshRouter").addEventListener("click",async()=>{const b=$("refreshRouter");b.disabled=true;try{await refreshRouter();msg("Existing strategy feed preview refreshed. No trades were sent.");}catch(x){msg(x.message,"error");}finally{b.disabled=false;}});
 $("packages").addEventListener("click",async e=>{const b=e.target.closest("[data-buy-plan]");if(!b)return;const plan=(state.accessPlans||[]).find(x=>x.id===b.dataset.buyPlan);if(!plan)return;b.disabled=true;try{const cfg=await api("/api/config");const method=cfg.autoPay?"NOWPayments":cfg.paystackReady?"Card / EFT":"Manual EFT";const order=await api("/api/x?a=order",{key:plan.key,label:plan.name,amount:plan.priceUsd,per:"/mo",kind:"software",method});if(order.paymentUrl){window.location.assign(order.paymentUrl);return;}const ref=order.order&&order.order.id?order.order.id:"";msg("Order created "+(ref?"("+ref+") ":"")+". Complete payment and upload proof in the existing Super Intelligence payment workflow. Robot access activates only after approval.");}catch(x){msg(x.message,"error");}finally{b.disabled=false;}});
 $("refreshAccess").addEventListener("click",async()=>{const b=$("refreshAccess");b.disabled=true;try{state=await api("/api/robots/overview");render();msg("Paid entitlements refreshed from your existing Super Intelligence account.");}catch(x){msg(x.message,"error");}finally{b.disabled=false;}});
 if("serviceWorker"in navigator)navigator.serviceWorker.register("/robots/sw.js",{scope:"/robots/"}).catch(()=>{});
