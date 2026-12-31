@@ -36,3 +36,31 @@ This is the account/licensing foundation and PWA client shell. The portal delibe
 
 ## Why CopyFactory is not enabled in this pilot
 CopyFactory is a separate MetaApi product and currently documents that MT5 netting accounts are not supported. We should validate whether intended client accounts are hedging accounts before choosing it. This pilot stores the provider account identifier only and avoids placing trades until that decision and all risk/execution tests are complete.
+
+## Recommended execution architecture (next implementation stage)
+
+The preferred cloud-copy model is one CopyFactory strategy per existing Super Intelligence source (`tvp`, `ict`, `si`, `bd`, `tb`). Website signals are published to a provider strategy through its CopyFactory external-signal webhook. Each client MT5 account is configured as a CopyFactory subscriber and only receives the strategy IDs covered by its active robot subscription. CopyFactory supports external signals, multiple strategies per subscriber, sizing multipliers and per-subscriber risk overrides.
+
+Official API flow:
+1. Connect a dedicated Super Intelligence provider/demo MT5 account to MetaApi.
+2. Enable its CopyFactory `PROVIDER` role.
+3. Create a provider strategy for each engine using the provider account ID.
+4. Create a webhook for each strategy and store its secret URL server-side only.
+5. Connect a customer's MT5 account securely, verify the account's hedging/netting mode, and enable its `SUBSCRIBER` role only after the required customer consent and cost disclosure.
+6. Add the customer to only the strategy subscriptions authorised by their Super Intelligence licence.
+7. Publish each eligible website signal to the matching strategy webhook, and reconcile subsequent stop/target/close changes.
+
+CopyFactory roles must be explicitly enabled. MetaApi documents that enabling CopyFactory API is a paid option and temporarily stops the account while the option is enabled. Extra CopyFactory resource slots are also paid; the service documentation says its infrastructure is redundant and a CopyFactory resource slot is billed as two standard resource slots. Do not activate provider or subscriber roles automatically until the commercial costs have been checked and approved.
+
+The current CopyFactory API documents that MT5 netting accounts are not supported. The client account mode must therefore be checked from MetaApi account information before allowing CopyFactory execution. If a customer's broker account is netting, route them to a different execution adapter or do not offer cloud copying for that account.
+
+### Four-target handling
+
+The current CopyFactory external-signal webhook payload has a single `takeProfit` field. It does not directly represent the site's TP1–TP4 ladder as one native signal. Before launch, test a four-leg fan-out (four separately sized child positions, one target each) against broker minimum volumes, symbol digits and stop rules, or use a custom MetaApi position manager. Do not advertise full four-target mirroring until the selected implementation passes this test.
+
+### Region and provider prerequisites
+
+CopyFactory currently exposes London and New York regions. Select the region based on the connected broker/account deployment and measured latency, not only the customer's phone location. The dedicated provider account and all subscriber accounts must be provisioned in compatible regions; cross-region operation is supported but needs corresponding provider deployment in each region that has subscribers.
+
+The initial portal intentionally stops before these operations. It does not enable paid CopyFactory roles, create strategies/webhooks, or publish customer trades yet.
+
