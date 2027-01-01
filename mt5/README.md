@@ -43,3 +43,6 @@ Recompile (F7) and put the EA on ONE chart. The panel is drawn on a transparent 
 ## v2.2 dashboard report
 
 The EA sends its account figures to your site every 10 minutes (first report about 20 seconds after it starts): balance, equity, margin, floating, today and 7 day results, open positions, results by strategy, risk bars and the safety limits that are on. Only the last 4 digits of the login are sent, and it uses the same Token. Turn it off with `ReportToSite = false`. The admin page "MT5 accounts" shows each account with a DEMO, LIVE or PROP label, and flags "EA OFFLINE?" when no report arrived for 25 minutes.
+
+## SuperIntelligenceHFT.mq5 v1.0 (separate EA, optional)
+Seven M1 scalping bots: Tachyon Burst, Quasar Snap, Neutrino Sweep, Photon Retest, Graviton Snapback, Pulsar Squeeze, No Risk No Ferrari. Own magic number (20270101), so results stay apart from the main EA. Attach to ONE chart, set `Pairs` (comma list) or leave empty for the chart pair, set the same `Token`, and turn on `AllowTrading`. Demo and live allowed. Blocked in prop mode unless `AllowHFTInProp`. High risk, research only. Reports to the website's HFT Lab page (admin). Compile with F7 and send any errors.

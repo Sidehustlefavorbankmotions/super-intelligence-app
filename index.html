@@ -11793,6 +11793,7 @@ var UPD=[
 ['2026-12-28','SMT divergence and currency strength','Pairs of correlated markets (Nasdaq/S&P, EUR/GBP, gold/silver, BTC/ETH) flagged when one makes a new extreme and the other fails, plus EUR, GBP, JPY and USD strength.','smt181','New page'],
 ['2026-12-30','New video on Home','A new video sits under the featured video on Home, with its own YouTube title as the heading.','overview','New'],
 ['2026-12-30','New top banner and tidier header','The top banner now shows Earth in space with a light singularity. The menu, theme and sign-out buttons sit in their own row below Super Intelligence, and the bell, messages and settings joined that row instead of covering the banner.','overview','Updated'],
+['2027-01-01','HFT Lab page and HFT EA','New admin page HFT Lab: seven fast M1 scalping bots (Tachyon Burst, Quasar Snap, Neutrino Sweep, Photon Retest, Graviton Snapback, Pulsar Squeeze and No Risk No Ferrari) with how each one works, plus live results from the new SuperIntelligenceHFT EA. Research only, high risk, many prop firms ban HFT.'],
 ['2027-01-01','MT5 accounts page','New admin page that shows every MT5 account your EA reports: Demo, Live or Prop label, balance, equity, floating, today and 7 day results, risk bars, equity curve, open positions, results by strategy and the safety limits that are on. Needs EA version 2.2.','mt5acc214','New'],
 ['2026-12-31','ICT and Time vs Price restyled','ICT now has a violet and gold look with a replaying liquidity sweep to target illustration. Time vs Price has a clock look with session windows and the first-hour range. Both open on a won setup with a strip showing the window open now, running setups and the last won setup.','ict145','New'],
 ['2026-12-31','Confluence council','New page: every pair ranked by how many independent groups agree (strategies, technical, fundamentals, institutional). Seven agents debate, the director decides from rules and KPIs, approved setups are published and a paper autobot tracks the results and retrains the weights.','confl212','New'],
@@ -12685,7 +12686,7 @@ function bar(l,v,lim,ref){var f=lim>0?Math.min(1,v/lim):0;return'<div class="bar
 function spark(a,w,h,col){if(!a||a.length<2)return'<div class="mu">No data yet</div>';var mn=Math.min.apply(null,a),mx=Math.max.apply(null,a);if(mx===mn){mx=mn+1}var pts=a.map(function(v,i){return(i/(a.length-1)*w).toFixed(1)+','+(h-(v-mn)/(mx-mn)*h).toFixed(1)}).join(' ');return'<svg viewBox="0 0 '+w+' '+h+'" style="width:100%;height:'+h+'px"><polyline fill="none" stroke="'+col+'" stroke-width="2" points="'+pts+'"/></svg>'}
 function card(a){var stale=Date.now()-a.at>25*6e4,sc=/OFF|STOPPED/.test(a.state)?'r':/PAUSED|WATCHING/.test(a.state)?'a':'g',n7=a.w7+a.l7,wr=n7?Math.round(100*a.w7/n7):0;
  var hist=(a.hist||[]).map(function(h){return h[1]}),eqNote=hist.length>1?'Equity, last '+hist.length+' reports':'';
- return'<div class="a214"><div class="hd214"><span class="ch214 k-'+E(a.kind)+'">'+E(a.kind)+'</span><b>'+E(a.company||'MT5')+'</b><span class="mu">'+E(a.server)+' · account '+E(a.login)+' · '+E(a.ccy)+'</span><span style="margin-left:auto"><span class="dt214 '+(stale?'r':sc)+'"></span><b>'+(stale?'EA OFFLINE?':E(a.state))+'</b> <span class="mu">updated '+ago(a.at)+' · EA '+E(a.version)+'</span></span></div>'
+ return'<div class="a214"><div class="hd214"><span class="ch214 k-'+E(a.kind)+'">'+E(a.kind)+'</span>'+(a.ea==='HFT'?'<span class="ch214" style="background:#a21caf">HFT</span>':'')+'<b>'+E(a.company||'MT5')+'</b><span class="mu">'+E(a.server)+' · account '+E(a.login)+' · '+E(a.ccy)+'</span><span style="margin-left:auto"><span class="dt214 '+(stale?'r':sc)+'"></span><b>'+(stale?'EA OFFLINE?':E(a.state))+'</b> <span class="mu">updated '+ago(a.at)+' · EA '+E(a.version)+'</span></span></div>'
  +'<div class="kp214"><div><b>'+m2(a.balance)+'</b><span>Balance</span></div><div><b>'+m2(a.equity)+'</b><span>Equity</span></div><div><b class="'+cl(a.floating)+'">'+sg(a.floating)+'</b><span>Floating ('+a.open+' open)</span></div><div><b class="'+cl(a.today)+'">'+sg(a.today)+'</b><span>Today W'+a.wT+' / L'+a.lT+'</span></div><div><b class="'+cl(a.p7)+'">'+sg(a.p7)+'</b><span>7 days, win '+wr+'%, PF '+m2(a.pf)+'</span></div><div><b>'+(a.level?Math.round(a.level)+'%':'-')+'</b><span>Margin level</span></div><div><b>'+m2(a.free)+'</b><span>Free margin</span></div><div><b>'+a.seenToday+' / '+a.tradedToday+'</b><span>Signals seen / traded today</span></div></div>'
  +'<div class="g2"><div>'+bar('Daily loss used',a.dayLoss,a.dayLimit||3,!a.dayLimit)+bar('Open risk, all trades',a.openRisk,6,!(a.limits||[]).some(function(l,i){return i===5&&l.on}))+bar('Margin used',a.marginUsed,50,!(a.limits||[]).some(function(l,i){return i===6&&l.on}))+'<div class="mu">Mode: '+E(a.mode)+' · risk '+E(a.risk)+' · '+(a.trading?'trading ON':'logging only')+(a.paused?' · PAUSED':'')+'</div></div>'
  +'<div><div class="mu">'+eqNote+'</div>'+spark(hist,320,70,'#60a5fa')+'<div class="mu" style="margin-top:6px">Closed trades curve (7 days)</div>'+spark(a.curve,320,50,(a.curve&&a.curve[a.curve.length-1]>=0)?'#4ade80':'#f87171')+'</div></div>'
@@ -12704,5 +12705,52 @@ VIEWS.mt5acc214=view;
 setInterval(function(){if(S.tab==='mt5acc214'&&!document.hidden)rr()},15000);
 try{var gr=NAV.admin&&NAV.admin[0];if(gr&&!gr[1].some(function(y){return y[0]==='mt5acc214'}))gr[1].push(['mt5acc214','MT5 accounts'])}catch(e){}
 }catch(x){console.error('r214',x)}})();
+</script>
+
+<script>
+/* r215 HFT Lab: the seven HFT bots and live results reported by SuperIntelligenceHFT.mq5 (admin) */
+(function(){try{
+function E(x){return String(x==null?'':x).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
+var G={d:null,at:0,err:''};
+var st=document.createElement('style');st.textContent=
+'.h215{max-width:1060px;margin:0 auto;padding:14px;color:#f3e8ff;background:linear-gradient(180deg,#120818,#1d0f2b);border:1px solid #a21caf;border-radius:16px;font-family:system-ui}'
++'.h215 h1{margin:0;font-size:22px;letter-spacing:.06em;color:#e879f9}.h215 .mu{color:#c4a6da;font-size:12px}.h215 h2{margin:16px 0 6px;font-size:12px;letter-spacing:.12em;color:#f0abfc}'
++'.w215{border:1px solid #f59e0b;background:#2a1606;color:#fcd9a0;border-radius:10px;padding:8px 10px;font-size:12.5px;margin:10px 0}'
++'.g215{display:grid;grid-template-columns:repeat(auto-fit,minmax(290px,1fr));gap:12px}'
++'.b215{border:1px solid #6b2a86;border-radius:14px;background:#1a0d26;padding:12px}.b215 b{color:#fff;font-size:15px}.b215 svg{width:100%;height:64px;margin:6px 0;background:#0f0718;border-radius:8px}.b215 p{margin:4px 0;font-size:12.5px;color:#dcc6ee}'
++'.b215 .tg{display:inline-block;font-size:10.5px;padding:2px 8px;border-radius:999px;background:#3b1458;color:#f0abfc;margin:2px 3px 0 0}'
++'.k215{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:8px;margin:8px 0}.k215>div{background:#24123a;border:1px solid #5b2a7a;border-radius:10px;padding:8px}.k215 b{display:block;font-size:16px}.k215 span{font-size:11px;color:#c4a6da}'
++'.up{color:#4ade80}.dn{color:#f87171}.h215 table{width:100%;border-collapse:collapse;font-size:12.5px}.h215 th,.h215 td{padding:5px 6px;border-bottom:1px solid #3b1e57;text-align:left}.h215 th{color:#c4a6da}.sw{overflow-x:auto}';
+document.head.appendChild(st);
+var BOTS=[
+['Tachyon Burst','Tick momentum','Samples price 4 times a second. When price moves 0.3 ATR in about 3 seconds with 8 of 11 steps in one direction, it rides the burst with a tight stop.','M0,50 L20,48 L40,47 L55,46 L65,30 L75,18 L90,10','Tick scalp'],
+['Quasar Snap','Opening-range break','Marks the first 15 minutes after the Asia, London and New York opens. Trades the M1 close that breaks that range in the next 30 minutes.','M0,40 L15,30 L30,42 L45,32 L60,38 L75,20 L95,8','Session open'],
+['Neutrino Sweep','Liquidity sweep','Price wicks past the last 20 M1 lows or highs then closes back inside. Trades the reversal after the stops are taken.','M0,24 L25,26 L45,30 L55,54 L62,30 L80,20 L95,12','ICT style'],
+['Photon Retest','Break and retest','Waits for a break of the 20 bar range, a pullback to the broken level and a confirming candle. Enters with the break.','M0,44 L25,36 L45,24 L60,30 L70,26 L95,10','Structure'],
+['Graviton Snapback','Mean reversion','When price is 2.2 standard deviations from the 20 bar average and the candle turns back, it targets the average.','M0,14 L25,10 L45,8 L60,30 L75,42 L95,44','Reversion'],
+['Pulsar Squeeze','Volatility breakout','Short ATR under 60% of long ATR means compression. A big candle closing out of the 10 bar box triggers the trade.','M0,32 L20,30 L40,34 L55,31 L62,32 L70,14 L95,6','Breakout'],
+['No Risk No Ferrari','Pyramid ASI','Starts at half risk from a sweep or squeeze, adds a new position every 0.8 ATR in profit up to the cap, moves older ones to break even. Very high risk.','M0,52 L15,46 L30,38 L45,30 L60,20 L75,12 L95,4','Pyramiding']];
+function load(){if(Date.now()-G.at<25000)return;G.at=Date.now();
+ fetch('/api/x?a=eaacc',{credentials:'same-origin'}).then(function(r){return r.json().then(function(j){return[r.status,j]})}).then(function(x){if(x[0]===200){G.d=x[1];G.err=''}else G.err=(x[1]&&x[1].error)||'Could not load';rr()}).catch(function(){G.err='Could not reach the server';rr()})}
+function rr(){try{if(S.tab==='hft215')IP('.h215',function(){return view()})}catch(e){}}
+function m2(v){v=+v||0;return v.toLocaleString(undefined,{minimumFractionDigits:2,maximumFractionDigits:2})}
+function sg(v){v=+v||0;return(v>0?'+':'')+m2(v)}
+function cl(v){return v>0?'up':v<0?'dn':''}
+function res(a){var n7=a.w7+a.l7,wr=n7?Math.round(100*a.w7/n7):0;
+ return'<div class="k215"><div><b>'+E(a.kind)+'</b><span>'+E(a.company||'MT5')+' · '+E(a.login)+'</span></div><div><b>'+m2(a.equity)+'</b><span>Equity</span></div><div><b class="'+cl(a.floating)+'">'+sg(a.floating)+'</b><span>Floating ('+a.open+' open)</span></div><div><b class="'+cl(a.today)+'">'+sg(a.today)+'</b><span>Today W'+a.wT+' / L'+a.lT+'</span></div><div><b class="'+cl(a.p7)+'">'+sg(a.p7)+'</b><span>7 days · '+n7+' trades · '+wr+'% won</span></div><div><b>'+m2(a.pf)+'</b><span>Profit factor</span></div></div>'
+ +'<div class="mu">State: '+E(a.state)+' · last report '+Math.max(0,Math.round((Date.now()-a.at)/6e4))+' min ago</div>'
+ +'<div class="sw"><table><tr><th>Bot</th><th>Open</th><th>Won</th><th>Lost</th><th>Result</th></tr>'+(a.src||[]).map(function(x){return'<tr><td>'+E(x.n)+'</td><td>'+x.o+'</td><td>'+x.w+'</td><td>'+x.l+'</td><td class="'+cl(x.p)+'">'+sg(x.p)+'</td></tr>'}).join('')+'</table></div>'}
+function view(){load();var d=G.d,h='<h1>HFT LAB</h1><div class="mu">Seven fast scalping bots. The bots run inside the SuperIntelligenceHFT EA on your MT5, this page shows how they work and the results they report. Research and testing only.</div><div class="w215"><b>High risk.</b> HFT places many trades, spreads and slippage matter, and many prop firms ban it (the EA blocks itself in prop mode). Start on a demo or with small risk. Nothing here is a promise of profit or financial advice.</div>';
+ h+='<h2>LIVE RESULTS FROM MT5</h2>';
+ if(G.err)h+='<div class="b215">'+E(G.err)+'</div>';
+ else if(!d)h+='<div class="b215 mu">Loading...</div>';
+ else{var l=(d.accounts||[]).filter(function(a){return a.ea==='HFT'});h+=l.length?l.map(function(a){return'<div class="b215" style="margin:8px 0">'+res(a)+'</div>'}).join(''):'<div class="b215"><b>No HFT report yet.</b><p>Compile SuperIntelligenceHFT.mq5, attach it to one chart, put the same Token as the main EA, and allow WebRequest for your site address. The first report arrives within a few minutes. No results are invented.</p></div>'}
+ h+='<h2>THE SEVEN BOTS</h2><div class="g215">'+BOTS.map(function(b){return'<div class="b215"><b>'+E(b[0])+'</b> <span class="tg">'+E(b[4])+'</span><svg viewBox="0 0 100 60" preserveAspectRatio="none"><path d="'+b[3]+'" fill="none" stroke="#e879f9" stroke-width="2"/></svg><p><b style="font-size:12.5px;color:#f0abfc">'+E(b[1])+'</b></p><p>'+E(b[2])+'</p></div>'}).join('')+'</div>';
+ h+='<h2>HOW EVERY TRADE IS MANAGED</h2><div class="b215"><p>Stop = 1.2 x M1 ATR, target = 1.5 x the stop. Half is closed at 1R and the stop moves to break even, then the rest trails by 1 ATR. Risk per trade defaults to 0.25% of balance. Trades skip when the spread is over 25% of the stop. Trading stops for the day at a 3% loss. All of these are inputs you can change.</p></div>';
+ return'<div class="h215">'+h+'</div>'}
+VIEWS.hft215=view;
+setInterval(function(){if(S.tab==='hft215'&&!document.hidden)rr()},15000);
+try{var gr=NAV.admin&&NAV.admin[0];if(gr&&!gr[1].some(function(y){return y[0]==='hft215'}))gr[1].push(['hft215','HFT Lab'])}catch(e){}
+}catch(x){console.error('r215',x)}})();
 </script>
 </body></html>
