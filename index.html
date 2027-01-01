@@ -11794,6 +11794,7 @@ var UPD=[
 ['2026-12-30','New video on Home','A new video sits under the featured video on Home, with its own YouTube title as the heading.','overview','New'],
 ['2026-12-30','New top banner and tidier header','The top banner now shows Earth in space with a light singularity. The menu, theme and sign-out buttons sit in their own row below Super Intelligence, and the bell, messages and settings joined that row instead of covering the banner.','overview','Updated'],
 ['2027-01-01','HFT Lab page and HFT EA','New admin page HFT Lab: seven fast M1 scalping bots (Tachyon Burst, Quasar Snap, Neutrino Sweep, Photon Retest, Graviton Snapback, Pulsar Squeeze and No Risk No Ferrari) with how each one works, plus live results from the new SuperIntelligenceHFT EA. Research only, high risk, many prop firms ban HFT.','hft215','New page'],
+['2027-01-01','Agents Lab page','New admin page Agents Lab: departments of rule-based agents read every closed signal and EA report, flag losing streaks over 10, rank strategies and post live recommendations you can approve or dismiss. They suggest only, they never change your EA.','ag217','New page'],
 ['2027-01-01','News Lab page','New admin page News Lab: the four news bots (Quantum Straddle, Vector Pre-Position, Surprise Chaser, News Ferrari), the margin rules, and live results from the News EA.','news216','New page'],
 ['2027-01-01','News EA (MT5)','New SuperIntelligenceNews EA: trades red-folder news from the MT5 calendar with four bots, a flashing countdown, a 50% pre-news margin budget and an editable margin-level floor (default 100%). Website News Lab page comes next.','','New EA'],
 ['2027-01-01','MT5 accounts page','New admin page that shows every MT5 account your EA reports: Demo, Live or Prop label, balance, equity, floating, today and 7 day results, risk bars, equity curve, open positions, results by strategy and the safety limits that are on. Needs EA version 2.2.','mt5acc214','New'],
@@ -12798,5 +12799,64 @@ VIEWS.news216=view;
 setInterval(function(){if(S.tab==='news216'&&!document.hidden)rr()},15000);
 try{var gr=NAV.admin&&NAV.admin[0];if(gr&&!gr[1].some(function(y){return y[0]==='news216'}))gr[1].push(['news216','News Lab'])}catch(e){}
 }catch(x){console.error('r216',x)}})();
+</script>
+
+<script>
+/* r217 Agents Lab: rule-based agents in departments read the signal records and EA reports, flag losing streaks and post recommendations (admin). They suggest, you decide. */
+(function(){try{
+function E(x){return String(x==null?'':x).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
+var G={acc:null,at:0},AP={};try{AP=JSON.parse(localStorage.getItem('ag217')||'{}')}catch(e){}
+var st=document.createElement('style');st.textContent=
+'.a217{max-width:1060px;margin:0 auto;padding:14px;color:#ecfdf5;background:linear-gradient(180deg,#07150f,#0c2219);border:1px solid #16a34a;border-radius:16px;font-family:system-ui}'
++'.a217 h1{margin:0;font-size:22px;letter-spacing:.06em;color:#4ade80}.a217 .mu{color:#9bc9b0;font-size:12px}.a217 h2{margin:16px 0 6px;font-size:12px;letter-spacing:.12em;color:#86efac}'
++'.n217{border:1px solid #f59e0b;background:#241a06;color:#fcd9a0;border-radius:10px;padding:8px 10px;font-size:12.5px;margin:10px 0}'
++'.d217{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:10px}.c217{border:1px solid #166534;border-radius:12px;background:#0a1d14;padding:10px}.c217 b{font-size:14px}.c217 p{margin:4px 0;font-size:12.5px;color:#c6e8d3}'
++'.l217{border-left:4px solid #22c55e;background:#0a1d14;border-radius:8px;padding:8px 10px;margin:6px 0;font-size:13px}.l217.r{border-color:#ef4444;background:#260d0d}.l217.a{border-color:#f59e0b;background:#241a06}.l217 small{color:#9bc9b0;display:block;margin-top:2px}'
++'.l217 button{background:#166534;color:#fff;border:0;border-radius:8px;padding:4px 10px;margin:6px 6px 0 0;font-size:12px;cursor:pointer}.l217 button.x{background:#374151}'
++'.a217 table{width:100%;border-collapse:collapse;font-size:12.5px}.a217 th,.a217 td{padding:5px 6px;border-bottom:1px solid #14432a;text-align:left}.a217 th{color:#9bc9b0}.sw{overflow-x:auto}.up{color:#4ade80}.dn{color:#f87171}.am{color:#fbbf24}'
++'.dot217{display:inline-block;width:9px;height:9px;border-radius:50%;background:#22c55e;margin-right:6px;animation:p217 1.6s infinite}@keyframes p217{50%{opacity:.25}}';
+document.head.appendChild(st);
+function sigs(){try{return(window.__dk179&&window.__dk179.all&&window.__dk179.all())||[]}catch(e){return[]}}
+function label(x){return String(x.winName||x.name||x.kind||x.strategy||x.sg||x.src||'Other').slice(0,28)}
+function fam(x){var s=String(x.sg||'');return /^ict_/.test(s)?'ICT':/^si_/.test(s)?'Strategy Intelligence':/^tb|time/i.test(s+String(x.src||''))?'Time based':(x.src==='bd'||x.board)?'Strategy Board':'Signals'}
+function analyse(){var g={},L=sigs().filter(function(x){return x&&(x.status==='won'||x.status==='lost')}).sort(function(a,b){return(a.closedAt||a.at||0)-(b.closedAt||b.at||0)});
+ L.forEach(function(x){var k=fam(x)+' / '+label(x),r=g[k]||(g[k]={k:k,w:0,l:0,cur:0,max:0,last:0});r.last=x.closedAt||x.at||r.last;if(x.status==='won'){r.w++;r.cur=0}else{r.l++;r.cur++;if(r.cur>r.max)r.max=r.cur}});
+ var a=Object.keys(g).map(function(k){var r=g[k];r.n=r.w+r.l;r.wr=r.n?Math.round(100*r.w/r.n):0;return r});return{rows:a,all:sigs(),closed:L.length}}
+function loadAcc(){if(Date.now()-G.at<60000)return;G.at=Date.now();fetch('/api/x?a=eaacc',{credentials:'same-origin'}).then(function(r){return r.ok?r.json():null}).then(function(j){G.acc=j&&j.accounts||[];rr()}).catch(function(){})}
+function recs(A){var o=[],now=Date.now();
+ A.rows.forEach(function(r){
+  if(r.cur>10)o.push({id:'st:'+r.k+':'+r.cur,lv:'r',dept:'Risk Guard',t:'Losing streak of '+r.cur+' in a row: '+r.k,s:'Suggest: pause it in the EA strategy list and let a challenger run on paper until it wins again. '+r.w+' won / '+r.l+' lost in total.'});
+  else if(r.cur>=5)o.push({id:'st5:'+r.k+':'+r.cur,lv:'a',dept:'Risk Guard',t:'Watch: '+r.cur+' losses in a row: '+r.k,s:'Not over the limit of 10 yet. Keep an eye on it.'});
+  if(r.n>=20&&r.wr<35)o.push({id:'wr:'+r.k+':'+r.n,lv:'a',dept:'Improvement',t:'Low win rate '+r.wr+'% over '+r.n+' closed trades: '+r.k,s:'Review its rules or timeframe. A low win rate can still pay if winners are larger, check the R before deciding.'});
+  if(r.n>=20&&r.wr>=60)o.push({id:'up:'+r.k+':'+r.n,lv:'g',dept:'Ranking',t:'Strong record: '+r.k+' won '+r.wr+'% of '+r.n,s:'Candidate for the EA Best winners mode. Paper results are not a promise of live results.'})});
+ (G.acc||[]).forEach(function(a){var n7=(a.w7||0)+(a.l7||0);
+  (a.src||[]).forEach(function(b){var n=(b.w||0)+(b.l||0);if(n>=10&&b.p<0)o.push({id:'eb:'+a.key+':'+b.n+':'+n,lv:'a',dept:'Improvement',t:(a.ea||'MAIN')+' EA: '+b.n+' is negative ('+b.p+') over '+n+' trades on '+a.kind,s:'Suggest: switch this strategy off in the EA panel or lower its risk, then compare next week.'})});
+  if(a.dayLimit>0&&a.dayLoss>=0.7*a.dayLimit)o.push({id:'dl:'+a.key+':'+Math.round(a.dayLoss),lv:'r',dept:'Risk Guard',t:a.kind+' account has used '+a.dayLoss+'% of its '+a.dayLimit+'% daily loss limit',s:'Close to the stop. Consider pausing the EA for today.'});
+  if(a.level>0&&a.level<200)o.push({id:'ml:'+a.key+':'+Math.round(a.level),lv:'r',dept:'Risk Guard',t:'Margin level is low on '+a.kind+' ('+Math.round(a.level)+'%)',s:'Reduce open trades or risk.'})});
+ var rk={r:0,a:1,g:2};o.sort(function(x,y){return rk[x.lv]-rk[y.lv]});return o}
+function rr(){try{if(S.tab==='ag217')IP('.a217',function(){return view()})}catch(e){}}
+function sv(){try{localStorage.setItem('ag217',JSON.stringify(AP))}catch(e){}}
+function dept(n,t,ag,note){return'<div class="c217"><b><span class="dot217"></span>'+E(n)+'</b><p>'+E(t)+'</p><p class="mu">Agents: '+E(ag)+'</p><p>'+note+'</p></div>'}
+function view(){loadAcc();var A=analyse(),R=recs(A),open=R.filter(function(x){return!AP[x.id]}),bad=A.rows.filter(function(r){return r.cur>10}),ranked=A.rows.filter(function(r){return r.n>=10}).sort(function(a,b){return b.wr-a.wr||b.n-a.n});
+ var h='<h1>AGENTS LAB</h1><div class="mu">Agents in departments read every closed signal and every EA report, flag problems and post recommendations. Live, updates every few seconds, no extra server credits.</div>'
+ +'<div class="n217"><b>How honest this is:</b> these agents are fixed rules, not a trading AI. They measure, rank, flag and suggest. They never change your EA or place trades. Real changes are made by you, and the Approve button only records your decision here.</div>'
+ +'<div class="d217">'
+ +dept('Intake','Collects closed and running signals from every page',' Signal Collector, EA Report Collector','Closed trades read: <b>'+A.closed+'</b> · strategies tracked: <b>'+A.rows.length+'</b> · EA accounts: <b>'+((G.acc||[]).length)+'</b>')
+ +dept('Risk Guard','Watches losing streaks, daily loss and margin',' Streak Sentinel, Margin Watcher',bad.length?'<b class="dn">'+bad.length+' strategy(ies) over 10 losses in a row</b>':'<b class="up">No streak over 10</b>')
+ +dept('Improvement','Finds weak strategies and weak EA bots',' Win-rate Auditor, EA Bot Auditor','Open recommendations: <b>'+open.filter(function(x){return x.dept==='Improvement'}).length+'</b>')
+ +dept('Ranking','Ranks strategies by record (10 closed trades minimum)',' Leaderboard Agent','Ranked: <b>'+ranked.length+'</b>'+(ranked[0]?' · best: '+E(ranked[0].k)+' '+ranked[0].wr+'%':''))
+ +dept('Academy','Will turn findings into short lessons',' Lesson Writer (queued)','Planned: short course on every strategy page.')
+ +dept('Challenger Lab','Will run a new paper variant when a strategy is paused',' Challenger Builder (queued)','Planned. Needs your approval rules first.')
+ +'</div><h2>LIVE STREAM OF RECOMMENDATIONS</h2>';
+ if(!open.length)h+='<div class="l217">Nothing to flag right now. <small>Agents keep checking. Nothing is invented.</small></div>';
+ open.slice(0,30).forEach(function(x){h+='<div class="l217 '+x.lv+'"><b>'+E(x.dept)+':</b> '+E(x.t)+'<small>'+E(x.s)+'</small><button type="button" data-ok217="'+E(x.id)+'">Approve (I will do it)</button><button type="button" class="x" data-no217="'+E(x.id)+'">Dismiss</button></div>'});
+ var done=R.filter(function(x){return AP[x.id]});if(done.length)h+='<div class="mu" style="margin-top:8px">Decided: '+done.length+' (approved '+done.filter(function(x){return AP[x.id]==='ok'}).length+')</div>';
+ h+='<h2>STRATEGY RECORD AND LOSING STREAKS</h2>'+(A.rows.length?'<div class="sw"><table><tr><th>Strategy</th><th>Closed</th><th>Win %</th><th>Loss streak now</th><th>Worst streak</th></tr>'+A.rows.sort(function(a,b){return b.cur-a.cur||b.n-a.n}).slice(0,40).map(function(r){return'<tr><td>'+E(r.k)+'</td><td>'+r.n+'</td><td>'+r.wr+'%</td><td class="'+(r.cur>10?'dn':r.cur>=5?'am':'')+'">'+r.cur+(r.cur>10?' FLAG':'')+'</td><td>'+r.max+'</td></tr>'}).join('')+'</table></div>':'<div class="mu">No closed signals loaded yet. Open the Signal Desk once so the data loads, then come back.</div>');
+ return'<div class="a217">'+h+'</div>'}
+document.addEventListener('click',function(e){var a=e.target.closest&&e.target.closest('[data-ok217],[data-no217]');if(!a)return;var k=a.getAttribute('data-ok217');if(k)AP[k]='ok';else AP[a.getAttribute('data-no217')]='no';sv();rr()});
+VIEWS.ag217=view;window.__ag217={analyse:analyse,recs:recs};
+setInterval(function(){if(S.tab==='ag217'&&!document.hidden)rr()},5000);
+try{var gr=NAV.admin&&NAV.admin[0];if(gr&&!gr[1].some(function(y){return y[0]==='ag217'}))gr[1].push(['ag217','Agents Lab'])}catch(e){}
+}catch(x){console.error('r217',x)}})();
 </script>
 </body></html>
