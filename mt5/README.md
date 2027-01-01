@@ -49,3 +49,6 @@ Seven M1 scalping bots: Tachyon Burst, Quasar Snap, Neutrino Sweep, Photon Retes
 
 ## SuperIntelligenceNews.mq5 v1.0 (separate EA, optional)
 Trades red-folder news from the MT5 built-in economic calendar (no website credits used). Bots: Quantum Straddle (pending orders 60-30 s before), Vector Pre-Position (trend-side entries 60-30 s before), Surprise Chaser (trades the actual vs forecast surprise after release), News Ferrari (adds to Chaser winners). Margin: `MarginBudgetPct` (default 50) limits pre-news entries; `MinMarginLevel` (default 100, editable) is the hard floor for any new trade; `CloseOnFloor` optionally closes all. Flashes and alerts `AlertMinutes` before red news. Own magic 20270102. Blocked in prop mode unless allowed. Very high risk, research only.
+
+## Price action signals in the main EA feed
+The feed (`a=eafeed`) now also carries running Pure Price Action signals as source `pa` (name like "PA1 Pin bar", timeframe 15m). Set `AllowedSources` to include `pa` (or leave StrategyMode on ALL, where it is treated like the other signal families) and re-compile if your EA version does not know the `pa` source yet.
