@@ -11795,7 +11795,7 @@ var UPD=[
 ['2026-12-30','New top banner and tidier header','The top banner now shows Earth in space with a light singularity. The menu, theme and sign-out buttons sit in their own row below Super Intelligence, and the bell, messages and settings joined that row instead of covering the banner.','overview','Updated'],
 ['2027-01-01','HFT Lab page and HFT EA','New admin page HFT Lab: seven fast M1 scalping bots (Tachyon Burst, Quasar Snap, Neutrino Sweep, Photon Retest, Graviton Snapback, Pulsar Squeeze and No Risk No Ferrari) with how each one works, plus live results from the new SuperIntelligenceHFT EA. Research only, high risk, many prop firms ban HFT.','hft215','New page'],
 ['2027-01-01','Pure Price Action page','New page with 30 price action strategies: pin bar, engulfing, inside bar, fakey, double top, head and shoulders, triangle, flag, break of structure, change of character and more. Each has a lesson, an illustration playing out to TP4, live paper signals, and its own paper bot record. Signals also feed the MT5 EA and Agents Lab. Live chart: pick a market and strategy, see every signal it found with entry, stop, four targets and the pattern zone.','pa219','New page'],
-['2027-01-02','Installed app scrolling and fit','In the installed app the long boxes no longer trap your finger: the whole page scrolls normally. Tighter top bar and no sideways overflow on small phones.','','Fix'],['2027-01-02','Install and share buttons','Guests and clients now see an Install app button with step by step instructions for Android, iPhone and computer, and a Share button that sends the link to family and friends.','','New'],['2027-01-02','Header banner','The top of every page now shows the Super Intelligence Singularity banner: text on one side, the crowned lion on the other. The small round logo is the lion too.','','New'],['2027-01-02','New app icon and share image','The app icon and the Facebook share image now show the crowned lion, Earth and sunlight with Super Intelligence Singularity. Reinstall the app to see the new icon.','','New'],['2027-01-01','Challenger ideas in Agents Lab','Agents Lab now replays each weak strategy on its past trades and suggests a challenger: take only one direction, pair or session, or skip the worst one. Past data only, test it on paper first.','ag217','New'],
+['2027-01-02','New updates count on the app','The app icon and the top of the page show how many new updates you have not opened yet (up to 20). Opening What\'s new clears it. It is counted on your phone, so it costs nothing on the server.','upd180','New'],['2027-01-02','Installed app scrolling and fit','In the installed app the long boxes no longer trap your finger: the whole page scrolls normally. Tighter top bar and no sideways overflow on small phones.','','Fix'],['2027-01-02','Install and share buttons','Guests and clients now see an Install app button with step by step instructions for Android, iPhone and computer, and a Share button that sends the link to family and friends.','','New'],['2027-01-02','Header banner','The top of every page now shows the Super Intelligence Singularity banner: text on one side, the crowned lion on the other. The small round logo is the lion too.','','New'],['2027-01-02','New app icon and share image','The app icon and the Facebook share image now show the crowned lion, Earth and sunlight with Super Intelligence Singularity. Reinstall the app to see the new icon.','','New'],['2027-01-01','Challenger ideas in Agents Lab','Agents Lab now replays each weak strategy on its past trades and suggests a challenger: take only one direction, pair or session, or skip the worst one. Past data only, test it on paper first.','ag217','New'],
 ['2027-01-01','Losing-streak flag on every page','When any strategy loses more than 10 in a row, a red flag shows at the bottom of every page for the admin, with a button to open Agents Lab. You can hide it for the session.','ag217','New'],
 ['2027-01-01','Agents Lab page','New admin page Agents Lab: departments of rule-based agents read every closed signal and EA report, flag losing streaks over 10, rank strategies and post live recommendations you can approve or dismiss. They suggest only, they never change your EA.','ag217','New page'],
 ['2027-01-01','News Lab page','New admin page News Lab: the four news bots (Quantum Straddle, Vector Pre-Position, Surprise Chaser, News Ferrari), the margin rules, and live results from the News EA.','news216','New page'],
@@ -11839,9 +11839,9 @@ function page(){var guest=!S.role,nw=0,h='<div class="up180"><span class="ey180"
  UPD.forEach(function(u){var isNew=u[0]>seen&&seen;if(isNew)nw++;if(u[0]!==day){day=u[0];h+='<h2>'+esc(day)+'</h2>'}
   var can=u[3]&&(!guest||GUEST[u[3]]),btn=can?'<button type="button" class="b180" data-g154="'+u[3]+'">Open</button>':(u[3]&&guest?'<span class="m180">Members</span>':'');
   h+='<div class="i180"><div><b>'+esc(u[1])+'</b> <em>'+esc(u[4])+'</em>'+(isNew?' <i class="n180">NEW</i>':'')+'<p>'+esc(u[2])+'</p></div>'+btn+'</div>'});
- try{localStorage.setItem('upd180',UPD[0][0])}catch(e){}
+ try{localStorage.setItem('upd180',UPD[0][0]);localStorage.setItem('upd230',String(UPD.length));if(window.__nb230)window.__nb230()}catch(e){}
  return h+'</div>'}
-VIEWS.upd180=page;
+window.__upd180=UPD;VIEWS.upd180=page;
 try{var g=NAV.client&&NAV.client[0];if(g&&!g[1].some(function(y){return y[0]==='upd180'}))g[1].splice(1,0,['upd180',"What's new"])}catch(e){}
 var r0=render;render=function(){var pg=!S.role&&S.page==='land-upd180';if(pg)S.page='land-about';try{r0.apply(this,arguments)}finally{if(pg)S.page='land-upd180'}if(pg)try{var m=document.querySelector('#app main');if(m&&!m.querySelector('.up180')){var ft=m.querySelector('.foot');m.innerHTML=page()+'<p style="text-align:center"><button class="btn" data-act="hgo" data-v="home">Back to Home</button></p>'+(ft?ft.outerHTML:'')}}catch(e){}};
 function home(){return(S.role==='client'&&S.tab==='overview')||(!S.role&&S.page==='home')}
@@ -13044,7 +13044,7 @@ function link(){return location.origin+'/'}
 function html(){
  var h='<div class="r">';
  if(!standalone())h+='<button class="p" data-i229="inst">Install app on your phone</button>';
- h+='<button data-i229="share">Share with family and friends</button></div>';
+ h+='<button data-i229="share">Share with family and friends</button>';var nn=window.__nc230?window.__nc230():0;if(nn>0)h+='<button data-i229="new">What\'s new ('+(nn>=20?'20+':nn)+')</button>';h+='</div>';
  if(open&&!standalone())h+='<div class="g"><p><b>Android (Chrome):</b> tap the three dots at the top right, then "Install app" or "Add to Home screen", then Install.</p><p><b>iPhone (Safari):</b> tap the Share icon at the bottom, scroll down, tap "Add to Home Screen", then Add.</p><p><b>Computer (Chrome or Edge):</b> click the install icon at the right end of the address bar.</p><p>The app opens full screen from your home screen, like any other app.</p></div>';
  h+='<div class="g" id="ins229m" style="display:none"></div>';
  return h;
@@ -13053,7 +13053,8 @@ function msg(t){var m=document.getElementById('ins229m');if(m){m.style.display='
 document.addEventListener('click',function(e){
  var b=e.target.closest&&e.target.closest('[data-i229]');if(!b)return;
  var k=b.getAttribute('data-i229');
- if(k==='inst'){
+ if(k==='new'){try{S.tab='upd180';S.page=S.role?S.page:'land-upd180';render()}catch(x){}return}
+  if(k==='inst'){
   if(dp){dp.prompt();try{dp.userChoice.then(function(){dp=null})}catch(x){}}
   open=!open;draw(true);
  }else{
@@ -13078,7 +13079,7 @@ function draw(force){
  busy=false;
 }
 try{new MutationObserver(function(){draw(false)}).observe(document.getElementById('app')||document.body,{childList:true})}catch(e){}
-draw(false);
+draw(false);window.__ins229=function(){draw(true)};
 })();
 </script>
 <script>
@@ -13089,6 +13090,19 @@ st.textContent='@media (display-mode:standalone){.sb94,.sb94[style]{max-height:n
 +'.sb94{touch-action:pan-y}'
 +'@media(max-width:480px){#app{max-width:100vw;overflow-x:hidden}.top{gap:6px;padding:8px 0}.top .btn.sm{padding:6px 10px;font-size:12px}.top .brand{font-size:15px;min-width:0}main img,main svg,main canvas,main video,main iframe{max-width:100%}main pre{white-space:pre-wrap;word-break:break-word}}';
 document.head.appendChild(st);
+}catch(e){}})();
+</script>
+<script>
+/* r230 new-update count and app badge (runs in the browser only, no server calls) */
+(function(){try{
+function n(){var U=window.__upd180;if(!U)return 0;var v=null;try{v=localStorage.getItem('upd230')}catch(e){}
+ if(v===null){try{localStorage.setItem('upd230',String(U.length))}catch(e){}return 0}
+ return Math.max(0,Math.min(20,U.length-(+v||0)))}
+window.__nc230=n;
+function set(){var c=n();try{if(c>0&&navigator.setAppBadge)navigator.setAppBadge(c);else if(navigator.clearAppBadge)navigator.clearAppBadge()}catch(e){}
+ try{if(window.__ins229&&window.__l230!==c){window.__l230=c;window.__ins229()}}catch(e){}}
+window.__nb230=function(){try{if(navigator.clearAppBadge)navigator.clearAppBadge()}catch(e){}};
+setTimeout(set,1500);document.addEventListener('visibilitychange',function(){if(!document.hidden)set()});
 }catch(e){}})();
 </script>
 </body></html>
