@@ -11795,7 +11795,7 @@ var UPD=[
 ['2026-12-30','New top banner and tidier header','The top banner now shows Earth in space with a light singularity. The menu, theme and sign-out buttons sit in their own row below Super Intelligence, and the bell, messages and settings joined that row instead of covering the banner.','overview','Updated'],
 ['2027-01-01','HFT Lab page and HFT EA','New admin page HFT Lab: seven fast M1 scalping bots (Tachyon Burst, Quasar Snap, Neutrino Sweep, Photon Retest, Graviton Snapback, Pulsar Squeeze and No Risk No Ferrari) with how each one works, plus live results from the new SuperIntelligenceHFT EA. Research only, high risk, many prop firms ban HFT.','hft215','New page'],
 ['2027-01-01','Pure Price Action page','New page with 30 price action strategies: pin bar, engulfing, inside bar, fakey, double top, head and shoulders, triangle, flag, break of structure, change of character and more. Each has a lesson, an illustration playing out to TP4, live paper signals, and its own paper bot record. Signals also feed the MT5 EA and Agents Lab. Live chart: pick a market and strategy, see every signal it found with entry, stop, four targets and the pattern zone.','pa219','New page'],
-['2027-01-02','New updates count on the app','The app icon and the top of the page show how many new updates you have not opened yet (up to 20). Opening What\'s new clears it. It is counted on your phone, so it costs nothing on the server.','upd180','New'],['2027-01-02','Installed app scrolling and fit','In the installed app the long boxes no longer trap your finger: the whole page scrolls normally. Tighter top bar and no sideways overflow on small phones.','','Fix'],['2027-01-02','Install and share buttons','Guests and clients now see an Install app button with step by step instructions for Android, iPhone and computer, and a Share button that sends the link to family and friends.','','New'],['2027-01-02','Lion on top','The crowned lion now sits at the very top of every page, above the Super Intelligence Singularity Earth picture. The small round logo is the lion too.','','New'],['2027-01-02','New app icon and share image','The app icon and the Facebook share image now show the crowned lion, Earth and sunlight with Super Intelligence Singularity. Reinstall the app to see the new icon.','','New'],['2027-01-01','Challenger ideas in Agents Lab','Agents Lab now replays each weak strategy on its past trades and suggests a challenger: take only one direction, pair or session, or skip the worst one. Past data only, test it on paper first.','ag217','New'],
+['2027-01-02','New updates count on the app','The app icon and the top of the page show how many new updates you have not opened yet (up to 20). Opening What\'s new clears it. It is counted on your phone, so it costs nothing on the server.','upd180','New'],['2027-01-02','Installed app scrolling and fit','In the installed app the long boxes no longer trap your finger: the whole page scrolls normally. Tighter top bar and no sideways overflow on small phones.','','Fix'],['2027-01-02','Install and share buttons','Guests and clients now see an Install app button with step by step instructions for Android, iPhone and computer, and a Share button that sends the link to family and friends.','','New'],['2027-01-02','Loading screen and login terminal','A loading screen with the lion, Earth and Super Intelligence Singularity opens the app, with a live terminal going through AI, AGI, ASI and singularity and a real server link check. The same terminal shows on the login page. The Install app button is now on the login page too.','','New'],['2027-01-02','Lion on top','The crowned lion now sits at the very top of every page, above the Super Intelligence Singularity Earth picture. The small round logo is the lion too.','','New'],['2027-01-02','New app icon and share image','The app icon and the Facebook share image now show the crowned lion, Earth and sunlight with Super Intelligence Singularity. Reinstall the app to see the new icon.','','New'],['2027-01-01','Challenger ideas in Agents Lab','Agents Lab now replays each weak strategy on its past trades and suggests a challenger: take only one direction, pair or session, or skip the worst one. Past data only, test it on paper first.','ag217','New'],
 ['2027-01-01','Losing-streak flag on every page','When any strategy loses more than 10 in a row, a red flag shows at the bottom of every page for the admin, with a button to open Agents Lab. You can hide it for the session.','ag217','New'],
 ['2027-01-01','Agents Lab page','New admin page Agents Lab: departments of rule-based agents read every closed signal and EA report, flag losing streaks over 10, rank strategies and post live recommendations you can approve or dismiss. They suggest only, they never change your EA.','ag217','New page'],
 ['2027-01-01','News Lab page','New admin page News Lab: the four news bots (Quantum Straddle, Vector Pre-Position, Surprise Chaser, News Ferrari), the margin rules, and live results from the News EA.','news216','New page'],
@@ -13056,12 +13056,12 @@ var busy=false;
 function draw(force){
  if(busy)return;busy=true;
  try{
-  var a=document.getElementById('app'),t=a&&a.querySelector('.top'),b=document.getElementById('ins229');
+  var a=document.getElementById('app'),t=a&&(a.querySelector('.top')||a.querySelector('.login')),b=document.getElementById('ins229');
   var adm=false;try{adm=S.role==='admin'}catch(e){}
   if(!t||adm){if(b)b.remove();busy=false;return}
   if(!b){b=document.createElement('div');b.id='ins229';force=true}
   if(force)b.innerHTML=html();
-  if(t.nextElementSibling!==b)t.parentNode.insertBefore(b,t.nextSibling);
+  if(t.classList.contains('login')){if(t.firstChild!==b)t.insertBefore(b,t.firstChild)}else if(t.nextElementSibling!==b)t.parentNode.insertBefore(b,t.nextSibling);
  }catch(e){}
  busy=false;
 }
@@ -13090,6 +13090,44 @@ function set(){var c=n();try{if(c>0&&navigator.setAppBadge)navigator.setAppBadge
  try{if(window.__ins229&&window.__l230!==c){window.__l230=c;window.__ins229()}}catch(e){}}
 window.__nb230=function(){try{if(navigator.clearAppBadge)navigator.clearAppBadge()}catch(e){}};
 setTimeout(set,1500);document.addEventListener('visibilitychange',function(){if(!document.hidden)set()});
+}catch(e){}})();
+</script>
+<script>
+/* r231 loading splash and login terminal */
+(function(){try{
+var st=document.createElement('style');
+st.textContent='#sp231{position:fixed;inset:0;z-index:2147483000;background:radial-gradient(ellipse at 50% 110%,#2a4c9a,#060914 60%);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:18px;transition:opacity .5s}'
++'#sp231 img{height:150px;filter:drop-shadow(0 0 18px rgba(255,200,80,.6))}'
++'#sp231 h1{margin:0;color:#fff;font-size:22px;letter-spacing:3px;text-align:center;font-weight:700}#sp231 h1 span{display:block;color:#e9b23c;font-size:15px;letter-spacing:6px}'
++'.tm231{width:100%;max-width:420px;box-sizing:border-box;background:rgba(3,8,12,.85);border:1px solid rgba(94,234,212,.4);border-radius:10px;padding:10px 12px;font:12px/1.55 ui-monospace,Menlo,Consolas,monospace;color:#7ef0c8;min-height:120px;text-align:left;overflow:hidden}'
++'.tm231 .k{color:#e9b23c}.tm231 .c{display:inline-block;width:7px;height:12px;background:#7ef0c8;vertical-align:-2px;animation:b231 1s steps(2) infinite}@keyframes b231{50%{opacity:0}}'
++'#sp231 small{color:#9fb0c8;font-size:11px}';
+document.head.appendChild(st);
+var t0=Date.now(),ms=null;
+try{var f0=performance.now();fetch('/api/ver',{cache:'no-store'}).then(function(r){ms=Math.round(performance.now()-f0);return r.ok}).catch(function(){ms=-1})}catch(e){}
+function lines(){var role='guest';try{role=S.role||'guest'}catch(e){}
+ return [['AI','artificial intelligence layer: loading models','OK'],['AGI','artificial general intelligence: cross-market reasoning','OK'],['ASI','artificial super intelligence: strategy ranking','OK'],['SINGULARITY','recursive self-improvement loop','ARMED'],['LINK',ms===null?'checking server link':(ms<0?'server link unreachable, using saved data':'server link '+ms+' ms'),ms<0?'WARN':'OK'],['SESSION','mode: '+role,'READY']]}
+function run(el,loop){var L=lines(),li=0,ci=0,out=[];
+ function tick(){L=lines();if(li>=L.length){if(loop){setTimeout(function(){li=0;ci=0;out=[];tick()},2500)}return}
+  var l=L[li],txt='> '+l[0]+' '+l[1]+' ... '+l[2];
+  if(ci<txt.length){ci+=3;draw(txt.slice(0,ci));setTimeout(tick,18)}else{out.push(txt);if(out.length>6)out.shift();li++;ci=0;draw('');setTimeout(tick,140)}}
+ function draw(cur){var h=out.map(function(x){return x.replace(/^> (\S+)/,'&gt; <span class="k">$1</span>').replace(/</g,function(m,o){return m})}).join('<br>');
+  el.innerHTML=h+(h?'<br>':'')+(cur?cur.replace(/^> (\S+)/,'&gt; <span class="k">$1</span>'):'')+'<span class="c"></span>'}
+ tick()}
+// splash once per session
+var shown=false;try{shown=sessionStorage.getItem('sp231')==='1'}catch(e){}
+if(!shown){try{sessionStorage.setItem('sp231','1')}catch(e){}
+ var d=document.createElement('div');d.id='sp231';d.innerHTML='<img src="/lion-top.png" alt=""><h1>SUPER INTELLIGENCE<span>SINGULARITY</span></h1><div class="tm231" id="spt231"></div><small>Tap to skip</small>';document.body.appendChild(d);
+ run(document.getElementById('spt231'),false);
+ function off(){if(!d.parentNode)return;d.style.opacity=0;setTimeout(function(){d.remove()},500)}
+ d.addEventListener('click',off);setTimeout(off,4200);}
+// terminal on login and signup
+var busy=false;
+function lg(){if(busy)return;busy=true;try{var a=document.getElementById('app'),l=a&&a.querySelector('.login');
+ if(!l){busy=false;return}
+ if(!l.querySelector('.tm231')){var z=document.createElement('div');z.className='tm231';z.style.margin='8px 0';var br=l.querySelector('.brand');if(br&&br.nextSibling)l.insertBefore(z,br.nextSibling);else l.appendChild(z);run(z,true)}}catch(e){}busy=false}
+try{new MutationObserver(lg).observe(document.getElementById('app'),{childList:true})}catch(e){}
+lg();
 }catch(e){}})();
 </script>
 </body></html>
