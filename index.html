@@ -11794,6 +11794,7 @@ var UPD=[
 ['2026-12-30','New video on Home','A new video sits under the featured video on Home, with its own YouTube title as the heading.','overview','New'],
 ['2026-12-30','New top banner and tidier header','The top banner now shows Earth in space with a light singularity. The menu, theme and sign-out buttons sit in their own row below Super Intelligence, and the bell, messages and settings joined that row instead of covering the banner.','overview','Updated'],
 ['2027-01-01','HFT Lab page and HFT EA','New admin page HFT Lab: seven fast M1 scalping bots (Tachyon Burst, Quasar Snap, Neutrino Sweep, Photon Retest, Graviton Snapback, Pulsar Squeeze and No Risk No Ferrari) with how each one works, plus live results from the new SuperIntelligenceHFT EA. Research only, high risk, many prop firms ban HFT.','hft215','New page'],
+['2027-01-01','Losing-streak flag on every page','When any strategy loses more than 10 in a row, a red flag shows at the bottom of every page for the admin, with a button to open Agents Lab. You can hide it for the session.','ag217','New'],
 ['2027-01-01','Agents Lab page','New admin page Agents Lab: departments of rule-based agents read every closed signal and EA report, flag losing streaks over 10, rank strategies and post live recommendations you can approve or dismiss. They suggest only, they never change your EA.','ag217','New page'],
 ['2027-01-01','News Lab page','New admin page News Lab: the four news bots (Quantum Straddle, Vector Pre-Position, Surprise Chaser, News Ferrari), the margin rules, and live results from the News EA.','news216','New page'],
 ['2027-01-01','News EA (MT5)','New SuperIntelligenceNews EA: trades red-folder news from the MT5 calendar with four bots, a flashing countdown, a 50% pre-news margin budget and an editable margin-level floor (default 100%). Website News Lab page comes next.','','New EA'],
@@ -12858,5 +12859,24 @@ VIEWS.ag217=view;window.__ag217={analyse:analyse,recs:recs};
 setInterval(function(){if(S.tab==='ag217'&&!document.hidden)rr()},5000);
 try{var gr=NAV.admin&&NAV.admin[0];if(gr&&!gr[1].some(function(y){return y[0]==='ag217'}))gr[1].push(['ag217','Agents Lab'])}catch(e){}
 }catch(x){console.error('r217',x)}})();
+</script>
+
+<script>
+/* r218 Losing-streak flag on every page (admin): shows when a strategy has lost more than 10 in a row */
+(function(){try{
+var st=document.createElement('style');st.textContent='#fl218{position:fixed;left:8px;right:8px;bottom:8px;z-index:9998;background:#3b0d0d;color:#fff;border:1px solid #ef4444;border-radius:12px;padding:8px 10px;font:600 13px system-ui;display:flex;gap:8px;align-items:center;box-shadow:0 4px 16px #0008;animation:f218 1.4s infinite}#fl218 span{flex:1}#fl218 button{background:#ef4444;color:#fff;border:0;border-radius:8px;padding:5px 10px;font-weight:700;cursor:pointer}#fl218 button.x{background:#555}@keyframes f218{50%{border-color:#7f1d1d}}';
+document.head.appendChild(st);
+var dis={};try{dis=JSON.parse(sessionStorage.getItem('fl218')||'{}')}catch(e){}
+function tick(){try{var el=document.getElementById('fl218');
+ if(S.role!=='admin'||S.tab==='ag217'||!window.__ag217){if(el)el.remove();return}
+ var bad=window.__ag217.analyse().rows.filter(function(r){return r.cur>10&&!dis[r.k+':'+r.cur]}).sort(function(a,b){return b.cur-a.cur});
+ if(!bad.length){if(el)el.remove();return}
+ var b=bad[0],msg='Losing streak: '+b.k+' lost '+b.cur+' in a row'+(bad.length>1?' (+'+(bad.length-1)+' more)':'');
+ if(!el){el=document.createElement('div');el.id='fl218';document.body.appendChild(el)}
+ if(el.__m!==msg){el.__m=msg;el.innerHTML='<span></span><button type="button" data-o="1">Agents Lab</button><button type="button" class="x" data-d="1">Hide</button>';el.firstChild.textContent=msg;el.__k=b.k+':'+b.cur}
+}catch(e){}}
+document.addEventListener('click',function(e){var t=e.target;if(!t.closest||!t.closest('#fl218'))return;var el=document.getElementById('fl218');if(t.getAttribute('data-o')){S.tab='ag217';render()}else if(t.getAttribute('data-d')){dis[el.__k]=1;try{sessionStorage.setItem('fl218',JSON.stringify(dis))}catch(x){}el.remove()}});
+setInterval(tick,6000);setTimeout(tick,4000);
+}catch(x){console.error('r218',x)}})();
 </script>
 </body></html>
