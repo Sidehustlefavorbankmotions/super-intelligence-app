@@ -1,4 +1,9 @@
-# Super Intelligence MT5 connector (demo and live)
+# Super Intelligence MT5 connector (demo-first)
+
+## Recommended next step: direct MT5 demo pilot (no MetaApi subscription)
+
+The existing EA already reads the production Super Intelligence feed at `/api/x?a=eafeed`. Use this direct connection for the first controlled demo test. MetaApi and CopyFactory are not required for a single MT5 terminal. The MT5 desktop terminal must remain running and connected; use a VPS only if you later need continuous uptime.
+
 1. Cloudflare > Workers > super-intelligence-app > Settings > Variables and Secrets: add secret `EA_TOKEN` (random, 24+ characters). Deploy.
 2. MT5 on your PC > Tools > Options > Expert Advisors > tick "Allow WebRequest for listed URL" and add `https://super-intelligence-app.kbfoundationconsortium.workers.dev`.
 3. File > Open Data Folder > MQL5 > Experts: copy `SuperIntelligenceEA.mq5`. Open MetaEditor (F4), open the file, press F7 (compile, 0 errors).
