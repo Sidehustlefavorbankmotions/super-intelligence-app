@@ -18,7 +18,7 @@ enum ENUM_SI_RISK     { RM_INPUT=0, RM_LOW=1, RM_MED=2, RM_HIGH=3, RM_AGGR=4 };
 input string FeedURL      = "https://super-intelligence-app.kbfoundationconsortium.workers.dev/api/x?a=eafeed";
 input string Token        = "";        // your EA_TOKEN (keep private)
 input bool   AllowTrading = false;     // false = only log signals, true = place trades
-input bool   DemoOnly     = false;     // false = demo AND live accounts; true = refuse live
+input bool   DemoOnly     = true;      // safe default: refuse live accounts; explicitly change only after separate approval
 input double RiskPercent  = 0.5;       // % of balance risked per trade (used when RiskMode = RM_INPUT)
 input int    PollSeconds  = 60;
 input string SymbolSuffix = "";        // e.g. "m" or ".pro" if your broker adds one
