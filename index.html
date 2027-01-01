@@ -11794,6 +11794,7 @@ var UPD=[
 ['2026-12-30','New video on Home','A new video sits under the featured video on Home, with its own YouTube title as the heading.','overview','New'],
 ['2026-12-30','New top banner and tidier header','The top banner now shows Earth in space with a light singularity. The menu, theme and sign-out buttons sit in their own row below Super Intelligence, and the bell, messages and settings joined that row instead of covering the banner.','overview','Updated'],
 ['2027-01-01','HFT Lab page and HFT EA','New admin page HFT Lab: seven fast M1 scalping bots (Tachyon Burst, Quasar Snap, Neutrino Sweep, Photon Retest, Graviton Snapback, Pulsar Squeeze and No Risk No Ferrari) with how each one works, plus live results from the new SuperIntelligenceHFT EA. Research only, high risk, many prop firms ban HFT.','hft215','New page'],
+['2027-01-01','Challenger ideas in Agents Lab','Agents Lab now replays each weak strategy on its past trades and suggests a challenger: take only one direction, pair or session, or skip the worst one. Past data only, test it on paper first.','ag217','New'],
 ['2027-01-01','Losing-streak flag on every page','When any strategy loses more than 10 in a row, a red flag shows at the bottom of every page for the admin, with a button to open Agents Lab. You can hide it for the session.','ag217','New'],
 ['2027-01-01','Agents Lab page','New admin page Agents Lab: departments of rule-based agents read every closed signal and EA report, flag losing streaks over 10, rank strategies and post live recommendations you can approve or dismiss. They suggest only, they never change your EA.','ag217','New page'],
 ['2027-01-01','News Lab page','New admin page News Lab: the four news bots (Quantum Straddle, Vector Pre-Position, Surprise Chaser, News Ferrari), the margin rules, and live results from the News EA.','news216','New page'],
@@ -12835,6 +12836,15 @@ function recs(A){var o=[],now=Date.now();
   if(a.dayLimit>0&&a.dayLoss>=0.7*a.dayLimit)o.push({id:'dl:'+a.key+':'+Math.round(a.dayLoss),lv:'r',dept:'Risk Guard',t:a.kind+' account has used '+a.dayLoss+'% of its '+a.dayLimit+'% daily loss limit',s:'Close to the stop. Consider pausing the EA for today.'});
   if(a.level>0&&a.level<200)o.push({id:'ml:'+a.key+':'+Math.round(a.level),lv:'r',dept:'Risk Guard',t:'Margin level is low on '+a.kind+' ('+Math.round(a.level)+'%)',s:'Reduce open trades or risk.'})});
  var rk={r:0,a:1,g:2};o.sort(function(x,y){return rk[x.lv]-rk[y.lv]});return o}
+function chal(){var g={},L=sigs().filter(function(x){return x&&(x.status==='won'||x.status==='lost')}),out=[];
+ function ses(x){var t=+x.at||+x.closedAt||0;if(!t)return'';if(t<1e12)t*=1000;var h=new Date(t).getUTCHours();return h<7?'Asia hours':h<13?'London hours':h<21?'New York hours':'Late hours'}
+ L.forEach(function(x){var k=fam(x)+' / '+label(x),r=g[k]||(g[k]={k:k,n:0,w:0,d:{}});r.n++;if(x.status==='won')r.w++;
+  [['Direction',x.dir==='buy'?'buys':x.dir==='sell'?'sells':''],['Pair',x.sym||''],['Session',ses(x)]].forEach(function(z){if(!z[1])return;var q=z[0]+': '+z[1],b=r.d[q]||(r.d[q]={q:q,n:0,w:0});b.n++;if(x.status==='won')b.w++})});
+ Object.keys(g).forEach(function(k){var r=g[k];if(r.n<20)return;var wr=Math.round(100*r.w/r.n);if(wr>=55)return;
+  var bs=Object.keys(r.d).map(function(q){var b=r.d[q];b.wr=Math.round(100*b.w/b.n);return b}).filter(function(b){return b.n>=8});
+  var best=bs.filter(function(b){return b.wr>=wr+20&&b.wr>=55}).sort(function(a,b){return b.wr-a.wr})[0],worst=bs.filter(function(b){return b.wr<=wr-20&&b.wr<=30}).sort(function(a,b){return a.wr-b.wr})[0];
+  if(best||worst)out.push({k:k,wr:wr,n:r.n,best:best,worst:worst})});
+ return out}
 function rr(){try{if(S.tab==='ag217')IP('.a217',function(){return view()})}catch(e){}}
 function sv(){try{localStorage.setItem('ag217',JSON.stringify(AP))}catch(e){}}
 function dept(n,t,ag,note){return'<div class="c217"><b><span class="dot217"></span>'+E(n)+'</b><p>'+E(t)+'</p><p class="mu">Agents: '+E(ag)+'</p><p>'+note+'</p></div>'}
@@ -12853,9 +12863,10 @@ function view(){loadAcc();var A=analyse(),R=recs(A),open=R.filter(function(x){re
  open.slice(0,30).forEach(function(x){h+='<div class="l217 '+x.lv+'"><b>'+E(x.dept)+':</b> '+E(x.t)+'<small>'+E(x.s)+'</small><button type="button" data-ok217="'+E(x.id)+'">Approve (I will do it)</button><button type="button" class="x" data-no217="'+E(x.id)+'">Dismiss</button></div>'});
  var done=R.filter(function(x){return AP[x.id]});if(done.length)h+='<div class="mu" style="margin-top:8px">Decided: '+done.length+' (approved '+done.filter(function(x){return AP[x.id]==='ok'}).length+')</div>';
  h+='<h2>STRATEGY RECORD AND LOSING STREAKS</h2>'+(A.rows.length?'<div class="sw"><table><tr><th>Strategy</th><th>Closed</th><th>Win %</th><th>Loss streak now</th><th>Worst streak</th></tr>'+A.rows.sort(function(a,b){return b.cur-a.cur||b.n-a.n}).slice(0,40).map(function(r){return'<tr><td>'+E(r.k)+'</td><td>'+r.n+'</td><td>'+r.wr+'%</td><td class="'+(r.cur>10?'dn':r.cur>=5?'am':'')+'">'+r.cur+(r.cur>10?' FLAG':'')+'</td><td>'+r.max+'</td></tr>'}).join('')+'</table></div>':'<div class="mu">No closed signals loaded yet. Open the Signal Desk once so the data loads, then come back.</div>');
+ var C=chal();h+='<h2>CHALLENGER IDEAS (what-if on past trades)</h2>'+(C.length?C.map(function(c){return'<div class="l217 a"><b>'+E(c.k)+'</b> wins '+c.wr+'% over '+c.n+' closed trades.<small>'+(c.best?'Challenger: take only <b>'+E(c.best.q)+'</b> ('+c.best.w+' of '+c.best.n+' won, '+c.best.wr+'%). ':'')+(c.worst?'Challenger: skip <b>'+E(c.worst.q)+'</b> ('+c.worst.w+' of '+c.worst.n+' won, '+c.worst.wr+'%). ':'')+'Past data only, small samples fool easily: run the variant on paper for 20 more trades before trusting it.</small></div>'}).join(''):'<div class="mu">No idea yet. A strategy needs 20 closed trades and a win rate under 55%, with a clearly better or worse pair, direction or session (8 trades each).</div>');
  return'<div class="a217">'+h+'</div>'}
 document.addEventListener('click',function(e){var a=e.target.closest&&e.target.closest('[data-ok217],[data-no217]');if(!a)return;var k=a.getAttribute('data-ok217');if(k)AP[k]='ok';else AP[a.getAttribute('data-no217')]='no';sv();rr()});
-VIEWS.ag217=view;window.__ag217={analyse:analyse,recs:recs};
+VIEWS.ag217=view;window.__ag217={analyse:analyse,recs:recs,chal:chal};
 setInterval(function(){if(S.tab==='ag217'&&!document.hidden)rr()},5000);
 try{var gr=NAV.admin&&NAV.admin[0];if(gr&&!gr[1].some(function(y){return y[0]==='ag217'}))gr[1].push(['ag217','Agents Lab'])}catch(e){}
 }catch(x){console.error('r217',x)}})();
