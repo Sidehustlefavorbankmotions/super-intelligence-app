@@ -11795,7 +11795,7 @@ var UPD=[
 ['2026-12-30','New top banner and tidier header','The top banner now shows Earth in space with a light singularity. The menu, theme and sign-out buttons sit in their own row below Super Intelligence, and the bell, messages and settings joined that row instead of covering the banner.','overview','Updated'],
 ['2027-01-01','HFT Lab page and HFT EA','New admin page HFT Lab: seven fast M1 scalping bots (Tachyon Burst, Quasar Snap, Neutrino Sweep, Photon Retest, Graviton Snapback, Pulsar Squeeze and No Risk No Ferrari) with how each one works, plus live results from the new SuperIntelligenceHFT EA. Research only, high risk, many prop firms ban HFT.','hft215','New page'],
 ['2027-01-01','Pure Price Action page','New page with 30 price action strategies: pin bar, engulfing, inside bar, fakey, double top, head and shoulders, triangle, flag, break of structure, change of character and more. Each has a lesson, an illustration playing out to TP4, live paper signals, and its own paper bot record. Signals also feed the MT5 EA and Agents Lab. Live chart: pick a market and strategy, see every signal it found with entry, stop, four targets and the pattern zone.','pa219','New page'],
-['2027-01-02','Header banner','The top of every page now shows the Super Intelligence Singularity banner: text on one side, the crowned lion on the other. The small round logo is the lion too.','','New'],['2027-01-02','New app icon and share image','The app icon and the Facebook share image now show the crowned lion, Earth and sunlight with Super Intelligence Singularity. Reinstall the app to see the new icon.','','New'],['2027-01-01','Challenger ideas in Agents Lab','Agents Lab now replays each weak strategy on its past trades and suggests a challenger: take only one direction, pair or session, or skip the worst one. Past data only, test it on paper first.','ag217','New'],
+['2027-01-02','Install and share buttons','Guests and clients now see an Install app button with step by step instructions for Android, iPhone and computer, and a Share button that sends the link to family and friends.','','New'],['2027-01-02','Header banner','The top of every page now shows the Super Intelligence Singularity banner: text on one side, the crowned lion on the other. The small round logo is the lion too.','','New'],['2027-01-02','New app icon and share image','The app icon and the Facebook share image now show the crowned lion, Earth and sunlight with Super Intelligence Singularity. Reinstall the app to see the new icon.','','New'],['2027-01-01','Challenger ideas in Agents Lab','Agents Lab now replays each weak strategy on its past trades and suggests a challenger: take only one direction, pair or session, or skip the worst one. Past data only, test it on paper first.','ag217','New'],
 ['2027-01-01','Losing-streak flag on every page','When any strategy loses more than 10 in a row, a red flag shows at the bottom of every page for the admin, with a button to open Agents Lab. You can hide it for the session.','ag217','New'],
 ['2027-01-01','Agents Lab page','New admin page Agents Lab: departments of rule-based agents read every closed signal and EA report, flag losing streaks over 10, rank strategies and post live recommendations you can approve or dismiss. They suggest only, they never change your EA.','ag217','New page'],
 ['2027-01-01','News Lab page','New admin page News Lab: the four news bots (Quantum Straddle, Vector Pre-Position, Surprise Chaser, News Ferrari), the margin rules, and live results from the News EA.','news216','New page'],
@@ -13025,6 +13025,60 @@ function fix(){
 }
 try{new MutationObserver(fix).observe(document.getElementById('app')||document.body,{childList:true,subtree:false})}catch(e){}
 fix();
+})();
+</script>
+<script>
+(function(){
+var dp=null,open=false;
+window.addEventListener('beforeinstallprompt',function(e){e.preventDefault();dp=e});
+window.addEventListener('appinstalled',function(){dp=null;try{document.getElementById('ins229').remove()}catch(e){}});
+var st=document.createElement('style');
+st.textContent='#ins229{padding:8px 12px;background:#0d1226;border-bottom:1px solid rgba(233,178,60,.3);color:#e9ecf5;font-size:13px}'
++'#ins229 .r{display:flex;gap:8px;flex-wrap:wrap}'
++'#ins229 button{flex:1 1 140px;min-height:40px;border-radius:10px;border:1px solid #e9b23c;background:#1a2040;color:#ffd77a;font-weight:600;font-size:14px}'
++'#ins229 button.p{background:#e9b23c;color:#1a1300}'
++'#ins229 .g{margin-top:8px;line-height:1.5}#ins229 .g b{color:#ffd77a}#ins229 .g p{margin:4px 0}';
+document.head.appendChild(st);
+function standalone(){return (window.matchMedia&&matchMedia('(display-mode: standalone)').matches)||navigator.standalone===true}
+function link(){return location.origin+'/'}
+function html(){
+ var h='<div class="r">';
+ if(!standalone())h+='<button class="p" data-i229="inst">Install app on your phone</button>';
+ h+='<button data-i229="share">Share with family and friends</button></div>';
+ if(open&&!standalone())h+='<div class="g"><p><b>Android (Chrome):</b> tap the three dots at the top right, then "Install app" or "Add to Home screen", then Install.</p><p><b>iPhone (Safari):</b> tap the Share icon at the bottom, scroll down, tap "Add to Home Screen", then Add.</p><p><b>Computer (Chrome or Edge):</b> click the install icon at the right end of the address bar.</p><p>The app opens full screen from your home screen, like any other app.</p></div>';
+ h+='<div class="g" id="ins229m" style="display:none"></div>';
+ return h;
+}
+function msg(t){var m=document.getElementById('ins229m');if(m){m.style.display='block';m.textContent=t}}
+document.addEventListener('click',function(e){
+ var b=e.target.closest&&e.target.closest('[data-i229]');if(!b)return;
+ var k=b.getAttribute('data-i229');
+ if(k==='inst'){
+  if(dp){dp.prompt();try{dp.userChoice.then(function(){dp=null})}catch(x){}}
+  open=!open;draw(true);
+ }else{
+  var d={title:'Super Intelligence Singularity',text:'Have a look at Super Intelligence Singularity. Open the link in your browser, then install it as an app on your phone: Android menu > Install app, iPhone Share > Add to Home Screen.',url:link()};
+  if(navigator.share){navigator.share(d).catch(function(){})}
+  else{var tx=d.text+' '+d.url;
+   if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(tx).then(function(){msg('Link and message copied. Paste it to your family and friends.')},function(){msg(tx)});
+   else msg(tx)}
+ }
+});
+var busy=false;
+function draw(force){
+ if(busy)return;busy=true;
+ try{
+  var a=document.getElementById('app'),t=a&&a.querySelector('.top'),b=document.getElementById('ins229');
+  var adm=false;try{adm=S.role==='admin'}catch(e){}
+  if(!t||adm){if(b)b.remove();busy=false;return}
+  if(!b){b=document.createElement('div');b.id='ins229';force=true}
+  if(force)b.innerHTML=html();
+  if(t.nextElementSibling!==b)t.parentNode.insertBefore(b,t.nextSibling);
+ }catch(e){}
+ busy=false;
+}
+try{new MutationObserver(function(){draw(false)}).observe(document.getElementById('app')||document.body,{childList:true})}catch(e){}
+draw(false);
 })();
 </script>
 </body></html>
