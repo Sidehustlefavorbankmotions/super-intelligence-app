@@ -11794,6 +11794,7 @@ var UPD=[
 ['2026-12-30','New video on Home','A new video sits under the featured video on Home, with its own YouTube title as the heading.','overview','New'],
 ['2026-12-30','New top banner and tidier header','The top banner now shows Earth in space with a light singularity. The menu, theme and sign-out buttons sit in their own row below Super Intelligence, and the bell, messages and settings joined that row instead of covering the banner.','overview','Updated'],
 ['2027-01-01','HFT Lab page and HFT EA','New admin page HFT Lab: seven fast M1 scalping bots (Tachyon Burst, Quasar Snap, Neutrino Sweep, Photon Retest, Graviton Snapback, Pulsar Squeeze and No Risk No Ferrari) with how each one works, plus live results from the new SuperIntelligenceHFT EA. Research only, high risk, many prop firms ban HFT.','hft215','New page'],
+['2027-01-01','News Lab page','New admin page News Lab: the four news bots (Quantum Straddle, Vector Pre-Position, Surprise Chaser, News Ferrari), the margin rules, and live results from the News EA.','news216','New page'],
 ['2027-01-01','News EA (MT5)','New SuperIntelligenceNews EA: trades red-folder news from the MT5 calendar with four bots, a flashing countdown, a 50% pre-news margin budget and an editable margin-level floor (default 100%). Website News Lab page comes next.','','New EA'],
 ['2027-01-01','MT5 accounts page','New admin page that shows every MT5 account your EA reports: Demo, Live or Prop label, balance, equity, floating, today and 7 day results, risk bars, equity curve, open positions, results by strategy and the safety limits that are on. Needs EA version 2.2.','mt5acc214','New'],
 ['2026-12-31','ICT and Time vs Price restyled','ICT now has a violet and gold look with a replaying liquidity sweep to target illustration. Time vs Price has a clock look with session windows and the first-hour range. Both open on a won setup with a strip showing the window open now, running setups and the last won setup.','ict145','New'],
@@ -12754,5 +12755,48 @@ VIEWS.hft215=view;
 setInterval(function(){if(S.tab==='hft215'&&!document.hidden)rr()},15000);
 try{var gr=NAV.admin&&NAV.admin[0];if(gr&&!gr[1].some(function(y){return y[0]==='hft215'}))gr[1].push(['hft215','HFT Lab'])}catch(e){}
 }catch(x){console.error('r215',x)}})();
+</script>
+<script>
+/* r216 News Lab: the four news bots and live results reported by SuperIntelligenceNews.mq5 (admin) */
+(function(){try{
+function E(x){return String(x==null?'':x).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
+var G={d:null,at:0,err:''};
+var st=document.createElement('style');st.textContent=
+'.n216{max-width:1060px;margin:0 auto;padding:14px;color:#e6f7fb;background:linear-gradient(180deg,#061820,#0b2a36);border:1px solid #0e7490;border-radius:16px;font-family:system-ui}'
++'.n216 h1{margin:0;font-size:22px;letter-spacing:.06em;color:#22d3ee}.n216 .mu{color:#9fd3e0;font-size:12px}.n216 h2{margin:16px 0 6px;font-size:12px;letter-spacing:.12em;color:#67e8f9}'
++'.x216{border:1px solid #f59e0b;background:#2a1606;color:#fcd9a0;border-radius:10px;padding:8px 10px;font-size:12.5px;margin:10px 0}'
++'.y216{display:grid;grid-template-columns:repeat(auto-fit,minmax(290px,1fr));gap:12px}'
++'.q216{border:1px solid #155e75;border-radius:14px;background:#08202b;padding:12px}.q216 b{color:#fff;font-size:15px}.q216 svg{width:100%;height:64px;margin:6px 0;background:#04121a;border-radius:8px}.q216 p{margin:4px 0;font-size:12.5px;color:#cdeaf2}'
++'.q216 .tg{display:inline-block;font-size:10.5px;padding:2px 8px;border-radius:999px;background:#0c4a5e;color:#67e8f9;margin:2px 3px 0 0}'
++'.r216k{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:8px;margin:8px 0}.r216k>div{background:#0b2f3d;border:1px solid #155e75;border-radius:10px;padding:8px}.r216k b{display:block;font-size:16px}.r216k span{font-size:11px;color:#9fd3e0}'
++'.up{color:#4ade80}.dn{color:#f87171}.n216 table{width:100%;border-collapse:collapse;font-size:12.5px}.n216 th,.n216 td{padding:5px 6px;border-bottom:1px solid #164e63;text-align:left}.n216 th{color:#9fd3e0}.sw{overflow-x:auto}';
+document.head.appendChild(st);
+var BOTS=[
+['Quantum Straddle','Pending orders','60 to 30 seconds before red news it places a buy stop above and a sell stop below price. Whichever side triggers first stays, the other is cancelled.','M0,30 L30,30 L45,30 L52,8 L70,4 L95,2','Pre-news'],
+['Vector Pre-Position','Trend side entry','Reads the short trend (10 bar vs 60 bar average on M1) and opens small trades with it 60 to 30 seconds before the release.','M0,48 L25,40 L50,32 L70,22 L95,10','Pre-news'],
+['Surprise Chaser','Actual vs forecast','After the release it compares the actual number with the forecast using the MT5 calendar impact. A better number for the currency means buy that currency, a worse one means sell it.','M0,30 L40,30 L48,30 L55,10 L70,6 L95,4','Post-news'],
+['News Ferrari','Pyramid the winner','Adds a new position to a winning Chaser trade every 0.5 ATR, up to the cap, only while the margin level stays above your floor.','M0,54 L20,44 L40,34 L60,22 L80,12 L95,4','Pyramiding']];
+function load(){if(Date.now()-G.at<25000)return;G.at=Date.now();
+ fetch('/api/x?a=eaacc',{credentials:'same-origin'}).then(function(r){return r.json().then(function(j){return[r.status,j]})}).then(function(x){if(x[0]===200){G.d=x[1];G.err=''}else G.err=(x[1]&&x[1].error)||'Could not load';rr()}).catch(function(){G.err='Could not reach the server';rr()})}
+function rr(){try{if(S.tab==='news216')IP('.n216',function(){return view()})}catch(e){}}
+function m2(v){v=+v||0;return v.toLocaleString(undefined,{minimumFractionDigits:2,maximumFractionDigits:2})}
+function sg(v){v=+v||0;return(v>0?'+':'')+m2(v)}
+function cl(v){return v>0?'up':v<0?'dn':''}
+function res(a){var n7=a.w7+a.l7,wr=n7?Math.round(100*a.w7/n7):0;
+ return'<div class="r216k"><div><b>'+E(a.kind)+'</b><span>'+E(a.company||'MT5')+' · '+E(a.login)+'</span></div><div><b>'+m2(a.equity)+'</b><span>Equity</span></div><div><b class="'+cl(a.floating)+'">'+sg(a.floating)+'</b><span>Floating ('+a.open+' open)</span></div><div><b class="'+cl(a.today)+'">'+sg(a.today)+'</b><span>Today W'+a.wT+' / L'+a.lT+'</span></div><div><b class="'+cl(a.p7)+'">'+sg(a.p7)+'</b><span>7 days · '+n7+' trades · '+wr+'% won</span></div><div><b>'+m2(a.pf)+'</b><span>Profit factor</span></div></div>'
+ +'<div class="mu">State: '+E(a.state)+' · last report '+Math.max(0,Math.round((Date.now()-a.at)/6e4))+' min ago</div>'
+ +'<div class="sw"><table><tr><th>Bot</th><th>Open</th><th>Won</th><th>Lost</th><th>Result</th></tr>'+(a.src||[]).map(function(x){return'<tr><td>'+E(x.n)+'</td><td>'+x.o+'</td><td>'+x.w+'</td><td>'+x.l+'</td><td class="'+cl(x.p)+'">'+sg(x.p)+'</td></tr>'}).join('')+'</table></div>'}
+function view(){load();var d=G.d,h='<h1>NEWS LAB</h1><div class="mu">Four red-folder news bots. They run inside the SuperIntelligenceNews EA on your MT5 and read the MT5 economic calendar, so this page shows how they work and the results they report. Research and testing only.</div><div class="x216"><b>Very high risk.</b> Spreads widen and prices jump at news, stops can slip, and many prop firms ban news trading (the EA blocks itself in prop mode). Start on a demo or with small risk. Nothing here is a promise of profit or financial advice.</div>';
+ h+='<h2>LIVE RESULTS FROM MT5</h2>';
+ if(G.err)h+='<div class="q216">'+E(G.err)+'</div>';
+ else if(!d)h+='<div class="q216 mu">Loading...</div>';
+ else{var l=(d.accounts||[]).filter(function(a){return a.ea==='NEWS'});h+=l.length?l.map(function(a){return'<div class="q216" style="margin:8px 0">'+res(a)+'</div>'}).join(''):'<div class="q216"><b>No news EA report yet.</b><p>Compile SuperIntelligenceNews.mq5, attach it to one chart, put the same Token as the main EA, and allow WebRequest for your site address. The first report arrives within a few minutes. No results are invented.</p></div>'}
+ h+='<h2>THE FOUR BOTS</h2><div class="y216">'+BOTS.map(function(b){return'<div class="q216"><b>'+E(b[0])+'</b> <span class="tg">'+E(b[4])+'</span><svg viewBox="0 0 100 60" preserveAspectRatio="none"><path d="'+b[3]+'" fill="none" stroke="#22d3ee" stroke-width="2"/></svg><p><b style="font-size:12.5px;color:#67e8f9">'+E(b[1])+'</b></p><p>'+E(b[2])+'</p></div>'}).join('')+'</div>';
+ h+='<h2>MARGIN AND TRADE RULES</h2><div class="q216"><p>Pre-news entries stop when margin used reaches 50% of equity (editable). No new trade opens when the margin level is under the floor, default 100% (editable). Stop = 1 x M1 ATR, target = 2 x the stop. Half closes at 1R, then break even, then a 1 ATR trail. Anything still open 30 minutes after the news is closed. The panel flashes and alerts 5 minutes before red news.</p></div>';
+ return'<div class="n216">'+h+'</div>'}
+VIEWS.news216=view;
+setInterval(function(){if(S.tab==='news216'&&!document.hidden)rr()},15000);
+try{var gr=NAV.admin&&NAV.admin[0];if(gr&&!gr[1].some(function(y){return y[0]==='news216'}))gr[1].push(['news216','News Lab'])}catch(e){}
+}catch(x){console.error('r216',x)}})();
 </script>
 </body></html>
