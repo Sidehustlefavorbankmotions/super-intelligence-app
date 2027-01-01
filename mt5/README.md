@@ -46,3 +46,6 @@ The EA sends its account figures to your site every 10 minutes (first report abo
 
 ## SuperIntelligenceHFT.mq5 v1.0 (separate EA, optional)
 Seven M1 scalping bots: Tachyon Burst, Quasar Snap, Neutrino Sweep, Photon Retest, Graviton Snapback, Pulsar Squeeze, No Risk No Ferrari. Own magic number (20270101), so results stay apart from the main EA. Attach to ONE chart, set `Pairs` (comma list) or leave empty for the chart pair, set the same `Token`, and turn on `AllowTrading`. Demo and live allowed. Blocked in prop mode unless `AllowHFTInProp`. High risk, research only. Reports to the website's HFT Lab page (admin). Compile with F7 and send any errors.
+
+## SuperIntelligenceNews.mq5 v1.0 (separate EA, optional)
+Trades red-folder news from the MT5 built-in economic calendar (no website credits used). Bots: Quantum Straddle (pending orders 60-30 s before), Vector Pre-Position (trend-side entries 60-30 s before), Surprise Chaser (trades the actual vs forecast surprise after release), News Ferrari (adds to Chaser winners). Margin: `MarginBudgetPct` (default 50) limits pre-news entries; `MinMarginLevel` (default 100, editable) is the hard floor for any new trade; `CloseOnFloor` optionally closes all. Flashes and alerts `AlertMinutes` before red news. Own magic 20270102. Blocked in prop mode unless allowed. Very high risk, research only.
