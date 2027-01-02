@@ -369,7 +369,7 @@ test('Synthesis Intelligence has public synthetic-market discovery, research gat
 
 test('PWA caches every primary page and the Worker embeds the repository service worker', () => {
   const sw = readFileSync(new URL('../sw.js', import.meta.url), 'utf8');
-  assert.match(sw, /const V='si-v6'/);
+  assert.match(sw, /const V='si-v7'/);
   for (const page of ['./index.html', './option2.html', './synthesis.html', './crypto.html', './legal.html', './whitepaper.html']) {
     assert.ok(sw.includes(page), 'offline shell should include ' + page);
   }
